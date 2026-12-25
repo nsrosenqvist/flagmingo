@@ -10,10 +10,10 @@
   /* The page: a clear sky, the launcher icon's (@color/icon), so the splash runs on into the game. Nothing white is written on it. */
   --page: #3bb9ec;
   /* What is pressed or read lies on the page as a piece (`.piece`): white, on a ledge of the page's deeper blue. Pressed, it sinks
-     onto its ledge. A card that is done with (a wrong flag, a found pair) lies sunk: flat in the page's paler blue, over its ledge's room. */
+     onto its ledge. One that is done with (a wrong answer, a found pair) stays as it lies, in the page's paler blue. */
   --surface: #ffffff;
   --ledge: #1f8cc2;
-  --sunk: #cfeaf8;
+  --done: #cfeaf8;
   /* A quiet fill inside a piece, a line that parts what a piece holds, and one that must be seen (a field, a paint's rim). */
   --fill: #e8f5fc;
   --line: #cde0ec;
@@ -75,7 +75,7 @@
     --page: #0e1d3a;
     --surface: #1b3260;
     --ledge: #050d1f;
-    --sunk: #142a52;
+    --done: #142a52;
     --fill: #223b6d;
     --line: #2f4a7a;
     --piece-edge: var(--line);
@@ -128,7 +128,7 @@
   --color-page: var(--page);
   --color-surface: var(--surface);
   --color-ledge: var(--ledge);
-  --color-sunk: var(--sunk);
+  --color-done: var(--done);
   --color-fill: var(--fill);
   --color-line: var(--line);
   --color-line-strong: var(--line-strong);
@@ -363,8 +363,8 @@
 
 /*
  * A tray: a white piece that holds pieces (a round's end, a sheet, a narrow screen's body on a desk). On it a piece is a shade off
- * white, on a ledge of the line color, so it still stands out from what it lies on (`.piece` reads them). What is chosen, sunk or the
- * main action keeps its own colors. A utility, so that a rule that makes something a tray only where there is room can apply it.
+ * white, on a ledge of the line color, so it still stands out from what it lies on (`.piece` reads them). What is chosen, done with or
+ * the main action keeps its own colors. A utility, so that a rule that makes something a tray only where there is room can apply it.
  */
 @utility tray {
   --tray-fill: var(--fill);
@@ -377,7 +377,7 @@
   /*
    * A piece: what lies on the page, white on a ledge of the page's deeper blue (`--piece-ledge`), `--depth` deep; on a tray, what the
    * tray gives it (`--tray-fill`, `--tray-ledge`). A piece of a color of its own sets it, and its ledge, itself. Pressed, it sinks onto
-   * its ledge: down by the ledge's depth, the ledge gone. A piece that is done with lies sunk (`.sunk`): in place, flat, in the sunk blue.
+   * its ledge: down by the ledge's depth, the ledge gone. A piece that is done with (`.done`) keeps its shape in a paler blue.
    */
   .piece,
   .press-card,
@@ -417,10 +417,10 @@
     }
     /*
      * Under a mouse, a piece that can be pressed rises off the page on a deeper ledge, its bottom where it was: what a click would
-     * press. Not under a finger, where a hover lingers after the tap; not a piece that is done with, sunk, or turned up.
+     * press. Not under a finger, where a hover lingers after the tap; not a piece that is done with or turned up.
      */
     @media (hover: hover) {
-      &:hover:not(:active, :disabled, [aria-disabled='true'], .sunk, [data-state='matched'], :has(:disabled)) {
+      &:hover:not(:active, :disabled, [aria-disabled='true'], .done, [data-state='matched'], :has(:disabled)) {
         translate: 0 calc(-1 * var(--rise));
         --tw-shadow: 0 calc(var(--depth) + var(--rise)) 0 var(--piece-ledge);
         &::before {
@@ -445,7 +445,7 @@
   /*
    * A card of a game of pairs: a card that is pressed, with a control's corners. Its board sets its padding and border width
    * (`--card-padding`, `--card-border`), from the numbers it lays the cards out by (TileBoard.vue, pairsBoard.ts). Face down it is the
-   * card's purple in a lighter frame, as the pairs tile draws it (ModePicture.vue); found, it lies sunk and its flag fades.
+   * card's purple in a lighter frame, as the pairs tile draws it (ModePicture.vue); found, it goes pale and its flag fades.
    */
   .playing-card {
     @apply relative flex min-w-0 items-center justify-center rounded-control border-solid border-transparent text-ink;
@@ -497,20 +497,12 @@
     --rise: 0px;
   }
   /*
-   * A piece that is done with lies sunk, flat in the sunk blue: a wrong flag, a found one, a found pair. It stays where it stood and
-   * fills the room its ledge had, so the gaps between it and its neighbors stay those between the others. Its edge (dark mode's) is
-   * drawn round face and ledge as one, under the ledge's color, which hides where they meet.
+   * A piece that is done with: a wrong answer, a found flag, a found pair. It keeps its shape, its place and its ledge, so it lines up
+   * with the pieces beside it, and only its color goes pale; what is in it fades (answerState.ts), and a badge says why.
    */
-  .sunk,
+  .done,
   .playing-card[data-state='matched'] {
-    @apply bg-sunk;
-    --tw-shadow: 0 var(--depth, 0) 0 var(--sunk);
-    box-shadow:
-      var(--tw-ring-offset-shadow, 0 0 #0000),
-      var(--tw-ring-shadow, 0 0 #0000),
-      var(--tw-shadow),
-      0 var(--depth, 0) 0 1px var(--piece-edge),
-      0 0 0 1px var(--piece-edge);
+    @apply bg-done;
   }
   /*
    * A flag shown alone, to look at and not to press (FlagImage's `raised`: the question's flag, the model to paint): a piece itself,

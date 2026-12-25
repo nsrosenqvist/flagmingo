@@ -9,7 +9,7 @@ import StateBadge from './StateBadge.vue';
 /**
  * Names to choose from, one under the other, or two by two where the board is wide and every name fits on its line in a column, its
  * badge beside it. `hinted` is the one pointed out. Where there is room (a tablet, a desk) they are larger, to stand by the large
- * picture they ask about. A wrong one lies sunk in its place, so the gaps between them stay even.
+ * picture they ask about. A wrong one goes pale and keeps its shape, so it lines up with the others.
  */
 const { options, hinted = null } = defineProps<{ options: readonly OptionView[]; hinted?: string | null }>();
 const emit = defineEmits<{ choose: [code: string] }>();

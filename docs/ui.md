@@ -38,8 +38,9 @@ Screens in `presentation/screens/`, pieces in `presentation/components/`.
   a choice not picked draws its edge. The keyboard's focus is a navy ring round the piece. In dark mode a piece has a thin `line` edge
   (`--piece-edge`), as a dark surface on the night sky is faint. Inside a `tray` (a `Sheet`, the round end's card), where the surface
   is already white, a piece is the `fill` color on a `line` ledge: the tray sets `--tray-fill` and `--tray-ledge`, and every piece reads
-  them, so no piece sets its own surface. A piece that is done (a wrong answer, a found flag) is `.sunk`: flat, in the `sunk` color, in
-  its place, its ledge's room filled in that color, so every gap in a list or a grid stays even. A piece that sinks under a finger still covers where it stood, so a press near its top edge isn't lost as it moves away.
+  them, so no piece sets its own surface. A piece that is done (a wrong answer, a found flag) is `.done`: only its
+  color changes, to the pale `done`, and what is in it fades. Its size, place and ledge stay, so it lines up with the others. A piece
+  that sinks under a finger still covers where it stood, so a press near its top edge isn't lost as it moves away.
 - **Cards, actions and choices look different**, so a child can tell what a press does:
   - **A card** (`ChoiceCard`, `.press-card`, an answer on a board, a pairs `.playing-card`) is something to pick: a game, a place, a
     flag. A large rounded piece, its picture large. A game's card has a colored picture area, from `MODE_TINTS` (`screens/modeTints.ts`,

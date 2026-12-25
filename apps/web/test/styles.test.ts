@@ -52,7 +52,7 @@ describe.each([
   it.each([
     ['ink', 'page'],
     ['ink', 'surface'],
-    ['ink', 'sunk'],
+    ['ink', 'done'],
     ['muted', 'page'],
     ['muted', 'surface'],
     ['on-select', 'select'],
@@ -74,11 +74,11 @@ describe.each([
     ['hint', 'page'],
     ['wrong', 'surface'],
     ['wrong', 'page'],
-    // A flag lies on a piece (white, or the tray's fill), on the sunk blue when it was a wrong answer, never on the page; a flag shown
+    // A flag lies on a piece (white, or the tray's fill), on the pale blue when it was a wrong answer, never on the page; a flag shown
     // alone is a piece itself (`.flag-piece`) with its edge round it on the sky, and the flag being painted is flat paper with that edge.
     ['flag-line', 'surface'],
     ['flag-line', 'fill'],
-    ['flag-line', 'sunk'],
+    ['flag-line', 'done'],
     ['flag-edge', 'page'],
     ['map-lit-line', 'map-lit'],
     ['map-strong', 'map-open'],
@@ -223,13 +223,10 @@ it('lines a narrow screen’s bar up with the tray its body is on a desk, and ke
   expect(/\.screen-narrow > \.screen-body \{\s*@variant desk \{\s*@apply [^;]*\bp-8\b/.exec(styles)).not.toBeNull();
 });
 
-it('lays a piece that is done with flat in its place, its ledge’s room filled, so the gaps round it stay even', () => {
-  const sunk = /\n  \.sunk,\n  \.playing-card\[data-state='matched'\] \{([^}]*)\}/.exec(styles)?.[1];
-  expect(sunk).toBeDefined();
-  expect(sunk).not.toMatch(/translate/);
-  expect(sunk).toContain('--tw-shadow: 0 var(--depth, 0) 0 var(--sunk);');
-  // The edge goes round face and ledge as one, drawn under the ledge.
-  expect(sunk).toMatch(/var\(--tw-shadow\),\s*0 var\(--depth, 0\) 0 1px var\(--piece-edge\),\s*0 0 0 1px var\(--piece-edge\);/);
+// Drawn any other way, it looks taller or shorter than the answers beside it, or parts them unevenly.
+it('changes only the color of a piece that is done with, so it lines up with the pieces beside it', () => {
+  const done = /\n  \.done,\n  \.playing-card\[data-state='matched'\] \{([^}]*)\}/.exec(styles)?.[1];
+  expect(done?.trim()).toBe('@apply bg-done;');
 });
 
 // SegmentedChoice.vue's track: its room round the chosen option is even (test/components/ui.test.ts), and a mouse's rise would take 3 px
@@ -261,13 +258,13 @@ describe('a piece of a color of its own', () => {
     expect(styles.match(/--piece-edge: transparent;/g)).toHaveLength(2);
   });
 
-  // A fill that isn't the white piece's (or the tray's shade of it) or the sunk blue is a color of the piece's own.
+  // A fill that isn't the white piece's (or the tray's shade of it) or the pale blue is a color of the piece's own.
   it('is every piece that styles.css fills with a color of its own', () => {
     const rules = [...styles.matchAll(/\n {2}([^\s@/*&}][^{}]*?) \{([^{}]*)\}/g)];
     const filled = rules
       .filter(
         ([, selector, body]) =>
-          /\.(piece|press-|playing-card)/.test(selector!) && /@apply[^;]*\bbg-(?!surface\b|sunk\b)[\w-]+|background(-color)?: (?!var\(--tray-fill)/.test(body!),
+          /\.(piece|press-|playing-card)/.test(selector!) && /@apply[^;]*\bbg-(?!surface\b|done\b)[\w-]+|background(-color)?: (?!var\(--tray-fill)/.test(body!),
       )
       .flatMap(([, selector]) => selector!.split(/,\s*/));
     expect(filled).toEqual(expect.arrayContaining(['.press-action-primary', '.piece-select', ".playing-card[data-state='down']"]));
@@ -282,7 +279,7 @@ describe('a piece of a color of its own', () => {
     const pieces = tags.filter(([, tag]) => /(?<![:\w-])class="[^"]*\b(piece|press-card|playing-card|press-action)\b/.test(tag));
     expect(pieces.length).toBeGreaterThan(5);
     const filled = pieces.filter(
-      ([, tag]) => /backgroundColor/.test(tag) || (/(?<![:\w-])class="[^"]*\bbg-(?!surface\b|sunk\b)[\w-]+/.test(tag) && !/\bborder-surface\b/.test(tag)),
+      ([, tag]) => /backgroundColor/.test(tag) || (/(?<![:\w-])class="[^"]*\bbg-(?!surface\b|done\b)[\w-]+/.test(tag) && !/\bborder-surface\b/.test(tag)),
     );
     expect(filled.map(([file]) => file)).toContain(join('presentation/components/game/PaintPalette.vue'));
     for (const [file, tag] of filled) expect(tag, file).toMatch(/\bpiece-own\b/);

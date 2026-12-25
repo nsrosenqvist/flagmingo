@@ -99,7 +99,7 @@ it('a flag to choose is a number to a screen reader until it is answered', () =>
 it('a wrong flag sinks and shows whose it was, the others no name', () => {
   const board = mountInApp(FlagChoices, { props: { options: [option('SE'), option('NO', 'wrong'), option('FI', 'found')] } });
   expect(board.findAll('[data-name]').map((name) => name.text())).toEqual(['Norway']);
-  expect(board.findAll('button').map((button) => button.classes().includes('sunk'))).toEqual([false, true, true]);
+  expect(board.findAll('button').map((button) => button.classes().includes('done'))).toEqual([false, true, true]);
 });
 
 describe('names to choose from on a board', () => {

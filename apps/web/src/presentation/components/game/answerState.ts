@@ -21,15 +21,15 @@ export function answerables(options: readonly OptionView[], hinted: string | nul
 
 /**
  * An option's frame in each state, and the fading of what is in it (its first child). Its badge, never faded, says the same by shape. A
- * wrong or found one lies sunk (`.sunk`): it can't be pressed again.
+ * wrong or found one goes pale (`.done`): it can't be pressed again.
  */
 export const ANSWER_LOOK: Readonly<Record<AnswerState, string>> = {
   open: '',
-  wrong: 'sunk *:first:opacity-45',
-  found: 'sunk *:first:opacity-60',
+  wrong: 'done *:first:opacity-45',
+  found: 'done *:first:opacity-60',
   right: 'border-right ring-4 ring-right animate-pop',
   hinted: 'border-hint ring-4 ring-hint animate-nudge',
 };
 
-/** A name's frame: as an option's, but a wrong name fades less than a picture does, for it is still read (4.5:1 on the sunk blue). */
-export const NAME_LOOK: Readonly<Record<AnswerState, string>> = { ...ANSWER_LOOK, wrong: 'sunk *:first:opacity-70' };
+/** A name's frame: as an option's, but a wrong name fades less than a picture does, for it is still read (4.5:1 on the pale blue). */
+export const NAME_LOOK: Readonly<Record<AnswerState, string>> = { ...ANSWER_LOOK, wrong: 'done *:first:opacity-70' };
