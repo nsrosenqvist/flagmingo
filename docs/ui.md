@@ -68,7 +68,8 @@ Screens in `presentation/screens/`, pieces in `presentation/components/`.
     Unlike a sheet's list, a closed `<select>` on a desktop chooses as the arrow keys or typed letters move it: typing "Sl" to reach
     Slovenščina shows the game in Slovak on the way. Every native picker works so; it was chosen for its languages, and a language
     passed on the way is gone again at the next key.
-- **A screen** is `.screen`: a bar that stays (`TopBar`) and a `.screen-body` that scrolls. A game's board never scrolls; its pieces size
+- **A screen** is `.screen`: a bar that stays (`TopBar`) and a `.screen-body` that scrolls. What scrolls in a game's screen (a round's end,
+  the flags to learn) is a `.scroll-part`, with room for its pieces' edges. A game's board never scrolls; its pieces size
   themselves by the room they get, not by the screen. A board of tiles (flags or blank flags to choose from, pairs) is a `TileBoard`: it lays
   them out by `gridFor` in `boardGrid.ts`, from the profile its game declares (`flagChoices.ts`, `pairsBoard.ts`: its spacing, and what
   makes a layout best), and gives the cards their padding and border; other pieces use container queries.

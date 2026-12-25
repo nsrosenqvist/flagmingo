@@ -223,6 +223,14 @@ it('lines a narrow screen’s bar up with the tray its body is on a desk, and ke
   expect(/\.screen-narrow > \.screen-body \{\s*@variant desk \{\s*@apply [^;]*\bp-8\b/.exec(styles)).not.toBeNull();
 });
 
+// The edge of a piece is drawn outside it, and a scrolling box as wide as the piece cuts it off at the sides.
+it('leaves room round the pieces in the part of a game’s screen that scrolls', () => {
+  expect(styles).toContain('.scroll-part {\n    @apply -mx-2 -mt-1 overflow-y-auto px-2 pt-1 pb-2;');
+  const screens = components.filter((file) => /components\/game\/|screens\/play\//.test(file));
+  expect(screens.length).toBeGreaterThan(10);
+  for (const file of screens) expect(readFileSync(join(root, file), 'utf8'), file).not.toMatch(/\boverflow-(y-)?(auto|scroll)\b/);
+});
+
 // Drawn any other way, it looks taller or shorter than the answers beside it, or parts them unevenly.
 it('changes only the color of a piece that is done with, so it lines up with the pieces beside it', () => {
   const done = /\n  \.done,\n  \.playing-card\[data-state='matched'\] \{([^}]*)\}/.exec(styles)?.[1];

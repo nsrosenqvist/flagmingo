@@ -39,8 +39,8 @@ onBeforeUnmount(voice.stop);
 <template>
   <PlayLayout>
     <template #controls><IconButton :icon="Backpack" :label="t('play.found')" @click="openMine" /></template>
-    <div class="mx-auto h-full max-w-5xl overflow-y-auto">
-      <FlagGallery :codes="flags" :label="t('modes.explore')" @say="voice.say(linesForFlag($event))" />
+    <div class="scroll-part h-full">
+      <FlagGallery class="mx-auto max-w-5xl" :codes="flags" :label="t('modes.explore')" @say="voice.say(linesForFlag($event))" />
     </div>
     <Sheet v-if="mine !== null" :title="t('play.found')" @close="mine = null">
       <p v-if="mine.length === 0" class="text-label">{{ t('play.noneFound') }}</p>

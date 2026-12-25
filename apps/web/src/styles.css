@@ -541,6 +541,14 @@
   .screen-body {
     @apply mx-auto min-h-0 w-full max-w-(--screen-width) flex-1 overflow-y-auto px-4 pt-2 pb-8;
   }
+  /*
+   * A part of a game's screen that scrolls under its bar: the end of a round, the flags to learn. What scrolls is cut off at its box, and
+   * a piece draws its edge, its ledge and its focus ring outside its own, so the box reaches out into the screen's margin (PlayLayout's),
+   * while what is in it stays in line with the bar.
+   */
+  .scroll-part {
+    @apply -mx-2 -mt-1 overflow-y-auto px-2 pt-1 pb-2;
+  }
   /* A screen of text and settings: short lines, and its bar in line with them. */
   .screen-narrow {
     --screen-width: 38rem;

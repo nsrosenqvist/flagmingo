@@ -29,7 +29,7 @@ onMounted(() => (again.value!.$el as HTMLElement).focus());
 
 <template>
   <section class="mx-auto flex h-full max-w-5xl flex-col gap-4 roomy:justify-center-safe">
-    <div class="flex min-h-0 flex-1 flex-col items-center gap-3 overflow-y-auto pb-2 text-center short:flex-row short:items-start roomy:flex-initial">
+    <div class="scroll-part flex min-h-0 flex-1 flex-col items-center gap-3 text-center short:flex-row short:items-start roomy:flex-initial">
       <div class="relative flex w-full shrink-0 justify-center short:w-auto">
         <div class="contents short:hidden"><Confetti /></div>
         <Mascot pose="happy" />
