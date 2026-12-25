@@ -24,18 +24,18 @@ The status rows are the coordinator's, written as batches merge. Builders say in
 | More modes: neighbors, capitals, a clock by choice | Later |
 | Brand: the Flagmingo name, id app.flagmingo, flamingo icons, splash and mascot (ADR 0004) | Done |
 | License: the code is MIT, the name, mascot and icon are reserved (`BRAND.md`) | Done |
-| The Kotlin unit tests and the Android permission check in CI and in the batch merge | Done; the CI job first runs on the first push |
+| The Kotlin unit tests and the Android permission check in CI and in the batch merge | Done |
 | The 24 official EU languages, chosen in a picker: names, word breaks and pairs' left-out names per language (ADR 0005) | Done; native speakers still to check the new wording |
 | The first deployment, to flagmingo.app on Cloudflare | Done: live since 2026-12-25 (ADR 0006, `scripts/release/README.md`); installed and played offline on an Android emulator; an iPhone, an iPad and a real Android phone are still to be tried |
 | The sunny arcade look, light and as a night sky: home, every game, a desk's and a tablet's layouts | Done |
 | Every country once a game; each answer fills a segment; a missed one comes back in a later game (ADR 0002) | Done |
 | Confetti that bursts at every game's end and is gone, a thin gold edge on the country lit up, and a start with no picture of the app's own (ADR 0004) | Done |
-| Releases from GitHub: one press runs e2e, puts the site live and builds the signed APK (ADR 0008) | Built; waits for the public repository, the owner's checklist and the first run |
+| Releases from GitHub: one press runs e2e, puts the site live and builds the signed APK (ADR 0008) | Built; waits for the Android key, the switch and the first run |
 | New launcher icon: the laughing flamingo before a globe with a map pin; the web icons and a themed icon with it (ADR 0004) | Done |
 | A flag shown alone, not to press, stands without a card; flags to press keep theirs | Done |
 | Link preview and search data: og.png, meta tags, JSON-LD, robots.txt and sitemap.xml on the site, none of them in the app | Done |
 | The Google Play images, made by `apps/web/brand/store.sh` | Done, in all 24 languages; native speakers still to check the captions, and nothing uploaded |
-| A public repo | Created by the owner; the first push is one clean commit |
+| A public repo | Done: https://github.com/nsrosenqvist/flagmingo, since 2026-12-25 |
 | Gamepad and arrow keys: first a try of a controller on the owner's Steam Machine, then menus and card games, then the map (easy: from country to country; else a crosshair) | Later |
 | A Linux app for the TV: the web build in Electron as an AppImage, full screen and offline, with recorded speech where the system has no voice | Later |
 

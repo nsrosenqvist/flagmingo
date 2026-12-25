@@ -28,7 +28,7 @@ description: Build the flag quiz's Android app and see it on the emulator — JD
 - WebView debugging and Capacitor's log follow the build: on in debug, off in release.
 - **Checks:** the Kotlin unit tests (`app/src/test/kotlin`) and the permission check run in the batch merge when it changes the app, and in
   CI's `Android unit tests` job (`.github/workflows/ci.yml`) on every push: `android:sync`, then `:app:testDebugUnitTest` and both merged
-  manifests, then `androidGate.ts permissions`. The repository has no remote yet, so that job first runs on the first push.
+  manifests, then `androidGate.ts permissions`.
 
 ```bash
 S=~/Android/Sdk; A=$S/platform-tools/adb; K=.claude/skills/flags-android   # run from the repo root

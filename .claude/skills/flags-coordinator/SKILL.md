@@ -79,14 +79,12 @@ with a `SPECS` rerun.
 
 ## Pushes and releases
 
-- The owner decides when the repository gets a remote and when the first push, deploy or release goes out. After that,
-  batched pushes of main, about four a day at most. Never while CI runs: a push cancels it.
+- The owner decides when a deploy or a release goes out. Pushes of main go in batches, about four a day at most. Never while CI runs: a push cancels it.
+- The repository is public and a push can't be taken back: search the added lines and the commit messages for private names first.
 - Chain the checks and the push with `&&`, never `;`: a push has gone out after a failing test that way.
 - Check that a CI run appears after the push. `gh run list --commit` needs the full 40-character SHA; a short one matches
   nothing. Give every watcher loop a timeout.
-- Read each job's conclusion (`gh run view <id> --json jobs`), not only the run's: lint, unit tests, and Android unit tests. The
-  Android job has never run (no remote yet): on the first push, read its log through, and expect its first run to be the slow,
-  uncached one.
+- Read each job's conclusion (`gh run view <id> --json jobs`), not only the run's: lint, unit tests, and Android unit tests.
 - After a release, verify the change on production in a browser before saying it works.
 
 ## Watching work

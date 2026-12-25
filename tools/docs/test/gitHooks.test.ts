@@ -119,15 +119,6 @@ describe('pushVerdict', () => {
     const verdict = pushVerdict({ ...main, runs: undefined });
     expect(verdict.kind).toBe('warn');
   });
-
-  it('lets the hook through for a push elsewhere without asking gh', () => {
-    const hook = spawnSync(join(root, 'scripts/git-hooks/pre-push'), ['fork', 'git@example.com:fork.git'], {
-      input: 'refs/heads/main abc refs/heads/main def\n',
-      encoding: 'utf8',
-    });
-    expect(hook.status).toBe(0);
-    expect(hook.stderr).toBe('');
-  });
 });
 
 describe('what a push would publish', () => {
@@ -187,6 +178,16 @@ describe('what a push would publish', () => {
     ]);
     // What has no commit, or isn't there, can't be on main.
     expect(tagsOffMain(repoDir, [tag('tree', git('rev-parse', `${pushed}^{tree}`)), tag('gone', 'f'.repeat(40))])).toEqual(['tree', 'gone']);
+  });
+
+  it('lets the hook through for a push elsewhere without asking gh', () => {
+    const { repoDir, pushed, later } = clone(true);
+    const hook = spawnSync(join(root, 'scripts/git-hooks/pre-push'), ['fork', 'git@example.com:fork.git'], {
+      cwd: repoDir,
+      input: `refs/heads/main ${later} refs/heads/main ${pushed}\n`,
+      encoding: 'utf8',
+    });
+    expect(hook).toMatchObject({ status: 0, stderr: '' });
   });
 
   it('looks for tags alone there, and lets one be deleted', () => {
