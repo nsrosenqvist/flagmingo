@@ -27,8 +27,10 @@ describe('flags', () => {
 
   it.each(flags)('$code keeps its own proportions', ({ svg, flagRatio }) => {
     const root = /^<svg[^>]*>/.exec(svg)![0];
-    expect(root).not.toMatch(/\s(width|height|preserveAspectRatio)=/);
+    expect(root).not.toMatch(/\spreserveAspectRatio=/);
     const [, , width, height] = /viewBox="([^"]*)"/.exec(root)![1]!.split(' ').map(Number);
+    // Firefox draws a flag that doesn't say its size too narrow on the map.
+    expect(root).toMatch(new RegExp(`^<svg width="${width}" height="${height}" `));
     expect(flagRatio).toBeCloseTo(width! / height!, 3);
   });
 
@@ -41,7 +43,7 @@ describe('flags', () => {
   it('are rectangles, but for those that are known not to be', async () => {
     const seeThrough: string[] = [];
     for (const { code, svg, flagRatio } of flags) {
-      const sized = svg.replace('<svg', `<svg width="60" height="${Math.round(60 / flagRatio)}"`);
+      const sized = svg.replace(/^<svg width="[^"]*" height="[^"]*"/, `<svg width="60" height="${Math.round(60 / flagRatio)}"`);
       const { data, info } = await sharp(Buffer.from(sized)).ensureAlpha().raw().toBuffer({ resolveWithObject: true });
       const alphaAt = (x: number, y: number) => data[(y * info.width + x) * 4 + 3]!;
       const [right, bottom] = [info.width - 2, info.height - 2];
@@ -58,12 +60,12 @@ describe('flags', () => {
 });
 
 describe('buildFlag', () => {
-  it('drops scripts, makes ids its own and gives the root a viewBox for its size', () => {
+  it('drops scripts, makes ids its own and gives the root a viewBox and the same size', () => {
     const source =
       '<svg xmlns="http://www.w3.org/2000/svg" width="300" height="200"><script>1</script><defs><clipPath id="a"><path d="M0 0h150v150H0z"/></clipPath></defs><circle cx="150" cy="100" r="90" fill="red" clip-path="url(#a)"/></svg>';
     const { svg, ratio } = buildFlag('SE', source);
     expect(ratio).toBe(1.5);
-    expect(svg).toContain('viewBox="0 0 300 200"');
+    expect(svg).toMatch(/^<svg width="300" height="200" [^>]*viewBox="0 0 300 200"/);
     expect(svg).toContain('id="se-a"');
     expect(svg).toContain('url(#se-a)');
     expect(svg).not.toContain('script');

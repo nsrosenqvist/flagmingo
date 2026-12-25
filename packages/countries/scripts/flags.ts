@@ -23,7 +23,10 @@ export function sourceFlag(code: string): string {
   return readFileSync(OVERRIDDEN.includes(code) ? new URL(`../overrides/${file}`, import.meta.url) : require.resolve(`svg-country-flags/svg/${file}`), 'utf8');
 }
 
-/** The flag made small, its ids made its own (several flags share a page), and its width divided by its height. */
+/**
+ * The flag made small, its ids made its own (several flags share a page), and its width divided by its height. Its root says its size,
+ * the viewBox's: drawn on a canvas without one (the map's found flags), Firefox takes it for 300 by 150 and draws it too narrow.
+ */
 export function buildFlag(code: string, source: string): { svg: string; ratio: number } {
   const width = viewBoxOf(source)[2];
   const precision = Math.max(0, Math.ceil(Math.log10((STEPS_ACROSS / width) * largestScale(source))));
@@ -44,12 +47,12 @@ export function buildFlag(code: string, source: string): { svg: string; ratio: n
   let svg = light;
   for (const part of THINNING) if (svg.length > HEAVY) svg = optimize(light, { plugins: [joinOutlines, thinPaths(width * part), joinOutlines] }).data;
   const [, , w, h] = viewBoxOf(svg);
-  return { svg, ratio: Number((w / h).toFixed(4)) };
+  return { svg: svg.replace('<svg', `<svg width="${w}" height="${h}"`), ratio: Number((w / h).toFixed(4)) };
 }
 
 /**
- * The root gets a viewBox in place of a width and height. svgo's `removeDimensions` does that to an `<svg>` inside the flag
- * too, which throws Slovenia's coat of arms across it.
+ * The root gets a viewBox in place of the source's width and height, which may be of another shape or unit. svgo's `removeDimensions`
+ * does that to an `<svg>` inside the flag too, which throws Slovenia's coat of arms across it.
  */
 const rootWithoutSize: CustomPlugin = {
   name: 'rootWithoutSize',
