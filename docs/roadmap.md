@@ -30,7 +30,7 @@ The status rows are the coordinator's, written as batches merge. Builders say in
 | The sunny arcade look, light and as a night sky: home, every game, a desk's and a tablet's layouts | Done |
 | Every country once a game; each answer fills a segment; a missed one comes back in a later game (ADR 0002) | Done |
 | Confetti that bursts at every game's end and is gone, a thin gold edge on the country lit up, and a start with no picture of the app's own (ADR 0004) | Done |
-| Releases from GitHub: one press runs e2e, puts the site live and builds the signed APK (ADR 0008) | Built, and the Android key is made; waits for the switch and the first run |
+| Releases from GitHub: one press runs e2e, puts the site live and makes a GitHub release with the signed APK (ADR 0008) | Built, with everything it needs set up; waits for the first run |
 | New launcher icon: the laughing flamingo before a globe with a map pin; the web icons and a themed icon with it (ADR 0004) | Done |
 | A flag shown alone, not to press, stands without a card; flags to press keep theirs | Done |
 | Link preview and search data: og.png, meta tags, JSON-LD, robots.txt and sitemap.xml on the site, none of them in the app | Done |
