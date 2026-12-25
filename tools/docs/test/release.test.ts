@@ -11,7 +11,7 @@ import { headerRules, headersFor } from '../../../apps/web/vite.siteHeaders.ts';
 import { buildProblems, digestOf, filesOf } from '../../../scripts/release/build.ts';
 import { errorCommand, runNumber } from '../../../scripts/release/actions.ts';
 import { before, credentialProblems, replaceVersion, runProblems, treeProblems } from '../../../scripts/release/ci.ts';
-import { changesSince, dayOf, lastRelease, releaseMessage, releaseTag, runOf, subjectsSince, tagsOf } from '../../../scripts/release/history.ts';
+import { changesSince, dayOf, lastRelease, releaseMessage, releaseTag, runOf, subjectsSince, timeOf } from '../../../scripts/release/history.ts';
 import { addTree, checkoutProblems, deploy, endOf, lock, removeTree, replaces } from '../../../scripts/release/release.ts';
 import { checkedBuild, isAccountId, Refusal, stepEnvironment, uploadedFolder, wranglerIn, type Wrangler } from '../../../scripts/release/site.ts';
 import { NO_SUCH_FILES, NO_SUCH_PAGE, repository, smokeProblems } from '../../../scripts/release/smoke.ts';
@@ -676,11 +676,11 @@ describe('the checkout', () => {
     expect(releaseTag(new Date('2026-12-25T14:30:59Z'), '28341cbd0000')).toBe('web-20261225-1430-28341cb');
     expect(dayOf('web-20261225-1430-28341cb')).toBe('2026-12-25');
     expect(() => dayOf('v1')).toThrow("v1 isn't the tag of a release");
+    expect(timeOf('web-20261225-1430-28341cb')).toBe(Date.parse('2026-12-25T14:30:00Z'));
+    for (const name of ['v1', 'web-old', 'web-20261225-1430', 'web-20261325-1430-28341cb']) expect(timeOf(name)).toBeUndefined();
   });
 
-  it('knows a release’s tags by its commit, and its run by the message', () => {
-    const names = ['web-20261225-1430-28341cb', 'web-20261226-0900-28341cb', 'web-20261226-1000-aaaaaaa', 'v1-28341cb'];
-    expect(tagsOf(names, '28341cb'.padEnd(40, '0'))).toEqual(['web-20261226-0900-28341cb', 'web-20261225-1430-28341cb']);
+  it('knows a release’s run by the message of its tag', () => {
     expect(releaseMessage('v2', 7)).toBe('Released to https://flagmingo.app\n\nVersion v2\nRun 7');
     expect(runOf(releaseMessage('v2', 7))).toBe(7);
     expect(runOf('Run 7\n')).toBe(7);

@@ -43,11 +43,14 @@ gh workflow run release.yml -f apk=true           # with the Android app, even i
   made, or one that serves two versions at once. It never touches a hostname: that is the by-hand release's.
 - **A step failed** and nothing in the code is wrong (a download, GitHub itself)? **Re-run failed jobs** goes on with the same commit. If that is
   live already, it uploads nothing and only checks the site and goes on. Putting the site live is refused once something newer was released, by a
-  later run or by hand. A run whose site went live has only the app left to do: that is refused once a newer app is handed out. Start a new
-  release then.
+  later run or by hand. A run whose site went live has only the app and the release on GitHub left to do. Its app is refused once any later run
+  released something, with an app or without: that one may have taken back what is in it, or phones may have a newer app. Start a new release
+  then. Without an app the old run ends green and makes no release, since the later one's text lists its changes.
+- **After a release by hand, don't re-run an older run**: GitHub doesn't know of that release, so the run could hand out an app that the release
+  took back. The same goes for a later run whose tag GitHub refused, until you make the tag.
 - **Version codes** are 100 and the run's number. An old run started again as a whole would give the app a lower one than phones have, so it is
-  refused before the site is touched. Its app alone, by "Re-run failed jobs", is held to what is handed out by then, right before the upload
-  (`publish.ts`). The number starts over if `release.yml` is ever renamed: raise `FIRST_VERSION_CODE` in `pick.ts` then.
+  refused before the site is touched. Its app alone, by "Re-run failed jobs", is held to the runs that the tags name by then, before
+  the upload and again before it is published (`publish.ts`). The number starts over if `release.yml` is ever renamed: raise `FIRST_VERSION_CODE` in `pick.ts` then.
 - **One at a time**: a release started while one runs waits for it. A third one replaces the one that waits. **Don't release by hand while a run is
   going**: neither knows of the other.
 - **Don't cancel a run while it puts the site live.** During the check after it, canceling is safe, and the release should still be recorded: look
@@ -59,7 +62,7 @@ gh workflow run release.yml -f apk=true           # with the Android app, even i
   that was never finished can be deleted.
 - **Don't change or delete the files of the newest release with an app**: the next run compares the app with them, and refuses what doesn't fit
   together. To take a bad app back, release a mended one: phones don't go back to a lower version. If you delete a release, the one before it
-  counts.
+  counts, and **its tag must stay**: the tag keeps an older run from handing out a lower version.
 - **"Couldn't make the release … Not Found"**: this may be GitHub refusing the workflow a release while `main`'s newest commit changes a workflow. The
   message says what to do; the site and its tag are right already.
 - **To switch releases off**: set the variable `DEPLOY_ENABLED` to anything but `true`. A run then ends at once, with every job skipped.

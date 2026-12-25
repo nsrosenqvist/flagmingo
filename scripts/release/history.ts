@@ -19,18 +19,20 @@ export const lastRelease = (root: string): string | undefined =>
 export const releaseTag = (at: Date, commit: string): string =>
   `${TAGS}${at.toISOString().slice(0, 16).replace(/[-:]/g, '').replace('T', '-')}-${commit.slice(0, 7)}`;
 
-/** Those of a commit's releases among the names of tags, the newest first. */
-export const tagsOf = (names: readonly string[], commit: string): string[] =>
-  names
-    .filter((name) => name.startsWith(TAGS) && name.endsWith(`-${commit.slice(0, 7)}`))
-    .toSorted()
-    .toReversed();
+/** The minute in a release's tag, in milliseconds; undefined: it isn't one. */
+export function timeOf(tag: string): number | undefined {
+  const parts = /^(\d{4})(\d\d)(\d\d)-(\d\d)(\d\d)-[0-9a-f]{7}$/.exec(tag.startsWith(TAGS) ? tag.slice(TAGS.length) : '');
+  if (parts === null) return undefined;
+  const [, year, month, day, hour, minute] = parts;
+  const at = Date.parse(`${year}-${month}-${day}T${hour}:${minute}:00Z`);
+  return Number.isNaN(at) ? undefined : at;
+}
 
 /** The day in a release's tag, `2026-12-25`. */
 export function dayOf(tag: string): string {
-  const [, year, month, day] = /^(\d{4})(\d\d)(\d\d)-/.exec(tag.slice(TAGS.length)) ?? [];
-  if (!tag.startsWith(TAGS) || day === undefined) throw new Refusal(`${tag} isn't the tag of a release`);
-  return `${year}-${month}-${day}`;
+  const at = timeOf(tag);
+  if (at === undefined) throw new Refusal(`${tag} isn't the tag of a release`);
+  return new Date(at).toISOString().slice(0, 10);
 }
 
 /** What the tag of a release says: Cloudflare's version, and the workflow's run, which a release by hand has none of. */

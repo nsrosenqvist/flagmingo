@@ -57,6 +57,11 @@ run instead: a history of versions with what changed in each, and nothing to set
 - **The last app is on the newest published release that has one**, not on GitHub's "latest", which a person can move. No such release means that
   this is the first app. An answer that isn't a list of releases, one file without the other, a record that can't be read, or an APK that isn't
   the record's stops the run.
+- **An old run hands out no app once a later one released anything.** The tags name the runs, and the rule is the site's (`overtaken` in
+  `target.ts`). Comparing version codes isn't enough: the later run may have built no app because it took the app's change back, or its release
+  may have been deleted. An old run without an app ends green without a release: its text would count from a later one, which lists its
+  changes already. A by-hand release's tag names no run and counts by its time, but stays on the owner's machine: the README says not to re-run
+  an older run after one.
 - **No release while the live site fails its check**, or the app that was to be built isn't there: the tag alone says what is live. "Re-run
   failed jobs" makes the release.
 

@@ -142,11 +142,14 @@ export function releasedVersions(list: string): Released[] {
 }
 
 /**
- * Why this run of the workflow may not put its commit live: something newer was released since, which it would take back. "Re-run failed jobs"
- * goes on with the commit picked back then, however long ago. A run released later has a higher number; a release by hand has none, and is
+ * Why this run of the workflow may not put its commit live (ci.ts, by Cloudflare's versions) or hand out its app (publish.ts, by the
+ * repository's tags): something newer was released since, which it would take back. "Re-run failed jobs" goes on with the commit picked back then, however long ago. A run released later has a higher number; a release by hand has none, and is
  * newer when it came after the pick.
  */
-export function overtaken(released: readonly Released[], { run, pickedAt }: { readonly run: number; readonly pickedAt: number }): string | undefined {
+export function overtaken(
+  released: readonly Pick<Released, 'commit' | 'run' | 'at'>[],
+  { run, pickedAt }: { readonly run: number; readonly pickedAt: number },
+): string | undefined {
   const newer = released.find((each) => (each.run === undefined ? each.at > pickedAt : each.run > run));
   if (newer === undefined) return undefined;
   const by = newer.run === undefined ? 'by hand' : `by run ${newer.run}`;

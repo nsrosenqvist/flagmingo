@@ -47,13 +47,13 @@ const tagged = (index: number, run: number, change: { isNew?: boolean; buildsApp
 function released(index: number, run: number, app?: string) {
   const { tag } = tagged(index, run, { buildsApp: app !== undefined });
   spawnSync('git', ['tag', '-a', tag, '-m', 'Released', commits[index]!], { cwd: folder });
-  return publish({ commit: commits[index]!, tag, folder: app }, fakeGitHub(state), folder);
+  return publish({ commit: commits[index]!, run, tag, folder: app }, fakeGitHub(state), folder);
 }
-const writes = () => state.calls.filter((call) => / -[fF] |^release upload/.test(call));
+const writes = () => state.calls.filter((call) => / -[fF] |^release upload/.test(call) && !call.startsWith('api graphql'));
 
 describe('the release of a run', () => {
   it('is the first, with a text of its own', () => {
-    expect(released(0, 1, built(0, 1))).toEqual({ url: `https://github.com/o/r/releases/tag/${nameOf(0)}`, isNew: true });
+    expect(released(0, 1, built(0, 1))).toEqual({ kind: 'published', url: `https://github.com/o/r/releases/tag/${nameOf(0)}` });
     const [release] = state.releases;
     expect(release).toMatchObject({ draft: false, name: 'Flagmingo 2026-12-25, app version 101', files: { [APP_FILES.apk]: 'APK 1' } });
     expect(release!.body).toMatch(/^The first release of Flagmingo.*\n\n\*\*For Android:\*\* open `flagmingo\.apk` below/);
@@ -65,7 +65,7 @@ describe('the release of a run', () => {
   it('has the new app and what changed, and is the latest', () => {
     released(0, 1, built(0, 1));
     released(2, 2, built(2, 2));
-    expect(state.releases[1]!.body).toContain('## What changed\n\n- Three\n- Two: a\\_b by @\u200Bsomeone\n');
+    expect(state.releases[1]!.body).toContain('## What changed\n\n- `Three`\n- `Two: a_b by @someone`\n');
     expect(state.releases[1]!.body).not.toMatch(/Trailer|session|- One/);
     expect(state.latest).toBe(nameOf(2));
     expect(lastApp(fakeGitHub(state))?.versionCode).toBe(102);
@@ -92,7 +92,7 @@ describe('the release of a run', () => {
     // Another release meanwhile reads the last one that is whole.
     expect(lastApp(fakeGitHub(state))?.versionCode).toBe(101);
     state.broken = undefined;
-    expect(released(1, 2, built(1, 2)).isNew).toBe(true);
+    expect(released(1, 2, built(1, 2)).kind).toBe('published');
     expect(state.releases).toHaveLength(2);
     expect(state.releases[1]).toMatchObject({ draft: false, files: { [APP_FILES.apk]: 'APK 2' } });
   });
@@ -100,29 +100,99 @@ describe('the release of a run', () => {
   it('is left alone once it is published, also when the app was built again', () => {
     released(0, 1, built(0, 1));
     state.calls = [];
-    expect(released(0, 1, built(0, 1, 'the same app, other bytes')).isNew).toBe(false);
+    expect(released(0, 1, built(0, 1, 'the same app, other bytes')).kind).toBe('there already');
     expect(writes()).toEqual([]);
     expect(state.releases).toHaveLength(1);
   });
 
-  it('never has an older run’s app once a newer one is handed out', () => {
+  /** Run 2, whose app failed to be handed out, left its tag; run 3 released something after it. */
+  function overtakenRun(app3?: string) {
     released(0, 1, built(0, 1));
-    released(2, 3, built(2, 3));
-    expect(() => released(1, 2, built(1, 2))).toThrow("this app isn't handed out: its version code 102 isn't above the last APK's, 103");
+    tagged(1, 2, { buildsApp: true });
+    released(2, 3, app3);
+  }
+
+  it('never has the app of a run that another came after, also when that one built none: it may have taken the app’s change back', () => {
+    overtakenRun();
+    expect(() => released(1, 2, built(1, 2))).toThrow(/this app isn't handed out: \w{7} was released by run 3 after this run \(2\)/);
     expect(state.releases).toHaveLength(2);
+    expect(state.latest).toBe(nameOf(0));
+  });
+
+  it('never has it after the newer app’s release was deleted either: its tag says that phones may have that one', () => {
+    overtakenRun(built(2, 3));
+    state.releases.pop();
+    expect(() => released(1, 2, built(1, 2))).toThrow('was released by run 3 after this run (2)');
+    expect(state.releases).toHaveLength(1);
+  });
+
+  it('never has an app below the one that is handed out, even where the tags don’t tell', () => {
+    overtakenRun(built(2, 3));
+    delete state.tags[nameOf(2)];
+    expect(() => released(1, 2, built(1, 2))).toThrow("this app isn't handed out: its version code 102 isn't above the last APK's, 103");
+  });
+
+  it('counts a tag made by hand, which names no run, when it is of later', () => {
+    released(0, 1, built(0, 1));
+    const byHand = (day: number) => (state.tags[`web-202612${day}-0900-${commits[2]!.slice(0, 7)}`] = { commit: commits[2]!, message: releaseMessage('v9') });
+    byHand(24);
+    expect(released(1, 2, built(1, 2)).kind).toBe('published');
+    byHand(28);
+    expect(() => released(2, 3, built(2, 3))).toThrow(/was released by hand after this run \(3\)/);
+  });
+
+  it('looks again right before it is published', () => {
+    released(0, 1, built(0, 1));
+    const ask = fakeGitHub(state);
+    const { tag } = tagged(1, 2, { buildsApp: true });
+    const meanwhile: typeof ask = (...args) => {
+      if (args[1] === 'upload') tagged(2, 3);
+      return ask(...args);
+    };
+    expect(() => publish({ commit: commits[1]!, run: 2, tag, folder: built(1, 2) }, meanwhile, folder)).toThrow('was released by run 3');
+    expect(state.releases[1]).toMatchObject({ draft: true });
+  });
+
+  it('is left out, and nothing fails, for an older run without an app: the later release lists its changes', () => {
+    released(0, 1, built(0, 1));
+    tagged(1, 2);
+    released(2, 3);
+    state.calls = [];
+    expect(released(1, 2)).toEqual({ kind: 'left out', why: expect.stringContaining('was released by run 3') });
+    expect(writes()).toEqual([]);
+    expect(state.releases[1]!.body).toContain('Two:');
+  });
+
+  it('has only the app that was checked, of its own commit', () => {
+    const app = built(0, 1);
+    expect(() => released(1, 1, app)).toThrow(`the app is of ${commits[0]}, not of the release's commit ${commits[1]}`);
+    writeFileSync(join(app, APP_FILES.apk), 'cut short');
+    expect(() => released(0, 1, app)).toThrow("flagmingo.apk isn't the one its record is of");
+    expect(state.releases).toEqual([]);
   });
 
   it('isn’t published with files that aren’t the app’s', () => {
-    const app = built(0, 1);
-    writeFileSync(join(app, APP_FILES.apk), 'cut short');
-    expect(() => released(0, 1, app)).toThrow('its flagmingo.apk arrived as another file');
+    state.isCutShort = true;
+    expect(() => released(0, 1, built(0, 1))).toThrow('its flagmingo.apk arrived as another file');
     expect(state.releases[0]!.draft).toBe(true);
-    // A run without an app, on a draft with files that somebody put there.
-    expect(() => released(0, 1)).toThrow('it has flagmingo.apk and flagmingo.json, not none');
+  });
+
+  it('says how to go on where an earlier run of the commit left its app on the draft', () => {
+    const app = built(0, 1);
+    state.broken = { call: 'api --method PATCH', stderr: 'HTTP 500' };
+    expect(() => released(0, 1, app)).toThrow('HTTP 500');
+    state.broken = undefined;
+    // Run 2 of the same commit, which builds no app, goes by run 1's tag.
+    const { tag } = tagged(0, 2, { isNew: false });
+    expect(tag).toBe(nameOf(0));
+    expect(() => publish({ commit: commits[0]!, run: 2, tag, folder: undefined }, fakeGitHub(state), folder)).toThrow(
+      /it has flagmingo\.apk and flagmingo\.json, which run 1 left there: "Re-run failed jobs" on that run publishes them, or delete the draft/,
+    );
+    expect(released(0, 1, app).kind).toBe('published');
   });
 
   it('is only made on a tag that is there, of its commit', () => {
-    const at = (tag: string) => () => publish({ commit: commits[0]!, tag, folder: undefined }, fakeGitHub(state), folder);
+    const at = (tag: string) => () => publish({ commit: commits[0]!, run: 1, tag, folder: undefined }, fakeGitHub(state), folder);
     expect(at(nameOf(0))).toThrow("couldn't read the commit of the tag");
     tagged(1, 1);
     expect(at(nameOf(1))).toThrow(`is of ${commits[1]}, not of the release's commit ${commits[0]}`);
@@ -207,9 +277,19 @@ describe('the last app', () => {
 });
 
 describe('the text of a release', () => {
+  it.each([
+    ['1. Fix #12 & <b> of @someone, see https://example.com', '`1. Fix #12 & <b> of @someone, see https://example.com`'],
+    ['- [a](b) *c* + _d_', '`- [a](b) *c* + _d_`'],
+    ['Call `play()` twice', '`` Call `play()` twice ``'],
+    ['`', '`` ` ``'],
+    ['A ``b`` c', '``` A ``b`` c ```'],
+  ])('shows a subject as it was written, as code: %s', (subject, shown) => {
+    expect(releaseText({ day: '2026-12-25', app: undefined, current: undefined, changes: [subject] })).toContain(`\n- ${shown}\n`);
+  });
+
   it('counts the changes it doesn’t list', () => {
     const text = releaseText({ day: '2026-12-25', app: undefined, current: undefined, changes: Array.from({ length: 53 }, (_, i) => `Change ${i}`) });
-    expect(text.match(/^- Change/gm)).toHaveLength(50);
+    expect(text.match(/^- `Change/gm)).toHaveLength(50);
     expect(text).toContain('- … and 3 more\n');
     expect(releaseText({ day: '2026-12-25', app: undefined, current: undefined, changes: [] })).toContain('No changes since the release before it.');
     expect(releaseName({ day: '2026-12-25', app: undefined })).toBe('Flagmingo 2026-12-25');

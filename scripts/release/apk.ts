@@ -88,7 +88,8 @@ export function apkFacts(signer: { readonly status: number | null; readonly stdo
 
 /**
  * Why no phone that has the last app would update to one of this commit and version code: asked before a release puts anything live
- * (pick.ts), of the signed APK, and once more right before it is handed out (publish.ts). The code is the run's, so running a failed job again builds the same commit with the same one.
+ * (pick.ts), of the signed APK, and once more right before it is handed out (publish.ts). The code is the run's, so running a failed job
+ * again builds the same commit with the same one.
  */
 export function versionProblem(
   last: LastApp | undefined,

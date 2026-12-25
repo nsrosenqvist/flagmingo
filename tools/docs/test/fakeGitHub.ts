@@ -22,6 +22,8 @@ export interface FakeState {
   latest?: string | undefined;
   /** The start of a call that GitHub fails, with its answer. */
   broken?: { call: string; stderr: string } | undefined;
+  /** Uploads arrive as other files. */
+  isCutShort?: boolean;
   calls: string[];
 }
 
@@ -52,10 +54,15 @@ export function fakeGitHub(state: FakeState): Gh {
     const [what, id] = [path.replace(/[?/][^?/]*$/, ''), path.split('/').at(-1)!];
     const paged = args.includes('--slurp');
 
+    if (path === 'graphql' && paged && fields['query']!.includes('refs(refPrefix: "refs/tags/"')) {
+      const nodes = Object.entries(state.tags).map(([name, { commit, message }]) => ({
+        name,
+        target: { oid: `object-${name}`, message, target: { oid: commit } },
+      }));
+      return says([{ data: { repository: { refs: { nodes, pageInfo: { hasNextPage: false } } } } }]);
+    }
+
     if (method === 'GET' && path === 'releases?per_page=100' && paged) return says([state.releases.map(shown)]);
-    if (method === 'GET' && path === 'git/matching-refs/tags/' && paged)
-      return says([Object.keys(state.tags).map((name) => ({ ref: `refs/tags/${name}`, object: { sha: `object-${name}`, type: 'tag' } }))]);
-    if (method === 'GET' && what === 'git/tags') return says({ message: state.tags[id.replace('object-', '')]!.message });
     if (method === 'GET' && what === 'commits')
       return state.tags[id] === undefined ? fails('gh: No commit found (HTTP 422)') : says({ sha: state.tags[id].commit });
     if (method === 'GET' && what === 'releases') return says(shown(state.releases.find((each) => String(each.id) === id)!));
@@ -109,7 +116,7 @@ export function fakeGitHub(state: FakeState): Gh {
       return says('');
     }
     if (args[1] === 'upload' && args.at(-1) === '--clobber') {
-      for (const path of args.slice(3, -1)) release.files[basename(path)] = readFileSync(path, 'utf8');
+      for (const path of args.slice(3, -1)) release.files[basename(path)] = `${readFileSync(path, 'utf8')}${state.isCutShort ? '…' : ''}`;
       return says('');
     }
     return fails(`the stand-in knows no ${call}`);
