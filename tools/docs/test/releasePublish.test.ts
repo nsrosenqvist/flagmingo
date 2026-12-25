@@ -43,10 +43,10 @@ function built(index: number, run: number, apk = `APK ${run}`): string {
 }
 const tagged = (index: number, run: number, change: { isNew?: boolean; buildsApp?: boolean; tag?: string } = {}) =>
   tagRelease({ commit: commits[index]!, run, tag: nameOf(index), version: 'v1', isNew: true, buildsApp: false, ...change }, fakeGitHub(state));
-/** What a run does at its end; the checkout has the tags there are. */
+/** What a run does at its end; the checkout has the tags there are. A run started again finds its own tag there. */
 function released(index: number, run: number, app?: string) {
   const { tag } = tagged(index, run, { buildsApp: app !== undefined });
-  spawnSync('git', ['tag', '-a', tag, '-m', 'Released', commits[index]!], { cwd: folder });
+  git('tag', '--force', '-a', tag, '-m', 'Released', commits[index]!);
   return publish({ commit: commits[index]!, run, tag, folder: app }, fakeGitHub(state), folder);
 }
 const writes = () => state.calls.filter((call) => / -[fF] |^release upload/.test(call) && !call.startsWith('api graphql'));
