@@ -7,7 +7,7 @@ is made by hand on the owner's machine, and so is one in an emergency. Why it is
 
 | Script | What it does |
 | --- | --- |
-| `.github/workflows/release.yml` | A release from GitHub. Its steps are `pick.ts` (which commit, and is the app built), `ci.ts` (the site), `apk.ts` (the check of the signed app) and `tester.ts` (handing it out). |
+| `.github/workflows/release.yml` | A release from GitHub. Its steps are `pick.ts` (which commit, and is the app built), `ci.ts` (the site), `apk.ts` (the check of the signed app) and `publish.ts` (the tag, and the release on GitHub with the app). |
 | `release.ts` | By hand, a dry run: every check, a fresh build, and what would be released. Nothing is uploaded. |
 | `release.ts --deploy` | The same, then puts it live, checks the site, records the release as a git tag, and prints how to roll back. |
 | `smoke.ts <origin> [--dist <folder>]` | Whether a site serves a build (`apps/web/dist`, or the folder), whole and unchanged, with its headers and nothing added. |
@@ -29,12 +29,15 @@ gh workflow run release.yml -f apk=true           # with the Android app, even i
 2. **The end-to-end suite** runs on it, on a desktop's and a phone's screen.
 3. **The site** is built and held to what a release by hand refuses, and goes live as a new version of the Worker. The live site is then
    checked. The page of the run has the command to roll back.
-4. **The record**: a tag `web-<date>-<time>-<commit>`, also when the check of the live site found something. The run is red then: "When the check fails".
+4. **The tag** `web-<date>-<time>-<commit>`, also when the check of the live site found something. The run is red then: "When the check fails".
 5. **The Android app**, only if the site passed, and only if something it is built from changed since the last one (`isAppInput` in `pick.ts`).
    It is refused unless it is signed with the key in `RELEASE_CERTIFICATE` (`apk.ts`) and the last one's, has a higher version code, asks for no permission beyond
-   `apps/web/android/permissions.allow.json`, and holds no test hooks. The APK replaces the one at
-   `https://github.com/<owner>/<repository>/releases/download/tester/flagmingo.apk`. It is also with the run for 30 days, with the bundle
+   `apps/web/android/permissions.allow.json`, and holds no test hooks. It is also with the run for 30 days, with the bundle
    (`.aab`) that Google Play will want. Nothing is sent to Google Play.
+6. **The release on GitHub**, on that tag, if the site passed and the app is there or wasn't to be built. Its text lists the commits since the
+   release before it. With a new app it has `flagmingo.apk` and `flagmingo.json`, which says what the app is, and is marked as the latest: so
+   <https://github.com/nsrosenqvist/flagmingo/releases/latest/download/flagmingo.apk> is always the newest app. Without one it has no files, isn't the
+   latest, and says which release has the current app.
 
 - **It replaces a version of our Worker and does nothing else.** It stops when the account has no Worker `flagmingo` yet, one that no release
   made, or one that serves two versions at once. It never touches a hostname: that is the by-hand release's.
@@ -44,13 +47,21 @@ gh workflow run release.yml -f apk=true           # with the Android app, even i
   release then.
 - **Version codes** are 100 and the run's number. An old run started again as a whole would give the app a lower one than phones have, so it is
   refused before the site is touched. Its app alone, by "Re-run failed jobs", is held to what is handed out by then, right before the upload
-  (`tester.ts`). The number starts over if `release.yml` is ever renamed: raise `FIRST_VERSION_CODE` in `pick.ts` then.
+  (`publish.ts`). The number starts over if `release.yml` is ever renamed: raise `FIRST_VERSION_CODE` in `pick.ts` then.
 - **One at a time**: a release started while one runs waits for it. A third one replaces the one that waits. **Don't release by hand while a run is
   going**: neither knows of the other.
 - **Don't cancel a run while it puts the site live.** During the check after it, canceling is safe, and the release should still be recorded: look
   for its tag.
 - **"GitHub refused the tag"**: GitHub may not let a workflow tag a commit that itself changes a workflow. The site is live. Run the command in
   the message.
+- **A release on GitHub is a draft until its files are there**, which only you see. If a run fails in between, "Re-run failed jobs" finishes that
+  same release. Once it is published nothing changes it, so **Settings** > **General** > **Releases** may have immutable releases on. A draft
+  that was never finished can be deleted.
+- **Don't change or delete the files of the newest release with an app**: the next run compares the app with them, and refuses what doesn't fit
+  together. To take a bad app back, release a mended one: phones don't go back to a lower version. If you delete a release, the one before it
+  counts.
+- **"Couldn't make the release … Not Found"**: this may be GitHub refusing the workflow a release while `main`'s newest commit changes a workflow. The
+  message says what to do; the site and its tag are right already.
 - **To switch releases off**: set the variable `DEPLOY_ENABLED` to anything but `true`. A run then ends at once, with every job skipped.
 
 ## A release by hand
@@ -87,7 +98,8 @@ CLOUDFLARE_ACCOUNT_ID=<the account's id> node scripts/release/release.ts --deplo
   commit isn't on the public `main`, and never `git push --tags`**: a tag publishes its commit with all the history behind it. The first release's
   is of the time before the repository was public. The pre-push hook refuses such a tag, and a branch whose history isn't the
   public one's (`scripts/git-hooks/pushGuard.ts`). Nothing needs it on
-  GitHub: the workflow knows the Worker by its version's message, and tags its own releases.
+  GitHub: the workflow knows the Worker by its version's message, and tags its own releases. A release by hand makes none on GitHub: the next
+  run's lists its commits too.
 
 ### Rolling back
 
@@ -273,20 +285,13 @@ may have leaked: delete it in Cloudflare first, then look at `wrangler versions 
 - [x] `base64 -w0 flagmingo-release.p12 | gh secret set ANDROID_KEYSTORE_BASE64 --env production`
 - [x] `gh secret set ANDROID_KEYSTORE_PASSWORD --env production`, and paste it where it asks.
 
-### 5. The pre-release `tester`
-
-- [ ] `gh release create tester --prerelease --title "Android app for testing" --notes "The newest APK of Flagmingo, replaced by each release. flagmingo.json says which one it is."`
-
-The workflow replaces its files and leaves its text alone. If **Settings** > **General** > **Releases** has immutable releases, leave them
-off: the APK couldn't be replaced.
-
-### 6. Switch it on
+### 5. Switch it on
 
 - [ ] `gh variable set DEPLOY_ENABLED --body true`
 - [ ] **Actions** > **Release** > **Run workflow**. Watch this first one: what couldn't be tried before is listed in
   `docs/adr/0008-releases-from-github.md`, "To see in the first run".
 
-### 7. Phones with an earlier APK
+### 6. Phones with an earlier APK
 
 - [ ] Each phone with an APK made by hand (the debug builds, version codes under 100) must **uninstall it once**, then install the new one: Android
   refuses an update signed with another key. **That deletes the saved progress and settings on that phone.** Every release after that installs over

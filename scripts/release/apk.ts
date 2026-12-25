@@ -23,13 +23,13 @@ import { repository } from './smoke.ts';
 
 /**
  * The SHA-256 of the certificate that signs every release, as `keytool -list -v` prints it (README.md, "The Android key"). It is public:
- * every APK carries it. No APK of another key is handed out, whatever the release `tester` says or has lost, and none at all if this is
+ * every APK carries it. No APK of another key is handed out, whatever the releases say or have lost, and none at all if this is
  * empty.
  */
 export const RELEASE_CERTIFICATE: string = '36:0F:50:EE:E9:16:C2:92:B1:95:B5:E4:10:70:02:98:2D:65:4A:42:F2:44:60:42:4A:1F:0A:67:71:E0:1E:71';
 
-/** Where the newest app is handed out: a pre-release of the repository on GitHub, whose files each release replaces. */
-export const LAST_APP = { release: 'tester', apk: 'flagmingo.apk', record: 'flagmingo.json' } as const;
+/** The app's files on a release of the repository on GitHub (publish.ts), under the same names in each: the address of the newest names the APK. */
+export const APP_FILES = { apk: 'flagmingo.apk', record: 'flagmingo.json' } as const;
 
 export interface LastApp {
   readonly commit: string;
@@ -37,13 +37,14 @@ export interface LastApp {
   readonly versionName: string;
   /** The signing certificate's SHA-256, which every APK carries. */
   readonly certificate: string;
-  /** The APK's own SHA-256: the two files are uploaded one after the other, and this says whether they belong together. */
+  /** The APK's own SHA-256: it says whether the two files belong together. */
   readonly sha256: string;
 }
 
 export const sha256Of = (file: string): string => createHash('sha256').update(readFileSync(file)).digest('hex');
 
-export function parseLastApp(text: string): LastApp {
+/** The app's record, from `where`. */
+export function parseLastApp(text: string, where: string): LastApp {
   let record: Partial<LastApp>;
   try {
     record = JSON.parse(text) as Partial<LastApp>;
@@ -53,9 +54,7 @@ export function parseLastApp(text: string): LastApp {
   const { commit, versionCode, versionName, certificate, sha256 } = record ?? {};
   const isDigest = (value: string | undefined) => /^[0-9a-f]{64}$/.test(value ?? '');
   if (!/^[0-9a-f]{40}$/.test(commit ?? '') || !Number.isInteger(versionCode) || !isDigest(certificate) || !isDigest(sha256)) {
-    throw new Refusal(
-      `${LAST_APP.record} of the release ${LAST_APP.release} doesn't say which app it is (delete ${LAST_APP.record} and ${LAST_APP.apk} there to start over): ${text.slice(0, 200)}`,
-    );
+    throw new Refusal(`${APP_FILES.record} of ${where} doesn't say which app it is: ${text.slice(0, 200)}`);
   }
   return { commit: commit!, versionCode: versionCode!, versionName: String(versionName), certificate: certificate!, sha256: sha256! };
 }
@@ -89,7 +88,7 @@ export function apkFacts(signer: { readonly status: number | null; readonly stdo
 
 /**
  * Why no phone that has the last app would update to one of this commit and version code: asked before a release puts anything live
- * (pick.ts), of the signed APK, and once more right before it is handed out (tester.ts). The code is the run's, so running a failed job again builds the same commit with the same one.
+ * (pick.ts), of the signed APK, and once more right before it is handed out (publish.ts). The code is the run's, so running a failed job again builds the same commit with the same one.
  */
 export function versionProblem(
   last: LastApp | undefined,
@@ -188,7 +187,7 @@ function check(apk: string, bundle: string, recordFile: string): void {
   const commit = process.env['COMMIT'] ?? '';
   const versionCode = Number(process.env['ANDROID_VERSION_CODE']);
   const lastRecord = process.env['LAST_RECORD'] ?? '';
-  const last = lastRecord === '' ? undefined : parseLastApp(lastRecord);
+  const last = lastRecord === '' ? undefined : parseLastApp(lastRecord, 'LAST_RECORD');
   const allowList = readFileSync(join(repository, PERMISSIONS_ALLOW), 'utf8');
   const problems = [
     ...apkProblems(facts, { commit, versionCode, last, allowList, certificate: RELEASE_CERTIFICATE }),
@@ -198,7 +197,7 @@ function check(apk: string, bundle: string, recordFile: string): void {
   if (problems.length > 0) throw new Refusal(`this app can't be handed out:\n${problems.map((problem) => `  ${problem}`).join('\n')}`);
   const record = { commit, versionCode, versionName: facts.versionName, certificate: facts.certificates[0]!, sha256: sha256Of(apk) } satisfies LastApp;
   // Read back as the next release will: a record it couldn't read would stop it.
-  writeFileSync(recordFile, `${JSON.stringify(parseLastApp(JSON.stringify(record)), undefined, 2)}\n`);
+  writeFileSync(recordFile, `${JSON.stringify(parseLastApp(JSON.stringify(record), 'this app'), undefined, 2)}\n`);
   console.log(`Flagmingo ${record.versionName} (${versionCode}), signed by ${record.certificate}, with no permission beyond the allow-list and no test hooks.`);
 }
 

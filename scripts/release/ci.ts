@@ -15,7 +15,7 @@ import { spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import { output, runNumber, step, summary } from './actions.ts';
 import { buildSummary, digestOf, filesOf } from './build.ts';
-import { git, releaseMessage, releaseTag, tagPattern } from './history.ts';
+import { git, releaseTag } from './history.ts';
 import {
   checkedBuild,
   isAccountId,
@@ -132,8 +132,7 @@ function build(): void {
 }
 
 /** Outputs what is live, for the record: also when it was live already, since the attempt that put it there may not have come that far. */
-const live = (version: string, commit: string, isNew: boolean) =>
-  output({ version, 'is-new': isNew, tag: releaseTag(new Date(), commit), 'tag-pattern': tagPattern(commit), message: releaseMessage(version) });
+const live = (version: string, commit: string, isNew: boolean) => output({ version, 'is-new': isNew, tag: releaseTag(new Date(), commit) });
 
 function deploy(commit: string): void {
   refuse(credentialProblems(process.env));

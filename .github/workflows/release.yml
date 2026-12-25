@@ -116,8 +116,6 @@ jobs:
       version: ${{ steps.deploy.outputs.version }}
       is-new: ${{ steps.deploy.outputs.is-new }}
       tag: ${{ steps.deploy.outputs.tag }}
-      tag-pattern: ${{ steps.deploy.outputs.tag-pattern }}
-      message: ${{ steps.deploy.outputs.message }}
     steps:
       - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
         with:
@@ -153,32 +151,28 @@ jobs:
     timeout-minutes: 5
     permissions:
       contents: write # the tag
+    outputs:
+      tag: ${{ steps.tag.outputs.tag }}
     steps:
-      # As release.ts records one: an annotated tag. GitHub may refuse this token a tag on a commit that changes a workflow file.
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
+        with:
+          ref: ${{ needs.pick.outputs.commit }}
+          persist-credentials: false
+      - uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444 # v5.0.0
+        with:
+          node-version: 22
+          check-latest: true
+      # GitHub may refuse this token a tag on a commit that changes a workflow file. The message then has the command to make it by hand.
       - name: The tag
+        id: tag
         env:
           GH_TOKEN: ${{ github.token }}
           COMMIT: ${{ needs.pick.outputs.commit }}
           TAG: ${{ needs.deploy.outputs.tag }}
-          TAG_PATTERN: ${{ needs.deploy.outputs.tag-pattern }}
+          VERSION: ${{ needs.deploy.outputs.version }}
           IS_NEW: ${{ needs.deploy.outputs.is-new }}
-          MESSAGE: ${{ needs.deploy.outputs.message }}
-        run: |
-          # It was live already: an earlier attempt of the run may have recorded it, or may not have come that far.
-          if [ "$IS_NEW" != true ]; then
-            tags=$(git ls-remote --tags "$GITHUB_SERVER_URL/$GITHUB_REPOSITORY" "$TAG_PATTERN")
-            if [ -n "$tags" ]; then
-              echo 'It was live and recorded already.' >> "$GITHUB_STEP_SUMMARY"
-              exit 0
-            fi
-          fi
-          if object=$(gh api "repos/$GITHUB_REPOSITORY/git/tags" -f tag="$TAG" -f message="$MESSAGE" -f object="$COMMIT" -f type=commit --jq .sha) &&
-            gh api "repos/$GITHUB_REPOSITORY/git/refs" -f ref="refs/tags/$TAG" -f sha="$object" --silent; then
-            echo "Recorded as the tag \`$TAG\`." >> "$GITHUB_STEP_SUMMARY"
-          else
-            echo "::error::The site is live, but GitHub refused the tag. Make it by hand: git fetch && git tag -a $TAG $COMMIT -m Released && git push origin $TAG"
-            exit 1
-          fi
+          BUILDS_APP: ${{ needs.pick.outputs.apk }}
+        run: node scripts/release/publish.ts tag
 
   android:
     name: The Android app
@@ -256,27 +250,35 @@ jobs:
           overwrite: true
           retention-days: 30
 
-  tester:
-    name: Hand out the APK
-    needs: [pick, android]
+  release:
+    name: The release on GitHub
+    needs: [pick, deploy, record, android]
+    # Once the site passed its check and the app is there, if this run builds one. Where something failed, "Re-run failed jobs" comes here.
+    if: ${{ !cancelled() && needs.deploy.result == 'success' && needs.record.result == 'success' && (needs.android.result == 'success' || needs.pick.outputs.apk == 'false') }}
     runs-on: ubuntu-latest
     timeout-minutes: 5
     permissions:
-      contents: write # the release's files
+      contents: write # the release and its files
     steps:
       - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
         with:
           ref: ${{ needs.pick.outputs.commit }}
+          fetch-depth: 0 # the commits since the release before it, and its tag
           persist-credentials: false
       - uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444 # v5.0.0
         with:
           node-version: 22
           check-latest: true
-      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+      - if: needs.pick.outputs.apk == 'true'
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
           name: flagmingo-apk
           path: ${{ runner.temp }}/app
-      - name: Replace the files of the pre-release "tester", unless a newer app is there
+      # A draft until its files are there, then published for good. The app isn't handed out where a newer one is.
+      - name: Publish it
         env:
           GH_TOKEN: ${{ github.token }}
-        run: node scripts/release/tester.ts "$RUNNER_TEMP/app"
+          COMMIT: ${{ needs.pick.outputs.commit }}
+          TAG: ${{ needs.record.outputs.tag }}
+          APP: ${{ needs.pick.outputs.apk == 'true' && format('{0}/app', runner.temp) || '' }}
+        run: node scripts/release/publish.ts release ${APP:+"$APP"}

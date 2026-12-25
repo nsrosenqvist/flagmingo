@@ -3,7 +3,7 @@
  *
  *   COMMIT=<a commit of main, or nothing> BUILD_APK=<true to build it anyway> node scripts/release/pick.ts
  *
- * It runs on main's newest commit, reads the repository's CI runs and what the release `tester` says about the last app, with `gh`, and
+ * It runs on main's newest commit, reads the repository's CI runs and what its releases say about the last app, with `gh`, and
  * writes what the jobs after it need. A run that is started again as a whole picks again.
  */
 import { spawnSync } from 'node:child_process';
@@ -14,7 +14,7 @@ import { versionProblem, type LastApp } from './apk.ts';
 import { changesSince, git as gitIn, lastRelease } from './history.ts';
 import { Refusal } from './site.ts';
 import { repository } from './smoke.ts';
-import { lastApp } from './tester.ts';
+import { lastApp } from './publish.ts';
 
 /** One of CI's runs on a push to main, as `gh run list` tells it, newest first. */
 export interface CiRun {
@@ -24,7 +24,7 @@ export interface CiRun {
 }
 
 /** What the workflow of a commit needs in it: the scripts of the commit release it, so an older one can't be. */
-export const NEEDED_SCRIPT = 'scripts/release/ci.ts';
+export const NEEDED_SCRIPT = 'scripts/release/publish.ts';
 
 /** What CI says of a commit, by its newest run. */
 export function ciSays(runs: readonly CiRun[], commit: string): string {
@@ -50,7 +50,7 @@ export function namedCommit(commit: string, isOnMain: boolean, runs: readonly Ci
 
 /**
  * Whether a file goes into the Android app, or decides how it is built. What isn't known to stay out counts, a new file at the root too
- * (.npmrc, patches/…), since a change that is missed leaves the testers without it. Of the web app's scripts, appFiles.ts counts: Capacitor
+ * (.npmrc, patches/…), since a change that is missed leaves the phones without it. Of the web app's scripts, appFiles.ts counts: Capacitor
  * runs it to decide what the app holds. The site's own files in `public/` (ONLINE_ONLY: the link preview) never reach the app.
  */
 export function isAppInput(path: string): boolean {

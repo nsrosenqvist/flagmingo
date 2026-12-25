@@ -1,6 +1,6 @@
 # 0008 · Releases from GitHub, started by hand
 
-Status: accepted, 2026-12-25. Adds to ADR 0006, which stays true for the hosting and for a release by hand.
+Status: accepted, 2026-12-25; amended the same day (below). Adds to ADR 0006, which stays true for the hosting and for a release by hand.
 
 ## Context
 
@@ -36,13 +36,29 @@ The Android app was handed out as debug APKs built by hand, signed with one mach
   What the token can still reach is in the README's checklist.
 - **The Android app follows the site**, from the same commit, when something it is built from changed since the last one. What changed is judged by
   paths, and a path that isn't known to stay out counts. The last app's commit, version code, certificate and digest are in `flagmingo.json`, beside the
-  APK: the workflow keeps no other state.
+  APK on its release: the workflow keeps no other state.
 - **The signed files are what is checked**, not what Gradle was told: the signature and its key, the id, the version code, that it isn't a
   debug build, the permissions, the test hooks. The certificate must be the last one's, and the one written down in `apk.ts`, since a phone refuses
   an update signed by another. While none is written down, no APK is handed out.
 - **Each secret reaches one step.** The account's id is one of them, since GitHub prints a variable in the log. They belong to the
-  environment `production`, limited to `main`. The jobs that write to the repository (the tag, the APK) are others, with no secret, and
+  environment `production`, limited to `main`. The jobs that write to the repository (the tag, the release) are others, with no secret, and
   no install of a package.
+
+## Amendment: a release on GitHub for each run
+
+First the APK was to replace the one on a standing pre-release, which the owner had to make by hand. The owner chose a release of its own for each
+run instead: a history of versions with what changed in each, and nothing to set up by hand.
+
+- **One release for a run, on the tag of what it put live.** With a new app it has the APK and its record, and is marked as the latest, so that one
+  address always leads to the newest app. Without one it isn't, and says where the current app is.
+- **A draft first, published once its files are there, and never changed after.** Nobody sees half a release, and GitHub's immutable releases can
+  be on. A run started again finds its tag by the run's number in the tag's message, and finishes the draft on it. A run that builds the app
+  for a commit that is released already gets a tag of its own, since the published release can't take the app in.
+- **The last app is on the newest published release that has one**, not on GitHub's "latest", which a person can move. No such release means that
+  this is the first app. An answer that isn't a list of releases, one file without the other, a record that can't be read, or an APK that isn't
+  the record's stops the run.
+- **No release while the live site fails its check**, or the app that was to be built isn't there: the tag alone says what is live. "Re-run
+  failed jobs" makes the release.
 
 ## Left out
 
@@ -60,6 +76,9 @@ What only GitHub and Cloudflare can show:
 - That Cloudflare keeps counting the Worker as deployed by wrangler after a `versions deploy`. If the second release stops with "last updated via
   the script API", it doesn't, and `--strict` has to go.
 - That GitHub lets the workflow's token make the tag.
+- That it lets the token make and publish the release. By GitHub's docs it is refused when the target "adds or modifies" a workflow file "relative
+  to the repository's default branch", and a target that isn't named is that branch's newest commit, which can't differ from itself.
+- That `releases/latest/download/flagmingo.apk` leads to the new app, and still does after a release without one.
 - That Cloudflare answers a login as the tests' stand-in does when a release by hand asks whose the hostname is. If it doesn't, the release is
   refused, as it would be for a hostname that isn't ours.
 - That a job canceled during the live check still passes its outputs on, so that the release is recorded. GitHub's docs say that outputs are

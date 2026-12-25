@@ -1,21 +1,19 @@
-import { createHash } from 'node:crypto';
-import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
-import { tmpdir } from 'node:os';
-import { basename, join } from 'node:path';
-import { afterAll, describe, expect, it } from 'vitest';
+import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
+import { describe, expect, it } from 'vitest';
 import {
+  APP_FILES,
   apkFacts,
   apkProblems,
-  LAST_APP,
   parseLastApp,
   RELEASE_CERTIFICATE,
   versionProblem,
   type ApkFacts,
   type LastApp,
 } from '../../../scripts/release/apk.ts';
-import { appDecision, FIRST_VERSION_CODE, isAppInput, namedCommit, newestGreen, type CiRun } from '../../../scripts/release/pick.ts';
+import { appDecision, FIRST_VERSION_CODE, isAppInput, namedCommit, NEEDED_SCRIPT, newestGreen, type CiRun } from '../../../scripts/release/pick.ts';
 import { repository } from '../../../scripts/release/smoke.ts';
-import { handOut, hasLastApp, lastApp, type Gh } from '../../../scripts/release/tester.ts';
+import { sha256 } from './fakeGitHub.ts';
 
 const WORKFLOW = readFileSync(join(repository, '.github/workflows/release.yml'), 'utf8');
 
@@ -47,7 +45,6 @@ describe('the commit a release takes', () => {
 });
 
 const CERTIFICATE = 'a'.repeat(64);
-const sha256 = (text: string) => createHash('sha256').update(text).digest('hex');
 const last: LastApp = { commit: '1'.repeat(40), versionCode: 103, versionName: '0.1.2', certificate: CERTIFICATE, sha256: sha256('APK 103') };
 
 describe('whether a release builds the app', () => {
@@ -124,16 +121,8 @@ describe('whether a release builds the app', () => {
 });
 
 describe('the record of the last app', () => {
-  it('goes with its APK: one without the other says too little to compare with', () => {
-    expect(hasLastApp([])).toBe(false);
-    expect(hasLastApp(['notes.txt'])).toBe(false);
-    expect(hasLastApp([LAST_APP.apk, LAST_APP.record])).toBe(true);
-    expect(() => hasLastApp([LAST_APP.apk])).toThrow('has flagmingo.apk without flagmingo.json');
-    expect(() => hasLastApp([LAST_APP.record])).toThrow('has flagmingo.json without flagmingo.apk');
-  });
-
   it('is read as it was written', () => {
-    expect(parseLastApp(JSON.stringify(last))).toEqual(last);
+    expect(parseLastApp(JSON.stringify(last), 'it')).toEqual(last);
   });
 
   it.each([
@@ -145,78 +134,7 @@ describe('the record of the last app', () => {
     JSON.stringify({ ...last, certificate: '' }),
     JSON.stringify({ ...last, sha256: undefined }),
   ])('stops the release when it says nothing: %s', (text) => {
-    expect(() => parseLastApp(text)).toThrow("doesn't say which app it is (delete flagmingo.json and flagmingo.apk there to start over)");
-  });
-});
-
-describe('handing out the APK', () => {
-  const folder = mkdtempSync(join(tmpdir(), 'flags-tester-'));
-  afterAll(() => rmSync(folder, { recursive: true, force: true }));
-  const app: LastApp = { ...last, commit: '2'.repeat(40), versionCode: 105, sha256: sha256('APK 105') };
-  writeFileSync(join(folder, LAST_APP.record), JSON.stringify(app));
-
-  /** GitHub, where the pre-release has these files (undefined: there is none), this record and this APK; an upload of `broken` fails. */
-  function github(files: string[] | undefined, record: LastApp = last, broken?: string, apk = 'APK 103') {
-    const uploads: string[] = [];
-    const ask: Gh = (...args) => {
-      const says = (stdout: string) => ({ status: 0, stdout, stderr: '' });
-      if (files === undefined) return { status: 1, stdout: '', stderr: 'release not found' };
-      if (args[1] === 'view') return says(JSON.stringify({ assets: files.map((name) => ({ name })) }));
-      if (args[1] === 'download' && args.at(-1) === '-') return says(JSON.stringify(record));
-      if (args[1] === 'download') {
-        writeFileSync(args.at(-1)!, apk);
-        return says('');
-      }
-      const name = basename(args[3]!);
-      if (name === broken) return { status: 1, stdout: '', stderr: 'HTTP 500' };
-      uploads.push(name);
-      return says('');
-    };
-    return { ask, uploads };
-  }
-  const BOTH = [LAST_APP.apk, LAST_APP.record];
-  const newer: LastApp = { ...last, commit: '3'.repeat(40), versionCode: 106 };
-
-  it('puts a newer app over the last one, the record first', () => {
-    const { ask, uploads } = github(BOTH);
-    expect(handOut(folder, ask)).toEqual(app);
-    expect(uploads).toEqual([LAST_APP.record, LAST_APP.apk]);
-  });
-
-  it('hands out the first one, and the same one again', () => {
-    for (const { ask, uploads } of [github([]), github(BOTH, app), github([LAST_APP.record], app)]) {
-      handOut(folder, ask);
-      expect(uploads).toHaveLength(2);
-    }
-  });
-
-  it('never puts an older run’s app over a newer one, also where the newer one’s upload failed halfway', () => {
-    for (const { ask, uploads } of [github(BOTH, newer), github([LAST_APP.record], newer)]) {
-      expect(() => handOut(folder, ask)).toThrow("this app isn't handed out: its version code 105 isn't above the last APK's, 106");
-      expect(uploads).toEqual([]);
-    }
-  });
-
-  it('leaves the new version code there when the APK’s upload fails', () => {
-    const { ask, uploads } = github(BOTH, last, LAST_APP.apk);
-    expect(() => handOut(folder, ask)).toThrow("couldn't upload flagmingo.apk: HTTP 500");
-    expect(uploads).toEqual([LAST_APP.record]);
-  });
-
-  it('stops where it can’t compare, or has nowhere to put it', () => {
-    expect(() => handOut(folder, github([LAST_APP.apk]).ask)).toThrow('Delete flagmingo.apk there');
-    expect(() => handOut(folder, github(undefined).ask)).toThrow('there is no release "tester"');
-    expect(() => handOut(folder, () => ({ status: 1, stdout: '', stderr: 'HTTP 502' }))).toThrow("couldn't read the release tester: HTTP 502");
-  });
-
-  it('is what the next release compares with', () => {
-    expect(lastApp(github(BOTH).ask)).toEqual(last);
-    // An upload that failed between the two files: the new record is there, beside the APK of before.
-    expect(() => lastApp(github(BOTH, app).ask)).toThrow("flagmingo.json of the release tester isn't of the flagmingo.apk beside it");
-    expect(lastApp(github(BOTH, app, undefined, 'APK 105').ask)).toMatchObject({ versionCode: 105 });
-    expect(lastApp(github([]).ask)).toBeUndefined();
-    expect(lastApp(github(undefined).ask)).toBeUndefined();
-    expect(() => lastApp(github([LAST_APP.record]).ask)).toThrow('Run the failed job that hands out the APK again, or delete flagmingo.json there');
+    expect(() => parseLastApp(text, 'the release web-1')).toThrow("flagmingo.json of the release web-1 doesn't say which app it is");
   });
 });
 
@@ -322,8 +240,8 @@ describe('the workflow', () => {
   });
 
   it('hands the app out under the names the next release looks for', () => {
-    expect(WORKFLOW).toContain('run: node scripts/release/tester.ts "$RUNNER_TEMP/app"\n');
-    expect(WORKFLOW).toContain(`"$RUNNER_TEMP/app/${LAST_APP.apk}" "$RUNNER_TEMP/flagmingo.aab" "$RUNNER_TEMP/app/${LAST_APP.record}"`);
+    expect(WORKFLOW).toContain('run: node scripts/release/publish.ts release ${APP:+"$APP"}\n');
+    expect(WORKFLOW).toContain(`"$RUNNER_TEMP/app/${APP_FILES.apk}" "$RUNNER_TEMP/flagmingo.aab" "$RUNNER_TEMP/app/${APP_FILES.record}"`);
   });
 
   it('leaves how a tag is named to the scripts', () => {
@@ -332,6 +250,24 @@ describe('the workflow', () => {
 
   it('records what went live even when the run is canceled during the check', () => {
     expect(WORKFLOW).toContain("if: ${{ always() && needs.deploy.outputs.version != '' }}");
+  });
+
+  it('releases only what passed its check, with the app if it was to be built', () => {
+    expect(WORKFLOW).toContain(
+      "if: ${{ !cancelled() && needs.deploy.result == 'success' && needs.record.result == 'success' && (needs.android.result == 'success' || needs.pick.outputs.apk == 'false') }}",
+    );
+    // The commit's own scripts do every step, so it has to have the last one.
+    expect(WORKFLOW).toContain(`node ${NEEDED_SCRIPT} release`);
+  });
+
+  it('lets two jobs write to the repository, and none do more', () => {
+    expect(WORKFLOW.match(/^ +[\w-]+: (?:write|read)\b/gm)?.map((right) => right.trim())).toEqual([
+      'contents: read',
+      'contents: read',
+      'actions: read',
+      'contents: write',
+      'contents: write',
+    ]);
   });
 
   it('runs actions pinned by commit, and leaves no credentials in a checkout', () => {
