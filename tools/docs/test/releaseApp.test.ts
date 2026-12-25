@@ -270,6 +270,14 @@ describe('the workflow', () => {
     ]);
   });
 
+  it('caches packages only in a job that has pnpm', () => {
+    // setup-node looks for the package manager of package.json by itself, and ends the job where there is none.
+    const jobs = WORKFLOW.split(/^jobs:\n/m)[1]!.split(/^(?= {2}[\w-]+:$)/m);
+    const withoutPnpm = jobs.filter((job) => job.includes('actions/setup-node@') && !job.includes('pnpm/action-setup@'));
+    expect(withoutPnpm).toHaveLength(3);
+    for (const job of withoutPnpm) expect(job).toContain('package-manager-cache: false\n');
+  });
+
   it('runs actions pinned by commit, and leaves no credentials in a checkout', () => {
     const actions = WORKFLOW.match(/uses: .*/g)!;
     for (const action of actions) expect(action).toMatch(/^uses: [\w/-]+@[0-9a-f]{40} # v\d+\.\d+\.\d+$/);
