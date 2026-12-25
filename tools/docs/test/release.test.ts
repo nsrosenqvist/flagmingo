@@ -13,7 +13,16 @@ import { errorCommand, runNumber } from '../../../scripts/release/actions.ts';
 import { before, credentialProblems, replaceVersion, runProblems, treeProblems } from '../../../scripts/release/ci.ts';
 import { changesSince, dayOf, lastRelease, releaseMessage, releaseTag, runOf, subjectsSince, timeOf } from '../../../scripts/release/history.ts';
 import { addTree, checkoutProblems, deploy, endOf, lock, removeTree, replaces } from '../../../scripts/release/release.ts';
-import { checkedBuild, isAccountId, Refusal, stepEnvironment, uploadedFolder, wranglerIn, type Wrangler } from '../../../scripts/release/site.ts';
+import {
+  checkedBuild,
+  isAccountId,
+  lastingProblems,
+  Refusal,
+  stepEnvironment,
+  uploadedFolder,
+  wranglerIn,
+  type Wrangler,
+} from '../../../scripts/release/site.ts';
 import { NO_SUCH_FILES, NO_SUCH_PAGE, repository, smokeProblems } from '../../../scripts/release/smoke.ts';
 import {
   deployment,
@@ -790,6 +799,31 @@ describe('the smoke check', () => {
     const silent = await smokeProblems(origin, folder);
     expect(silent).toHaveLength(9 + NO_SUCH_FILES.length);
     expect(silent[0]).toMatch(/^\/: no answer \(/);
+  });
+});
+
+describe('the check of a live site that is still spreading', () => {
+  /** A check that finds these in turn, then the last of them for good. */
+  const finding = (...found: string[][]) => {
+    let times = 0;
+    return { check: async () => found[Math.min(times++, found.length - 1)]!, times: () => times };
+  };
+
+  it('is made again as a whole until everything is right: one address may still come from a server with the old version', async () => {
+    const { check, times } = finding(['/: old', '/sw.js: old'], ['/sw.js: old'], []);
+    expect(await lastingProblems(check, { patience: 10_000, pause: 1 })).toEqual([]);
+    expect(times()).toBe(3);
+  });
+
+  it('says what it found last once its time is up', async () => {
+    const { check, times } = finding(['/: old', '/: sends nel'], ['/: sends nel']);
+    expect(await lastingProblems(check, { patience: 40, pause: 5 })).toEqual(['/: sends nel']);
+    expect(times()).toBeGreaterThan(1);
+  });
+
+  it('ends when it is told to stop', async () => {
+    const { check, times } = finding(['/: old']);
+    expect(await lastingProblems(check, { patience: 10_000, pause: 1, isStopped: () => times() === 2 })).toEqual(['/: old']);
   });
 });
 

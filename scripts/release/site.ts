@@ -6,7 +6,7 @@ import { spawnSync, type SpawnSyncReturns } from 'node:child_process';
 import { existsSync, mkdirSync, readFileSync, rmSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { buildProblems, digestOf } from './build.ts';
-import { ask, smokeProblems } from './smoke.ts';
+import { smokeProblems } from './smoke.ts';
 import {
   assetsFolder,
   holdsHostname,
@@ -123,17 +123,26 @@ export const wranglerLine = (command: string): string =>
   `CLOUDFLARE_ACCOUNT_ID=<the account's id> pnpm --filter @flags/api exec wrangler ${command} --name ${TARGET.worker} --env ${TARGET.environment}`;
 
 /**
- * What is wrong with the live site as a copy of the build in `dist`. First it waits until the site serves this release's service worker:
- * the first release waits for its certificate, a later one to spread.
+ * What `check` finds wrong once it had its time: asked again until it finds nothing, or `patience` ms have passed. What it found last counts.
+ */
+export async function lastingProblems(
+  check: () => Promise<string[]>,
+  { patience, pause, isStopped = () => false }: { readonly patience: number; readonly pause: number; readonly isStopped?: () => boolean },
+): Promise<string[]> {
+  const until = Date.now() + patience;
+  for (;;) {
+    const problems = await check();
+    if (problems.length === 0 || Date.now() + pause > until || isStopped()) return problems;
+    await new Promise((resume) => setTimeout(resume, pause));
+  }
+}
+
+/**
+ * What is wrong with the live site as a copy of the build in `dist`. The first release waits for its certificate, a later one to spread:
+ * for some seconds one address can come from a server that has the new version and the next from one that still has the old, so one right
+ * answer says nothing of the others. The whole check is made again until all of them are right.
  */
 export async function liveProblems(dist: string, isStopped: () => boolean = () => false): Promise<string[]> {
-  const worker = readFileSync(join(dist, 'sw.js'));
-  const until = Date.now() + 5 * 60_000;
   console.log(`Waiting for ${ORIGIN} to serve it, five minutes at most …`);
-  while (Date.now() < until && !isStopped()) {
-    const answer = await ask(`${ORIGIN}/sw.js`, 'file').catch(() => undefined);
-    if (answer?.body.equals(worker)) break;
-    await new Promise((resume) => setTimeout(resume, 5000));
-  }
-  return smokeProblems(ORIGIN, dist);
+  return lastingProblems(() => smokeProblems(ORIGIN, dist), { patience: 5 * 60_000, pause: 5000, isStopped });
 }

@@ -81,11 +81,12 @@ The first whole run was run 2, on 2026-12-25. Run 1 ended at its first step: set
   By GitHub's docs it is refused when the target "adds or modifies" a workflow file "relative to the repository's default branch", and a target
   that isn't named is that branch's newest commit, which can't differ from itself. A release right after a workflow change is still to be seen.
 - `releases/latest/download/flagmingo.apk` leads to the new app.
+- Cloudflare keeps counting the Worker as deployed by wrangler after a `versions deploy`: run 3 uploaded with `--strict`.
+- For some seconds after a deployment the old version still answers for some addresses. Run 3's check saw the new service worker, asked for it
+  again and got the old one. The whole check is now made again, for five minutes at most, until everything is right.
 
 Still to be seen:
 
-- That Cloudflare keeps counting the Worker as deployed by wrangler after a `versions deploy`. If the second release stops with "last updated via
-  the script API", it doesn't, and `--strict` has to go.
 - That `releases/latest/download/flagmingo.apk` still leads to the app after a release without one.
 - That Cloudflare answers a login as the tests' stand-in does when a release by hand asks whose the hostname is. If it doesn't, the release is
   refused, as it would be for a hostname that isn't ours.
