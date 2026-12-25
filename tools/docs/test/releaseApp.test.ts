@@ -285,7 +285,7 @@ describe('the APK', () => {
       expect.stringMatching(/RELEASE_CERTIFICATE .* is empty.*README\.md, "The Android key"/),
     ]);
     expect(README).toMatch(/^### \d\. The Android key$/m);
-    expect(RELEASE_CERTIFICATE).toMatch(/^(?:|(?:[0-9A-F]{2}:){31}[0-9A-F]{2})$/);
+    expect(RELEASE_CERTIFICATE).toMatch(/^(?:[0-9A-F]{2}:){31}[0-9A-F]{2}$/);
   });
 
   it('is known to be too old before anything is released', () => {

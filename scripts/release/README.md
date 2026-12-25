@@ -256,7 +256,7 @@ may have leaked: delete it in Cloudflare first, then look at `wrangler versions 
 
 ### 4. The Android key
 
-- [ ] In a folder outside any repository:
+- [x] In a folder outside any repository:
 
   ```sh
   keytool -genkeypair -storetype PKCS12 -keystore flagmingo-release.p12 -alias flagmingo -keyalg RSA -keysize 4096 -validity 10000 -dname "CN=Flagmingo"
@@ -267,11 +267,11 @@ may have leaked: delete it in Cloudflare first, then look at `wrangler versions 
   never shows a secret again, so it is no backup. **Without the key no phone can update the app**: everyone would have to uninstall it, lose
   what it saved, and install another. Nobody can make the key again. On Google Play it can be the upload key, which Google can replace.
 - [ ] Open the backup once: `keytool -list -v -keystore <the copy>` asks for the password and names `flagmingo`.
-- [ ] It also prints a line `SHA256: AB:CD:…`, the key's public fingerprint. Put that in `RELEASE_CERTIFICATE` in `scripts/release/apk.ts`, committed
+- [x] It also prints a line `SHA256: AB:CD:…`, the key's public fingerprint. Put that in `RELEASE_CERTIFICATE` in `scripts/release/apk.ts`, committed
   and pushed before the first release: while it is empty no APK is handed out, and after that none of another key. The fingerprint is public:
   every APK carries it.
-- [ ] `base64 -w0 flagmingo-release.p12 | gh secret set ANDROID_KEYSTORE_BASE64 --env production`
-- [ ] `gh secret set ANDROID_KEYSTORE_PASSWORD --env production`, and paste it where it asks.
+- [x] `base64 -w0 flagmingo-release.p12 | gh secret set ANDROID_KEYSTORE_BASE64 --env production`
+- [x] `gh secret set ANDROID_KEYSTORE_PASSWORD --env production`, and paste it where it asks.
 
 ### 5. The pre-release `tester`
 
@@ -288,6 +288,6 @@ off: the APK couldn't be replaced.
 
 ### 7. Phones with an earlier APK
 
-- [ ] Each phone with an APK made by hand (the debug builds, version codes up to 11) must **uninstall it once**, then install the new one: Android
+- [ ] Each phone with an APK made by hand (the debug builds, version codes under 100) must **uninstall it once**, then install the new one: Android
   refuses an update signed with another key. **That deletes the saved progress and settings on that phone.** Every release after that installs over
   the last.

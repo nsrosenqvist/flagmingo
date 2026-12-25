@@ -22,11 +22,11 @@ import { Refusal } from './site.ts';
 import { repository } from './smoke.ts';
 
 /**
- * The SHA-256 of the certificate that signs every release, as `keytool -list -v` prints it; empty until the owner has made the key
- * (README.md, "The Android key"). It is public: every APK carries it. No APK of another key is handed out, whatever the release `tester` says
- * or has lost, and none at all while this is empty.
+ * The SHA-256 of the certificate that signs every release, as `keytool -list -v` prints it (README.md, "The Android key"). It is public:
+ * every APK carries it. No APK of another key is handed out, whatever the release `tester` says or has lost, and none at all if this is
+ * empty.
  */
-export const RELEASE_CERTIFICATE: string = '';
+export const RELEASE_CERTIFICATE: string = '36:0F:50:EE:E9:16:C2:92:B1:95:B5:E4:10:70:02:98:2D:65:4A:42:F2:44:60:42:4A:1F:0A:67:71:E0:1E:71';
 
 /** Where the newest app is handed out: a pre-release of the repository on GitHub, whose files each release replaces. */
 export const LAST_APP = { release: 'tester', apk: 'flagmingo.apk', record: 'flagmingo.json' } as const;
