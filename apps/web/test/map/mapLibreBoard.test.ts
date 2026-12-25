@@ -1,0 +1,389 @@
+import type { MapMotion } from '@flags/domain';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { packagedCatalog as catalog } from '../../src/infrastructure/countries/packagedCatalog';
+
+const { countryOf, flagUrl, loadShapes } = catalog;
+
+/** MapLibre as the board uses it: it writes down what it was told, and the test fires its events. */
+const { FakeMap, FakeMarker, FakeLngLat, GPUInitializationError, flagPicture } = vi.hoisted(() => {
+  class GPUInitializationError extends Error {}
+  class FakeMap {
+    public static last: FakeMap;
+    /** What the next map throws as it is built. */
+    public static failing: Error | null = null;
+    public readonly states = new Map<string, unknown>();
+    public readonly images = new Set<string>();
+    public readonly paint = new Map<string, unknown>();
+    public readonly listeners = new Map<string, ((event: object) => void)[]>();
+    public shown: { features: { properties: { code: string } }[] } = { features: [] };
+    /** The region, when the map opens: at zoom 2.5. */
+    public readonly cameraForBounds = vi.fn((bounds: number[]) => ({ center: [(bounds[0]! + bounds[2]!) / 2, (bounds[1]! + bounds[3]!) / 2], zoom: 2.5 }));
+    public readonly jumpTo = vi.fn();
+    public readonly remove = vi.fn();
+    public readonly updateImage = vi.fn();
+    public readonly touchZoomRotate = { disableRotation: vi.fn() };
+    public readonly keyboard = { disableRotation: vi.fn() };
+    public readonly easeTo = vi.fn();
+    public zoom = 3;
+    public constructor(
+      public readonly options: {
+        interactive: boolean;
+        clickTolerance: number;
+        doubleClickZoom: boolean;
+        style: object;
+        renderWorldCopies: boolean;
+        locale: Record<string, string>;
+        transformConstrain: (at: { lng: number; lat: number }, zoom: number) => { center: { lng: number; lat: number }; zoom: number };
+      },
+    ) {
+      if (FakeMap.failing !== null) throw FakeMap.failing;
+      FakeMap.last = this;
+    }
+    public on(type: string, listener: (event: object) => void) {
+      this.listeners.set(type, [...(this.listeners.get(type) ?? []), listener]);
+    }
+    public fire(type: string, event: object = {}) {
+      for (const listener of this.listeners.get(type) ?? []) listener(event);
+    }
+    public getZoom = () => this.zoom;
+    public addImage = (id: string) => void this.images.add(id);
+    public setFeatureState = ({ source, id }: { source: string; id: string }, state: { look: string }) => void this.states.set(`${source} ${id}`, state.look);
+    public setPaintProperty = (layer: string, name: string, value: unknown) => void this.paint.set(`${layer} ${name}`, value);
+    public getSource = () => ({ setData: (data: FakeMap['shown']) => (this.shown = data) });
+    /** Ten pixels a degree, with 0° in the middle of a frame 1000 wide. */
+    public project = ([lng]: [number, number]) => ({ x: 500 + 10 * lng, y: 200 });
+    /** Ten pixels a degree, from 0° and 20° N at (500, 200). */
+    public unproject = ([x, y]: [number, number]) => ({ lng: (x - 500) / 10, lat: 20 - (y - 200) / 10 });
+    public getContainer = () => ({ getBoundingClientRect: () => ({ left: 100, top: 200 }) });
+    /** Where the map's pointer events land. */
+    public readonly surface = Object.assign(document.createElement('div'), { getBoundingClientRect: () => ({ left: 100, top: 200 }) });
+    public getCanvasContainer = () => this.surface;
+    public readonly canvas = document.createElement('canvas');
+    public getCanvas = () => this.canvas;
+  }
+  class FakeMarker {
+    public static last: FakeMarker;
+    public at: unknown = null;
+    public on = false;
+    public constructor(public readonly options: { element: HTMLElement }) {
+      FakeMarker.last = this;
+    }
+    public setLngLat(at: unknown) {
+      this.at = at;
+      return this;
+    }
+    public addTo = () => ((this.on = true), this);
+    public remove = () => ((this.on = false), this);
+  }
+  class FakeLngLat {
+    public constructor(
+      public readonly lng: number,
+      public readonly lat: number,
+    ) {}
+    public static convert(at: [number, number] | { lng: number; lat: number }) {
+      return Array.isArray(at) ? new FakeLngLat(...at) : new FakeLngLat(at.lng, at.lat);
+    }
+  }
+  return { FakeMap, FakeMarker, FakeLngLat, GPUInitializationError, flagPicture: vi.fn() };
+});
+vi.mock('maplibre-gl', () => ({ Map: FakeMap, Marker: FakeMarker, LngLat: FakeLngLat, GPUInitializationError, setWorkerUrl: vi.fn() }));
+vi.mock('../../src/presentation/map/maplibre/pictures', () => ({ PIXEL_RATIO: 2, hatch: () => 'hatch', flagPicture }));
+
+const { MapLibreBoard } = await import('../../src/presentation/map/maplibre/MapLibreBoard');
+const { SLIDE } = await import('../../src/presentation/map/taps');
+const { NoWebGL } = await import('../../src/presentation/map/board');
+
+const PALETTE = { sea: '#111', scenery: '#222', open: '#333', lit: '#444', 'lit-line': '#4a4', found: '#555', wrong: '#666', border: '#777', strong: '#888' };
+const shapes = await loadShapes();
+const onTap = vi.fn();
+const onState = vi.fn();
+const EUROPE = [-25, 34, 45, 71.5] as const;
+const OCEANIA = [112, -48, 210, 16] as const;
+/** A longitude on a map with these bounds: their middle is 0. */
+const onMap = ([west, , east]: readonly [number, number, number, number], longitude: number) => longitude - (west + east) / 2;
+const boards: InstanceType<typeof MapLibreBoard>[] = [];
+const boardOf = (motion: MapMotion = 'still', bounds: readonly [number, number, number, number] = EUROPE) => {
+  const container = Object.defineProperties(document.createElement('div'), { clientWidth: { value: 1000 }, clientHeight: { value: 400 } });
+  const board = new MapLibreBoard({
+    container,
+    title: 'Map',
+    shapes,
+    countryOf,
+    flagUrl,
+    bounds,
+    motion,
+    palette: PALETTE,
+    onTap,
+    onState,
+  });
+  boards.push(board);
+  return { board, map: FakeMap.last };
+};
+const flagsShown = (map: InstanceType<typeof FakeMap>) => map.shown.features.map((feature) => feature.properties.code);
+/** Where a place on the map is on the page (`FakeMap.unproject`). */
+const onPage = (lng: number, lat: number) => ({ clientX: 100 + 500 + 10 * lng, clientY: 200 + 200 - 10 * (lat - 20) });
+const pointer = (type: string, id: number, { clientX, clientY }: { clientX: number; clientY: number }) =>
+  new PointerEvent(type, { pointerId: id, clientX, clientY, button: 0, bubbles: true });
+/** A finger down at a place on the map and up `slide` pixels to the right of it. */
+const tap = (map: InstanceType<typeof FakeMap>, lng: number, lat: number, slide = 0) => {
+  const at = onPage(lng, lat);
+  map.surface.dispatchEvent(pointer('pointerdown', 1, at));
+  window.dispatchEvent(pointer('pointermove', 1, { ...at, clientX: at.clientX + slide }));
+  window.dispatchEvent(pointer('pointerup', 1, { ...at, clientX: at.clientX + slide }));
+};
+
+beforeEach(() => void flagPicture.mockResolvedValue('picture'));
+afterEach(() => {
+  for (const board of boards.splice(0)) board.remove();
+  FakeMap.failing = null;
+  vi.clearAllMocks();
+  vi.restoreAllMocks();
+});
+
+describe('the map', () => {
+  it('shows one world, and stays on it', () => {
+    const { map } = boardOf('free');
+    const { renderWorldCopies, transformConstrain } = map.options;
+    expect(renderWorldCopies).toBe(false);
+    expect(transformConstrain({ lng: 170, lat: 50 }, 3).center.lng).toBeLessThan(170);
+    expect(transformConstrain({ lng: 10, lat: 50 }, 5)).toMatchObject({ center: { lng: expect.closeTo(10) }, zoom: 5 });
+    expect([transformConstrain({ lng: 0, lat: 0 }, 1).zoom, transformConstrain({ lng: 0, lat: 0 }, 20).zoom]).toEqual([2.5, 8]);
+  });
+
+  it('opens on the region, and fits it again when the screen turns, keeping the player’s zoom once they have moved', () => {
+    const { map } = boardOf('free');
+    const region = { center: [0, 52.75], zoom: 2.5 };
+    expect(map.cameraForBounds).toHaveBeenCalledWith([-35, 34, 35, 71.5], expect.anything());
+    expect(map.jumpTo).toHaveBeenLastCalledWith(region);
+    map.fire('movestart');
+    map.fire('resize');
+    expect(map.jumpTo).toHaveBeenLastCalledWith(region);
+    map.fire('movestart', { originalEvent: {} });
+    map.zoom = 5;
+    map.fire('resize');
+    expect(map.jumpTo).toHaveBeenLastCalledWith({ zoom: 5 });
+    map.zoom = 1;
+    map.fire('resize');
+    expect(map.jumpTo).toHaveBeenLastCalledWith({ zoom: 2.5 });
+  });
+
+  it('goes back to the region at a new question where it returns, once the player has moved, and stays put where it is free', () => {
+    const region = { center: [0, 52.75], zoom: 2.5 };
+    const returning = boardOf('returns');
+    returning.board.ask();
+    expect(returning.map.easeTo).not.toHaveBeenCalled();
+    returning.map.fire('movestart', { originalEvent: {} });
+    returning.board.ask();
+    expect(returning.map.easeTo).toHaveBeenCalledExactlyOnceWith(region);
+    returning.map.zoom = 5;
+    returning.map.fire('resize');
+    expect(returning.map.jumpTo).toHaveBeenLastCalledWith(region);
+    const free = boardOf('free');
+    free.map.fire('movestart', { originalEvent: {} });
+    free.board.ask();
+    expect(free.map.easeTo).not.toHaveBeenCalled();
+  });
+
+  it('may be panned over all it opened on, wider than the region on a wide screen', () => {
+    const { transformConstrain } = boardOf('free').map.options;
+    expect(transformConstrain({ lng: 25, lat: 52.75 }, 3.5).center.lng).toBeCloseTo(25);
+    expect(transformConstrain({ lng: 60, lat: 52.75 }, 3.5).center.lng).toBeLessThan(35);
+  });
+
+  it('pans only once a finger has slid further than a tap may, and takes no double tap for a zoom', () => {
+    for (const [motion, interactive] of [
+      ['still', false],
+      ['returns', true],
+      ['free', true],
+    ] as const) {
+      const { options, surface } = boardOf(motion).map;
+      expect(options).toMatchObject({ interactive, clickTolerance: SLIDE, doubleClickZoom: false });
+      expect(surface.style.touchAction).toBe('none');
+    }
+  });
+
+  it('is named for a screen reader as the question says', () => {
+    const { board, map } = boardOf();
+    expect(map.options).toMatchObject({ locale: { 'Map.Title': 'Map' } });
+    board.setTitle('A map with Finland lit up');
+    expect(map.canvas.getAttribute('aria-label')).toBe('A map with Finland lit up');
+  });
+
+  it('asks for nothing outside the app and needs no font', () => {
+    expect(JSON.stringify(boardOf().map.options.style)).not.toMatch(/https?:|glyphs|text-field/);
+  });
+
+  it('says what a tap meant, by what can be tapped just then', () => {
+    const { board, map } = boardOf();
+    map.fire('style.load');
+    board.setLooks(new Map([['SE', 'open']]));
+    tap(map, onMap(EUROPE, 15), 60);
+    tap(map, onMap(EUROPE, -60), 60);
+    tap(map, onMap(EUROPE, 15) + 360, 60);
+    expect(onTap.mock.calls).toEqual([['SE'], [null], [null]]);
+  });
+
+  it('takes a finger that slid a little for a tap where it came down, as `Taps` says', () => {
+    const { board, map } = boardOf('free');
+    map.fire('style.load');
+    board.setLooks(new Map([['SE', 'open']]));
+    tap(map, onMap(EUROPE, 15), 60, SLIDE);
+    expect(onTap.mock.calls).toEqual([['SE']]);
+  });
+
+  it('hears no finger once the map is gone', () => {
+    const { board, map } = boardOf('free');
+    map.fire('style.load');
+    board.remove();
+    tap(map, onMap(EUROPE, 15), 60);
+    expect(onTap).not.toHaveBeenCalled();
+  });
+
+  it('knows a country on either side of 180°', () => {
+    const { board, map } = boardOf('free', OCEANIA);
+    map.fire('style.load');
+    board.setLooks(
+      new Map([
+        ['FJ', 'open'],
+        ['WS', 'open'],
+      ]),
+    );
+    for (const code of ['FJ', 'WS']) {
+      const [longitude, latitude] = countryOf(code).center;
+      tap(map, onMap(OCEANIA, longitude < 0 ? longitude + 360 : longitude), latitude);
+    }
+    expect(onTap.mock.calls).toEqual([['FJ'], ['WS']]);
+  });
+
+  it('tells where a country is on the page, past 180° too', () => {
+    const { board } = boardOf('free', OCEANIA);
+    const at = (longitude: number) => 100 + 500 + 10 * onMap(OCEANIA, longitude);
+    expect(board.positionOf('AU')).toMatchObject({ x: expect.closeTo(at(countryOf('AU').center[0])), y: 400 });
+    expect(board.positionOf('TO').x).toBeCloseTo(at(360 + countryOf('TO').center[0]));
+  });
+
+  it('moves to what the player is to look at when it is outside the frame, once', () => {
+    const { board, map } = boardOf('free');
+    map.fire('style.load');
+    board.setLooks(new Map([['SE', 'hint']]));
+    expect(map.easeTo).not.toHaveBeenCalled();
+    const outside = new Map([
+      ['SE', 'open'],
+      ['JP', 'lit'],
+    ] as const);
+    board.setLooks(outside);
+    board.setLooks(new Map(outside));
+    expect(map.easeTo).toHaveBeenCalledOnce();
+    expect(map.easeTo).toHaveBeenCalledWith({ center: [expect.closeTo(onMap(EUROPE, countryOf('JP').center[0])), countryOf('JP').center[1]] });
+  });
+
+  it('stands still where the game says so', () => {
+    const { board, map } = boardOf();
+    map.fire('style.load');
+    board.setLooks(new Map([['JP', 'hint']]));
+    expect(map.easeTo).not.toHaveBeenCalled();
+  });
+});
+
+describe('how far it has come', () => {
+  it('is drawn once its countries have settled on the screen as they were set', () => {
+    const { board, map } = boardOf();
+    board.setLooks(new Map([['SE', 'lit']]));
+    map.fire('idle');
+    expect(onState).not.toHaveBeenCalled();
+    map.fire('style.load');
+    expect(map.states.get('countries SE')).toBe('lit');
+    map.fire('idle');
+    map.fire('idle');
+    expect(onState.mock.calls).toEqual([['drawn']]);
+  });
+
+  it('says once that it broke, as where its worker didn’t load, and nothing after', () => {
+    const error = vi.spyOn(console, 'error').mockImplementation(() => undefined);
+    const { map } = boardOf();
+    const broken = new Error('Worker failed to load');
+    map.fire('error', { error: broken });
+    map.fire('error', { error: broken });
+    map.fire('style.load');
+    map.fire('idle');
+    expect(onState.mock.calls).toEqual([['failed']]);
+    expect(error).toHaveBeenCalledWith(broken);
+  });
+
+  it('stays on the screen once it is drawn, and only writes down what breaks after', () => {
+    const error = vi.spyOn(console, 'error').mockImplementation(() => undefined);
+    const { map } = boardOf();
+    map.fire('style.load');
+    map.fire('idle');
+    const lost = new Error('Could not load image');
+    map.fire('error', { error: lost });
+    expect(onState.mock.calls).toEqual([['drawn']]);
+    expect(error).toHaveBeenCalledWith(lost);
+  });
+
+  it('can’t be built where the device has no WebGL 2, and passes on any other failure as it was', () => {
+    FakeMap.failing = new GPUInitializationError('Failed to initialize WebGL');
+    expect(() => boardOf()).toThrow(NoWebGL);
+    const bug = new TypeError('A bug');
+    FakeMap.failing = bug;
+    expect(() => boardOf()).toThrow(bug);
+  });
+});
+
+describe('the looks', () => {
+  it('wait for the style, and then give every country its own', () => {
+    const { board, map } = boardOf();
+    board.setLooks(new Map([['SE', 'lit']]));
+    expect(map.states.size).toBe(0);
+    map.fire('style.load');
+    expect(map.states.get('countries SE')).toBe('lit');
+    expect(map.states.get('countries NO')).not.toBe('lit');
+  });
+
+  it('put a found country’s flag on it once it is drawn, and leave out one that can’t be', async () => {
+    flagPicture.mockImplementation((url: string) => (url === flagUrl('NO') ? Promise.reject(new Error('no picture')) : Promise.resolve('picture')));
+    const { board, map } = boardOf();
+    map.fire('style.load');
+    board.setLooks(
+      new Map([
+        ['SE', 'found'],
+        ['NO', 'found'],
+        ['DK', 'open'],
+      ]),
+    );
+    expect(flagsShown(map)).toEqual([]);
+    await vi.waitFor(() => expect(flagsShown(map)).toEqual(['SE']));
+    board.setLooks(new Map([['SE', 'open']]));
+    expect(flagsShown(map)).toEqual([]);
+  });
+
+  it('ring the country that is pointed out', () => {
+    const { board, map } = boardOf();
+    map.fire('style.load');
+    board.setLooks(new Map([['FI', 'hint']]));
+    expect(FakeMarker.last).toMatchObject({ on: true, at: [onMap(EUROPE, countryOf('FI').center[0]), countryOf('FI').center[1]] });
+    board.setLooks(new Map());
+    expect(FakeMarker.last.on).toBe(false);
+  });
+
+  it('are repainted when the device goes dark', () => {
+    const { board, map } = boardOf();
+    board.setPalette({ ...PALETTE, sea: '#000' });
+    expect(map.paint.size).toBe(0);
+    map.fire('style.load');
+    board.setPalette({ ...PALETTE, sea: '#001' });
+    expect(map.paint.get('sea background-color')).toBe('#001');
+    expect(map.updateImage).toHaveBeenCalledOnce();
+  });
+
+  it('draw nothing more once the map is gone', async () => {
+    const { board, map } = boardOf();
+    map.fire('style.load');
+    board.setLooks(new Map([['SE', 'found']]));
+    const before = new Set(map.images);
+    board.remove();
+    await new Promise((resolve) => setTimeout(resolve));
+    expect(map.remove).toHaveBeenCalledOnce();
+    expect(map.images).toEqual(before);
+  });
+});

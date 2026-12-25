@@ -1,0 +1,10 @@
+{
+  "settings": "Einstellungen",
+  "level": "Wähle ein Level",
+  "games": "Wähle ein Spiel",
+  "levels": {
+    "easy": "Leicht",
+    "medium": "Mittel",
+    "hard": "Schwer"
+  }
+}

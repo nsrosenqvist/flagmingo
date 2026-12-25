@@ -1,0 +1,26 @@
+node_modules
+dist/
+/apps/*/coverage/
+/packages/*/coverage/
+/tools/*/coverage/
+.wrangler/
+.dev.vars
+*.log
+.DS_Store
+.idea/
+.vscode/*
+!.vscode/extensions.json
+# Android / Gradle
+.gradle/
+.kotlin/
+build/
+local.properties
+*.iml
+apps/web/android/app/src/main/assets/public/
+# Google Play's images (apps/web/brand/store.sh)
+/apps/web/brand/out/
+# Playwright
+test-results/
+playwright-report/
+# Agents' git worktrees (Claude Code)
+.claude/worktrees/

@@ -1,0 +1,10 @@
+{
+  "settings": "Indstillinger",
+  "level": "Vælg niveau",
+  "games": "Vælg spil",
+  "levels": {
+    "easy": "Let",
+    "medium": "Mellem",
+    "hard": "Svær"
+  }
+}

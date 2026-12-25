@@ -1,0 +1,31 @@
+<script setup lang="ts">
+import { computed, onScopeDispose } from 'vue';
+import { updateQuietly } from './presentation/appUpdate';
+import { useIconStyle } from './presentation/iconStyle';
+import { useNavigation } from './presentation/navigation';
+import HomeScreen from './presentation/screens/HomeScreen.vue';
+import PlayScreen from './presentation/screens/PlayScreen.vue';
+import RegionsScreen from './presentation/screens/RegionsScreen.vue';
+import SettingsScreen from './presentation/screens/SettingsScreen.vue';
+import SourcesScreen from './presentation/screens/SourcesScreen.vue';
+import { screenOf } from './presentation/screenShown';
+import { useServices } from './presentation/services';
+import { useSettingsStore } from './presentation/stores/settings';
+
+const { catalog, updates } = useServices();
+useIconStyle();
+const { route } = useNavigation();
+// Sets the game's language before the first screen is drawn.
+const settings = useSettingsStore();
+const screen = computed(() => screenOf(route.value, settings.level, settings.home, catalog));
+// A newer version waits for a moment out of a game: the screen shown, which the address alone doesn't say.
+onScopeDispose(updateQuietly(updates, screen, document));
+</script>
+
+<template>
+  <HomeScreen v-if="screen.name === 'home'" />
+  <RegionsScreen v-else-if="screen.name === 'regions'" :key="screen.mode" :mode="screen.mode" />
+  <PlayScreen v-else-if="screen.name === 'play'" :key="`${screen.mode} ${screen.region}`" :mode="screen.mode" :region="screen.region" />
+  <SettingsScreen v-else-if="screen.name === 'settings'" />
+  <SourcesScreen v-else />
+</template>

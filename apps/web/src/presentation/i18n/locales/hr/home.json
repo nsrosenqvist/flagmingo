@@ -1,0 +1,10 @@
+{
+  "settings": "Postavke",
+  "level": "Odaberi razinu",
+  "games": "Odaberi igru",
+  "levels": {
+    "easy": "Lako",
+    "medium": "Srednje",
+    "hard": "Teško"
+  }
+}

@@ -1,0 +1,10 @@
+{
+  "settings": "Seaded",
+  "level": "Vali tase",
+  "games": "Vali mäng",
+  "levels": {
+    "easy": "Kerge",
+    "medium": "Keskmine",
+    "hard": "Raske"
+  }
+}

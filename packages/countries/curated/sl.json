@@ -1,0 +1,33 @@
+{
+  "names": {
+    "CD": "DR Kongo",
+    "CG": "Republika Kongo",
+    "GB": "Velika Britanija",
+    "MM": "Mjanmar",
+    "PS": "Palestina",
+    "SZ": "Esvatini",
+    "TL": "Vzhodni Timor"
+  },
+  "also": {
+    "AE": ["Emirati", "ZAE"],
+    "BA": ["Bosna", "BiH"],
+    "CD": ["Demokratična republika Kongo", "Kongo", "Kongo - Kinšasa", "Zair"],
+    "CG": ["Kongo", "Kongo - Brazzaville"],
+    "CV": ["Zelenortska republika", "Cabo Verde"],
+    "CZ": ["Češka republika", "Čehija"],
+    "GB": ["Združeno kraljestvo", "Britanija"],
+    "IR": ["Perzija"],
+    "KN": ["Sveti Krištof in Nevis"],
+    "KR": ["Koreja"],
+    "LK": ["Cejlon"],
+    "MK": ["Makedonija"],
+    "MM": ["Burma"],
+    "NL": ["Holandija", "Nizozemska"],
+    "PS": ["Palestinsko ozemlje"],
+    "SZ": ["Svazi"],
+    "TL": ["Timor-Leste"],
+    "US": ["Združene države Amerike", "ZDA", "Amerika"],
+    "ZA": ["JAR", "Južna Afrika"]
+  },
+  "breaks": ["Cen|tral|no|afri|ška", "Juž|no|afri|ška", "Kazah|stan"]
+}

@@ -1,0 +1,38 @@
+{
+  "title": "Ustawienia",
+  "language": {
+    "title": "Język",
+    "failed": "Nie udało się zmienić języka. Sprawdź internet i spróbuj jeszcze raz."
+  },
+  "voice": {
+    "title": "Głos",
+    "on": "Włączony",
+    "off": "Wyłączony",
+    "try": "Wypróbuj",
+    "none": "To urządzenie nie ma polskiego głosu, więc nic nie jest czytane na głos. Możesz go dodać w ustawieniach urządzenia."
+  },
+  "sounds": {
+    "title": "Efekty dźwiękowe",
+    "on": "Włączone",
+    "off": "Wyłączone"
+  },
+  "home": {
+    "title": "Twoja część świata",
+    "about": "Kraje stąd należą do łatwych i są pierwsze na listach."
+  },
+  "sources": {
+    "open": "Pokaż źródła",
+    "title": "Mapy i flagi",
+    "intro": "Gra powstała dzięki tym źródłom. Dziękujemy wszystkim, którzy dzielą się swoją pracą.",
+    "flags": "Flagi",
+    "names": "Nazwy krajów",
+    "breaks": "Dzielenie wyrazów",
+    "shapes": "Kształty krajów",
+    "map": "Mapa",
+    "font": "Litery",
+    "icons": "Ikony",
+    "sounds": "Dźwięki",
+    "publicDomain": "Domena publiczna",
+    "withOwnTerms": "{licenses} i własne warunki autorów"
+  }
+}

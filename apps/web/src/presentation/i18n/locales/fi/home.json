@@ -1,0 +1,10 @@
+{
+  "settings": "Asetukset",
+  "level": "Valitse taso",
+  "games": "Valitse peli",
+  "levels": {
+    "easy": "Helppo",
+    "medium": "Keskitaso",
+    "hard": "Vaikea"
+  }
+}

@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Android 12 on. Nothing goes to Google's cloud backup. A move to a new phone, by cable or phone to phone, carries the
+     settings and the flags found along (no section for it: Android allows it, and some makers don't let an app refuse it). -->
+<data-extraction-rules>
+    <cloud-backup>
+        <exclude domain="root" path="." />
+        <exclude domain="device_root" path="." />
+        <exclude domain="external" path="." />
+    </cloud-backup>
+</data-extraction-rules>

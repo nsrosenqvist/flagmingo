@@ -1,0 +1,1161 @@
+{
+  "AD": { "label": "Andóra", "sentence": "Andóra", "possessive": "Andóra", "also": [], "hyphenated": "Andóra" },
+  "AE": {
+    "label": "Aontas na nÉimíríochtaí Arabacha",
+    "sentence": "Aontas na nÉimíríochtaí Arabacha",
+    "possessive": "Aontas na nÉimíríochtaí Arabacha",
+    "also": ["Na hÉimíríochtaí Arabacha Aontaithe"],
+    "hyphenated": "Aontas na nÉim­ír­í­ochtaí Arabacha",
+    "tooLongForACard": true
+  },
+  "AF": {
+    "label": "An Afganastáin",
+    "sentence": "an Afganastáin",
+    "possessive": "an Afganastáin",
+    "also": ["Afganastáin"],
+    "hyphenated": "An Afgan­a­stáin",
+    "hyphenatedSentence": "an Afgan­a­stáin",
+    "hyphenatedPossessive": "an Afgan­a­stáin"
+  },
+  "AG": {
+    "label": "Antigua agus Barbúda",
+    "sentence": "Antigua agus Barbúda",
+    "possessive": "Antigua agus Barbúda",
+    "also": [],
+    "hyphenated": "Antigua agus Barbúda"
+  },
+  "AL": {
+    "label": "An Albáin",
+    "sentence": "an Albáin",
+    "possessive": "an Albáin",
+    "also": ["Albáin"],
+    "hyphenated": "An Albáin",
+    "hyphenatedSentence": "an Albáin",
+    "hyphenatedPossessive": "an Albáin"
+  },
+  "AM": {
+    "label": "An Airméin",
+    "sentence": "an Airméin",
+    "possessive": "an Airméin",
+    "also": ["Airméin"],
+    "hyphenated": "An Airméin",
+    "hyphenatedSentence": "an Airméin",
+    "hyphenatedPossessive": "an Airméin"
+  },
+  "AO": { "label": "Angóla", "sentence": "Angóla", "possessive": "Angóla", "also": [], "hyphenated": "Angóla" },
+  "AR": {
+    "label": "An Airgintín",
+    "sentence": "an Airgintín",
+    "possessive": "an Airgintín",
+    "also": ["Airgintín"],
+    "hyphenated": "An Air­gin­tín",
+    "hyphenatedSentence": "an Air­gin­tín",
+    "hyphenatedPossessive": "an Air­gin­tín"
+  },
+  "AT": {
+    "label": "An Ostair",
+    "sentence": "an Ostair",
+    "possessive": "an Ostair",
+    "also": ["Ostair"],
+    "hyphenated": "An Ostair",
+    "hyphenatedSentence": "an Ostair",
+    "hyphenatedPossessive": "an Ostair"
+  },
+  "AU": {
+    "label": "An Astráil",
+    "sentence": "an Astráil",
+    "possessive": "an Astráil",
+    "also": ["Astráil"],
+    "hyphenated": "An Astráil",
+    "hyphenatedSentence": "an Astráil",
+    "hyphenatedPossessive": "an Astráil"
+  },
+  "AZ": {
+    "label": "An Asarbaiseáin",
+    "sentence": "an Asarbaiseáin",
+    "possessive": "an Asarbaiseáin",
+    "also": ["Asarbaiseáin"],
+    "hyphenated": "An Asar­bais­eáin",
+    "hyphenatedSentence": "an Asar­bais­eáin",
+    "hyphenatedPossessive": "an Asar­bais­eáin"
+  },
+  "BA": {
+    "label": "An Bhoisnia agus an Heirseagaivéin",
+    "sentence": "an Bhoisnia agus an Heirseagaivéin",
+    "possessive": "an Bhoisnia agus an Heirseagaivéin",
+    "also": ["Bhoisnia agus an Heirseagaivéin"],
+    "hyphenated": "An Bhoisnia agus an Heir­sea­gaiv­éin",
+    "tooLongForACard": true,
+    "hyphenatedSentence": "an Bhoisnia agus an Heir­sea­gaiv­éin",
+    "hyphenatedPossessive": "an Bhoisnia agus an Heir­sea­gaiv­éin"
+  },
+  "BB": { "label": "Barbadós", "sentence": "Barbadós", "possessive": "Barbadós", "also": [], "hyphenated": "Barbadós" },
+  "BD": {
+    "label": "An Bhanglaidéis",
+    "sentence": "an Bhanglaidéis",
+    "possessive": "an Bhanglaidéis",
+    "also": ["Bhanglaidéis"],
+    "hyphenated": "An Bhang­lai­déis",
+    "hyphenatedSentence": "an Bhang­lai­déis",
+    "hyphenatedPossessive": "an Bhang­lai­déis"
+  },
+  "BE": {
+    "label": "An Bheilg",
+    "sentence": "an Bheilg",
+    "possessive": "an Bheilg",
+    "also": ["Bheilg"],
+    "hyphenated": "An Bheilg",
+    "hyphenatedSentence": "an Bheilg",
+    "hyphenatedPossessive": "an Bheilg"
+  },
+  "BF": { "label": "Buircíne Fasó", "sentence": "Buircíne Fasó", "possessive": "Buircíne Fasó", "also": [], "hyphenated": "Buircíne Fasó" },
+  "BG": {
+    "label": "An Bhulgáir",
+    "sentence": "an Bhulgáir",
+    "possessive": "an Bhulgáir",
+    "also": ["Bhulgáir"],
+    "hyphenated": "An Bhulgáir",
+    "hyphenatedSentence": "an Bhulgáir",
+    "hyphenatedPossessive": "an Bhulgáir"
+  },
+  "BH": { "label": "Bairéin", "sentence": "Bairéin", "possessive": "Bairéin", "also": [], "hyphenated": "Bairéin" },
+  "BI": {
+    "label": "An Bhurúin",
+    "sentence": "an Bhurúin",
+    "possessive": "an Bhurúin",
+    "also": ["Bhurúin"],
+    "hyphenated": "An Bhurúin",
+    "hyphenatedSentence": "an Bhurúin",
+    "hyphenatedPossessive": "an Bhurúin"
+  },
+  "BJ": { "label": "Beinin", "sentence": "Beinin", "possessive": "Beinin", "also": [], "hyphenated": "Beinin" },
+  "BN": { "label": "Brúiné", "sentence": "Brúiné", "possessive": "Brúiné", "also": [], "hyphenated": "Brúiné" },
+  "BO": {
+    "label": "An Bholaiv",
+    "sentence": "an Bholaiv",
+    "possessive": "an Bholaiv",
+    "also": ["Bholaiv"],
+    "hyphenated": "An Bholaiv",
+    "hyphenatedSentence": "an Bholaiv",
+    "hyphenatedPossessive": "an Bholaiv"
+  },
+  "BR": {
+    "label": "An Bhrasaíl",
+    "sentence": "an Bhrasaíl",
+    "possessive": "an Bhrasaíl",
+    "also": ["Bhrasaíl"],
+    "hyphenated": "An Bhrasaíl",
+    "hyphenatedSentence": "an Bhrasaíl",
+    "hyphenatedPossessive": "an Bhrasaíl"
+  },
+  "BS": {
+    "label": "Na Bahámaí",
+    "sentence": "na Bahámaí",
+    "possessive": "na Bahámaí",
+    "also": ["Bahámaí"],
+    "hyphenated": "Na Bahámaí",
+    "hyphenatedSentence": "na Bahámaí",
+    "hyphenatedPossessive": "na Bahámaí"
+  },
+  "BT": {
+    "label": "An Bhútáin",
+    "sentence": "an Bhútáin",
+    "possessive": "an Bhútáin",
+    "also": ["Bhútáin"],
+    "hyphenated": "An Bhútáin",
+    "hyphenatedSentence": "an Bhútáin",
+    "hyphenatedPossessive": "an Bhútáin"
+  },
+  "BW": {
+    "label": "An Bhotsuáin",
+    "sentence": "an Bhotsuáin",
+    "possessive": "an Bhotsuáin",
+    "also": ["Bhotsuáin"],
+    "hyphenated": "An Bhot­suáin",
+    "hyphenatedSentence": "an Bhot­suáin",
+    "hyphenatedPossessive": "an Bhot­suáin"
+  },
+  "BY": {
+    "label": "An Bhealarúis",
+    "sentence": "an Bhealarúis",
+    "possessive": "an Bhealarúis",
+    "also": ["Bhealarúis"],
+    "hyphenated": "An Bheal­a­rúis",
+    "hyphenatedSentence": "an Bheal­a­rúis",
+    "hyphenatedPossessive": "an Bheal­a­rúis"
+  },
+  "BZ": {
+    "label": "An Bheilís",
+    "sentence": "an Bheilís",
+    "possessive": "an Bheilís",
+    "also": ["Bheilís"],
+    "hyphenated": "An Bheilís",
+    "hyphenatedSentence": "an Bheilís",
+    "hyphenatedPossessive": "an Bheilís"
+  },
+  "CA": { "label": "Ceanada", "sentence": "Ceanada", "possessive": "Ceanada", "also": [], "hyphenated": "Ceanada" },
+  "CD": {
+    "label": "Poblacht Dhaonlathach an Chongó",
+    "sentence": "Poblacht Dhaonlathach an Chongó",
+    "possessive": "Poblacht Dhaonlathach an Chongó",
+    "also": ["An Congó"],
+    "hyphenated": "Poblacht Dhaon­lath­ach an Chongó",
+    "tooLongForACard": true
+  },
+  "CF": {
+    "label": "Poblacht na hAfraice Láir",
+    "sentence": "Poblacht na hAfraice Láir",
+    "possessive": "Poblacht na hAfraice Láir",
+    "also": [],
+    "hyphenated": "Poblacht na hAfraice Láir",
+    "tooLongForACard": true
+  },
+  "CG": {
+    "label": "Poblacht an Chongó",
+    "sentence": "Poblacht an Chongó",
+    "possessive": "Poblacht an Chongó",
+    "also": ["An Congó"],
+    "hyphenated": "Poblacht an Chongó"
+  },
+  "CH": {
+    "label": "An Eilvéis",
+    "sentence": "an Eilvéis",
+    "possessive": "an Eilvéis",
+    "also": ["Eilvéis"],
+    "hyphenated": "An Eilvéis",
+    "hyphenatedSentence": "an Eilvéis",
+    "hyphenatedPossessive": "an Eilvéis"
+  },
+  "CI": {
+    "label": "An Cósta Eabhair",
+    "sentence": "an Cósta Eabhair",
+    "possessive": "an Cósta Eabhair",
+    "also": ["Côte d’Ivoire", "Cósta Eabhair"],
+    "hyphenated": "An Cósta Eabhair",
+    "hyphenatedSentence": "an Cósta Eabhair",
+    "hyphenatedPossessive": "an Cósta Eabhair"
+  },
+  "CL": {
+    "label": "An tSile",
+    "sentence": "an tSile",
+    "possessive": "an tSile",
+    "also": ["Sile"],
+    "hyphenated": "An tSile",
+    "hyphenatedSentence": "an tSile",
+    "hyphenatedPossessive": "an tSile"
+  },
+  "CM": { "label": "Camarún", "sentence": "Camarún", "possessive": "Camarún", "also": [], "hyphenated": "Camarún" },
+  "CN": {
+    "label": "An tSín",
+    "sentence": "an tSín",
+    "possessive": "an tSín",
+    "also": ["Poblacht na Síne", "Sín"],
+    "hyphenated": "An tSín",
+    "hyphenatedSentence": "an tSín",
+    "hyphenatedPossessive": "an tSín"
+  },
+  "CO": {
+    "label": "An Cholóim",
+    "sentence": "an Cholóim",
+    "possessive": "an Cholóim",
+    "also": ["Cholóim"],
+    "hyphenated": "An Cholóim",
+    "hyphenatedSentence": "an Cholóim",
+    "hyphenatedPossessive": "an Cholóim"
+  },
+  "CR": { "label": "Cósta Ríce", "sentence": "Cósta Ríce", "possessive": "Cósta Ríce", "also": [], "hyphenated": "Cósta Ríce" },
+  "CU": { "label": "Cúba", "sentence": "Cúba", "possessive": "Cúba", "also": [], "hyphenated": "Cúba" },
+  "CV": { "label": "Rinn Verde", "sentence": "Rinn Verde", "possessive": "Rinn Verde", "also": ["Cabo Verde"], "hyphenated": "Rinn Verde" },
+  "CY": {
+    "label": "An Chipir",
+    "sentence": "an Chipir",
+    "possessive": "an Chipir",
+    "also": ["Chipir"],
+    "hyphenated": "An Chipir",
+    "hyphenatedSentence": "an Chipir",
+    "hyphenatedPossessive": "an Chipir"
+  },
+  "CZ": {
+    "label": "An tSeicia",
+    "sentence": "an tSeicia",
+    "possessive": "an tSeicia",
+    "also": ["Poblacht na Seice", "Seicia"],
+    "hyphenated": "An tSeicia",
+    "hyphenatedSentence": "an tSeicia",
+    "hyphenatedPossessive": "an tSeicia"
+  },
+  "DE": {
+    "label": "An Ghearmáin",
+    "sentence": "an Ghearmáin",
+    "possessive": "an Ghearmáin",
+    "also": ["Ghearmáin"],
+    "hyphenated": "An Ghear­máin",
+    "hyphenatedSentence": "an Ghear­máin",
+    "hyphenatedPossessive": "an Ghear­máin"
+  },
+  "DJ": { "label": "Djibouti", "sentence": "Djibouti", "possessive": "Djibouti", "also": [], "hyphenated": "Djibouti" },
+  "DK": {
+    "label": "An Danmhairg",
+    "sentence": "an Danmhairg",
+    "possessive": "an Danmhairg",
+    "also": ["Danmhairg"],
+    "hyphenated": "An Dan­mhairg",
+    "hyphenatedSentence": "an Dan­mhairg",
+    "hyphenatedPossessive": "an Dan­mhairg"
+  },
+  "DM": { "label": "Doiminice", "sentence": "Doiminice", "possessive": "Doiminice", "also": [], "hyphenated": "Doim­in­ice" },
+  "DO": {
+    "label": "An Phoblacht Dhoiminiceach",
+    "sentence": "an Phoblacht Dhoiminiceach",
+    "possessive": "an Phoblacht Dhoiminiceach",
+    "also": ["Phoblacht Dhoiminiceach"],
+    "hyphenated": "An Phob­lacht Dhoim­in­ic­each",
+    "tooLongForACard": true,
+    "hyphenatedSentence": "an Phob­lacht Dhoim­in­ic­each",
+    "hyphenatedPossessive": "an Phob­lacht Dhoim­in­ic­each"
+  },
+  "DZ": {
+    "label": "An Ailgéir",
+    "sentence": "an Ailgéir",
+    "possessive": "an Ailgéir",
+    "also": ["Ailgéir"],
+    "hyphenated": "An Ailgéir",
+    "hyphenatedSentence": "an Ailgéir",
+    "hyphenatedPossessive": "an Ailgéir"
+  },
+  "EC": { "label": "Eacuadór", "sentence": "Eacuadór", "possessive": "Eacuadór", "also": [], "hyphenated": "Eacuadór" },
+  "EE": {
+    "label": "An Eastóin",
+    "sentence": "an Eastóin",
+    "possessive": "an Eastóin",
+    "also": ["Eastóin"],
+    "hyphenated": "An Eastóin",
+    "hyphenatedSentence": "an Eastóin",
+    "hyphenatedPossessive": "an Eastóin"
+  },
+  "EG": {
+    "label": "An Éigipt",
+    "sentence": "an Éigipt",
+    "possessive": "an Éigipt",
+    "also": ["Éigipt"],
+    "hyphenated": "An Éigipt",
+    "hyphenatedSentence": "an Éigipt",
+    "hyphenatedPossessive": "an Éigipt"
+  },
+  "ER": {
+    "label": "An Eiritré",
+    "sentence": "an Eiritré",
+    "possessive": "an Eiritré",
+    "also": ["Eiritré"],
+    "hyphenated": "An Eiritré",
+    "hyphenatedSentence": "an Eiritré",
+    "hyphenatedPossessive": "an Eiritré"
+  },
+  "ES": {
+    "label": "An Spáinn",
+    "sentence": "an Spáinn",
+    "possessive": "an Spáinn",
+    "also": ["Spáinn"],
+    "hyphenated": "An Spáinn",
+    "hyphenatedSentence": "an Spáinn",
+    "hyphenatedPossessive": "an Spáinn"
+  },
+  "ET": {
+    "label": "An Aetóip",
+    "sentence": "an Aetóip",
+    "possessive": "an Aetóip",
+    "also": ["Aetóip"],
+    "hyphenated": "An Aetóip",
+    "hyphenatedSentence": "an Aetóip",
+    "hyphenatedPossessive": "an Aetóip"
+  },
+  "FI": {
+    "label": "An Fhionlainn",
+    "sentence": "an Fhionlainn",
+    "possessive": "an Fhionlainn",
+    "also": ["Fhionlainn"],
+    "hyphenated": "An Fhion­lainn",
+    "hyphenatedSentence": "an Fhion­lainn",
+    "hyphenatedPossessive": "an Fhion­lainn"
+  },
+  "FJ": { "label": "Fidsí", "sentence": "Fidsí", "possessive": "Fidsí", "also": [], "hyphenated": "Fidsí" },
+  "FM": {
+    "label": "An Mhicrinéis",
+    "sentence": "an Mhicrinéis",
+    "possessive": "an Mhicrinéis",
+    "also": ["Mhicrinéis"],
+    "hyphenated": "An Mhicri­néis",
+    "hyphenatedSentence": "an Mhicri­néis",
+    "hyphenatedPossessive": "an Mhicri­néis"
+  },
+  "FR": {
+    "label": "An Fhrainc",
+    "sentence": "an Fhrainc",
+    "possessive": "an Fhrainc",
+    "also": ["Fhrainc"],
+    "hyphenated": "An Fhrainc",
+    "hyphenatedSentence": "an Fhrainc",
+    "hyphenatedPossessive": "an Fhrainc"
+  },
+  "GA": {
+    "label": "An Ghabúin",
+    "sentence": "an Ghabúin",
+    "possessive": "an Ghabúin",
+    "also": ["Ghabúin"],
+    "hyphenated": "An Ghabúin",
+    "hyphenatedSentence": "an Ghabúin",
+    "hyphenatedPossessive": "an Ghabúin"
+  },
+  "GB": {
+    "label": "An Ríocht Aontaithe",
+    "sentence": "an Ríocht Aontaithe",
+    "possessive": "an Ríocht Aontaithe",
+    "also": ["An Bhreatain Mhór", "An Bhreatain", "UK", "Ríocht Aontaithe"],
+    "hyphenated": "An Ríocht Aon­taithe",
+    "hyphenatedSentence": "an Ríocht Aon­taithe",
+    "hyphenatedPossessive": "an Ríocht Aon­taithe"
+  },
+  "GD": { "label": "Greanáda", "sentence": "Greanáda", "possessive": "Greanáda", "also": [], "hyphenated": "Greanáda" },
+  "GE": {
+    "label": "An tSeoirsia",
+    "sentence": "an tSeoirsia",
+    "possessive": "an tSeoirsia",
+    "also": ["Seoirsia"],
+    "hyphenated": "An tSeoir­sia",
+    "hyphenatedSentence": "an tSeoir­sia",
+    "hyphenatedPossessive": "an tSeoir­sia"
+  },
+  "GH": { "label": "Gána", "sentence": "Gána", "possessive": "Gána", "also": [], "hyphenated": "Gána" },
+  "GM": {
+    "label": "An Ghaimbia",
+    "sentence": "an Ghaimbia",
+    "possessive": "an Ghaimbia",
+    "also": ["Ghaimbia"],
+    "hyphenated": "An Ghaimbia",
+    "hyphenatedSentence": "an Ghaimbia",
+    "hyphenatedPossessive": "an Ghaimbia"
+  },
+  "GN": {
+    "label": "An Ghuine",
+    "sentence": "an Ghuine",
+    "possessive": "an Ghuine",
+    "also": ["Ghuine"],
+    "hyphenated": "An Ghuine",
+    "hyphenatedSentence": "an Ghuine",
+    "hyphenatedPossessive": "an Ghuine"
+  },
+  "GQ": {
+    "label": "An Ghuine Mheánchiorclach",
+    "sentence": "an Ghuine Mheánchiorclach",
+    "possessive": "an Ghuine Mheánchiorclach",
+    "also": ["Ghuine Mheánchiorclach"],
+    "hyphenated": "An Ghuine Mheán­chiorc­lach",
+    "hyphenatedSentence": "an Ghuine Mheán­chiorc­lach",
+    "hyphenatedPossessive": "an Ghuine Mheán­chiorc­lach"
+  },
+  "GR": {
+    "label": "An Ghréig",
+    "sentence": "an Ghréig",
+    "possessive": "an Ghréig",
+    "also": ["Ghréig"],
+    "hyphenated": "An Ghréig",
+    "hyphenatedSentence": "an Ghréig",
+    "hyphenatedPossessive": "an Ghréig"
+  },
+  "GT": { "label": "Guatamala", "sentence": "Guatamala", "possessive": "Guatamala", "also": [], "hyphenated": "Guat­a­mala" },
+  "GW": { "label": "Guine Bissau", "sentence": "Guine Bissau", "possessive": "Guine Bissau", "also": [], "hyphenated": "Guine Bissau" },
+  "GY": {
+    "label": "An Ghuáin",
+    "sentence": "an Ghuáin",
+    "possessive": "an Ghuáin",
+    "also": ["Ghuáin"],
+    "hyphenated": "An Ghuáin",
+    "hyphenatedSentence": "an Ghuáin",
+    "hyphenatedPossessive": "an Ghuáin"
+  },
+  "HN": { "label": "Hondúras", "sentence": "Hondúras", "possessive": "Hondúras", "also": [], "hyphenated": "Hondúras" },
+  "HR": {
+    "label": "An Chróit",
+    "sentence": "an Chróit",
+    "possessive": "an Chróit",
+    "also": ["Chróit"],
+    "hyphenated": "An Chróit",
+    "hyphenatedSentence": "an Chróit",
+    "hyphenatedPossessive": "an Chróit"
+  },
+  "HT": { "label": "Háití", "sentence": "Háití", "possessive": "Háití", "also": [], "hyphenated": "Háití" },
+  "HU": {
+    "label": "An Ungáir",
+    "sentence": "an Ungáir",
+    "possessive": "an Ungáir",
+    "also": ["Ungáir"],
+    "hyphenated": "An Ungáir",
+    "hyphenatedSentence": "an Ungáir",
+    "hyphenatedPossessive": "an Ungáir"
+  },
+  "ID": {
+    "label": "An Indinéis",
+    "sentence": "an Indinéis",
+    "possessive": "an Indinéis",
+    "also": ["Indinéis"],
+    "hyphenated": "An Indinéis",
+    "hyphenatedSentence": "an Indinéis",
+    "hyphenatedPossessive": "an Indinéis"
+  },
+  "IE": { "label": "Éire", "sentence": "Éire", "possessive": "Éire", "also": [], "hyphenated": "Éire" },
+  "IL": { "label": "Iosrael", "sentence": "Iosrael", "possessive": "Iosrael", "also": [], "hyphenated": "Iosrael" },
+  "IN": {
+    "label": "An India",
+    "sentence": "an India",
+    "possessive": "an India",
+    "also": ["India"],
+    "hyphenated": "An India",
+    "hyphenatedSentence": "an India",
+    "hyphenatedPossessive": "an India"
+  },
+  "IQ": {
+    "label": "An Iaráic",
+    "sentence": "an Iaráic",
+    "possessive": "an Iaráic",
+    "also": ["Iaráic"],
+    "hyphenated": "An Iaráic",
+    "hyphenatedSentence": "an Iaráic",
+    "hyphenatedPossessive": "an Iaráic"
+  },
+  "IR": {
+    "label": "An Iaráin",
+    "sentence": "an Iaráin",
+    "possessive": "an Iaráin",
+    "also": ["An Pheirs", "Iaráin"],
+    "hyphenated": "An Iaráin",
+    "hyphenatedSentence": "an Iaráin",
+    "hyphenatedPossessive": "an Iaráin"
+  },
+  "IS": {
+    "label": "An Íoslainn",
+    "sentence": "an Íoslainn",
+    "possessive": "an Íoslainn",
+    "also": ["Íoslainn"],
+    "hyphenated": "An Íoslainn",
+    "hyphenatedSentence": "an Íoslainn",
+    "hyphenatedPossessive": "an Íoslainn"
+  },
+  "IT": {
+    "label": "An Iodáil",
+    "sentence": "an Iodáil",
+    "possessive": "an Iodáil",
+    "also": ["Iodáil"],
+    "hyphenated": "An Iodáil",
+    "hyphenatedSentence": "an Iodáil",
+    "hyphenatedPossessive": "an Iodáil"
+  },
+  "JM": { "label": "Iamáice", "sentence": "Iamáice", "possessive": "Iamáice", "also": [], "hyphenated": "Iamáice" },
+  "JO": {
+    "label": "An Iordáin",
+    "sentence": "an Iordáin",
+    "possessive": "an Iordáin",
+    "also": ["Iordáin"],
+    "hyphenated": "An Iordáin",
+    "hyphenatedSentence": "an Iordáin",
+    "hyphenatedPossessive": "an Iordáin"
+  },
+  "JP": {
+    "label": "An tSeapáin",
+    "sentence": "an tSeapáin",
+    "possessive": "an tSeapáin",
+    "also": ["Seapáin"],
+    "hyphenated": "An tSeapáin",
+    "hyphenatedSentence": "an tSeapáin",
+    "hyphenatedPossessive": "an tSeapáin"
+  },
+  "KE": {
+    "label": "An Chéinia",
+    "sentence": "an Chéinia",
+    "possessive": "an Chéinia",
+    "also": ["Chéinia"],
+    "hyphenated": "An Chéinia",
+    "hyphenatedSentence": "an Chéinia",
+    "hyphenatedPossessive": "an Chéinia"
+  },
+  "KG": {
+    "label": "An Chirgeastáin",
+    "sentence": "an Chirgeastáin",
+    "possessive": "an Chirgeastáin",
+    "also": ["Chirgeastáin"],
+    "hyphenated": "An Chirg­ea­stáin",
+    "hyphenatedSentence": "an Chirg­ea­stáin",
+    "hyphenatedPossessive": "an Chirg­ea­stáin"
+  },
+  "KH": {
+    "label": "An Chambóid",
+    "sentence": "an Chambóid",
+    "possessive": "an Chambóid",
+    "also": ["Chambóid"],
+    "hyphenated": "An Chambóid",
+    "hyphenatedSentence": "an Chambóid",
+    "hyphenatedPossessive": "an Chambóid"
+  },
+  "KI": { "label": "Cireabaití", "sentence": "Cireabaití", "possessive": "Cireabaití", "also": [], "hyphenated": "Cir­ea­baití" },
+  "KM": { "label": "Oileáin Chomóra", "sentence": "Oileáin Chomóra", "possessive": "Oileáin Chomóra", "also": [], "hyphenated": "Oileáin Chomóra" },
+  "KN": {
+    "label": "Saint Kitts agus Nevis",
+    "sentence": "Saint Kitts agus Nevis",
+    "possessive": "Saint Kitts agus Nevis",
+    "also": [],
+    "hyphenated": "Saint Kitts agus Nevis"
+  },
+  "KP": {
+    "label": "An Chóiré Thuaidh",
+    "sentence": "an Chóiré Thuaidh",
+    "possessive": "an Chóiré Thuaidh",
+    "also": ["Chóiré Thuaidh"],
+    "hyphenated": "An Chóiré Thuaidh",
+    "hyphenatedSentence": "an Chóiré Thuaidh",
+    "hyphenatedPossessive": "an Chóiré Thuaidh"
+  },
+  "KR": {
+    "label": "An Chóiré Theas",
+    "sentence": "an Chóiré Theas",
+    "possessive": "an Chóiré Theas",
+    "also": ["An Chóiré", "Chóiré Theas"],
+    "hyphenated": "An Chóiré Theas",
+    "hyphenatedSentence": "an Chóiré Theas",
+    "hyphenatedPossessive": "an Chóiré Theas"
+  },
+  "KW": { "label": "Cuáit", "sentence": "Cuáit", "possessive": "Cuáit", "also": [], "hyphenated": "Cuáit" },
+  "KZ": {
+    "label": "An Chasacstáin",
+    "sentence": "an Chasacstáin",
+    "possessive": "an Chasacstáin",
+    "also": ["Chasacstáin"],
+    "hyphenated": "An Chas­ac­stáin",
+    "hyphenatedSentence": "an Chas­ac­stáin",
+    "hyphenatedPossessive": "an Chas­ac­stáin"
+  },
+  "LA": { "label": "Laos", "sentence": "Laos", "possessive": "Laos", "also": [], "hyphenated": "Laos" },
+  "LB": {
+    "label": "An Liobáin",
+    "sentence": "an Liobáin",
+    "possessive": "an Liobáin",
+    "also": ["Liobáin"],
+    "hyphenated": "An Liobáin",
+    "hyphenatedSentence": "an Liobáin",
+    "hyphenatedPossessive": "an Liobáin"
+  },
+  "LC": { "label": "Saint Lucia", "sentence": "Saint Lucia", "possessive": "Saint Lucia", "also": [], "hyphenated": "Saint Lucia" },
+  "LI": { "label": "Lichtinstéin", "sentence": "Lichtinstéin", "possessive": "Lichtinstéin", "also": [], "hyphenated": "Lich­tin­stéin" },
+  "LK": { "label": "Srí Lanca", "sentence": "Srí Lanca", "possessive": "Srí Lanca", "also": [], "hyphenated": "Srí Lanca" },
+  "LR": {
+    "label": "An Libéir",
+    "sentence": "an Libéir",
+    "possessive": "an Libéir",
+    "also": ["Libéir"],
+    "hyphenated": "An Libéir",
+    "hyphenatedSentence": "an Libéir",
+    "hyphenatedPossessive": "an Libéir"
+  },
+  "LS": { "label": "Leosóta", "sentence": "Leosóta", "possessive": "Leosóta", "also": [], "hyphenated": "Leosóta" },
+  "LT": {
+    "label": "An Liotuáin",
+    "sentence": "an Liotuáin",
+    "possessive": "an Liotuáin",
+    "also": ["Liotuáin"],
+    "hyphenated": "An Liotuáin",
+    "hyphenatedSentence": "an Liotuáin",
+    "hyphenatedPossessive": "an Liotuáin"
+  },
+  "LU": { "label": "Lucsamburg", "sentence": "Lucsamburg", "possessive": "Lucsamburg", "also": [], "hyphenated": "Luc­sam­burg" },
+  "LV": {
+    "label": "An Laitvia",
+    "sentence": "an Laitvia",
+    "possessive": "an Laitvia",
+    "also": ["Laitvia"],
+    "hyphenated": "An Laitvia",
+    "hyphenatedSentence": "an Laitvia",
+    "hyphenatedPossessive": "an Laitvia"
+  },
+  "LY": {
+    "label": "An Libia",
+    "sentence": "an Libia",
+    "possessive": "an Libia",
+    "also": ["Libia"],
+    "hyphenated": "An Libia",
+    "hyphenatedSentence": "an Libia",
+    "hyphenatedPossessive": "an Libia"
+  },
+  "MA": { "label": "Maracó", "sentence": "Maracó", "possessive": "Maracó", "also": [], "hyphenated": "Maracó" },
+  "MC": { "label": "Monacó", "sentence": "Monacó", "possessive": "Monacó", "also": [], "hyphenated": "Monacó" },
+  "MD": {
+    "label": "An Mholdóiv",
+    "sentence": "an Mholdóiv",
+    "possessive": "an Mholdóiv",
+    "also": ["Mholdóiv"],
+    "hyphenated": "An Mholdóiv",
+    "hyphenatedSentence": "an Mholdóiv",
+    "hyphenatedPossessive": "an Mholdóiv"
+  },
+  "ME": { "label": "Montainéagró", "sentence": "Montainéagró", "possessive": "Montainéagró", "also": [], "hyphenated": "Mont­ai­néagró" },
+  "MG": { "label": "Madagascar", "sentence": "Madagascar", "possessive": "Madagascar", "also": [], "hyphenated": "Mad­a­gas­car" },
+  "MH": { "label": "Oileáin Marshall", "sentence": "Oileáin Marshall", "possessive": "Oileáin Marshall", "also": [], "hyphenated": "Oileáin Marshall" },
+  "MK": {
+    "label": "An Mhacadóin Thuaidh",
+    "sentence": "an Mhacadóin Thuaidh",
+    "possessive": "an Mhacadóin Thuaidh",
+    "also": ["An Mhacadóin", "Mhacadóin Thuaidh"],
+    "hyphenated": "An Mhac­a­dóin Thuaidh",
+    "hyphenatedSentence": "an Mhac­a­dóin Thuaidh",
+    "hyphenatedPossessive": "an Mhac­a­dóin Thuaidh"
+  },
+  "ML": { "label": "Mailí", "sentence": "Mailí", "possessive": "Mailí", "also": [], "hyphenated": "Mailí" },
+  "MM": { "label": "Maenmar", "sentence": "Maenmar", "possessive": "Maenmar", "also": ["Burma"], "hyphenated": "Maenmar" },
+  "MN": {
+    "label": "An Mhongóil",
+    "sentence": "an Mhongóil",
+    "possessive": "an Mhongóil",
+    "also": ["Mhongóil"],
+    "hyphenated": "An Mhongóil",
+    "hyphenatedSentence": "an Mhongóil",
+    "hyphenatedPossessive": "an Mhongóil"
+  },
+  "MR": {
+    "label": "An Mháratáin",
+    "sentence": "an Mháratáin",
+    "possessive": "an Mháratáin",
+    "also": ["Mháratáin"],
+    "hyphenated": "An Mhár­a­táin",
+    "hyphenatedSentence": "an Mhár­a­táin",
+    "hyphenatedPossessive": "an Mhár­a­táin"
+  },
+  "MT": { "label": "Málta", "sentence": "Málta", "possessive": "Málta", "also": [], "hyphenated": "Málta" },
+  "MU": { "label": "Oileán Mhuirís", "sentence": "Oileán Mhuirís", "possessive": "Oileán Mhuirís", "also": [], "hyphenated": "Oileán Mhuirís" },
+  "MV": { "label": "Oileáin Mhaildíve", "sentence": "Oileáin Mhaildíve", "possessive": "Oileáin Mhaildíve", "also": [], "hyphenated": "Oileáin Mhail­díve" },
+  "MW": {
+    "label": "An Mhaláiv",
+    "sentence": "an Mhaláiv",
+    "possessive": "an Mhaláiv",
+    "also": ["Mhaláiv"],
+    "hyphenated": "An Mhaláiv",
+    "hyphenatedSentence": "an Mhaláiv",
+    "hyphenatedPossessive": "an Mhaláiv"
+  },
+  "MX": { "label": "Meicsiceo", "sentence": "Meicsiceo", "possessive": "Meicsiceo", "also": [], "hyphenated": "Meics­iceo" },
+  "MY": {
+    "label": "An Mhalaeisia",
+    "sentence": "an Mhalaeisia",
+    "possessive": "an Mhalaeisia",
+    "also": ["Mhalaeisia"],
+    "hyphenated": "An Mhal­aeisia",
+    "hyphenatedSentence": "an Mhal­aeisia",
+    "hyphenatedPossessive": "an Mhal­aeisia"
+  },
+  "MZ": { "label": "Mósaimbíc", "sentence": "Mósaimbíc", "possessive": "Mósaimbíc", "also": [], "hyphenated": "Mós­aim­bíc" },
+  "NA": {
+    "label": "An Namaib",
+    "sentence": "an Namaib",
+    "possessive": "an Namaib",
+    "also": ["Namaib"],
+    "hyphenated": "An Namaib",
+    "hyphenatedSentence": "an Namaib",
+    "hyphenatedPossessive": "an Namaib"
+  },
+  "NE": {
+    "label": "An Nígir",
+    "sentence": "an Nígir",
+    "possessive": "an Nígir",
+    "also": ["Nígir"],
+    "hyphenated": "An Nígir",
+    "hyphenatedSentence": "an Nígir",
+    "hyphenatedPossessive": "an Nígir"
+  },
+  "NG": {
+    "label": "An Nigéir",
+    "sentence": "an Nigéir",
+    "possessive": "an Nigéir",
+    "also": ["Nigéir"],
+    "hyphenated": "An Nigéir",
+    "hyphenatedSentence": "an Nigéir",
+    "hyphenatedPossessive": "an Nigéir"
+  },
+  "NI": { "label": "Nicearagua", "sentence": "Nicearagua", "possessive": "Nicearagua", "also": [], "hyphenated": "Nic­ear­agua" },
+  "NL": {
+    "label": "An Ísiltír",
+    "sentence": "an Ísiltír",
+    "possessive": "an Ísiltír",
+    "also": ["An Ollainn", "Ísiltír"],
+    "hyphenated": "An Ísiltír",
+    "hyphenatedSentence": "an Ísiltír",
+    "hyphenatedPossessive": "an Ísiltír"
+  },
+  "NO": {
+    "label": "An Iorua",
+    "sentence": "an Iorua",
+    "possessive": "an Iorua",
+    "also": ["Iorua"],
+    "hyphenated": "An Iorua",
+    "hyphenatedSentence": "an Iorua",
+    "hyphenatedPossessive": "an Iorua"
+  },
+  "NP": { "label": "Neipeal", "sentence": "Neipeal", "possessive": "Neipeal", "also": [], "hyphenated": "Neipeal" },
+  "NR": { "label": "Nárú", "sentence": "Nárú", "possessive": "Nárú", "also": [], "hyphenated": "Nárú" },
+  "NZ": {
+    "label": "An Nua-Shéalainn",
+    "sentence": "an Nua-Shéalainn",
+    "possessive": "an Nua-Shéalainn",
+    "also": ["Nua-Shéalainn"],
+    "hyphenated": "An Nua-Shéa­lainn",
+    "hyphenatedSentence": "an Nua-Shéa­lainn",
+    "hyphenatedPossessive": "an Nua-Shéa­lainn"
+  },
+  "OM": { "label": "Óman", "sentence": "Óman", "possessive": "Óman", "also": [], "hyphenated": "Óman" },
+  "PA": { "label": "Panama", "sentence": "Panama", "possessive": "Panama", "also": [], "hyphenated": "Panama" },
+  "PE": { "label": "Peiriú", "sentence": "Peiriú", "possessive": "Peiriú", "also": [], "hyphenated": "Peiriú" },
+  "PG": { "label": "Nua-Ghuine Phapua", "sentence": "Nua-Ghuine Phapua", "possessive": "Nua-Ghuine Phapua", "also": [], "hyphenated": "Nua-Ghuine Phapua" },
+  "PH": {
+    "label": "Na hOileáin Fhilipíneacha",
+    "sentence": "na hOileáin Fhilipíneacha",
+    "possessive": "na hOileáin Fhilipíneacha",
+    "also": ["Oileáin Fhilipíneacha"],
+    "hyphenated": "Na hOileáin Fhil­ip­ín­eacha",
+    "tooLongForACard": true,
+    "hyphenatedSentence": "na hOileáin Fhil­ip­ín­eacha",
+    "hyphenatedPossessive": "na hOileáin Fhil­ip­ín­eacha"
+  },
+  "PK": {
+    "label": "An Phacastáin",
+    "sentence": "an Phacastáin",
+    "possessive": "an Phacastáin",
+    "also": ["Phacastáin"],
+    "hyphenated": "An Phac­a­stáin",
+    "hyphenatedSentence": "an Phac­a­stáin",
+    "hyphenatedPossessive": "an Phac­a­stáin"
+  },
+  "PL": {
+    "label": "An Pholainn",
+    "sentence": "an Pholainn",
+    "possessive": "an Pholainn",
+    "also": ["Pholainn"],
+    "hyphenated": "An Pholainn",
+    "hyphenatedSentence": "an Pholainn",
+    "hyphenatedPossessive": "an Pholainn"
+  },
+  "PS": {
+    "label": "An Phalaistín",
+    "sentence": "an Phalaistín",
+    "possessive": "an Phalaistín",
+    "also": ["Phalaistín"],
+    "hyphenated": "An Phal­ais­tín",
+    "hyphenatedSentence": "an Phal­ais­tín",
+    "hyphenatedPossessive": "an Phal­ais­tín"
+  },
+  "PT": {
+    "label": "An Phortaingéil",
+    "sentence": "an Phortaingéil",
+    "possessive": "an Phortaingéil",
+    "also": ["Phortaingéil"],
+    "hyphenated": "An Phort­ain­géil",
+    "hyphenatedSentence": "an Phort­ain­géil",
+    "hyphenatedPossessive": "an Phort­ain­géil"
+  },
+  "PW": { "label": "Palau", "sentence": "Palau", "possessive": "Palau", "also": [], "hyphenated": "Palau" },
+  "PY": { "label": "Paragua", "sentence": "Paragua", "possessive": "Paragua", "also": [], "hyphenated": "Paragua" },
+  "QA": { "label": "Catar", "sentence": "Catar", "possessive": "Catar", "also": [], "hyphenated": "Catar" },
+  "RO": {
+    "label": "An Rómáin",
+    "sentence": "an Rómáin",
+    "possessive": "an Rómáin",
+    "also": ["Rómáin"],
+    "hyphenated": "An Rómáin",
+    "hyphenatedSentence": "an Rómáin",
+    "hyphenatedPossessive": "an Rómáin"
+  },
+  "RS": {
+    "label": "An tSeirbia",
+    "sentence": "an tSeirbia",
+    "possessive": "an tSeirbia",
+    "also": ["Seirbia"],
+    "hyphenated": "An tSeirbia",
+    "hyphenatedSentence": "an tSeirbia",
+    "hyphenatedPossessive": "an tSeirbia"
+  },
+  "RU": {
+    "label": "An Rúis",
+    "sentence": "an Rúis",
+    "possessive": "an Rúis",
+    "also": ["Rúis"],
+    "hyphenated": "An Rúis",
+    "hyphenatedSentence": "an Rúis",
+    "hyphenatedPossessive": "an Rúis"
+  },
+  "RW": { "label": "Ruanda", "sentence": "Ruanda", "possessive": "Ruanda", "also": [], "hyphenated": "Ruanda" },
+  "SA": {
+    "label": "An Araib Shádach",
+    "sentence": "an Araib Shádach",
+    "possessive": "an Araib Shádach",
+    "also": ["Araib Shádach"],
+    "hyphenated": "An Araib Shádach",
+    "hyphenatedSentence": "an Araib Shádach",
+    "hyphenatedPossessive": "an Araib Shádach"
+  },
+  "SB": { "label": "Oileáin Sholamón", "sentence": "Oileáin Sholamón", "possessive": "Oileáin Sholamón", "also": [], "hyphenated": "Oileáin Sholamón" },
+  "SC": {
+    "label": "Na Séiséil",
+    "sentence": "na Séiséil",
+    "possessive": "na Séiséil",
+    "also": ["Séiséil"],
+    "hyphenated": "Na Séiséil",
+    "hyphenatedSentence": "na Séiséil",
+    "hyphenatedPossessive": "na Séiséil"
+  },
+  "SD": {
+    "label": "An tSúdáin",
+    "sentence": "an tSúdáin",
+    "possessive": "an tSúdáin",
+    "also": ["Súdáin"],
+    "hyphenated": "An tSúdáin",
+    "hyphenatedSentence": "an tSúdáin",
+    "hyphenatedPossessive": "an tSúdáin"
+  },
+  "SE": {
+    "label": "An tSualainn",
+    "sentence": "an tSualainn",
+    "possessive": "an tSualainn",
+    "also": ["Sualainn"],
+    "hyphenated": "An tSua­lainn",
+    "hyphenatedSentence": "an tSua­lainn",
+    "hyphenatedPossessive": "an tSua­lainn"
+  },
+  "SG": { "label": "Singeapór", "sentence": "Singeapór", "possessive": "Singeapór", "also": [], "hyphenated": "Sing­ea­pór" },
+  "SI": {
+    "label": "An tSlóivéin",
+    "sentence": "an tSlóivéin",
+    "possessive": "an tSlóivéin",
+    "also": ["Slóivéin"],
+    "hyphenated": "An tSlóiv­éin",
+    "hyphenatedSentence": "an tSlóiv­éin",
+    "hyphenatedPossessive": "an tSlóiv­éin"
+  },
+  "SK": {
+    "label": "An tSlóvaic",
+    "sentence": "an tSlóvaic",
+    "possessive": "an tSlóvaic",
+    "also": ["Slóvaic"],
+    "hyphenated": "An tSlóvaic",
+    "hyphenatedSentence": "an tSlóvaic",
+    "hyphenatedPossessive": "an tSlóvaic"
+  },
+  "SL": { "label": "Siarra Leon", "sentence": "Siarra Leon", "possessive": "Siarra Leon", "also": [], "hyphenated": "Siarra Leon" },
+  "SM": { "label": "San Mairíne", "sentence": "San Mairíne", "possessive": "San Mairíne", "also": [], "hyphenated": "San Mairíne" },
+  "SN": {
+    "label": "An tSeineagáil",
+    "sentence": "an tSeineagáil",
+    "possessive": "an tSeineagáil",
+    "also": ["Seineagáil"],
+    "hyphenated": "An tSein­ea­gáil",
+    "hyphenatedSentence": "an tSein­ea­gáil",
+    "hyphenatedPossessive": "an tSein­ea­gáil"
+  },
+  "SO": {
+    "label": "An tSomáil",
+    "sentence": "an tSomáil",
+    "possessive": "an tSomáil",
+    "also": ["Somáil"],
+    "hyphenated": "An tSomáil",
+    "hyphenatedSentence": "an tSomáil",
+    "hyphenatedPossessive": "an tSomáil"
+  },
+  "SR": { "label": "Suranam", "sentence": "Suranam", "possessive": "Suranam", "also": [], "hyphenated": "Suranam" },
+  "SS": {
+    "label": "An tSúdáin Theas",
+    "sentence": "an tSúdáin Theas",
+    "possessive": "an tSúdáin Theas",
+    "also": ["Súdáin Theas"],
+    "hyphenated": "An tSúdáin Theas",
+    "hyphenatedSentence": "an tSúdáin Theas",
+    "hyphenatedPossessive": "an tSúdáin Theas"
+  },
+  "ST": {
+    "label": "São Tomé agus Príncipe",
+    "sentence": "São Tomé agus Príncipe",
+    "possessive": "São Tomé agus Príncipe",
+    "also": [],
+    "hyphenated": "São Tomé agus Príncipe"
+  },
+  "SV": {
+    "label": "An tSalvadóir",
+    "sentence": "an tSalvadóir",
+    "possessive": "an tSalvadóir",
+    "also": ["Salvadóir"],
+    "hyphenated": "An tSalv­a­dóir",
+    "hyphenatedSentence": "an tSalv­a­dóir",
+    "hyphenatedPossessive": "an tSalv­a­dóir"
+  },
+  "SY": {
+    "label": "An tSiria",
+    "sentence": "an tSiria",
+    "possessive": "an tSiria",
+    "also": ["Siria"],
+    "hyphenated": "An tSiria",
+    "hyphenatedSentence": "an tSiria",
+    "hyphenatedPossessive": "an tSiria"
+  },
+  "SZ": { "label": "Eswatini", "sentence": "Eswatini", "possessive": "Eswatini", "also": ["An tSuasalainn"], "hyphenated": "Eswatini" },
+  "TD": { "label": "Sead", "sentence": "Sead", "possessive": "Sead", "also": [], "hyphenated": "Sead" },
+  "TG": { "label": "Tóga", "sentence": "Tóga", "possessive": "Tóga", "also": [], "hyphenated": "Tóga" },
+  "TH": {
+    "label": "An Téalainn",
+    "sentence": "an Téalainn",
+    "possessive": "an Téalainn",
+    "also": ["Téalainn"],
+    "hyphenated": "An Téalainn",
+    "hyphenatedSentence": "an Téalainn",
+    "hyphenatedPossessive": "an Téalainn"
+  },
+  "TJ": {
+    "label": "An Táidsíceastáin",
+    "sentence": "an Táidsíceastáin",
+    "possessive": "an Táidsíceastáin",
+    "also": ["Táidsíceastáin"],
+    "hyphenated": "An Táid­síc­ea­stáin",
+    "hyphenatedSentence": "an Táid­síc­ea­stáin",
+    "hyphenatedPossessive": "an Táid­síc­ea­stáin"
+  },
+  "TL": { "label": "Tíomór-Leste", "sentence": "Tíomór-Leste", "possessive": "Tíomór-Leste", "also": ["Tíomór Thoir"], "hyphenated": "Tíomór-Leste" },
+  "TM": {
+    "label": "An Tuircméanastáin",
+    "sentence": "an Tuircméanastáin",
+    "possessive": "an Tuircméanastáin",
+    "also": ["Tuircméanastáin"],
+    "hyphenated": "An Tuirc­méan­a­stáin",
+    "hyphenatedSentence": "an Tuirc­méan­a­stáin",
+    "hyphenatedPossessive": "an Tuirc­méan­a­stáin"
+  },
+  "TN": {
+    "label": "An Túinéis",
+    "sentence": "an Túinéis",
+    "possessive": "an Túinéis",
+    "also": ["Túinéis"],
+    "hyphenated": "An Túinéis",
+    "hyphenatedSentence": "an Túinéis",
+    "hyphenatedPossessive": "an Túinéis"
+  },
+  "TO": { "label": "Tonga", "sentence": "Tonga", "possessive": "Tonga", "also": [], "hyphenated": "Tonga" },
+  "TR": {
+    "label": "An Tuirc",
+    "sentence": "an Tuirc",
+    "possessive": "an Tuirc",
+    "also": ["Tuirc"],
+    "hyphenated": "An Tuirc",
+    "hyphenatedSentence": "an Tuirc",
+    "hyphenatedPossessive": "an Tuirc"
+  },
+  "TT": {
+    "label": "Oileáin na Tríonóide agus Tobága",
+    "sentence": "Oileáin na Tríonóide agus Tobága",
+    "possessive": "Oileáin na Tríonóide agus Tobága",
+    "also": [],
+    "hyphenated": "Oileáin na Tríon­óide agus Tobága",
+    "tooLongForACard": true
+  },
+  "TV": { "label": "Tuvalu", "sentence": "Tuvalu", "possessive": "Tuvalu", "also": [], "hyphenated": "Tuvalu" },
+  "TW": {
+    "label": "An Téaváin",
+    "sentence": "an Téaváin",
+    "possessive": "an Téaváin",
+    "also": ["Taiwan", "Téaváin"],
+    "hyphenated": "An Téaváin",
+    "hyphenatedSentence": "an Téaváin",
+    "hyphenatedPossessive": "an Téaváin"
+  },
+  "TZ": {
+    "label": "An Tansáin",
+    "sentence": "an Tansáin",
+    "possessive": "an Tansáin",
+    "also": ["Tansáin"],
+    "hyphenated": "An Tansáin",
+    "hyphenatedSentence": "an Tansáin",
+    "hyphenatedPossessive": "an Tansáin"
+  },
+  "UA": {
+    "label": "An Úcráin",
+    "sentence": "an Úcráin",
+    "possessive": "an Úcráin",
+    "also": ["Úcráin"],
+    "hyphenated": "An Úcráin",
+    "hyphenatedSentence": "an Úcráin",
+    "hyphenatedPossessive": "an Úcráin"
+  },
+  "UG": { "label": "Uganda", "sentence": "Uganda", "possessive": "Uganda", "also": [], "hyphenated": "Uganda" },
+  "US": {
+    "label": "Stáit Aontaithe Mheiriceá",
+    "sentence": "Stáit Aontaithe Mheiriceá",
+    "possessive": "Stáit Aontaithe Mheiriceá",
+    "also": ["SAM", "Meiriceá", "Na Stáit Aontaithe", "USA"],
+    "hyphenated": "Stáit Aon­taithe Mheir­i­ceá"
+  },
+  "UY": { "label": "Uragua", "sentence": "Uragua", "possessive": "Uragua", "also": [], "hyphenated": "Uragua" },
+  "UZ": {
+    "label": "An Úisbéiceastáin",
+    "sentence": "an Úisbéiceastáin",
+    "possessive": "an Úisbéiceastáin",
+    "also": ["Úisbéiceastáin"],
+    "hyphenated": "An Úis­béic­ea­stáin",
+    "hyphenatedSentence": "an Úis­béic­ea­stáin",
+    "hyphenatedPossessive": "an Úis­béic­ea­stáin"
+  },
+  "VA": {
+    "label": "Cathair na Vatacáine",
+    "sentence": "Cathair na Vatacáine",
+    "possessive": "Cathair na Vatacáine",
+    "also": ["An Vatacáin"],
+    "hyphenated": "Cathair na Vat­a­cáine"
+  },
+  "VC": {
+    "label": "Saint Vincent agus na Greanáidíní",
+    "sentence": "Saint Vincent agus na Greanáidíní",
+    "possessive": "Saint Vincent agus na Greanáidíní",
+    "also": [],
+    "hyphenated": "Saint Vincent agus na Grean­áid­íní",
+    "tooLongForACard": true
+  },
+  "VE": { "label": "Veiniséala", "sentence": "Veiniséala", "possessive": "Veiniséala", "also": [], "hyphenated": "Vein­is­éala" },
+  "VN": { "label": "Vítneam", "sentence": "Vítneam", "possessive": "Vítneam", "also": [], "hyphenated": "Vítneam" },
+  "VU": { "label": "Vanuatú", "sentence": "Vanuatú", "possessive": "Vanuatú", "also": [], "hyphenated": "Vanuatú" },
+  "WS": { "label": "Samó", "sentence": "Samó", "possessive": "Samó", "also": [], "hyphenated": "Samó" },
+  "XK": {
+    "label": "An Chosaiv",
+    "sentence": "an Chosaiv",
+    "possessive": "an Chosaiv",
+    "also": ["Chosaiv"],
+    "hyphenated": "An Chosaiv",
+    "hyphenatedSentence": "an Chosaiv",
+    "hyphenatedPossessive": "an Chosaiv"
+  },
+  "YE": { "label": "Éimin", "sentence": "Éimin", "possessive": "Éimin", "also": [], "hyphenated": "Éimin" },
+  "ZA": {
+    "label": "An Afraic Theas",
+    "sentence": "an Afraic Theas",
+    "possessive": "an Afraic Theas",
+    "also": ["Afraic Theas"],
+    "hyphenated": "An Afraic Theas",
+    "hyphenatedSentence": "an Afraic Theas",
+    "hyphenatedPossessive": "an Afraic Theas"
+  },
+  "ZM": {
+    "label": "An tSaimbia",
+    "sentence": "an tSaimbia",
+    "possessive": "an tSaimbia",
+    "also": ["Saimbia"],
+    "hyphenated": "An tSaimbia",
+    "hyphenatedSentence": "an tSaimbia",
+    "hyphenatedPossessive": "an tSaimbia"
+  },
+  "ZW": {
+    "label": "An tSiombáib",
+    "sentence": "an tSiombáib",
+    "possessive": "an tSiombáib",
+    "also": ["Siombáib"],
+    "hyphenated": "An tSiom­báib",
+    "hyphenatedSentence": "an tSiom­báib",
+    "hyphenatedPossessive": "an tSiom­báib"
+  }
+}

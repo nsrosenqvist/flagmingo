@@ -1,0 +1,38 @@
+{
+  "title": "Ajustes",
+  "language": {
+    "title": "Idioma",
+    "failed": "No se pudo cambiar el idioma. Comprueba la conexión a internet e inténtalo otra vez."
+  },
+  "voice": {
+    "title": "Voz",
+    "on": "Sí",
+    "off": "No",
+    "try": "Probar",
+    "none": "Este dispositivo no tiene voz en español, así que no se lee nada en voz alta. Puedes añadir una en los ajustes del dispositivo."
+  },
+  "sounds": {
+    "title": "Efectos de sonido",
+    "on": "Sí",
+    "off": "No"
+  },
+  "home": {
+    "title": "Tu parte del mundo",
+    "about": "Los países de aquí están entre los fáciles y salen primero en las listas."
+  },
+  "sources": {
+    "open": "Ver fuentes",
+    "title": "Mapas y banderas",
+    "intro": "El juego está hecho con todo esto. Gracias a todos los que comparten su trabajo.",
+    "flags": "Banderas",
+    "names": "Nombres de los países",
+    "breaks": "División de palabras",
+    "shapes": "Formas de los países",
+    "map": "Mapa",
+    "font": "Letras",
+    "icons": "Iconos",
+    "sounds": "Sonidos",
+    "publicDomain": "Dominio público",
+    "withOwnTerms": "{licenses} y condiciones propias de sus autores"
+  }
+}

@@ -1,0 +1,10 @@
+{
+  "settings": "Beállítások",
+  "level": "Válassz szintet",
+  "games": "Válassz játékot",
+  "levels": {
+    "easy": "Könnyű",
+    "medium": "Közepes",
+    "hard": "Nehéz"
+  }
+}

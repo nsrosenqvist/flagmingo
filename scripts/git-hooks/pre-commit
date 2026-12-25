@@ -1,0 +1,4 @@
+#!/bin/sh
+# Formats the staged files with oxfmt and stages the result (formatStaged.ts). Installed by the root package's `prepare` script.
+command -v node >/dev/null 2>&1 || { echo "pre-commit: node is not on PATH, so the staged files were not formatted. Run git from a shell with Node (nvm, mise…)." >&2; exit 0; }
+exec node "${0%/*}/pre-commit.ts" "$@"

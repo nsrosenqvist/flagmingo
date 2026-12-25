@@ -1,0 +1,7 @@
+#!/bin/sh
+# After `git commit <paths>`, gives the real index the blobs pre-commit formatted (onlyCommit.ts). Installed by the root
+# package's `prepare` script.
+# Nothing to do, and no Node started, unless pre-commit left a record (a commit, a rebase's or cherry-pick's included).
+[ -f "$(git rev-parse --git-path flags-format-only-commit.json)" ] || exit 0
+command -v node >/dev/null 2>&1 || exit 0
+exec node "${0%/*}/post-commit.ts" "$@"

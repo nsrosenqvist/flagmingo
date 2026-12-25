@@ -1,0 +1,82 @@
+apply plugin: 'com.android.application'
+apply plugin: 'org.jetbrains.kotlin.android'
+
+// The app's id and name have one home, apps/web/capacitor.config.ts; its version is apps/web/package.json's.
+def capacitorConfig = file('../../capacitor.config.ts').text
+def configured = { String key ->
+    def found = capacitorConfig =~ /(?m)^\s*${key}: '([^']+)'/
+    if (!found.find()) throw new GradleException("No ${key}: '…' in apps/web/capacitor.config.ts")
+    return found.group(1)
+}
+
+// The release's key and version code come from the environment, in GitHub's release workflow alone (.github/workflows/release.yml,
+// scripts/release/README.md). The key's name in the keystore is fixed, and a PKCS12 keystore has one password for itself and its key.
+def releaseEnvironment = ['ANDROID_KEYSTORE', 'ANDROID_KEYSTORE_PASSWORD', 'ANDROID_VERSION_CODE'].collectEntries { name ->
+    [name, providers.environmentVariable(name).getOrNull()]
+}
+def missingForRelease = releaseEnvironment.findAll { !it.value }.keySet()
+
+android {
+    // The code's package, not the app's id: it stays when the id changes.
+    namespace = 'flags.app'
+    compileSdk = rootProject.ext.compileSdkVersion
+    defaultConfig {
+        applicationId configured('appId')
+        resValue 'string', 'app_name', configured('appName')
+        minSdkVersion rootProject.ext.minSdkVersion
+        targetSdkVersion rootProject.ext.targetSdkVersion
+        // Counts the builds a phone may update from. A release brings its own, above 100; here, one up for each debug APK handed out.
+        versionCode((releaseEnvironment.ANDROID_VERSION_CODE ?: '14') as Integer)
+        versionName new groovy.json.JsonSlurper().parse(file('../../package.json')).version
+    }
+    if (missingForRelease.empty) {
+        signingConfigs {
+            release {
+                storeFile file(releaseEnvironment.ANDROID_KEYSTORE)
+                storeType 'pkcs12'
+                storePassword releaseEnvironment.ANDROID_KEYSTORE_PASSWORD
+                keyAlias 'flagmingo'
+                keyPassword releaseEnvironment.ANDROID_KEYSTORE_PASSWORD
+            }
+        }
+        buildTypes.release.signingConfig signingConfigs.release
+    }
+}
+
+// Without its key Gradle would make an unsigned release, which no phone installs. Everything else of the release variant (its merged
+// manifest, its tests) needs none.
+gradle.taskGraph.whenReady { graph ->
+    def packages = ['packageRelease', 'packageReleaseBundle'].any { graph.hasTask("${project.path}:$it") }
+    if (packages && !missingForRelease.empty) {
+        throw new GradleException("A release build needs ${missingForRelease.join(', ')} in the environment: it is built and signed by .github/workflows/release.yml. For a phone of your own, build :app:assembleDebug.")
+    }
+}
+
+kotlin {
+    compilerOptions {
+        // As Capacitor's generated capacitor.build.gradle sets for Java.
+        jvmTarget = org.jetbrains.kotlin.gradle.dsl.JvmTarget.JVM_21
+    }
+}
+
+// A failing unit test prints its whole assertion (expected and actual) and stack, not only its class and line: CI keeps no report.
+tasks.withType(Test).configureEach {
+    testLogging {
+        exceptionFormat = 'full'
+    }
+    // The tests run, whatever an earlier build of the same sources found (settings.gradle's cache).
+    outputs.doNotCacheIf('tests run') { true }
+}
+
+dependencies {
+    implementation "androidx.activity:activity-ktx:$androidxActivityVersion"
+    implementation "androidx.appcompat:appcompat:$androidxAppCompatVersion"
+    implementation "androidx.core:core-splashscreen:$coreSplashScreenVersion"
+    // The manifest edits its InitializationProvider; AppCompat brings it only at run time, where lint can't see the class.
+    implementation "androidx.startup:startup-runtime:$androidxStartupVersion"
+    implementation project(':capacitor-android')
+    implementation project(':capacitor-cordova-android-plugins')
+    testImplementation "junit:junit:$junitVersion"
+}
+
+apply from: 'capacitor.build.gradle'

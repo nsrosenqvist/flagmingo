@@ -1,0 +1,51 @@
+{
+  "names": {
+    "CD": "Kongo-Kinshasa",
+    "FM": "Mikroneesia",
+    "PS": "Palestiina",
+    "PW": "Palau",
+    "SZ": "Eswatini"
+  },
+  "also": {
+    "AE": ["Araabia Emiraadid", "AÜE"],
+    "AG": ["Antigua"],
+    "BA": ["Bosnia"],
+    "BY": ["Belarus"],
+    "CD": ["Kongo DV", "Kongo Demokraatlik Vabariik", "Kongo", "Zaire"],
+    "CG": ["Kongo Vabariik", "Kongo"],
+    "CI": ["Elevandiluurannik"],
+    "CV": ["Cabo Verde"],
+    "CZ": ["Tšehhi Vabariik", "Tšehhimaa"],
+    "FM": ["Mikroneesia Liiduriigid"],
+    "GB": ["Ühendkuningriik", "UK"],
+    "KN": ["Saint Kitts"],
+    "KP": ["Korea RDV"],
+    "KR": ["Korea"],
+    "MK": ["Makedoonia"],
+    "MM": ["Birma"],
+    "NL": ["Madalmaad"],
+    "PS": ["Palestiina ala"],
+    "PW": ["Belau"],
+    "RU": ["Venemaa Föderatsioon"],
+    "ST": ["São Tomé"],
+    "SZ": ["Svaasimaa"],
+    "TL": ["Timor-Leste"],
+    "TT": ["Trinidad"],
+    "US": ["USA", "Ameerika", "Ühendriigid"],
+    "VA": ["Vatikani Linnriik", "Püha Tool"],
+    "VC": ["Saint Vincent"],
+    "ZA": ["Lõuna-Aafrika", "LAV"]
+  },
+  "breaks": [
+    "Kasah|stan",
+    "Kõr|gõz|stan",
+    "Liechten|stein",
+    "Mar|shalli",
+    "Rohe|neeme|saared",
+    "Suur|bri|tan|nia",
+    "Valge|vene",
+    "Vene|zuela",
+    "Ühend|emi|raadid"
+  ],
+  "tooLongForACard": ["VC"]
+}

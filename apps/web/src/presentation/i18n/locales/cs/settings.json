@@ -1,0 +1,38 @@
+{
+  "title": "Nastavení",
+  "language": {
+    "title": "Jazyk",
+    "failed": "Jazyk se nepodařilo změnit. Zkontroluj internet a zkus to znovu."
+  },
+  "voice": {
+    "title": "Hlas",
+    "on": "Zapnuto",
+    "off": "Vypnuto",
+    "try": "Vyzkoušet",
+    "none": "Toto zařízení nemá český hlas, takže se nic nečte nahlas. Můžeš ho přidat v nastavení zařízení."
+  },
+  "sounds": {
+    "title": "Zvukové efekty",
+    "on": "Zapnuto",
+    "off": "Vypnuto"
+  },
+  "home": {
+    "title": "Tvoje část světa",
+    "about": "Země odsud patří mezi ty lehké a v seznamech jsou první."
+  },
+  "sources": {
+    "open": "Zobrazit zdroje",
+    "title": "Mapy a vlajky",
+    "intro": "Hra je postavená z těchto zdrojů. Děkujeme všem, kdo sdílejí svou práci.",
+    "flags": "Vlajky",
+    "names": "Názvy zemí",
+    "breaks": "Dělení slov",
+    "shapes": "Tvary zemí",
+    "map": "Mapa",
+    "font": "Písmo",
+    "icons": "Ikony",
+    "sounds": "Zvuky",
+    "publicDomain": "Volné dílo",
+    "withOwnTerms": "{licenses} a vlastní podmínky autorů"
+  }
+}

@@ -1,0 +1,12 @@
+{
+  "name": "@flags/docs",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Checks on the repo's own tooling: the git hooks, guard-diff and the tests' temp folder.",
+  "scripts": {
+    "test": "vitest run",
+    "coverage": "vitest run",
+    "typecheck": "tsc -p tsconfig.json"
+  }
+}

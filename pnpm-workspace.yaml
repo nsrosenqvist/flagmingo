@@ -1,0 +1,9 @@
+packages:
+  - packages/*
+  - apps/*
+  - tools/*
+onlyBuiltDependencies:
+  - esbuild
+  - workerd
+# Only releases at least 14 days old (in minutes): a release days old is what a supply-chain attack looks like.
+minimumReleaseAge: 20160

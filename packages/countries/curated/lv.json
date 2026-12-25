@@ -1,0 +1,38 @@
+{
+  "names": {
+    "CD": "Kongo Demokrātiskā Republika",
+    "CG": "Kongo Republika",
+    "MM": "Mjanma",
+    "SZ": "Esvatini"
+  },
+  "also": {
+    "AE": ["Emirāti", "AAE"],
+    "BA": ["Bosnija"],
+    "CD": ["Kongo", "Zaira", "Kongo-Kinšasa"],
+    "CG": ["Kongo", "Kongo-Brazavila"],
+    "GB": ["Apvienotā Karaliste", "Britānija"],
+    "IR": ["Persija"],
+    "KR": ["Koreja"],
+    "LK": ["Ceilona"],
+    "MK": ["Maķedonija"],
+    "MM": ["Birma"],
+    "NL": ["Holande", "Nīderlande"],
+    "SZ": ["Svazilenda"],
+    "US": ["ASV", "Amerika"],
+    "ZA": ["DĀR", "Dienvidāfrika"]
+  },
+  "breaks": [
+    "Centrāl|āfrikas",
+    "Dienvid|āfrikas",
+    "Dienvid|sudāna",
+    "Jaun|gvi|neja",
+    "Kazah|stāna",
+    "Lihten|šteina",
+    "Meln|kalne",
+    "Para|gvaja",
+    "Sent|kitsa",
+    "Sent|lū|sija",
+    "Sent|vin|senta"
+  ],
+  "tooLongForACard": ["CD", "VC"]
+}

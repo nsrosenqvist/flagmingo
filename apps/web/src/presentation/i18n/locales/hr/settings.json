@@ -1,0 +1,38 @@
+{
+  "title": "Postavke",
+  "language": {
+    "title": "Jezik",
+    "failed": "Jezik se nije mogao promijeniti. Provjeri internet i pokušaj ponovno."
+  },
+  "voice": {
+    "title": "Glas",
+    "on": "Uključeno",
+    "off": "Isključeno",
+    "try": "Isprobaj",
+    "none": "Ovaj uređaj nema hrvatski glas, pa se ništa ne čita naglas. Možeš ga dodati u postavkama uređaja."
+  },
+  "sounds": {
+    "title": "Zvučni efekti",
+    "on": "Uključeno",
+    "off": "Isključeno"
+  },
+  "home": {
+    "title": "Tvoj dio svijeta",
+    "about": "Zemlje odavde su među lakšima i prve su na popisima."
+  },
+  "sources": {
+    "open": "Prikaži izvore",
+    "title": "Karte i zastave",
+    "intro": "Igra je napravljena uz ove izvore. Hvala svima koji dijele svoj rad.",
+    "flags": "Zastave",
+    "names": "Imena zemalja",
+    "breaks": "Rastavljanje riječi",
+    "shapes": "Oblici zemalja",
+    "map": "Karta",
+    "font": "Slova",
+    "icons": "Ikone",
+    "sounds": "Zvukovi",
+    "publicDomain": "Javno dobro",
+    "withOwnTerms": "{licenses} i vlastiti uvjeti autora"
+  }
+}

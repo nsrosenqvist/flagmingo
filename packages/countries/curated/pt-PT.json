@@ -1,0 +1,42 @@
+{
+  "names": {
+    "BA": "Bósnia e Herzegovina",
+    "CD": "RD Congo",
+    "CG": "República do Congo",
+    "KW": "Kuwait",
+    "MM": "Myanmar",
+    "MW": "Malawi",
+    "PS": "Palestina",
+    "VA": "Vaticano",
+    "ZW": "Zimbabué"
+  },
+  "also": {
+    "AE": ["Emirados"],
+    "BA": ["Bósnia"],
+    "BH": ["Barém", "Barein"],
+    "BY": ["Belarus"],
+    "CD": ["República Democrática do Congo", "Congo-Kinshasa", "Congo", "Zaire"],
+    "CG": ["Congo", "Congo-Brazzaville"],
+    "CZ": ["República Checa"],
+    "DJ": ["Jibuti", "Djibuti"],
+    "GB": ["Grã-Bretanha"],
+    "IR": ["Irã", "Pérsia"],
+    "KR": ["Coreia"],
+    "KW": ["Koweit"],
+    "LK": ["Ceilão"],
+    "MK": ["Macedónia"],
+    "MM": ["Birmânia", "Mianmar"],
+    "MW": ["Maláui"],
+    "NL": ["Holanda"],
+    "PS": ["Territórios palestinos", "Estado da Palestina"],
+    "SZ": ["Suazilândia"],
+    "TL": ["Timor"],
+    "TR": ["Türkiye"],
+    "US": ["EUA", "América", "Estados Unidos da América"],
+    "VA": ["Santa Sé", "Cidade do Vaticano"],
+    "VN": ["Vietnã"],
+    "ZW": ["Zimbábue"]
+  },
+  "breaks": ["Liechten|stein"],
+  "tooLongForACard": ["VC"]
+}

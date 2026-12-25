@@ -1,0 +1,10 @@
+{
+  "settings": "Setări",
+  "level": "Alege un nivel",
+  "games": "Alege un joc",
+  "levels": {
+    "easy": "Ușor",
+    "medium": "Mediu",
+    "hard": "Greu"
+  }
+}

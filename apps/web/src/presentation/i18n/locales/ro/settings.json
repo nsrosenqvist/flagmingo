@@ -1,0 +1,38 @@
+{
+  "title": "Setări",
+  "language": {
+    "title": "Limba",
+    "failed": "Limba nu a putut fi schimbată. Verifică internetul și mai încearcă."
+  },
+  "voice": {
+    "title": "Voce",
+    "on": "Da",
+    "off": "Nu",
+    "try": "Încearcă",
+    "none": "Acest aparat nu are o voce în română, așa că nu se citește nimic cu voce tare. Poți adăuga una în setările aparatului."
+  },
+  "sounds": {
+    "title": "Efecte sonore",
+    "on": "Da",
+    "off": "Nu"
+  },
+  "home": {
+    "title": "Partea ta de lume",
+    "about": "Țările de aici sunt printre cele ușoare și vin primele în liste."
+  },
+  "sources": {
+    "open": "Arată sursele",
+    "title": "Hărți și steaguri",
+    "intro": "Jocul e făcut cu lucrurile astea. Mulțumim tuturor celor care își împart munca.",
+    "flags": "Steaguri",
+    "names": "Numele țărilor",
+    "breaks": "Despărțirea în silabe",
+    "shapes": "Formele țărilor",
+    "map": "Hartă",
+    "font": "Litere",
+    "icons": "Iconițe",
+    "sounds": "Sunete",
+    "publicDomain": "Domeniu public",
+    "withOwnTerms": "{licenses} și condițiile proprii ale autorilor"
+  }
+}

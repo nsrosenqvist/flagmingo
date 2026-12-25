@@ -1,0 +1,32 @@
+{
+  "names": {
+    "CD": "Kongo Demokratinė Respublika",
+    "CG": "Kongo Respublika",
+    "MM": "Mianmaras",
+    "PS": "Palestina",
+    "SZ": "Esvatinis",
+    "VA": "Vatikanas",
+    "ZA": "Pietų Afrikos Respublika"
+  },
+  "also": {
+    "AE": ["Emyratai", "JAE"],
+    "BA": ["Bosnija"],
+    "CD": ["Kongas", "Kongas-Kinšasa", "Zairas"],
+    "CG": ["Kongas", "Kongas-Brazavilis"],
+    "GB": ["Didžioji Britanija", "Britanija"],
+    "GE": ["Gruzija"],
+    "IR": ["Persija"],
+    "KR": ["Korėja"],
+    "LK": ["Ceilonas"],
+    "MK": ["Makedonija"],
+    "MM": ["Birma"],
+    "NL": ["Olandija", "Nyderlandai"],
+    "PS": ["Palestinos teritorija"],
+    "SZ": ["Svazilandas"],
+    "US": ["JAV", "Amerika"],
+    "VA": ["Vatikano Miesto Valstybė"],
+    "ZA": ["PAR", "Pietų Afrika"]
+  },
+  "breaks": ["Bah|rei|nas", "Kazach|sta|nas", "Lichten|štei|nas", "Sei|še|liai"],
+  "tooLongForACard": ["CD", "VC"]
+}

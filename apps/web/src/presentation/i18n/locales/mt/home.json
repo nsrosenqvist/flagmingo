@@ -1,0 +1,10 @@
+{
+  "settings": "Issettjar",
+  "level": "Agħżel livell",
+  "games": "Agħżel logħba",
+  "levels": {
+    "easy": "Faċli",
+    "medium": "Medju",
+    "hard": "Diffiċli"
+  }
+}

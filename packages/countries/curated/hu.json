@@ -1,0 +1,39 @@
+{
+  "names": {
+    "FM": "Mikronézia",
+    "SZ": "Eszvatini",
+    "VC": "Saint Vincent"
+  },
+  "also": {
+    "AE": ["Emírségek"],
+    "AG": ["Antigua"],
+    "BA": ["Bosznia"],
+    "BY": ["Belarusz"],
+    "CD": ["Kongó", "Kongó-Kinshasa", "Zaire"],
+    "CG": ["Kongó", "Kongó-Brazzaville"],
+    "CI": ["Côte d’Ivoire"],
+    "CV": ["Zöld-foki-szigetek", "Cabo Verde"],
+    "CZ": ["Cseh Köztársaság", "Csehia"],
+    "DM": ["Dominika"],
+    "FM": ["Mikronéziai Szövetségi Államok"],
+    "GB": ["Nagy-Britannia", "Britannia", "UK"],
+    "IR": ["Perzsia"],
+    "KN": ["Saint Kitts"],
+    "KP": ["Koreai Népi Demokratikus Köztársaság"],
+    "KR": ["Korea", "Koreai Köztársaság"],
+    "LK": ["Ceylon"],
+    "MK": ["Macedónia"],
+    "MM": ["Burma", "Myanmar"],
+    "NL": ["Németalföld"],
+    "ST": ["São Tomé"],
+    "SV": ["El Salvador"],
+    "SZ": ["Szváziföld"],
+    "TL": ["Timor-Leste"],
+    "TT": ["Trinidad"],
+    "US": ["USA", "Egyesült Államok", "Amerika"],
+    "VA": ["Vatikánváros", "Szentszék"],
+    "VC": ["Saint Vincent és a Grenadine-szigetek"]
+  },
+  "breaks": ["Liechten|stein"],
+  "tooLongForACard": ["CD", "CF"]
+}

@@ -1,0 +1,10 @@
+{
+  "settings": "Nastavení",
+  "level": "Vyber úroveň",
+  "games": "Vyber hru",
+  "levels": {
+    "easy": "Lehká",
+    "medium": "Střední",
+    "hard": "Těžká"
+  }
+}

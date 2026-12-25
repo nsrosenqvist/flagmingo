@@ -1,0 +1,9 @@
+include ':app'
+include ':capacitor-cordova-android-plugins'
+project(':capacitor-cordova-android-plugins').projectDir = new File('./capacitor-cordova-android-plugins/')
+
+// Written by `pnpm android:sync`, like the module above.
+apply from: 'capacitor.settings.gradle'
+
+// GitHub, where the release is built, makes everything itself, and takes nothing from the build cache (gradle.properties).
+if (System.getenv('CI') != null) gradle.startParameter.buildCacheEnabled = false

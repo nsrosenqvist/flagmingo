@@ -1,0 +1,38 @@
+{
+  "title": "Einstellungen",
+  "language": {
+    "title": "Sprache",
+    "failed": "Die Sprache konnte nicht gewechselt werden. Prüf das Internet und versuch es nochmal."
+  },
+  "voice": {
+    "title": "Stimme",
+    "on": "An",
+    "off": "Aus",
+    "try": "Ausprobieren",
+    "none": "Dieses Gerät hat keine deutsche Stimme, darum wird nichts vorgelesen. Du kannst eine in den Einstellungen des Geräts hinzufügen."
+  },
+  "sounds": {
+    "title": "Soundeffekte",
+    "on": "An",
+    "off": "Aus"
+  },
+  "home": {
+    "title": "Dein Teil der Welt",
+    "about": "Länder von hier gehören zu den leichten und stehen in Listen ganz oben."
+  },
+  "sources": {
+    "open": "Quellen zeigen",
+    "title": "Karten und Flaggen",
+    "intro": "Das Spiel ist damit gebaut. Danke an alle, die ihre Arbeit teilen.",
+    "flags": "Flaggen",
+    "names": "Namen der Länder",
+    "breaks": "Silbentrennung",
+    "shapes": "Formen der Länder",
+    "map": "Karte",
+    "font": "Buchstaben",
+    "icons": "Symbole",
+    "sounds": "Töne",
+    "publicDomain": "Gemeinfrei (Public Domain)",
+    "withOwnTerms": "{licenses} und eigene Bedingungen der Autoren"
+  }
+}

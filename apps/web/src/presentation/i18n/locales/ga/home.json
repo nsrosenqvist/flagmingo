@@ -1,0 +1,10 @@
+{
+  "settings": "Socruithe",
+  "level": "Roghnaigh leibhéal",
+  "games": "Roghnaigh cluiche",
+  "levels": {
+    "easy": "Éasca",
+    "medium": "Measartha",
+    "hard": "Deacair"
+  }
+}

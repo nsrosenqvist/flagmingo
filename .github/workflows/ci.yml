@@ -1,0 +1,109 @@
+name: CI
+
+# Every push to main and pull request: lint, formatting, typecheck, the builds, the unit tests (the Android app's Kotlin ones too)
+# and the Android app's permissions. It deploys nothing.
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+# The token can read the code, nothing more; no step sees a secret.
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  lint:
+    name: Lint, typecheck & builds
+    runs-on: ubuntu-latest
+    # A step that hangs fails the job instead of running for six hours.
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
+        with:
+          persist-credentials: false
+      - uses: pnpm/action-setup@b906affcce14559ad1aafd4ab0e942779e9f58b1 # v4.3.0
+      - uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444 # v5.0.0
+        with:
+          node-version: 22
+          # The newest 22.x, not the runner's cached one: security releases land the day they ship.
+          check-latest: true
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm lint
+      - run: pnpm format:check
+      - run: pnpm typecheck
+      - run: pnpm build
+
+  test:
+    name: Unit tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
+        with:
+          persist-credentials: false
+      - uses: pnpm/action-setup@b906affcce14559ad1aafd4ab0e942779e9f58b1 # v4.3.0
+      - uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444 # v5.0.0
+        with:
+          node-version: 22
+          check-latest: true
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      # With coverage, so a package below its vitest config's thresholds fails.
+      - run: pnpm coverage
+      # The committed country data is what its sources build, every field and file: a source edited without a rebuild, or a
+      # rebuild from an older checkout, fails here. The build reads only the installed npm packages and the repository.
+      - run: pnpm --filter @flags/countries data
+      - name: The country data was rebuilt
+        run: |
+          changed=$(git status --porcelain packages/countries/generated)
+          if [ -n "$changed" ]; then
+            echo "packages/countries/generated differs from a fresh build: run 'pnpm --filter @flags/countries data' and commit it."
+            echo "$changed"
+            exit 1
+          fi
+
+  android:
+    name: Android unit tests
+    runs-on: ubuntu-latest
+    # A cold run downloads Gradle and the Android libraries and builds the web app first.
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
+        with:
+          persist-credentials: false
+      - uses: pnpm/action-setup@b906affcce14559ad1aafd4ab0e942779e9f58b1 # v4.3.0
+      # Node runs the web build that android:sync copies into the app, and the permission check at the end.
+      - uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444 # v5.0.0
+        with:
+          node-version: 22
+          check-latest: true
+          cache: pnpm
+      # The app builds with JDK 21 (app/build.gradle's jvmTarget); the runner's default JDK is another. The Android SDK is the
+      # runner image's own: ANDROID_HOME is set, with platform 36 and its licenses accepted.
+      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+        with:
+          distribution: temurin
+          java-version: '21'
+      # Caches Gradle's distribution and downloaded libraries (saved from main only, restored everywhere), and checks that the
+      # committed gradle-wrapper.jar is Gradle's own. The basic cache is MIT-licensed; the default ("enhanced") is a proprietary
+      # component under Gradle's own terms of use.
+      - uses: gradle/actions/setup-gradle@e8fca55a592a1b6a1217db26eec54c8faaf5aceb # v6.5.0
+        with:
+          cache-provider: basic
+      - run: pnpm install --frozen-lockfile
+      # The Gradle build reads Capacitor's generated, git-ignored files (capacitor.settings.gradle, app/capacitor.build.gradle, the
+      # Cordova module), and a fresh checkout has none. This is the batch merge's "sync" (scripts/coord/androidGate.ts): there is no
+      # main checkout here to copy them from. `cap sync` needs the web build in dist/ (it copies it into the app), so android:sync
+      # builds it first.
+      - run: pnpm --filter @flags/web android:sync
+      # The Kotlin unit tests, and the debug and release merged manifests the next step reads.
+      - run: ./gradlew --no-daemon --console=plain :app:testDebugUnitTest :app:processDebugManifest :app:processReleaseManifest
+        working-directory: apps/web/android
+      # A library can merge a permission into the app at build time that no committed manifest shows: the batch merge's check,
+      # against apps/web/android/permissions.allow.json.
+      - run: node scripts/coord/androidGate.ts permissions

@@ -1,0 +1,10 @@
+{
+  "settings": "Instellingen",
+  "level": "Kies een niveau",
+  "games": "Kies een spel",
+  "levels": {
+    "easy": "Makkelijk",
+    "medium": "Gemiddeld",
+    "hard": "Moeilijk"
+  }
+}

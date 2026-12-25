@@ -1,0 +1,38 @@
+{
+  "title": "Inställningar",
+  "language": {
+    "title": "Språk",
+    "failed": "Det gick inte att byta språk. Kolla internet och försök igen."
+  },
+  "voice": {
+    "title": "Röst",
+    "on": "På",
+    "off": "Av",
+    "try": "Prova",
+    "none": "Enheten har ingen svensk röst, så inget läses upp. Du kan lägga till en i enhetens inställningar."
+  },
+  "sounds": {
+    "title": "Ljudeffekter",
+    "on": "På",
+    "off": "Av"
+  },
+  "home": {
+    "title": "Din del av världen",
+    "about": "Länderna härifrån hör till de lätta och kommer först i listorna."
+  },
+  "sources": {
+    "open": "Visa källor",
+    "title": "Kartor och flaggor",
+    "intro": "Spelet är byggt med det här. Tack till alla som delar med sig av sitt arbete.",
+    "flags": "Flaggor",
+    "names": "Ländernas namn",
+    "breaks": "Avstavning",
+    "shapes": "Ländernas former",
+    "map": "Karta",
+    "font": "Bokstäver",
+    "icons": "Ikoner",
+    "sounds": "Ljud",
+    "publicDomain": "Fritt att använda (public domain)",
+    "withOwnTerms": "{licenses} och upphovspersonernas egna villkor"
+  }
+}

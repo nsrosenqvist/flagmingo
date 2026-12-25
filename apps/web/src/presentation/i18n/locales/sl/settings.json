@@ -1,0 +1,38 @@
+{
+  "title": "Nastavitve",
+  "language": {
+    "title": "Jezik",
+    "failed": "Jezika ni bilo mogoče zamenjati. Preveri internet in poskusi znova."
+  },
+  "voice": {
+    "title": "Glas",
+    "on": "Vklopljen",
+    "off": "Izklopljen",
+    "try": "Preizkusi",
+    "none": "Ta naprava nima slovenskega glasu, zato se nič ne prebere na glas. Dodaš ga lahko v nastavitvah naprave."
+  },
+  "sounds": {
+    "title": "Zvočni učinki",
+    "on": "Vklopljeni",
+    "off": "Izklopljeni"
+  },
+  "home": {
+    "title": "Tvoj del sveta",
+    "about": "Države od tod so med lažjimi in so na seznamih prve."
+  },
+  "sources": {
+    "open": "Pokaži vire",
+    "title": "Zemljevidi in zastave",
+    "intro": "Igra je narejena s temi viri. Hvala vsem, ki delijo svoje delo.",
+    "flags": "Zastave",
+    "names": "Imena držav",
+    "breaks": "Deljenje besed",
+    "shapes": "Oblike držav",
+    "map": "Zemljevid",
+    "font": "Črke",
+    "icons": "Ikone",
+    "sounds": "Zvoki",
+    "publicDomain": "Javna last",
+    "withOwnTerms": "{licenses} in lastni pogoji avtorjev"
+  }
+}

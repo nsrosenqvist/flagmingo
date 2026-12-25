@@ -1,0 +1,50 @@
+<script setup lang="ts">
+import { Volume2 } from '@lucide/vue';
+import { useI18n } from '../../i18n';
+import type { Words } from '../../wording';
+import FlagImage from './FlagImage.vue';
+
+/**
+ * The question, in the same place in every mode: the speaker, what is asked, and the flag when it is part of it, centered in the bar, and
+ * nothing else. The question keeps the room of two lines on every screen, so the bar is as high for a short question as for a long one
+ * and the board under it stands still. What an answer came to is said, not written here: a screen reader hears it from `PlayLayout`'s
+ * live region. A press says the question again.
+ *
+ * The question is written with a long country name breakable at a syllable (`words.shown`, "Centralafri-kanska") and read out whole
+ * (`words.heard`). Where the bar is cramped for its own text (`@max-cramped`, styles.css: a large system font): the
+ * speaker, and the flag where there is one, take the top row and the question the whole width under them, its other words broken where
+ * the language hyphenates them, and the bar grows for its lines. A word wider than its room even so breaks anywhere: every letter stays
+ * in the bar, none is cut off or hidden under the flag.
+ *
+ * `nudge`: the question waits for the player's first tap to be said (a browser's page opened by its address or loaded again), so the
+ * speaker nudges with the ring of what is there to press, until a tap anywhere lets it speak.
+ */
+const { words, flag = null, nudge = false } = defineProps<{ words: Words; flag?: string | null; nudge?: boolean }>();
+const emit = defineEmits<{ say: [] }>();
+const { t } = useI18n();
+</script>
+
+<template>
+  <button
+    type="button"
+    class="press-card @container grid w-full grid-cols-[auto_minmax(0,1fr)] items-center gap-3 p-3 text-left"
+    :aria-label="`${words.heard} ${t('play.sayAgain')}`"
+    @click="emit('say')"
+  >
+    <span
+      class="col-start-1 row-start-1 inline-flex size-12 items-center @max-cramped:size-target justify-center rounded-full bg-select text-on-select"
+      :class="{ 'animate-nudge ring-4 ring-hint': nudge }"
+      data-say
+    >
+      <Volume2 :size="32" aria-hidden="true" />
+    </span>
+    <span
+      class="text-question col-start-2 row-start-1 flex min-h-[2lh] items-center font-bold text-balance wrap-anywhere @max-cramped:col-span-full @max-cramped:col-start-1 @max-cramped:row-start-2 @max-cramped:hyphens-auto"
+      data-question
+      >{{ words.shown }}</span
+    >
+    <span v-if="flag !== null" class="col-start-3 row-start-1 h-12 w-18 @max-cramped:col-start-2 @max-cramped:justify-self-end" data-flag
+      ><FlagImage :code="flag" :alt="t('play.questionFlag')"
+    /></span>
+  </button>
+</template>

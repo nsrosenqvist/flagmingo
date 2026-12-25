@@ -1,0 +1,61 @@
+import type { ShapeCollection } from '@flags/countries';
+import type { MapMotion } from '@flags/domain';
+import type { CountryLook } from './looks';
+import type { Palette } from './palette';
+
+/** `[west, south, east, north]` */
+export type Bounds = readonly [number, number, number, number];
+
+/** What the map needs to know about a country besides its shape. */
+export interface BoardCountry {
+  readonly center: readonly [number, number];
+  readonly flagRatio: number;
+  readonly flagIsRectangle: boolean;
+}
+
+export interface BoardOptions {
+  readonly container: HTMLElement;
+  /** The map's accessible name. */
+  readonly title: string;
+  readonly shapes: ShapeCollection;
+  readonly countryOf: (code: string) => BoardCountry;
+  readonly flagUrl: (code: string) => string;
+  /** What to show. East may be past 180. */
+  readonly bounds: Bounds;
+  /** How it moves (`MapMotion`). Still, it stands still under any gesture, and still taps. */
+  readonly motion: MapMotion;
+  readonly palette: Palette;
+  readonly onTap: (code: string | null) => void;
+  /** How far it has come: once, `drawn` or `failed`, whichever comes first. */
+  readonly onState: (state: BoardState) => void;
+}
+
+/**
+ * `drawn`: its countries are on the screen as they were set. `failed`: it broke after it was built and before it was drawn, as when its
+ * worker didn't load. What breaks once it is drawn leaves the map on the screen, and isn't told.
+ */
+export type BoardState = 'drawn' | 'failed';
+
+/** What building a board throws where the device can't draw a map: it couldn't create a WebGL 2 context. */
+export class NoWebGL extends Error {
+  public override readonly name = 'NoWebGL';
+}
+
+/**
+ * The map the quiz draws its countries on, in its container (`maplibre/MapLibreBoard.ts`). Building one throws `NoWebGL` where the
+ * device can't draw it; it tells `onState` when it is drawn. Tests use `test/support/fakeBoard.ts`.
+ */
+export interface Board {
+  /** How each country looks: lit up, found, wrong, pointed out. One without a look is land that doesn't respond. */
+  setLooks(looks: ReadonlyMap<string, CountryLook>): void;
+  /** What a screen reader calls the map. */
+  setTitle(title: string): void;
+  /** The device went dark or light. */
+  setPalette(palette: Palette): void;
+  /** Where a country's center is on the page. */
+  positionOf(code: string): { x: number; y: number };
+  /** A new question. */
+  ask(): void;
+  /** Takes the map away. */
+  remove(): void;
+}

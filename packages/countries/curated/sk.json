@@ -1,0 +1,34 @@
+{
+  "names": {
+    "CD": "DR Kongo",
+    "GB": "Veľká Británia",
+    "GY": "Guyana",
+    "PS": "Palestína",
+    "SZ": "Eswatini",
+    "ZA": "Juhoafrická republika"
+  },
+  "also": {
+    "AE": ["Emiráty", "SAE"],
+    "BA": ["Bosna"],
+    "CD": ["Konžská demokratická republika", "Kongo", "Kongo-Kinshasa", "Zair", "Demokratická republika Kongo"],
+    "CG": ["Kongo", "Republika Kongo", "Kongo-Brazzaville"],
+    "CV": ["Kapverdské ostrovy", "Cabo Verde"],
+    "CZ": ["Česká republika"],
+    "GB": ["Spojené kráľovstvo", "Británia"],
+    "IR": ["Perzia"],
+    "KR": ["Kórea"],
+    "LK": ["Cejlón"],
+    "MD": ["Moldava"],
+    "MK": ["Macedónsko"],
+    "MM": ["Barma", "Mjanmar"],
+    "NL": ["Nizozemsko", "Holandsko"],
+    "PS": ["Palestínske územia"],
+    "SV": ["El Salvador"],
+    "SZ": ["Svazijsko"],
+    "TW": ["Taiwan"],
+    "US": ["Spojené štáty americké", "USA", "Amerika"],
+    "ZA": ["JAR", "Južná Afrika"]
+  },
+  "breaks": ["Juho|africká", "Kazach|stan", "Mar|shal|love", "Stre|do|africká"],
+  "tooLongForACard": ["ST"]
+}

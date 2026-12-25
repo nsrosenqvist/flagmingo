@@ -1,0 +1,43 @@
+{
+  "names": {
+    "CD": "DR Konga",
+    "ZA": "Republika Południowej Afryki"
+  },
+  "also": {
+    "AE": ["Emiraty", "ZEA"],
+    "AG": ["Antigua"],
+    "BA": ["Bośnia"],
+    "BY": ["Białoruś"],
+    "CD": ["Demokratyczna Republika Konga", "Kongo", "Kongo-Kinszasa", "Zair"],
+    "CG": ["Republika Konga", "Kongo-Brazzaville"],
+    "CI": ["Côte d’Ivoire"],
+    "CV": ["Wyspy Zielonego Przylądka", "Cabo Verde"],
+    "CZ": ["Republika Czeska", "Czechia"],
+    "DO": ["Republika Dominikańska"],
+    "GB": ["Zjednoczone Królestwo", "UK", "Brytania"],
+    "IE": ["Eire"],
+    "IR": ["Persja"],
+    "KG": ["Kirgizja"],
+    "KR": ["Korea"],
+    "LK": ["Cejlon"],
+    "MD": ["Mołdowa"],
+    "MK": ["Macedonia"],
+    "MM": ["Birma", "Mjanmar"],
+    "NL": ["Niderlandy"],
+    "PG": ["Papua"],
+    "RU": ["Federacja Rosyjska"],
+    "ST": ["Wyspy Świętego Tomasza", "São Tomé i Príncipe"],
+    "SV": ["El Salvador"],
+    "SZ": ["Suazi"],
+    "TL": ["Timor-Leste"],
+    "TR": ["Türkiye"],
+    "TT": ["Trynidad"],
+    "TW": ["Formoza"],
+    "US": ["USA", "Ameryka", "Stany"],
+    "VA": ["Państwo Watykańskie", "Stolica Apostolska"],
+    "WS": ["Samoa Zachodnie"],
+    "ZA": ["RPA", "Południowa Afryka"]
+  },
+  "breaks": ["Ksią|żęca", "Świę|tego"],
+  "tooLongForACard": ["AE", "CF", "ST"]
+}

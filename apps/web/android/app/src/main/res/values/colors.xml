@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- The page's color ("page" in styles.css; apps/web/test/styles.test.ts compares them): the window's, which shows behind the
+         system bars where an old WebView can't draw under them. The light page is the sky. -->
+    <color name="page">@color/icon</color>
+    <!-- The sky behind the mascot in the launcher icon and the splash screen, light or dark (docs/adr/0004-name-and-brand.md). -->
+    <color name="icon">#3bb9ec</color>
+</resources>

@@ -1,0 +1,38 @@
+{
+  "title": "Settings",
+  "language": {
+    "title": "Language",
+    "failed": "Couldn’t switch the language. Check the internet and try again."
+  },
+  "voice": {
+    "title": "Voice",
+    "on": "On",
+    "off": "Off",
+    "try": "Try it",
+    "none": "This device has no English voice, so nothing is said aloud. You can add one in the device’s settings."
+  },
+  "sounds": {
+    "title": "Sound effects",
+    "on": "On",
+    "off": "Off"
+  },
+  "home": {
+    "title": "Your part of the world",
+    "about": "Countries from here are among the easy ones, and come first in lists."
+  },
+  "sources": {
+    "open": "Show sources",
+    "title": "Maps and flags",
+    "intro": "The game is built with these. Thank you to everyone who shares their work.",
+    "flags": "Flags",
+    "names": "Country names",
+    "breaks": "Where words break",
+    "shapes": "Country shapes",
+    "map": "Map",
+    "font": "Letters",
+    "icons": "Icons",
+    "sounds": "Sounds",
+    "publicDomain": "Public domain",
+    "withOwnTerms": "{licenses}, and their authors’ own terms"
+  }
+}

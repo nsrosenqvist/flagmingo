@@ -1,0 +1,38 @@
+{
+  "title": "Indstillinger",
+  "language": {
+    "title": "Sprog",
+    "failed": "Sproget kunne ikke skiftes. Tjek internettet, og prøv igen."
+  },
+  "voice": {
+    "title": "Stemme",
+    "on": "Til",
+    "off": "Fra",
+    "try": "Prøv",
+    "none": "Enheden har ingen dansk stemme, så intet bliver læst op. Du kan tilføje en i enhedens indstillinger."
+  },
+  "sounds": {
+    "title": "Lydeffekter",
+    "on": "Til",
+    "off": "Fra"
+  },
+  "home": {
+    "title": "Din del af verden",
+    "about": "Landene herfra hører til de lette og kommer først i listerne."
+  },
+  "sources": {
+    "open": "Vis kilder",
+    "title": "Kort og flag",
+    "intro": "Spillet er bygget med det her. Tak til alle, der deler deres arbejde.",
+    "flags": "Flag",
+    "names": "Landenes navne",
+    "breaks": "Orddeling",
+    "shapes": "Landenes former",
+    "map": "Kort",
+    "font": "Bogstaver",
+    "icons": "Ikoner",
+    "sounds": "Lyde",
+    "publicDomain": "Fri at bruge (public domain)",
+    "withOwnTerms": "{licenses} og forfatternes egne vilkår"
+  }
+}

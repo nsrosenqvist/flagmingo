@@ -1,0 +1,38 @@
+{
+  "title": "Definições",
+  "language": {
+    "title": "Língua",
+    "failed": "Não foi possível mudar de língua. Verifica a ligação à internet e tenta outra vez."
+  },
+  "voice": {
+    "title": "Voz",
+    "on": "Sim",
+    "off": "Não",
+    "try": "Experimenta",
+    "none": "Este aparelho não tem uma voz em português, por isso nada é lido em voz alta. Podes juntar uma nas definições do aparelho."
+  },
+  "sounds": {
+    "title": "Efeitos sonoros",
+    "on": "Sim",
+    "off": "Não"
+  },
+  "home": {
+    "title": "A tua parte do mundo",
+    "about": "Os países daqui estão entre os fáceis e aparecem primeiro nas listas."
+  },
+  "sources": {
+    "open": "Mostrar as fontes",
+    "title": "Mapas e bandeiras",
+    "intro": "O jogo é feito com estas coisas. Obrigado a todos os que partilham o seu trabalho.",
+    "flags": "Bandeiras",
+    "names": "Nomes dos países",
+    "breaks": "Translineação",
+    "shapes": "Formas dos países",
+    "map": "Mapa",
+    "font": "Letras",
+    "icons": "Ícones",
+    "sounds": "Sons",
+    "publicDomain": "Domínio público",
+    "withOwnTerms": "{licenses} e condições próprias dos autores"
+  }
+}

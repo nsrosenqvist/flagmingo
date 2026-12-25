@@ -1,0 +1,44 @@
+{
+  "name": "@flags/web",
+  "version": "0.1.2",
+  "private": true,
+  "type": "module",
+  "description": "The game: web app and Android (Capacitor) client.",
+  "scripts": {
+    "dev": "vite --port 5184 --strictPort",
+    "build": "vue-tsc -p tsconfig.app.json --noEmit && vite build",
+    "preview": "vite preview",
+    "test": "vitest run",
+    "coverage": "vitest run --coverage",
+    "typecheck": "vue-tsc -p tsconfig.app.json --noEmit && ../../node_modules/.bin/tsc -p tsconfig.node.json",
+    "e2e": "playwright test",
+    "android:sync": "pnpm run build && cap sync android",
+    "capacitor:copy:after": "node scripts/appFiles.ts",
+    "capacitor:sync:after": "node scripts/appFiles.ts"
+  },
+  "dependencies": {
+    "@capacitor/android": "^8.6.3",
+    "@capacitor/core": "^8.6.3",
+    "@flags/app": "workspace:*",
+    "@flags/countries": "workspace:*",
+    "@flags/domain": "workspace:*",
+    "@fontsource-variable/inter": "^5.3.0",
+    "@lucide/vue": "^1.48.0",
+    "maplibre-gl": "^6.11.2",
+    "pinia": "^4.0.3",
+    "vue": "^3.5.43",
+    "vue-i18n": "11.4.23"
+  },
+  "devDependencies": {
+    "@capacitor/cli": "^8.6.3",
+    "@playwright/test": "^1.63.0",
+    "@tailwindcss/vite": "^4.3.3",
+    "@vitejs/plugin-vue": "^6.0.9",
+    "@vue/test-utils": "^2.5.1",
+    "happy-dom": "^21.0.4",
+    "tailwindcss": "^4.3.3",
+    "typescript": "^6.0.3",
+    "vite": "^8.3.8",
+    "vue-tsc": "^3.3.11"
+  }
+}

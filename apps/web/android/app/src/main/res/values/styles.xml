@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Capacitor's activity puts this one on by its name. The window is the page's color: on a WebView older than 140 Capacitor
+         pads the page clear of the system bars, and the window shows there. The WebView itself is the same color until the page
+         draws (MainActivity), so the splash gives way to the page's own ground: the sky, or in dark mode the night, bars and all. -->
+    <style name="AppTheme.NoActionBar" parent="Theme.AppCompat.DayNight.NoActionBar">
+        <item name="android:windowBackground">@color/page</item>
+    </style>
+
+    <!-- The splash: the whole bird on the launcher icon's sky, one blue from edge to edge. Its own icon (brand/build.sh), since the
+         splash's circle, unseen on one sky, would cut the launcher icon's bird at the wing and the foot. -->
+    <style name="AppTheme.Launch" parent="Theme.SplashScreen">
+        <item name="windowSplashScreenBackground">@color/icon</item>
+        <item name="windowSplashScreenAnimatedIcon">@drawable/splash_icon</item>
+        <item name="postSplashScreenTheme">@style/AppTheme.NoActionBar</item>
+    </style>
+</resources>

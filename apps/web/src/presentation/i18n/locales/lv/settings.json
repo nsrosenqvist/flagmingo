@@ -1,0 +1,38 @@
+{
+  "title": "Iestatījumi",
+  "language": {
+    "title": "Valoda",
+    "failed": "Valodu neizdevās nomainīt. Pārbaudi internetu un mēģini vēlreiz."
+  },
+  "voice": {
+    "title": "Balss",
+    "on": "Ieslēgta",
+    "off": "Izslēgta",
+    "try": "Izmēģināt",
+    "none": "Šai ierīcei nav latviešu balss, tāpēc nekas netiek nolasīts skaļi. Tu vari to pievienot ierīces iestatījumos."
+  },
+  "sounds": {
+    "title": "Skaņas efekti",
+    "on": "Ieslēgti",
+    "off": "Izslēgti"
+  },
+  "home": {
+    "title": "Tava pasaules daļa",
+    "about": "Valstis no šejienes ir starp vieglajām un sarakstos ir pirmās."
+  },
+  "sources": {
+    "open": "Rādīt avotus",
+    "title": "Kartes un karogi",
+    "intro": "Spēle ir veidota ar šiem avotiem. Paldies visiem, kas dalās ar savu darbu.",
+    "flags": "Karogi",
+    "names": "Valstu nosaukumi",
+    "breaks": "Vārdu dalīšana",
+    "shapes": "Valstu formas",
+    "map": "Karte",
+    "font": "Burti",
+    "icons": "Ikonas",
+    "sounds": "Skaņas",
+    "publicDomain": "Publiskais domēns",
+    "withOwnTerms": "{licenses} un pašu autoru noteikumi"
+  }
+}

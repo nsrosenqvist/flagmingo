@@ -1,0 +1,27 @@
+{
+  "extends": "../../tsconfig.base.json",
+  "compilerOptions": {
+    "types": ["node"],
+    "allowImportingTsExtensions": true
+  },
+  "include": [
+    "env.d.ts",
+    "vite.config.ts",
+    "vite.offline.ts",
+    "vite.site.ts",
+    "vite.siteHeaders.ts",
+    "vite.testHooks.ts",
+    "capacitor.config.ts",
+    "playwright.config.ts",
+    "e2e/**/*.ts",
+    "brand/play/**/*.ts",
+    "scripts/**/*.ts",
+    "test/styles.test.ts",
+    "test/offlineBuild.test.ts",
+    "test/siteHeaders.test.ts",
+    "test/storeCaptions.test.ts",
+    "test/site.test.ts",
+    "test/appFiles.test.ts",
+    "test/storeFinished.test.ts"
+  ]
+}

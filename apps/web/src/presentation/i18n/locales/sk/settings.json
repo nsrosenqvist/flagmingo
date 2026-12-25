@@ -1,0 +1,38 @@
+{
+  "title": "Nastavenia",
+  "language": {
+    "title": "Jazyk",
+    "failed": "Jazyk sa nepodarilo zmeniť. Skontroluj internet a skús to znova."
+  },
+  "voice": {
+    "title": "Hlas",
+    "on": "Zapnutý",
+    "off": "Vypnutý",
+    "try": "Vyskúšať",
+    "none": "Toto zariadenie nemá slovenský hlas, takže sa nič nečíta nahlas. Môžeš ho pridať v nastaveniach zariadenia."
+  },
+  "sounds": {
+    "title": "Zvukové efekty",
+    "on": "Zapnuté",
+    "off": "Vypnuté"
+  },
+  "home": {
+    "title": "Tvoja časť sveta",
+    "about": "Krajiny odtiaľto patria medzi ľahké a v zoznamoch sú prvé."
+  },
+  "sources": {
+    "open": "Zobraziť zdroje",
+    "title": "Mapy a vlajky",
+    "intro": "Hra je postavená z týchto zdrojov. Ďakujeme všetkým, ktorí sa delia o svoju prácu.",
+    "flags": "Vlajky",
+    "names": "Názvy krajín",
+    "breaks": "Delenie slov",
+    "shapes": "Tvary krajín",
+    "map": "Mapa",
+    "font": "Písmo",
+    "icons": "Ikony",
+    "sounds": "Zvuky",
+    "publicDomain": "Voľné dielo",
+    "withOwnTerms": "{licenses} a vlastné podmienky autorov"
+  }
+}

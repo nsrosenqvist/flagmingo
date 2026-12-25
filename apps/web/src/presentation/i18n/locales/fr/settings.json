@@ -1,0 +1,38 @@
+{
+  "title": "Réglages",
+  "language": {
+    "title": "Langue",
+    "failed": "Impossible de changer de langue. Vérifie la connexion Internet et réessaie."
+  },
+  "voice": {
+    "title": "Voix",
+    "on": "Oui",
+    "off": "Non",
+    "try": "Essayer",
+    "none": "Cet appareil n’a pas de voix française, alors rien n’est lu à voix haute. Tu peux en ajouter une dans les réglages de l’appareil."
+  },
+  "sounds": {
+    "title": "Effets sonores",
+    "on": "Oui",
+    "off": "Non"
+  },
+  "home": {
+    "title": "Ton coin du monde",
+    "about": "Les pays d’ici font partie des faciles et passent en premier dans les listes."
+  },
+  "sources": {
+    "open": "Voir les sources",
+    "title": "Cartes et drapeaux",
+    "intro": "Le jeu est fait avec tout ça. Merci à tous ceux qui partagent leur travail.",
+    "flags": "Drapeaux",
+    "names": "Noms des pays",
+    "breaks": "Césure des mots",
+    "shapes": "Formes des pays",
+    "map": "Carte",
+    "font": "Lettres",
+    "icons": "Icônes",
+    "sounds": "Sons",
+    "publicDomain": "Domaine public",
+    "withOwnTerms": "{licenses} et conditions propres à leurs auteurs"
+  }
+}

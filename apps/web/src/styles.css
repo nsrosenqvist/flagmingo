@@ -1,0 +1,606 @@
+@import 'tailwindcss';
+@import '@fontsource-variable/inter/wght.css';
+
+/*
+ * The colors by role, light then dark. Components use the roles (`bg-surface`, `text-ink`…), never a palette name or a hex:
+ * Tailwind's own colors, text sizes, corners and shadows are switched off below. The map reads the `--map-*` ones (map/palette.ts).
+ */
+:root {
+  color-scheme: light;
+  /* The page: a clear sky, the launcher icon's (@color/icon), so the splash runs on into the game. Nothing white is written on it. */
+  --page: #3bb9ec;
+  /* What is pressed or read lies on the page as a piece (`.piece`): white, on a ledge of the page's deeper blue. Pressed, it sinks
+     onto its ledge. A card that is done with (a wrong flag, a found pair) lies sunk: flat in the page's paler blue, over its ledge's room. */
+  --surface: #ffffff;
+  --ledge: #1f8cc2;
+  --sunk: #cfeaf8;
+  /* A quiet fill inside a piece, a line that parts what a piece holds, and one that must be seen (a field, a paint's rim). */
+  --fill: #e8f5fc;
+  --line: #cde0ec;
+  /* A thin edge round a piece: none on the sky, whose white pieces show by themselves; the line's on the night sky, where they don't. */
+  --piece-edge: transparent;
+  --line-strong: #34557f;
+  --ink: #17305a;
+  --muted: #213c66;
+  /* What is chosen (a level, a paint, the round so far) and the question's speaker: sunshine yellow, on its own ledge. */
+  --select: #ffc93c;
+  --on-select: #17305a;
+  --select-ledge: #b07a00;
+  /* A screen's main action: raspberry. */
+  --action: #ad1d5a;
+  --on-action: #ffffff;
+  --action-ledge: #7a0f3f;
+  --right: #19662d;
+  --on-right: #ffffff;
+  --wrong: #475a7c;
+  --on-wrong: #ffffff;
+  --hint: #943e00;
+  --on-hint: #ffffff;
+  /* Around a flag, so that its white edges show on any background: on a piece (`flag-line`), and round a flag shown alone, a piece
+     itself on the sky (`flag-edge`), where it parts the flag's own blue or white from the sky. */
+  --flag-line: #73829a;
+  --flag-edge: #475670;
+  /* A card that lies face down, and what dims the screen behind a sheet. */
+  --card-back: #5b3cc4;
+  --card-trim: #c9b8ff;
+  --scrim: rgb(12 30 60 / 0.5);
+  /* A game's picture on its home card lies on its own tint (screens/modeTints.ts), drawn in `on-tint`; a hand or a brush in it is filled
+     white (`picture-fill`), in both themes, so that it shows on the navy of a dark card's stage too. */
+  --on-tint: #17305a;
+  --picture-fill: #ffffff;
+  --tint-flamingo: #f2728f;
+  --tint-sun: #ffc93c;
+  --tint-ocean: #2c9ed8;
+  --tint-leaf: #58b947;
+  --tint-orange: #ff8a3d;
+  --tint-grape: #8e6cef;
+  --tint-teal: #2ebfa5;
+  --tint-lime: #b7d84b;
+
+  --map-sea: #a9ddf5;
+  --map-scenery: #e9e0c6;
+  --map-open: #fff6dc;
+  --map-lit: #ffc93c;
+  --map-found: #8bd17c;
+  --map-wrong: #cbd5df;
+  --map-border: #5f7493;
+  --map-lit-line: #946200;
+  --map-strong: #17305a;
+}
+
+/* The night sky: a deep navy page, its pieces a lighter navy on darker ledges, the accents tuned to be read on them. */
+@media (prefers-color-scheme: dark) {
+  :root {
+    color-scheme: dark;
+    --page: #0e1d3a;
+    --surface: #1b3260;
+    --ledge: #050d1f;
+    --sunk: #142a52;
+    --fill: #223b6d;
+    --line: #2f4a7a;
+    --piece-edge: var(--line);
+    --line-strong: #8ea3c8;
+    --ink: #f2f6ff;
+    --muted: #b8c6e0;
+    --select: #ffc93c;
+    --on-select: #17305a;
+    --select-ledge: #c48a00;
+    --action: #cc3366;
+    --on-action: #ffffff;
+    --action-ledge: #7e1c40;
+    --right: #5cc25a;
+    --on-right: #0b2a0e;
+    --wrong: #a5b2c8;
+    --on-wrong: #101a2e;
+    --hint: #ffb35c;
+    --on-hint: #2c1a00;
+    --flag-line: #8b9bad;
+    --flag-edge: #8b9bad;
+    --card-back: #8e6cef;
+    --card-trim: #d9ccff;
+    --scrim: rgb(0 0 0 / 0.6);
+    --on-tint: #0b1530;
+    --picture-fill: #ffffff;
+    --tint-flamingo: #e0577a;
+    --tint-sun: #e9b01f;
+    --tint-ocean: #2a8cc4;
+    --tint-leaf: #4aa63b;
+    --tint-orange: #ee7a2c;
+    --tint-grape: #8466e6;
+    --tint-teal: #22a58f;
+    --tint-lime: #9cbf34;
+
+    --map-sea: #122e4f;
+    --map-scenery: #2f3d5a;
+    --map-open: #5f7197;
+    --map-lit: #ffc93c;
+    --map-found: #3f9a37;
+    --map-wrong: #3c4c6c;
+    --map-border: #0b1530;
+    --map-lit-line: #946200;
+    --map-strong: #ffffff;
+  }
+}
+
+@theme inline {
+  --color-*: initial;
+  --color-transparent: transparent;
+  --color-page: var(--page);
+  --color-surface: var(--surface);
+  --color-ledge: var(--ledge);
+  --color-sunk: var(--sunk);
+  --color-fill: var(--fill);
+  --color-line: var(--line);
+  --color-line-strong: var(--line-strong);
+  --color-ink: var(--ink);
+  --color-muted: var(--muted);
+  --color-select: var(--select);
+  --color-on-select: var(--on-select);
+  --color-select-ledge: var(--select-ledge);
+  --color-action: var(--action);
+  --color-on-action: var(--on-action);
+  --color-action-ledge: var(--action-ledge);
+  --color-right: var(--right);
+  --color-on-right: var(--on-right);
+  --color-wrong: var(--wrong);
+  --color-on-wrong: var(--on-wrong);
+  --color-hint: var(--hint);
+  --color-on-hint: var(--on-hint);
+  --color-flag-line: var(--flag-line);
+  --color-flag-edge: var(--flag-edge);
+  --color-card-back: var(--card-back);
+  --color-card-trim: var(--card-trim);
+  --color-scrim: var(--scrim);
+  --color-on-tint: var(--on-tint);
+  --color-tint-flamingo: var(--tint-flamingo);
+  --color-tint-sun: var(--tint-sun);
+  --color-tint-ocean: var(--tint-ocean);
+  --color-tint-leaf: var(--tint-leaf);
+  --color-tint-orange: var(--tint-orange);
+  --color-tint-grape: var(--tint-grape);
+  --color-tint-teal: var(--tint-teal);
+  --color-tint-lime: var(--tint-lime);
+  --color-sea: var(--map-sea);
+  --color-land: var(--map-open);
+  --color-scenery: var(--map-scenery);
+  --color-lit: var(--map-lit);
+  --color-border: var(--map-border);
+
+  --font-sans: 'Inter Variable', ui-sans-serif, system-ui, sans-serif;
+
+  /* Text by role. Nothing a child must read is under `body`; `note` is for the grown-up (the sources page). */
+  --text-*: initial;
+  --text-note: 0.875rem;
+  --text-note--line-height: 1.4;
+  --text-body: 1rem;
+  --text-body--line-height: 1.5;
+  --text-label: 1.125rem;
+  --text-label--line-height: 1.25;
+  --text-question: var(--question);
+  --text-question--line-height: 1.2;
+  --text-title: 1.625rem;
+  --text-title--line-height: 1.2;
+  /* The name on the home screen's bar, the wordmark. */
+  --text-brand: 1.875rem;
+  --text-brand--line-height: 1.1;
+
+  /* A finger's target: the least a thing to press in play is across (`min-h-target`, `size-target`). It is `FINGER_TARGET_PX` in
+     packages/domain/src/touch.ts, which boards and the map measure by; test/styles.test.ts holds the two together. */
+  --spacing-target: 56px;
+
+  /* Flagmingo's mascot (components/ui/Mascot.vue), in px, not rem, so a large system font leaves the room to the words: standing beside
+     the name, and jumping at a round's end, smaller in a phone held sideways and larger where there is room (`roomy`). brand/build.sh
+     makes its pictures at twice the standing one and the largest jumping one. `hop` is the room the jumping one keeps above itself for
+     its hop, 17 % of its height: the rise at its peak (14 %, the `hop` keyframes) and the lift of its tilt (test/styles.test.ts checks
+     the sum). */
+  --spacing-mascot: 56px;
+  --spacing-mascot-happy: 112px;
+  --spacing-mascot-happy-short: 48px;
+  --spacing-mascot-happy-roomy: 168px;
+  --spacing-hop: 19px;
+  --spacing-hop-short: 8px;
+  --spacing-hop-roomy: 29px;
+
+  /* A bar narrow for its own text (`@max-cramped:`): a large system font, never a phone upright at the normal font. There a picture
+     makes way for the words, and a word too wide for the bar breaks at a syllable (TopBar, QuestionBar). */
+  --container-cramped: 16rem;
+
+  /* Corners: a control, a reply in the top bar, and a card that holds something. An action is round (`.press-action`). */
+  --radius-*: initial;
+  --radius-control: 1rem;
+  --radius-button: 1.375rem;
+  --radius-card: 1.5rem;
+  --radius-full: 999px;
+
+  /* No soft shadows: a piece lies on its ledge (`.piece`). */
+  --shadow-*: initial;
+
+  --animate-pop: pop 320ms ease-out;
+  --animate-turn: turn 200ms ease-out;
+  /* The mascot's one hop at a round's end: up, down, and a little bounce, inside the room it keeps above itself (`--spacing-hop`). */
+  --animate-hop: hop 800ms ease-out;
+  /*
+   * A round's end: the confetti is thrown up from round the mascot, turning, and falls across the whole width past the card to the
+   * screen's foot, fading out completely as it goes (`confetti-burst`); nothing comes to rest. Once, over in under 2.7 s (the applause
+   * lasts 3.3 s), by transform and opacity alone. Each bit sets how far across it ends (`--dx`), how high it is thrown (`--up`), how far
+   * it falls (`--fall`) and how far it turns (`--spin`, whole turns). With reduced motion there is no confetti (Confetti.vue).
+   */
+  --animate-confetti-burst: confetti-burst 2400ms both;
+  --animate-nudge: nudge 1.4s ease-in-out infinite;
+  --animate-beat: beat 1.2s ease-in-out infinite;
+  --animate-spin: spin 1s linear infinite;
+  /* Shown only when there is something to wait for. */
+  --animate-late: late 1ms 500ms backwards;
+  /* Faded only when there is something to wait for: what is shown at once stays as it is until then. */
+  --animate-dim: dim 300ms ease-out 500ms backwards;
+  @keyframes pop {
+    40% {
+      transform: scale(1.06);
+    }
+  }
+  @keyframes hop {
+    0%,
+    55%,
+    100% {
+      transform: none;
+    }
+    25% {
+      transform: translateY(-14%) rotate(-4deg);
+    }
+    75% {
+      transform: translateY(-5%) rotate(2deg);
+    }
+  }
+  @keyframes turn {
+    from {
+      transform: rotateY(80deg);
+    }
+  }
+  @keyframes beat {
+    50% {
+      transform: scale(0.7);
+    }
+  }
+  @keyframes spin {
+    to {
+      transform: rotate(1turn);
+    }
+  }
+  @keyframes late {
+    from {
+      visibility: hidden;
+    }
+  }
+  @keyframes dim {
+    from {
+      opacity: 1;
+    }
+  }
+  @keyframes confetti-burst {
+    0% {
+      opacity: 0;
+      transform: translate(0, 0) rotate(0deg) scale(0.4);
+      animation-timing-function: cubic-bezier(0.2, 0.8, 0.4, 1);
+    }
+    5% {
+      opacity: 1;
+    }
+    22% {
+      transform: translate(calc(var(--dx) * 0.75), calc(-1 * var(--up))) rotate(calc(var(--spin) * 0.25)) scale(1);
+      animation-timing-function: cubic-bezier(0.3, 0, 0.7, 1);
+    }
+    88% {
+      opacity: 1;
+    }
+    100% {
+      opacity: 0;
+      transform: translate(var(--dx), var(--fall)) rotate(var(--spin)) scale(1);
+    }
+  }
+  @keyframes nudge {
+    50% {
+      transform: scale(1.04);
+    }
+  }
+}
+
+/* A phone held sideways: little height, so the question shares a line with the controls. Not a phone with its keyboard open. */
+@custom-variant short (@media (max-height: 30rem) and (min-width: 36rem));
+/* A phone held upright with its keyboard open: room for the question and the field. */
+@custom-variant typing (@media (max-height: 30rem) and (max-width: 35.99rem));
+/*
+ * Room for a screen's cards to fill it: wider than a phone held upright and taller than one held sideways. A tablet either way, and a
+ * desk.
+ */
+@custom-variant roomy (@media (min-width: 36rem) and (min-height: 40rem));
+/*
+ * A desktop's screen, or a laptop's: wide and tall enough that a phone's layout would stretch. A tablet, upright or sideways, stays out:
+ * its layout is the phone's, larger. The same query is `DESK` (desk.ts), for a board laid out in script.
+ */
+@custom-variant desk (@media (min-width: 75rem) and (min-height: 40rem));
+
+/* The question's size grows with the screen, but keeps to its floor sideways: there height is short, and the board gets the room. */
+:root {
+  --question: clamp(1.375rem, 1.1rem + 1.2vw, 1.875rem);
+  @variant short {
+    --question: 1.375rem;
+  }
+}
+
+@layer base {
+  html,
+  body,
+  #app {
+    height: 100%;
+  }
+  html {
+    background: var(--page);
+    -webkit-text-size-adjust: 100%;
+    -webkit-tap-highlight-color: transparent;
+  }
+  body {
+    color: var(--ink);
+    font-size: 1rem;
+    /* No double-tap zoom and no pull-to-refresh under a child's finger. */
+    touch-action: manipulation;
+    overscroll-behavior: none;
+    user-select: none;
+    -webkit-user-select: none;
+  }
+  button:not(:disabled) {
+    cursor: pointer;
+  }
+  :focus-visible {
+    outline: 3px solid var(--ink);
+    outline-offset: 3px;
+  }
+}
+
+/* How deep a piece's ledge is: as deep is the ledge of what is drawn as one, a narrow screen's tray on a desk. */
+:root {
+  --piece-depth: 5px;
+}
+
+/*
+ * A tray: a white piece that holds pieces (a round's end, a sheet, a narrow screen's body on a desk). On it a piece is a shade off
+ * white, on a ledge of the line color, so it still stands out from what it lies on (`.piece` reads them). What is chosen, sunk or the
+ * main action keeps its own colors. A utility, so that a rule that makes something a tray only where there is room can apply it.
+ */
+@utility tray {
+  --tray-fill: var(--fill);
+  --tray-ledge: var(--line);
+  --piece-ledge: var(--ledge);
+  background-color: var(--surface);
+}
+
+@layer components {
+  /*
+   * A piece: what lies on the page, white on a ledge of the page's deeper blue (`--piece-ledge`), `--depth` deep; on a tray, what the
+   * tray gives it (`--tray-fill`, `--tray-ledge`). A piece of a color of its own sets it, and its ledge, itself. Pressed, it sinks onto
+   * its ledge: down by the ledge's depth, the ledge gone. A piece that is done with lies sunk (`.sunk`): in place, flat, in the sunk blue.
+   */
+  .piece,
+  .press-card,
+  .playing-card,
+  .press-action {
+    --depth: var(--piece-depth);
+    /* How far a piece rises under a mouse's hover. */
+    --rise: 3px;
+    --piece-ledge: var(--tray-ledge, var(--ledge));
+    background-color: var(--tray-fill, var(--surface));
+    /* Tailwind's own shadow, so that a ring (a right card's, a pointed one's) is drawn round the piece on its ledge. */
+    --tw-shadow: 0 var(--depth) 0 var(--piece-ledge);
+    box-shadow:
+      var(--tw-ring-offset-shadow, 0 0 #0000),
+      var(--tw-ring-shadow, 0 0 #0000),
+      0 0 0 1px var(--piece-edge),
+      var(--tw-shadow);
+    transition:
+      translate 100ms ease-out,
+      box-shadow 100ms ease-out;
+  }
+  :is(.piece, .press-card, .playing-card, .press-action):is(button, a, label) {
+    position: relative;
+    &:active:not(:disabled, [aria-disabled='true']) {
+      translate: 0 var(--depth);
+      --tw-shadow: 0 0 #0000;
+      /*
+       * Where a piece is pressed stays the piece's while it sinks or rises: the space it left (above it, sunk; under it, risen) is
+       * still its own, so a press near its edge that the piece moves away from isn't lost. It reaches over its border, whatever that
+       * is, and over the rise a mouse's hover gave it, from which it sinks.
+       */
+      &::before {
+        content: '';
+        position: absolute;
+        inset: calc(-1 * var(--depth) - var(--rise) - 4px) 0 0;
+      }
+    }
+    /*
+     * Under a mouse, a piece that can be pressed rises off the page on a deeper ledge, its bottom where it was: what a click would
+     * press. Not under a finger, where a hover lingers after the tap; not a piece that is done with, sunk, or turned up.
+     */
+    @media (hover: hover) {
+      &:hover:not(:active, :disabled, [aria-disabled='true'], .sunk, [data-state='matched'], :has(:disabled)) {
+        translate: 0 calc(-1 * var(--rise));
+        --tw-shadow: 0 calc(var(--depth) + var(--rise)) 0 var(--piece-ledge);
+        &::before {
+          content: '';
+          position: absolute;
+          inset: 0 0 calc(-1 * var(--rise) - 4px);
+        }
+      }
+    }
+  }
+  /*
+   * A card that is pressed as a whole: a piece. On a board of tiles the board sets its padding and border width (`--card-padding`,
+   * `--card-border`) from the numbers it lays the cards out by (TileBoard.vue); elsewhere its border is 2 px and its padding its own.
+   * Its border is its own white, until it marks the card right or pointed out.
+   */
+  .press-card {
+    @apply rounded-card border-solid border-transparent text-ink;
+    --depth: 6px;
+    border-width: var(--card-border, 2px);
+    padding: var(--card-padding, 0);
+  }
+  /*
+   * A card of a game of pairs: a card that is pressed, with a control's corners. Its board sets its padding and border width
+   * (`--card-padding`, `--card-border`), from the numbers it lays the cards out by (TileBoard.vue, pairsBoard.ts). Face down it is the
+   * card's purple in a lighter frame, as the pairs tile draws it (ModePicture.vue); found, it lies sunk and its flag fades.
+   */
+  .playing-card {
+    @apply relative flex min-w-0 items-center justify-center rounded-control border-solid border-transparent text-ink;
+    border-width: var(--card-border);
+    padding: var(--card-padding);
+  }
+  .playing-card[data-state='down'] {
+    @apply bg-card-back;
+  }
+  .playing-card[data-state='down']::after {
+    content: '';
+    position: absolute;
+    inset: 0.25rem;
+    border: 2px solid var(--card-trim);
+    border-radius: calc(var(--radius-control) - 0.25rem);
+  }
+  .playing-card[data-state='matched'] > :first-child {
+    opacity: 0.6;
+  }
+  /*
+   * An action (UiButton, IconButton): a white piece, a pill or a circle, so that it is never taken for an answer, which has a card's
+   * corners; raspberry for a screen's main action.
+   */
+  .press-action {
+    @apply rounded-full text-ink;
+  }
+  .press-action-primary {
+    @apply bg-action text-on-action;
+    --piece-ledge: var(--action-ledge);
+  }
+  /* What is chosen: a sunshine piece on its own ledge, its edge drawn in it (SegmentedChoice). */
+  .piece-select {
+    @apply border-select-ledge bg-select text-on-select;
+    --piece-ledge: var(--select-ledge);
+  }
+  /*
+   * A piece of a color of its own has no edge: the main action, what is chosen, a face-down card, a paint (`piece-own`, where the color
+   * is the component's to give). Its color shows it on the night sky as the white pieces' edge shows them, and an edge would ring it,
+   * and draw a line between its face and its ledge, in another blue. The one place for it (test/styles.test.ts holds every such piece).
+   */
+  :is(.press-action-primary, .piece-select, .playing-card[data-state='down'], .piece-own) {
+    --piece-edge: transparent;
+  }
+  /*
+   * The options of a segmented choice lie in their track (`segments`, SegmentedChoice.vue) and don't rise under a mouse: the chosen
+   * one stands on its ledge, and a rise would take from the room over it what it gave under it, where the four are even.
+   */
+  .segments > .piece {
+    --rise: 0px;
+  }
+  /*
+   * A piece that is done with lies sunk, flat in the sunk blue: a wrong flag, a found one, a found pair. It stays where it stood and
+   * fills the room its ledge had, so the gaps between it and its neighbors stay those between the others. Its edge (dark mode's) is
+   * drawn round face and ledge as one, under the ledge's color, which hides where they meet.
+   */
+  .sunk,
+  .playing-card[data-state='matched'] {
+    @apply bg-sunk;
+    --tw-shadow: 0 var(--depth, 0) 0 var(--sunk);
+    box-shadow:
+      var(--tw-ring-offset-shadow, 0 0 #0000),
+      var(--tw-ring-shadow, 0 0 #0000),
+      var(--tw-shadow),
+      0 var(--depth, 0) 0 1px var(--piece-edge),
+      0 0 0 1px var(--piece-edge);
+  }
+  /*
+   * A flag shown alone, to look at and not to press (FlagImage's `raised`: the question's flag, the model to paint): a piece itself,
+   * with no card round it. An edge in `flag-edge` follows its shape, and under it lies a ledge of the same shape. They lie outside
+   * the flag, in room kept in its box (FlagImage), so nothing of it is cropped, rounded or covered. A rectangle, every flag but
+   * Nepal's, draws them as box shadows of a box its size; Nepal's (`data-shaped`) from its outline, as drop shadows in eight directions.
+   */
+  .flag-piece {
+    &::before {
+      content: '';
+      position: absolute;
+      inset: 1px 1px calc(1px + var(--piece-depth));
+      box-shadow:
+        0 0 0 1px var(--flag-edge),
+        0 var(--piece-depth) 0 1px var(--ledge);
+    }
+    &[data-shaped] {
+      &::before {
+        content: none;
+      }
+      & > img {
+        --d: 0.7px;
+        filter: drop-shadow(1px 0 0 var(--flag-edge)) drop-shadow(-1px 0 0 var(--flag-edge)) drop-shadow(0 1px 0 var(--flag-edge))
+          drop-shadow(0 -1px 0 var(--flag-edge)) drop-shadow(var(--d) var(--d) 0 var(--flag-edge)) drop-shadow(calc(-1 * var(--d)) var(--d) 0 var(--flag-edge))
+          drop-shadow(var(--d) calc(-1 * var(--d)) 0 var(--flag-edge)) drop-shadow(calc(-1 * var(--d)) calc(-1 * var(--d)) 0 var(--flag-edge))
+          drop-shadow(0 var(--piece-depth) 0 var(--ledge));
+      }
+    }
+  }
+  /* A full-height screen: its bar stays, what is under it scrolls. */
+  .screen {
+    --screen-width: 64rem;
+    @apply flex h-full flex-col;
+    padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
+  }
+  .screen-body {
+    @apply mx-auto min-h-0 w-full max-w-(--screen-width) flex-1 overflow-y-auto px-4 pt-2 pb-8;
+  }
+  /* A screen of text and settings: short lines, and its bar in line with them. */
+  .screen-narrow {
+    --screen-width: 38rem;
+    /* On a desk its bar's ends line up with the tray's edges under it (TopBar.vue). */
+    @variant desk {
+      --bar-inset: 0px;
+    }
+  }
+  /*
+   * On a desk a narrow screen's body is a tray under its bar, as wide, so that a short column doesn't stand lost on a large page; it
+   * scrolls inside when it is longer than the screen. On it a piece is the tray's (`tray`).
+   */
+  .screen-narrow > .screen-body {
+    @variant desk {
+      @apply tray mb-8 flex-none rounded-card p-8;
+      box-shadow: 0 var(--piece-depth) 0 var(--piece-ledge);
+    }
+  }
+  /*
+   * A screen of big cards (CardScreen.vue) where there is room (`roomy`): its body takes the page's width, up to the most a row may
+   * span, and on a desk keeps a margin at each side; the cards lay themselves out in it, and the bar keeps in line with them. A phone's
+   * body is as any screen's.
+   */
+  .screen-cards {
+    @variant roomy {
+      --screen-width: 96rem;
+    }
+    @variant desk {
+      --screen-width: min(96rem, 100% - 12rem);
+    }
+  }
+  /* The ring round a country the map points out. It lets taps through to the country. */
+  .map-hint {
+    pointer-events: none;
+  }
+  .map-hint > span {
+    @apply block size-16 animate-beat rounded-full border-4 border-hint ring-2 ring-surface;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  ::before,
+  ::after {
+    animation: none !important;
+    transition: none !important;
+  }
+  /* A wait that moves nothing is not motion: what shows only after half a second still waits for it, and then shows at once. */
+  .animate-late {
+    animation: late 1ms 500ms backwards !important;
+  }
+  .animate-dim {
+    animation: dim 1ms 500ms backwards !important;
+  }
+}

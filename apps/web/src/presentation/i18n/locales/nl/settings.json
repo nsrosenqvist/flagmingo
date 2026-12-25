@@ -1,0 +1,38 @@
+{
+  "title": "Instellingen",
+  "language": {
+    "title": "Taal",
+    "failed": "De taal kon niet worden gewisseld. Controleer het internet en probeer het nog eens."
+  },
+  "voice": {
+    "title": "Stem",
+    "on": "Aan",
+    "off": "Uit",
+    "try": "Probeer",
+    "none": "Dit apparaat heeft geen Nederlandse stem, dus er wordt niets voorgelezen. Je kunt er een toevoegen in de instellingen van het apparaat."
+  },
+  "sounds": {
+    "title": "Geluidseffecten",
+    "on": "Aan",
+    "off": "Uit"
+  },
+  "home": {
+    "title": "Jouw deel van de wereld",
+    "about": "Landen van hier horen bij de makkelijke en staan bovenaan in lijsten."
+  },
+  "sources": {
+    "open": "Bronnen tonen",
+    "title": "Kaarten en vlaggen",
+    "intro": "Het spel is hiermee gemaakt. Dank je wel aan iedereen die zijn werk deelt.",
+    "flags": "Vlaggen",
+    "names": "Namen van landen",
+    "breaks": "Woordafbreking",
+    "shapes": "Vormen van landen",
+    "map": "Kaart",
+    "font": "Letters",
+    "icons": "Pictogrammen",
+    "sounds": "Geluiden",
+    "publicDomain": "Publiek domein",
+    "withOwnTerms": "{licenses} en eigen voorwaarden van de makers"
+  }
+}

@@ -1,0 +1,10 @@
+{
+  "settings": "Iestatījumi",
+  "level": "Izvēlies līmeni",
+  "games": "Izvēlies spēli",
+  "levels": {
+    "easy": "Viegli",
+    "medium": "Vidēji",
+    "hard": "Grūti"
+  }
+}

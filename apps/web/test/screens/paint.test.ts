@@ -1,0 +1,161 @@
+import { colorsOf, PAINTS, type Paint } from '@flags/domain';
+import { flushPromises } from '@vue/test-utils';
+import { describe, expect, it } from 'vitest';
+import App from '../../src/App.vue';
+import { packagedCatalog as catalog } from '../../src/infrastructure/countries/packagedCatalog';
+import { device, mountInApp } from '../support/app';
+
+const paintableOf = (code: string) => catalog.paintable.find((flag) => flag.code === code);
+
+async function play(level: 'easy' | 'medium' | 'hard') {
+  const app = mountInApp(App, { on: device({ hash: '#/play/paint/world', kept: { 'settings.v1': { language: 'en-US', level } } }) });
+  await flushPromises();
+  const { speaker, sounds, timer, kept } = app.device;
+  const game = {
+    app,
+    speaker,
+    sounds,
+    timer,
+    question: () => app.get('[data-question]').text().replaceAll('\u00AD', ''),
+    /** What a tap came to, written in the top bar for a moment. */
+    reply: () => (app.find('[data-reply]').exists() ? app.get('[data-reply]').text().replaceAll('\u00AD', '') : null),
+    parts: () => app.findAll('[data-part]'),
+    swatches: () => app.findAll<HTMLButtonElement>('button[data-color]'),
+    layouts: () => app.findAll<HTMLButtonElement>('button[data-layout]'),
+    /** The flag asked for, as a player reads it: by its name. */
+    asked: () => {
+      const whose = /(?:color|does) (.+) flag/.exec(game.question())![1];
+      return catalog.countries.find(({ code }) => catalog.nameOf(code, 'en-US').possessive === whose)!.code;
+    },
+    pick: (color: Paint) => app.get(`button[data-color="${color}"]`).trigger('click'),
+    /** Colors each blank part in its own color. */
+    paintAll: async () => {
+      const colors = colorsOf(paintableOf(game.asked())!);
+      for (const [index, color] of colors.entries()) {
+        await game.pick(color);
+        await game.parts()[index]!.trigger('click');
+      }
+    },
+    found: () => Object.keys((JSON.parse(kept.get('progress.v1') ?? '{"countries":{}}') as { countries: object }).countries),
+  };
+  return game;
+}
+
+describe('coloring in a flag', () => {
+  it('on easy shows the flag to copy, and names a color as it is picked', async () => {
+    const game = await play('easy');
+    expect(game.question()).toMatch(/^Can you color .+ flag\?$/);
+    expect(game.speaker.said[0]).toBe(`Color the flag. ${game.question()}`);
+    const code = game.asked();
+    const own = colorsOf(paintableOf(code)!);
+    expect(own.length).toBeLessThanOrEqual(3);
+    expect(game.app.get('[data-model] img').attributes('alt')).toBe('The flag to copy');
+    await game.pick(own[0]!);
+    const label = `${own[0]!.charAt(0).toUpperCase()}${own[0]!.slice(1)}`;
+    expect(game.speaker.said.at(-1)).toBe(label);
+    expect(game.app.get(`button[data-color="${own[0]}"]`).attributes('aria-pressed')).toBe('true');
+  });
+
+  it('points to the colors at a part tapped before one, and marks a part’s own color for a moment where another is put on it', async () => {
+    const game = await play('medium');
+    expect(game.app.find('[data-model]').exists()).toBe(false);
+    const own = colorsOf(paintableOf(game.asked())!);
+    await game.parts()[0]!.trigger('click');
+    expect(game.speaker.said.at(-1)).toBe('Pick a color first.');
+    expect(game.question()).not.toContain('Pick a color first.');
+    expect(game.reply()).toBe('Pick a color first.');
+    expect(game.app.find('[data-pointed]').exists()).toBe(true);
+    const other = PAINTS.find((color) => color !== own[0])!;
+    await game.pick(other);
+    expect(game.app.find('[data-pointed]').exists()).toBe(false);
+    expect(game.speaker.said.at(-1)).toBe(`${other.charAt(0).toUpperCase()}${other.slice(1)}`);
+    await game.parts()[0]!.trigger('click');
+    expect(game.speaker.said.at(-1)).toBe(`This part is ${own[0]}.`);
+    expect(game.reply()).toBe(`This part is ${own[0]}.`);
+    expect(game.parts()[0]!.attributes('data-state')).toBe('slip');
+    expect(game.app.findAll('[data-slip-badge]')).toHaveLength(1);
+    expect(game.parts()[0]!.attributes('aria-label')).toMatch(/^Part 1, /);
+    await game.timer.pass(1500);
+    expect(game.parts()[0]!.attributes('data-state')).toBe('blank');
+    expect(game.app.find('[data-slip-badge]').exists()).toBe(false);
+    expect(game.parts()[0]!.attributes('aria-label')).toBe('Part 1');
+  });
+
+  it('never tells a blank part’s color', async () => {
+    const game = await play('medium');
+    const { shades } = paintableOf(game.asked())!;
+    const html = game.app.get('[data-paint-board]').html();
+    for (const shade of Object.values(shades)) expect(html).not.toContain(shade);
+  });
+
+  it('takes a part by its key', async () => {
+    const game = await play('medium');
+    const own = colorsOf(paintableOf(game.asked())!);
+    await game.pick(own[1]!);
+    await game.parts()[1]!.trigger('keydown', { key: 'Enter' });
+    expect(game.parts()[1]!.attributes('data-state')).toBe('painted');
+    expect(game.sounds.played).toEqual(['right']);
+  });
+
+  it('celebrates a finished flag, goes on to the next, and ends with the flags and how many were right at once', async () => {
+    const game = await play('medium');
+    const first = game.asked();
+    const said = game.speaker.said.length;
+    await game.paintAll();
+    expect(game.question()).toMatch(/^Yes! That’s .+ flag\.$/);
+    // The sound says the "yes", and the question said the name: the voice only names the colors as they are picked.
+    expect(game.sounds.played.at(-1)).toBe('right');
+    expect(game.speaker.said.slice(said).every((line) => !line.includes('flag'))).toBe(true);
+    expect(game.swatches().every((swatch) => swatch.element.disabled)).toBe(true);
+    await game.timer.pass(1500);
+    expect(game.asked()).not.toBe(first);
+    for (let flag = 1; flag < 10; flag++) {
+      await game.paintAll();
+      await game.timer.pass(1500);
+    }
+    expect(game.app.text()).toMatch(/Well done!\s*10 of 10 right at the first try/);
+    expect(game.sounds.played.at(-1)).toBe('end');
+    expect(game.found()).toHaveLength(10);
+  });
+
+  it('on hard asks first what the flag looks like, and tells what a wrong one has', async () => {
+    const game = await play('hard');
+    expect(game.question()).toMatch(/^What does .+ flag look like\?$/);
+    expect(game.parts()).toHaveLength(0);
+    expect(game.swatches()).toHaveLength(0);
+    const own = paintableOf(game.asked())!.layout.kind;
+    const wrong = game.layouts().find((button) => button.attributes('data-layout') !== own)!;
+    await wrong.trigger('click');
+    expect(game.speaker.said.at(-1)).toMatch(/^That one has /);
+    expect(game.reply()).toBe(game.speaker.said.at(-1));
+    expect(wrong.element.disabled).toBe(true);
+    expect(wrong.attributes('aria-label')).toMatch(/, not this one$/);
+    const right = game.layouts().find((button) => button.attributes('data-layout') === own)!;
+    await right.trigger('click');
+    expect(right.attributes('data-state')).toBe('right');
+    expect(game.sounds.played).toEqual(['wrong', 'right']);
+    expect(game.layouts().every((button) => button.element.disabled)).toBe(true);
+    await game.timer.pass(1500);
+    expect(game.question()).toMatch(/^Can you color .+ flag\?$/);
+    expect(game.parts().length).toBeGreaterThan(1);
+    expect(game.swatches().length).toBeGreaterThan(0);
+  });
+});
+
+it('opens from home without a choice of where, on every level', async () => {
+  for (const level of ['easy', 'medium', 'hard']) {
+    const app = mountInApp(App, { on: device({ kept: { 'settings.v1': { language: 'en-US', level } } }) });
+    await flushPromises();
+    const tile = app.findAll('button').find((button) => button.text() === 'Color the flag')!;
+    await tile.trigger('click');
+    await flushPromises();
+    expect(app.device.window.location.hash).toBe('#/play/paint/world');
+    app.unmount();
+  }
+});
+
+it('opens the game from an address of its places, which it has no choice of', async () => {
+  const app = mountInApp(App, { on: device({ hash: '#/regions/paint', kept: { 'settings.v1': { language: 'en-US', level: 'hard' } } }) });
+  await flushPromises();
+  expect(app.get('button[aria-label$="Say it again"]').text()).toMatch(/^What does .+ flag look like\?$/);
+});

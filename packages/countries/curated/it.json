@@ -1,0 +1,38 @@
+{
+  "names": {
+    "CD": "RD Congo",
+    "FM": "Micronesia",
+    "MM": "Birmania",
+    "PA": "Panama",
+    "PS": "Palestina",
+    "TW": "Taiwan",
+    "US": "Stati Uniti"
+  },
+  "also": {
+    "AE": ["Emirati"],
+    "BA": ["Bosnia", "Bosnia-Erzegovina"],
+    "BY": ["Belarus"],
+    "CD": ["Repubblica Democratica del Congo", "Congo-Kinshasa", "Congo", "Zaire"],
+    "CG": ["Congo", "Congo-Brazzaville"],
+    "CI": ["Côte d’Ivoire"],
+    "CZ": ["Cechia"],
+    "FJ": ["Fiji"],
+    "FM": ["Stati Federati di Micronesia"],
+    "GB": ["Gran Bretagna"],
+    "IR": ["Persia"],
+    "KR": ["Corea"],
+    "LK": ["Ceylon"],
+    "MK": ["Macedonia"],
+    "MM": ["Myanmar"],
+    "NL": ["Olanda"],
+    "PS": ["Stato di Palestina"],
+    "SZ": ["Swaziland"],
+    "TL": ["Timor Leste"],
+    "TR": ["Türkiye"],
+    "TW": ["Repubblica di Cina"],
+    "US": ["USA", "America", "Stati Uniti d’America"],
+    "VA": ["Vaticano", "Santa Sede"]
+  },
+  "breaks": ["Sud|africa"],
+  "tooLongForACard": ["DO"]
+}

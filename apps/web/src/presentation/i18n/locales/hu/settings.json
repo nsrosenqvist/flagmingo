@@ -1,0 +1,38 @@
+{
+  "title": "Beállítások",
+  "language": {
+    "title": "Nyelv",
+    "failed": "Nem sikerült nyelvet váltani. Ellenőrizd az internetet, és próbáld újra."
+  },
+  "voice": {
+    "title": "Hang",
+    "on": "Be",
+    "off": "Ki",
+    "try": "Próbáld ki",
+    "none": "Ezen az eszközön nincs magyar hang, ezért semmit sem olvas fel. Az eszköz beállításaiban hozzáadhatsz egyet."
+  },
+  "sounds": {
+    "title": "Hangeffektek",
+    "on": "Be",
+    "off": "Ki"
+  },
+  "home": {
+    "title": "Ahol élsz",
+    "about": "Az innen való országok a könnyűek közé tartoznak, és a listákban elöl állnak."
+  },
+  "sources": {
+    "open": "Források megjelenítése",
+    "title": "Térképek és zászlók",
+    "intro": "A játék ezek felhasználásával készült. Köszönjük mindenkinek, aki megosztja a munkáját.",
+    "flags": "Zászlók",
+    "names": "Országnevek",
+    "breaks": "Elválasztás",
+    "shapes": "Az országok alakja",
+    "map": "Térkép",
+    "font": "Betűk",
+    "icons": "Ikonok",
+    "sounds": "Hangok",
+    "publicDomain": "Szabadon használható (public domain)",
+    "withOwnTerms": "{licenses} és a szerzők saját feltételei"
+  }
+}

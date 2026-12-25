@@ -1,0 +1,12 @@
+#!/bin/sh
+# Refuses a push to origin's main while a guarded workflow runs, a tag whose commit isn't on that main, and a history apart from it (pushGuard.ts).
+# Installed by the root package's `prepare` script. Without Node a tag is refused, since what it publishes can't be taken back.
+command -v node >/dev/null 2>&1 || {
+  if grep -q ' refs/tags/'; then
+    echo "pre-push: refusing to push a tag, since node is not on PATH to check it. Run git from a shell with Node (nvm, mise…)." >&2
+    exit 1
+  fi
+  echo "pre-push: node is not on PATH, so neither running CI nor whose history this is was checked. Run git from a shell with Node (nvm, mise…)." >&2
+  exit 0
+}
+exec node "${0%/*}/pre-push.ts" "$@"

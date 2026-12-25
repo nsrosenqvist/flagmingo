@@ -1,0 +1,9 @@
+{
+  "extends": "../../tsconfig.base.json",
+  "compilerOptions": {
+    "types": ["node"],
+    // The git hooks (scripts/git-hooks) run under Node's own type stripping, which needs the extensions.
+    "allowImportingTsExtensions": true
+  },
+  "include": ["test"]
+}

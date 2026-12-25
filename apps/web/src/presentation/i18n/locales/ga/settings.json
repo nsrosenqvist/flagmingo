@@ -1,0 +1,38 @@
+{
+  "title": "Socruithe",
+  "language": {
+    "title": "Teanga",
+    "failed": "Níorbh fhéidir an teanga a athrú. Seiceáil an t-idirlíon agus bain triail eile as."
+  },
+  "voice": {
+    "title": "Guth",
+    "on": "Air",
+    "off": "As",
+    "try": "Triail é",
+    "none": "Níl guth Gaeilge ar an ngléas seo, mar sin ní léitear aon rud os ard. Is féidir leat ceann a chur leis i socruithe an ghléis."
+  },
+  "sounds": {
+    "title": "Maisíochtaí fuaime",
+    "on": "Air",
+    "off": "As"
+  },
+  "home": {
+    "title": "Do chuid féin den domhan",
+    "about": "Tá na tíortha as seo i measc na gcinn éasca, agus tagann siad ar dtús sna liostaí."
+  },
+  "sources": {
+    "open": "Taispeáin na foinsí",
+    "title": "Léarscáileanna agus bratacha",
+    "intro": "Rinneadh an cluiche leis na rudaí seo. Go raibh maith agaibh, gach duine a roinneann a gcuid oibre.",
+    "flags": "Bratacha",
+    "names": "Ainmneacha na dtíortha",
+    "breaks": "Briseadh focal",
+    "shapes": "Cruthanna na dtíortha",
+    "map": "Léarscáil",
+    "font": "Litreacha",
+    "icons": "Deilbhíní",
+    "sounds": "Fuaimeanna",
+    "publicDomain": "Fearann poiblí (public domain)",
+    "withOwnTerms": "{licenses} agus téarmaí na n-údar féin"
+  }
+}

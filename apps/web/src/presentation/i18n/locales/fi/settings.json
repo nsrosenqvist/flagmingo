@@ -1,0 +1,38 @@
+{
+  "title": "Asetukset",
+  "language": {
+    "title": "Kieli",
+    "failed": "Kieltä ei voitu vaihtaa. Tarkista nettiyhteys ja yritä uudestaan."
+  },
+  "voice": {
+    "title": "Ääni",
+    "on": "Päällä",
+    "off": "Pois",
+    "try": "Kokeile",
+    "none": "Tässä laitteessa ei ole suomenkielistä ääntä, joten mitään ei lueta ääneen. Voit lisätä sellaisen laitteen asetuksista."
+  },
+  "sounds": {
+    "title": "Äänitehosteet",
+    "on": "Päällä",
+    "off": "Pois"
+  },
+  "home": {
+    "title": "Oma maailmankolkkasi",
+    "about": "Täkäläiset maat ovat helppojen joukossa ja tulevat listoissa ensimmäisinä."
+  },
+  "sources": {
+    "open": "Näytä lähteet",
+    "title": "Kartat ja liput",
+    "intro": "Peli on tehty näiden avulla. Kiitos kaikille, jotka jakavat työnsä muille.",
+    "flags": "Liput",
+    "names": "Maiden nimet",
+    "breaks": "Tavutus",
+    "shapes": "Maiden muodot",
+    "map": "Kartta",
+    "font": "Kirjaimet",
+    "icons": "Kuvakkeet",
+    "sounds": "Äänet",
+    "publicDomain": "Vapaasti käytettävissä (public domain)",
+    "withOwnTerms": "{licenses} ja tekijöiden omat ehdot"
+  }
+}

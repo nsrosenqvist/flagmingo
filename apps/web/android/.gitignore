@@ -1,0 +1,17 @@
+# Made by `pnpm --filter @flags/web android:sync`: the web app and Capacitor's generated files.
+/app/src/main/assets/
+/app/src/main/res/xml/config.xml
+/app/capacitor.build.gradle
+/capacitor.settings.gradle
+/capacitor-cordova-android-plugins/
+# Built files.
+build/
+.gradle/
+.kotlin/
+*.apk
+*.aab
+# The machine's own, and signing keys: never in the repository.
+local.properties
+*.jks
+*.keystore
+google-services.json

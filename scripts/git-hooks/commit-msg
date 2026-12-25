@@ -1,0 +1,4 @@
+#!/bin/sh
+# Refuses a commit message without a body (commitMessage.ts). Installed by the root package's `prepare` script.
+command -v node >/dev/null 2>&1 || { echo "commit-msg: node is not on PATH, so the message was not checked. Run git from a shell with Node (nvm, mise…)." >&2; exit 0; }
+exec node "${0%/*}/commit-msg.ts" "$@"

@@ -1,0 +1,15 @@
+{
+  "name": "@flags/domain",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "The game's rules: modes and levels, rounds, pairs, typed answers, progress. Imports nothing.",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "scripts": {
+    "test": "vitest run",
+    "coverage": "vitest run --coverage",
+    "typecheck": "tsc -p tsconfig.json"
+  }
+}

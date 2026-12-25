@@ -1,0 +1,752 @@
+{
+  "AD": { "label": "Andorra", "sentence": "Andorra", "possessive": "Andorras", "also": [], "hyphenated": "Andorra", "hyphenatedPossessive": "Andorras" },
+  "AE": {
+    "label": "Förenade Arabemiraten",
+    "sentence": "Förenade Arabemiraten",
+    "possessive": "Förenade Arabemiratens",
+    "also": ["Arabemiraten", "Emiraten", "UAE", "Förenade Arabemiraterna"],
+    "hyphenated": "Förenade Arab­emiraten",
+    "hyphenatedPossessive": "Förenade Arab­emiratens"
+  },
+  "AF": {
+    "label": "Afghanistan",
+    "sentence": "Afghanistan",
+    "possessive": "Afghanistans",
+    "also": [],
+    "hyphenated": "Afghan­istan",
+    "hyphenatedPossessive": "Afghan­istans"
+  },
+  "AG": {
+    "label": "Antigua och Barbuda",
+    "sentence": "Antigua och Barbuda",
+    "possessive": "Antigua och Barbudas",
+    "also": ["Antigua"],
+    "hyphenated": "Antigua och Barbuda",
+    "hyphenatedPossessive": "Antigua och Barbudas"
+  },
+  "AL": { "label": "Albanien", "sentence": "Albanien", "possessive": "Albaniens", "also": [], "hyphenated": "Albanien", "hyphenatedPossessive": "Albaniens" },
+  "AM": { "label": "Armenien", "sentence": "Armenien", "possessive": "Armeniens", "also": [], "hyphenated": "Armenien", "hyphenatedPossessive": "Armeniens" },
+  "AO": { "label": "Angola", "sentence": "Angola", "possessive": "Angolas", "also": [], "hyphenated": "Angola", "hyphenatedPossessive": "Angolas" },
+  "AR": {
+    "label": "Argentina",
+    "sentence": "Argentina",
+    "possessive": "Argentinas",
+    "also": [],
+    "hyphenated": "Argen­tina",
+    "hyphenatedPossessive": "Argen­tinas"
+  },
+  "AT": {
+    "label": "Österrike",
+    "sentence": "Österrike",
+    "possessive": "Österrikes",
+    "also": [],
+    "hyphenated": "Öster­rike",
+    "hyphenatedPossessive": "Öster­rikes"
+  },
+  "AU": {
+    "label": "Australien",
+    "sentence": "Australien",
+    "possessive": "Australiens",
+    "also": [],
+    "hyphenated": "Austra­lien",
+    "hyphenatedPossessive": "Austra­liens"
+  },
+  "AZ": {
+    "label": "Azerbajdzjan",
+    "sentence": "Azerbajdzjan",
+    "possessive": "Azerbajdzjans",
+    "also": ["Azerbajdjan"],
+    "hyphenated": "Azer­bajdzjan",
+    "hyphenatedPossessive": "Azer­bajdzjans"
+  },
+  "BA": {
+    "label": "Bosnien-Hercegovina",
+    "sentence": "Bosnien-Hercegovina",
+    "possessive": "Bosnien-Hercegovinas",
+    "also": ["Bosnien", "Bosnien och Hercegovina"],
+    "hyphenated": "Bosnien-Herce­govina",
+    "hyphenatedPossessive": "Bosnien-Herce­govinas"
+  },
+  "BB": { "label": "Barbados", "sentence": "Barbados", "possessive": "Barbados", "also": [], "hyphenated": "Barbados" },
+  "BD": {
+    "label": "Bangladesh",
+    "sentence": "Bangladesh",
+    "possessive": "Bangladeshs",
+    "also": ["Bangla Desh"],
+    "hyphenated": "Bangla­desh",
+    "hyphenatedPossessive": "Bangla­deshs"
+  },
+  "BE": { "label": "Belgien", "sentence": "Belgien", "possessive": "Belgiens", "also": [], "hyphenated": "Belgien", "hyphenatedPossessive": "Belgiens" },
+  "BF": {
+    "label": "Burkina Faso",
+    "sentence": "Burkina Faso",
+    "possessive": "Burkina Fasos",
+    "also": [],
+    "hyphenated": "Burkina Faso",
+    "hyphenatedPossessive": "Burkina Fasos"
+  },
+  "BG": {
+    "label": "Bulgarien",
+    "sentence": "Bulgarien",
+    "possessive": "Bulgariens",
+    "also": [],
+    "hyphenated": "Bulga­rien",
+    "hyphenatedPossessive": "Bulga­riens"
+  },
+  "BH": { "label": "Bahrain", "sentence": "Bahrain", "possessive": "Bahrains", "also": [], "hyphenated": "Bahrain", "hyphenatedPossessive": "Bahrains" },
+  "BI": { "label": "Burundi", "sentence": "Burundi", "possessive": "Burundis", "also": [], "hyphenated": "Burundi", "hyphenatedPossessive": "Burundis" },
+  "BJ": { "label": "Benin", "sentence": "Benin", "possessive": "Benins", "also": [], "hyphenated": "Benin", "hyphenatedPossessive": "Benins" },
+  "BN": { "label": "Brunei", "sentence": "Brunei", "possessive": "Bruneis", "also": [], "hyphenated": "Brunei", "hyphenatedPossessive": "Bruneis" },
+  "BO": { "label": "Bolivia", "sentence": "Bolivia", "possessive": "Bolivias", "also": [], "hyphenated": "Bolivia", "hyphenatedPossessive": "Bolivias" },
+  "BR": {
+    "label": "Brasilien",
+    "sentence": "Brasilien",
+    "possessive": "Brasiliens",
+    "also": [],
+    "hyphenated": "Brasi­lien",
+    "hyphenatedPossessive": "Brasi­liens"
+  },
+  "BS": { "label": "Bahamas", "sentence": "Bahamas", "possessive": "Bahamas", "also": [], "hyphenated": "Bahamas" },
+  "BT": { "label": "Bhutan", "sentence": "Bhutan", "possessive": "Bhutans", "also": [], "hyphenated": "Bhutan", "hyphenatedPossessive": "Bhutans" },
+  "BW": { "label": "Botswana", "sentence": "Botswana", "possessive": "Botswanas", "also": [], "hyphenated": "Botswana", "hyphenatedPossessive": "Botswanas" },
+  "BY": { "label": "Belarus", "sentence": "Belarus", "possessive": "Belarus", "also": ["Vitryssland"], "hyphenated": "Belarus" },
+  "BZ": { "label": "Belize", "sentence": "Belize", "possessive": "Belizes", "also": [], "hyphenated": "Belize", "hyphenatedPossessive": "Belizes" },
+  "CA": { "label": "Kanada", "sentence": "Kanada", "possessive": "Kanadas", "also": [], "hyphenated": "Kanada", "hyphenatedPossessive": "Kanadas" },
+  "CD": {
+    "label": "Kongo-Kinshasa",
+    "sentence": "Kongo-Kinshasa",
+    "possessive": "Kongo-Kinshasas",
+    "also": ["Demokratiska republiken Kongo", "DR Kongo", "Kongo", "Zaire"],
+    "hyphenated": "Kongo-Kinshasa",
+    "hyphenatedPossessive": "Kongo-Kinshasas"
+  },
+  "CF": {
+    "label": "Centralafrikanska republiken",
+    "sentence": "Centralafrikanska republiken",
+    "possessive": "Centralafrikanska republikens",
+    "also": ["CAR"],
+    "hyphenated": "Central­afri­kanska repu­bliken",
+    "hyphenatedPossessive": "Central­afri­kanska repu­blikens"
+  },
+  "CG": {
+    "label": "Kongo-Brazzaville",
+    "sentence": "Kongo-Brazzaville",
+    "possessive": "Kongo-Brazzavilles",
+    "also": ["Republiken Kongo", "Kongo"],
+    "hyphenated": "Kongo-Brazza­ville",
+    "hyphenatedPossessive": "Kongo-Brazza­villes"
+  },
+  "CH": { "label": "Schweiz", "sentence": "Schweiz", "possessive": "Schweiz", "also": [], "hyphenated": "Schweiz" },
+  "CI": {
+    "label": "Elfenbenskusten",
+    "sentence": "Elfenbenskusten",
+    "possessive": "Elfenbenskustens",
+    "also": ["Côte d’Ivoire"],
+    "hyphenated": "Elfen­bens­kusten",
+    "hyphenatedPossessive": "Elfen­bens­kustens"
+  },
+  "CL": { "label": "Chile", "sentence": "Chile", "possessive": "Chiles", "also": ["Chili"], "hyphenated": "Chile", "hyphenatedPossessive": "Chiles" },
+  "CM": { "label": "Kamerun", "sentence": "Kamerun", "possessive": "Kameruns", "also": [], "hyphenated": "Kamerun", "hyphenatedPossessive": "Kameruns" },
+  "CN": { "label": "Kina", "sentence": "Kina", "possessive": "Kinas", "also": ["Folkrepubliken Kina"], "hyphenated": "Kina", "hyphenatedPossessive": "Kinas" },
+  "CO": {
+    "label": "Colombia",
+    "sentence": "Colombia",
+    "possessive": "Colombias",
+    "also": ["Columbia"],
+    "hyphenated": "Colombia",
+    "hyphenatedPossessive": "Colombias"
+  },
+  "CR": {
+    "label": "Costa Rica",
+    "sentence": "Costa Rica",
+    "possessive": "Costa Ricas",
+    "also": [],
+    "hyphenated": "Costa Rica",
+    "hyphenatedPossessive": "Costa Ricas"
+  },
+  "CU": { "label": "Kuba", "sentence": "Kuba", "possessive": "Kubas", "also": [], "hyphenated": "Kuba", "hyphenatedPossessive": "Kubas" },
+  "CV": {
+    "label": "Kap Verde",
+    "sentence": "Kap Verde",
+    "possessive": "Kap Verdes",
+    "also": ["Cabo Verde"],
+    "hyphenated": "Kap Verde",
+    "hyphenatedPossessive": "Kap Verdes"
+  },
+  "CY": { "label": "Cypern", "sentence": "Cypern", "possessive": "Cyperns", "also": [], "hyphenated": "Cypern", "hyphenatedPossessive": "Cyperns" },
+  "CZ": {
+    "label": "Tjeckien",
+    "sentence": "Tjeckien",
+    "possessive": "Tjeckiens",
+    "also": ["Tjeckiska republiken"],
+    "hyphenated": "Tjeckien",
+    "hyphenatedPossessive": "Tjeckiens"
+  },
+  "DE": { "label": "Tyskland", "sentence": "Tyskland", "possessive": "Tysklands", "also": [], "hyphenated": "Tyskland", "hyphenatedPossessive": "Tysklands" },
+  "DJ": { "label": "Djibouti", "sentence": "Djibouti", "possessive": "Djiboutis", "also": [], "hyphenated": "Djibouti", "hyphenatedPossessive": "Djiboutis" },
+  "DK": { "label": "Danmark", "sentence": "Danmark", "possessive": "Danmarks", "also": [], "hyphenated": "Danmark", "hyphenatedPossessive": "Danmarks" },
+  "DM": { "label": "Dominica", "sentence": "Dominica", "possessive": "Dominicas", "also": [], "hyphenated": "Dominica", "hyphenatedPossessive": "Dominicas" },
+  "DO": {
+    "label": "Dominikanska republiken",
+    "sentence": "Dominikanska republiken",
+    "possessive": "Dominikanska republikens",
+    "also": [],
+    "hyphenated": "Domini­kanska repu­bliken",
+    "hyphenatedPossessive": "Domini­kanska repu­blikens"
+  },
+  "DZ": { "label": "Algeriet", "sentence": "Algeriet", "possessive": "Algeriets", "also": [], "hyphenated": "Algeriet", "hyphenatedPossessive": "Algeriets" },
+  "EC": { "label": "Ecuador", "sentence": "Ecuador", "possessive": "Ecuadors", "also": [], "hyphenated": "Ecuador", "hyphenatedPossessive": "Ecuadors" },
+  "EE": { "label": "Estland", "sentence": "Estland", "possessive": "Estlands", "also": [], "hyphenated": "Estland", "hyphenatedPossessive": "Estlands" },
+  "EG": { "label": "Egypten", "sentence": "Egypten", "possessive": "Egyptens", "also": [], "hyphenated": "Egypten", "hyphenatedPossessive": "Egyptens" },
+  "ER": { "label": "Eritrea", "sentence": "Eritrea", "possessive": "Eritreas", "also": [], "hyphenated": "Eritrea", "hyphenatedPossessive": "Eritreas" },
+  "ES": { "label": "Spanien", "sentence": "Spanien", "possessive": "Spaniens", "also": [], "hyphenated": "Spanien", "hyphenatedPossessive": "Spaniens" },
+  "ET": { "label": "Etiopien", "sentence": "Etiopien", "possessive": "Etiopiens", "also": [], "hyphenated": "Etiopien", "hyphenatedPossessive": "Etiopiens" },
+  "FI": { "label": "Finland", "sentence": "Finland", "possessive": "Finlands", "also": [], "hyphenated": "Finland", "hyphenatedPossessive": "Finlands" },
+  "FJ": { "label": "Fiji", "sentence": "Fiji", "possessive": "Fijis", "also": ["Fijiöarna"], "hyphenated": "Fiji", "hyphenatedPossessive": "Fijis" },
+  "FM": {
+    "label": "Mikronesien",
+    "sentence": "Mikronesien",
+    "possessive": "Mikronesiens",
+    "also": ["Mikronesiska federationen", "Mikronesiens federerade stater"],
+    "hyphenated": "Mikro­nesien",
+    "hyphenatedPossessive": "Mikro­nesiens"
+  },
+  "FR": {
+    "label": "Frankrike",
+    "sentence": "Frankrike",
+    "possessive": "Frankrikes",
+    "also": [],
+    "hyphenated": "Frank­rike",
+    "hyphenatedPossessive": "Frank­rikes"
+  },
+  "GA": { "label": "Gabon", "sentence": "Gabon", "possessive": "Gabons", "also": [], "hyphenated": "Gabon", "hyphenatedPossessive": "Gabons" },
+  "GB": {
+    "label": "Storbritannien",
+    "sentence": "Storbritannien",
+    "possessive": "Storbritanniens",
+    "also": ["UK", "Förenade kungariket", "Förenade konungariket"],
+    "hyphenated": "Stor­britannien",
+    "hyphenatedPossessive": "Stor­britanniens"
+  },
+  "GD": { "label": "Grenada", "sentence": "Grenada", "possessive": "Grenadas", "also": [], "hyphenated": "Grenada", "hyphenatedPossessive": "Grenadas" },
+  "GE": { "label": "Georgien", "sentence": "Georgien", "possessive": "Georgiens", "also": [], "hyphenated": "Georgien", "hyphenatedPossessive": "Georgiens" },
+  "GH": { "label": "Ghana", "sentence": "Ghana", "possessive": "Ghanas", "also": [], "hyphenated": "Ghana", "hyphenatedPossessive": "Ghanas" },
+  "GM": { "label": "Gambia", "sentence": "Gambia", "possessive": "Gambias", "also": [], "hyphenated": "Gambia", "hyphenatedPossessive": "Gambias" },
+  "GN": { "label": "Guinea", "sentence": "Guinea", "possessive": "Guineas", "also": [], "hyphenated": "Guinea", "hyphenatedPossessive": "Guineas" },
+  "GQ": {
+    "label": "Ekvatorialguinea",
+    "sentence": "Ekvatorialguinea",
+    "possessive": "Ekvatorialguineas",
+    "also": [],
+    "hyphenated": "Ekva­torial­guinea",
+    "hyphenatedPossessive": "Ekva­torial­guineas"
+  },
+  "GR": { "label": "Grekland", "sentence": "Grekland", "possessive": "Greklands", "also": [], "hyphenated": "Grekland", "hyphenatedPossessive": "Greklands" },
+  "GT": {
+    "label": "Guatemala",
+    "sentence": "Guatemala",
+    "possessive": "Guatemalas",
+    "also": [],
+    "hyphenated": "Guate­mala",
+    "hyphenatedPossessive": "Guate­malas"
+  },
+  "GW": {
+    "label": "Guinea-Bissau",
+    "sentence": "Guinea-Bissau",
+    "possessive": "Guinea-Bissaus",
+    "also": [],
+    "hyphenated": "Guinea-Bissau",
+    "hyphenatedPossessive": "Guinea-Bissaus"
+  },
+  "GY": { "label": "Guyana", "sentence": "Guyana", "possessive": "Guyanas", "also": [], "hyphenated": "Guyana", "hyphenatedPossessive": "Guyanas" },
+  "HN": { "label": "Honduras", "sentence": "Honduras", "possessive": "Honduras", "also": [], "hyphenated": "Honduras" },
+  "HR": { "label": "Kroatien", "sentence": "Kroatien", "possessive": "Kroatiens", "also": [], "hyphenated": "Kroatien", "hyphenatedPossessive": "Kroatiens" },
+  "HT": { "label": "Haiti", "sentence": "Haiti", "possessive": "Haitis", "also": [], "hyphenated": "Haiti", "hyphenatedPossessive": "Haitis" },
+  "HU": { "label": "Ungern", "sentence": "Ungern", "possessive": "Ungerns", "also": [], "hyphenated": "Ungern", "hyphenatedPossessive": "Ungerns" },
+  "ID": {
+    "label": "Indonesien",
+    "sentence": "Indonesien",
+    "possessive": "Indonesiens",
+    "also": [],
+    "hyphenated": "Indo­nesien",
+    "hyphenatedPossessive": "Indo­nesiens"
+  },
+  "IE": {
+    "label": "Irland",
+    "sentence": "Irland",
+    "possessive": "Irlands",
+    "also": ["Republiken Irland", "Eire"],
+    "hyphenated": "Irland",
+    "hyphenatedPossessive": "Irlands"
+  },
+  "IL": { "label": "Israel", "sentence": "Israel", "possessive": "Israels", "also": [], "hyphenated": "Israel", "hyphenatedPossessive": "Israels" },
+  "IN": { "label": "Indien", "sentence": "Indien", "possessive": "Indiens", "also": [], "hyphenated": "Indien", "hyphenatedPossessive": "Indiens" },
+  "IQ": { "label": "Irak", "sentence": "Irak", "possessive": "Iraks", "also": [], "hyphenated": "Irak", "hyphenatedPossessive": "Iraks" },
+  "IR": { "label": "Iran", "sentence": "Iran", "possessive": "Irans", "also": ["Persien"], "hyphenated": "Iran", "hyphenatedPossessive": "Irans" },
+  "IS": { "label": "Island", "sentence": "Island", "possessive": "Islands", "also": [], "hyphenated": "Island", "hyphenatedPossessive": "Islands" },
+  "IT": { "label": "Italien", "sentence": "Italien", "possessive": "Italiens", "also": [], "hyphenated": "Italien", "hyphenatedPossessive": "Italiens" },
+  "JM": { "label": "Jamaica", "sentence": "Jamaica", "possessive": "Jamaicas", "also": [], "hyphenated": "Jamaica", "hyphenatedPossessive": "Jamaicas" },
+  "JO": {
+    "label": "Jordanien",
+    "sentence": "Jordanien",
+    "possessive": "Jordaniens",
+    "also": [],
+    "hyphenated": "Jorda­nien",
+    "hyphenatedPossessive": "Jorda­niens"
+  },
+  "JP": { "label": "Japan", "sentence": "Japan", "possessive": "Japans", "also": [], "hyphenated": "Japan", "hyphenatedPossessive": "Japans" },
+  "KE": { "label": "Kenya", "sentence": "Kenya", "possessive": "Kenyas", "also": [], "hyphenated": "Kenya", "hyphenatedPossessive": "Kenyas" },
+  "KG": {
+    "label": "Kirgizistan",
+    "sentence": "Kirgizistan",
+    "possessive": "Kirgizistans",
+    "also": ["Kirgisien", "Kirgistan"],
+    "hyphenated": "Kirgiz­istan",
+    "hyphenatedPossessive": "Kirgiz­istans"
+  },
+  "KH": { "label": "Kambodja", "sentence": "Kambodja", "possessive": "Kambodjas", "also": [], "hyphenated": "Kambodja", "hyphenatedPossessive": "Kambodjas" },
+  "KI": { "label": "Kiribati", "sentence": "Kiribati", "possessive": "Kiribatis", "also": [], "hyphenated": "Kiribati", "hyphenatedPossessive": "Kiribatis" },
+  "KM": {
+    "label": "Komorerna",
+    "sentence": "Komorerna",
+    "possessive": "Komorernas",
+    "also": ["Comorerna"],
+    "hyphenated": "Komo­rerna",
+    "hyphenatedPossessive": "Komo­rernas"
+  },
+  "KN": {
+    "label": "Saint Kitts och Nevis",
+    "sentence": "Saint Kitts och Nevis",
+    "possessive": "Saint Kitts och Nevis",
+    "also": ["St Kitts och Nevis", "S:t Kitts och Nevis", "Sankt Kitts och Nevis", "Saint Kitts", "St Kitts"],
+    "hyphenated": "Saint Kitts och Nevis"
+  },
+  "KP": {
+    "label": "Nordkorea",
+    "sentence": "Nordkorea",
+    "possessive": "Nordkoreas",
+    "also": [],
+    "hyphenated": "Nord­korea",
+    "hyphenatedPossessive": "Nord­koreas"
+  },
+  "KR": {
+    "label": "Sydkorea",
+    "sentence": "Sydkorea",
+    "possessive": "Sydkoreas",
+    "also": ["Korea", "Republiken Korea"],
+    "hyphenated": "Sydkorea",
+    "hyphenatedPossessive": "Sydkoreas"
+  },
+  "KW": { "label": "Kuwait", "sentence": "Kuwait", "possessive": "Kuwaits", "also": [], "hyphenated": "Kuwait", "hyphenatedPossessive": "Kuwaits" },
+  "KZ": {
+    "label": "Kazakstan",
+    "sentence": "Kazakstan",
+    "possessive": "Kazakstans",
+    "also": ["Kazakhstan"],
+    "hyphenated": "Kazak­stan",
+    "hyphenatedPossessive": "Kazak­stans"
+  },
+  "LA": { "label": "Laos", "sentence": "Laos", "possessive": "Laos", "also": [], "hyphenated": "Laos" },
+  "LB": { "label": "Libanon", "sentence": "Libanon", "possessive": "Libanons", "also": [], "hyphenated": "Libanon", "hyphenatedPossessive": "Libanons" },
+  "LC": {
+    "label": "Saint Lucia",
+    "sentence": "Saint Lucia",
+    "possessive": "Saint Lucias",
+    "also": ["St Lucia", "S:t Lucia", "Sankt Lucia"],
+    "hyphenated": "Saint Lucia",
+    "hyphenatedPossessive": "Saint Lucias"
+  },
+  "LI": {
+    "label": "Liechtenstein",
+    "sentence": "Liechtenstein",
+    "possessive": "Liechtensteins",
+    "also": [],
+    "hyphenated": "Liechten­stein",
+    "hyphenatedPossessive": "Liechten­steins"
+  },
+  "LK": {
+    "label": "Sri Lanka",
+    "sentence": "Sri Lanka",
+    "possessive": "Sri Lankas",
+    "also": ["Ceylon"],
+    "hyphenated": "Sri Lanka",
+    "hyphenatedPossessive": "Sri Lankas"
+  },
+  "LR": { "label": "Liberia", "sentence": "Liberia", "possessive": "Liberias", "also": [], "hyphenated": "Liberia", "hyphenatedPossessive": "Liberias" },
+  "LS": { "label": "Lesotho", "sentence": "Lesotho", "possessive": "Lesothos", "also": [], "hyphenated": "Lesotho", "hyphenatedPossessive": "Lesothos" },
+  "LT": { "label": "Litauen", "sentence": "Litauen", "possessive": "Litauens", "also": [], "hyphenated": "Litauen", "hyphenatedPossessive": "Litauens" },
+  "LU": {
+    "label": "Luxemburg",
+    "sentence": "Luxemburg",
+    "possessive": "Luxemburgs",
+    "also": [],
+    "hyphenated": "Luxem­burg",
+    "hyphenatedPossessive": "Luxem­burgs"
+  },
+  "LV": { "label": "Lettland", "sentence": "Lettland", "possessive": "Lettlands", "also": [], "hyphenated": "Lettland", "hyphenatedPossessive": "Lettlands" },
+  "LY": { "label": "Libyen", "sentence": "Libyen", "possessive": "Libyens", "also": [], "hyphenated": "Libyen", "hyphenatedPossessive": "Libyens" },
+  "MA": { "label": "Marocko", "sentence": "Marocko", "possessive": "Marockos", "also": [], "hyphenated": "Marocko", "hyphenatedPossessive": "Marockos" },
+  "MC": { "label": "Monaco", "sentence": "Monaco", "possessive": "Monacos", "also": [], "hyphenated": "Monaco", "hyphenatedPossessive": "Monacos" },
+  "MD": {
+    "label": "Moldavien",
+    "sentence": "Moldavien",
+    "possessive": "Moldaviens",
+    "also": ["Moldova"],
+    "hyphenated": "Molda­vien",
+    "hyphenatedPossessive": "Molda­viens"
+  },
+  "ME": {
+    "label": "Montenegro",
+    "sentence": "Montenegro",
+    "possessive": "Montenegros",
+    "also": [],
+    "hyphenated": "Monte­negro",
+    "hyphenatedPossessive": "Monte­negros"
+  },
+  "MG": {
+    "label": "Madagaskar",
+    "sentence": "Madagaskar",
+    "possessive": "Madagaskars",
+    "also": [],
+    "hyphenated": "Mada­gaskar",
+    "hyphenatedPossessive": "Mada­gaskars"
+  },
+  "MH": {
+    "label": "Marshallöarna",
+    "sentence": "Marshallöarna",
+    "possessive": "Marshallöarnas",
+    "also": [],
+    "hyphenated": "Marshall­öarna",
+    "hyphenatedPossessive": "Marshall­öarnas"
+  },
+  "MK": {
+    "label": "Nordmakedonien",
+    "sentence": "Nordmakedonien",
+    "possessive": "Nordmakedoniens",
+    "also": ["Makedonien"],
+    "hyphenated": "Nord­make­donien",
+    "hyphenatedPossessive": "Nord­make­doniens"
+  },
+  "ML": { "label": "Mali", "sentence": "Mali", "possessive": "Malis", "also": [], "hyphenated": "Mali", "hyphenatedPossessive": "Malis" },
+  "MM": { "label": "Myanmar", "sentence": "Myanmar", "possessive": "Myanmars", "also": ["Burma"], "hyphenated": "Myanmar", "hyphenatedPossessive": "Myanmars" },
+  "MN": {
+    "label": "Mongoliet",
+    "sentence": "Mongoliet",
+    "possessive": "Mongoliets",
+    "also": [],
+    "hyphenated": "Mongo­liet",
+    "hyphenatedPossessive": "Mongo­liets"
+  },
+  "MR": {
+    "label": "Mauretanien",
+    "sentence": "Mauretanien",
+    "possessive": "Mauretaniens",
+    "also": [],
+    "hyphenated": "Maure­tanien",
+    "hyphenatedPossessive": "Maure­taniens"
+  },
+  "MT": { "label": "Malta", "sentence": "Malta", "possessive": "Maltas", "also": [], "hyphenated": "Malta", "hyphenatedPossessive": "Maltas" },
+  "MU": { "label": "Mauritius", "sentence": "Mauritius", "possessive": "Mauritius", "also": [], "hyphenated": "Mauri­tius" },
+  "MV": {
+    "label": "Maldiverna",
+    "sentence": "Maldiverna",
+    "possessive": "Maldivernas",
+    "also": [],
+    "hyphenated": "Mal­diverna",
+    "hyphenatedPossessive": "Mal­divernas"
+  },
+  "MW": { "label": "Malawi", "sentence": "Malawi", "possessive": "Malawis", "also": [], "hyphenated": "Malawi", "hyphenatedPossessive": "Malawis" },
+  "MX": { "label": "Mexiko", "sentence": "Mexiko", "possessive": "Mexikos", "also": [], "hyphenated": "Mexiko", "hyphenatedPossessive": "Mexikos" },
+  "MY": { "label": "Malaysia", "sentence": "Malaysia", "possessive": "Malaysias", "also": [], "hyphenated": "Malaysia", "hyphenatedPossessive": "Malaysias" },
+  "MZ": {
+    "label": "Moçambique",
+    "sentence": "Moçambique",
+    "possessive": "Moçambiques",
+    "also": [],
+    "hyphenated": "Moçam­bique",
+    "hyphenatedPossessive": "Moçam­biques"
+  },
+  "NA": { "label": "Namibia", "sentence": "Namibia", "possessive": "Namibias", "also": [], "hyphenated": "Namibia", "hyphenatedPossessive": "Namibias" },
+  "NE": { "label": "Niger", "sentence": "Niger", "possessive": "Nigers", "also": [], "hyphenated": "Niger", "hyphenatedPossessive": "Nigers" },
+  "NG": { "label": "Nigeria", "sentence": "Nigeria", "possessive": "Nigerias", "also": [], "hyphenated": "Nigeria", "hyphenatedPossessive": "Nigerias" },
+  "NI": {
+    "label": "Nicaragua",
+    "sentence": "Nicaragua",
+    "possessive": "Nicaraguas",
+    "also": [],
+    "hyphenated": "Nica­ragua",
+    "hyphenatedPossessive": "Nica­raguas"
+  },
+  "NL": {
+    "label": "Nederländerna",
+    "sentence": "Nederländerna",
+    "possessive": "Nederländernas",
+    "also": ["Holland"],
+    "hyphenated": "Neder­länderna",
+    "hyphenatedPossessive": "Neder­ländernas"
+  },
+  "NO": { "label": "Norge", "sentence": "Norge", "possessive": "Norges", "also": [], "hyphenated": "Norge", "hyphenatedPossessive": "Norges" },
+  "NP": { "label": "Nepal", "sentence": "Nepal", "possessive": "Nepals", "also": [], "hyphenated": "Nepal", "hyphenatedPossessive": "Nepals" },
+  "NR": { "label": "Nauru", "sentence": "Nauru", "possessive": "Naurus", "also": [], "hyphenated": "Nauru", "hyphenatedPossessive": "Naurus" },
+  "NZ": {
+    "label": "Nya Zeeland",
+    "sentence": "Nya Zeeland",
+    "possessive": "Nya Zeelands",
+    "also": [],
+    "hyphenated": "Nya Zeeland",
+    "hyphenatedPossessive": "Nya Zeelands"
+  },
+  "OM": { "label": "Oman", "sentence": "Oman", "possessive": "Omans", "also": [], "hyphenated": "Oman", "hyphenatedPossessive": "Omans" },
+  "PA": { "label": "Panama", "sentence": "Panama", "possessive": "Panamas", "also": [], "hyphenated": "Panama", "hyphenatedPossessive": "Panamas" },
+  "PE": { "label": "Peru", "sentence": "Peru", "possessive": "Perus", "also": [], "hyphenated": "Peru", "hyphenatedPossessive": "Perus" },
+  "PG": {
+    "label": "Papua Nya Guinea",
+    "sentence": "Papua Nya Guinea",
+    "possessive": "Papua Nya Guineas",
+    "also": ["Papua"],
+    "hyphenated": "Papua Nya Guinea",
+    "hyphenatedPossessive": "Papua Nya Guineas"
+  },
+  "PH": {
+    "label": "Filippinerna",
+    "sentence": "Filippinerna",
+    "possessive": "Filippinernas",
+    "also": [],
+    "hyphenated": "Filip­pinerna",
+    "hyphenatedPossessive": "Filip­pinernas"
+  },
+  "PK": { "label": "Pakistan", "sentence": "Pakistan", "possessive": "Pakistans", "also": [], "hyphenated": "Pakistan", "hyphenatedPossessive": "Pakistans" },
+  "PL": { "label": "Polen", "sentence": "Polen", "possessive": "Polens", "also": [], "hyphenated": "Polen", "hyphenatedPossessive": "Polens" },
+  "PS": {
+    "label": "Palestina",
+    "sentence": "Palestina",
+    "possessive": "Palestinas",
+    "also": ["Palestinska territorierna", "Staten Palestina"],
+    "hyphenated": "Pales­tina",
+    "hyphenatedPossessive": "Pales­tinas"
+  },
+  "PT": { "label": "Portugal", "sentence": "Portugal", "possessive": "Portugals", "also": [], "hyphenated": "Portugal", "hyphenatedPossessive": "Portugals" },
+  "PW": { "label": "Palau", "sentence": "Palau", "possessive": "Palaus", "also": [], "hyphenated": "Palau", "hyphenatedPossessive": "Palaus" },
+  "PY": { "label": "Paraguay", "sentence": "Paraguay", "possessive": "Paraguays", "also": [], "hyphenated": "Paraguay", "hyphenatedPossessive": "Paraguays" },
+  "QA": { "label": "Qatar", "sentence": "Qatar", "possessive": "Qatars", "also": [], "hyphenated": "Qatar", "hyphenatedPossessive": "Qatars" },
+  "RO": { "label": "Rumänien", "sentence": "Rumänien", "possessive": "Rumäniens", "also": [], "hyphenated": "Rumänien", "hyphenatedPossessive": "Rumäniens" },
+  "RS": { "label": "Serbien", "sentence": "Serbien", "possessive": "Serbiens", "also": [], "hyphenated": "Serbien", "hyphenatedPossessive": "Serbiens" },
+  "RU": {
+    "label": "Ryssland",
+    "sentence": "Ryssland",
+    "possessive": "Rysslands",
+    "also": ["Ryska federationen"],
+    "hyphenated": "Ryssland",
+    "hyphenatedPossessive": "Rysslands"
+  },
+  "RW": { "label": "Rwanda", "sentence": "Rwanda", "possessive": "Rwandas", "also": [], "hyphenated": "Rwanda", "hyphenatedPossessive": "Rwandas" },
+  "SA": {
+    "label": "Saudiarabien",
+    "sentence": "Saudiarabien",
+    "possessive": "Saudiarabiens",
+    "also": [],
+    "hyphenated": "Saudi­arabien",
+    "hyphenatedPossessive": "Saudi­arabiens"
+  },
+  "SB": {
+    "label": "Salomonöarna",
+    "sentence": "Salomonöarna",
+    "possessive": "Salomonöarnas",
+    "also": [],
+    "hyphenated": "Salomon­öarna",
+    "hyphenatedPossessive": "Salomon­öarnas"
+  },
+  "SC": {
+    "label": "Seychellerna",
+    "sentence": "Seychellerna",
+    "possessive": "Seychellernas",
+    "also": [],
+    "hyphenated": "Sey­chellerna",
+    "hyphenatedPossessive": "Sey­chellernas"
+  },
+  "SD": { "label": "Sudan", "sentence": "Sudan", "possessive": "Sudans", "also": [], "hyphenated": "Sudan", "hyphenatedPossessive": "Sudans" },
+  "SE": { "label": "Sverige", "sentence": "Sverige", "possessive": "Sveriges", "also": [], "hyphenated": "Sverige", "hyphenatedPossessive": "Sveriges" },
+  "SG": {
+    "label": "Singapore",
+    "sentence": "Singapore",
+    "possessive": "Singapores",
+    "also": [],
+    "hyphenated": "Singa­pore",
+    "hyphenatedPossessive": "Singa­pores"
+  },
+  "SI": {
+    "label": "Slovenien",
+    "sentence": "Slovenien",
+    "possessive": "Sloveniens",
+    "also": [],
+    "hyphenated": "Slove­nien",
+    "hyphenatedPossessive": "Slove­niens"
+  },
+  "SK": {
+    "label": "Slovakien",
+    "sentence": "Slovakien",
+    "possessive": "Slovakiens",
+    "also": [],
+    "hyphenated": "Slova­kien",
+    "hyphenatedPossessive": "Slova­kiens"
+  },
+  "SL": {
+    "label": "Sierra Leone",
+    "sentence": "Sierra Leone",
+    "possessive": "Sierra Leones",
+    "also": [],
+    "hyphenated": "Sierra Leone",
+    "hyphenatedPossessive": "Sierra Leones"
+  },
+  "SM": {
+    "label": "San Marino",
+    "sentence": "San Marino",
+    "possessive": "San Marinos",
+    "also": [],
+    "hyphenated": "San Marino",
+    "hyphenatedPossessive": "San Marinos"
+  },
+  "SN": { "label": "Senegal", "sentence": "Senegal", "possessive": "Senegals", "also": [], "hyphenated": "Senegal", "hyphenatedPossessive": "Senegals" },
+  "SO": { "label": "Somalia", "sentence": "Somalia", "possessive": "Somalias", "also": [], "hyphenated": "Somalia", "hyphenatedPossessive": "Somalias" },
+  "SR": {
+    "label": "Surinam",
+    "sentence": "Surinam",
+    "possessive": "Surinams",
+    "also": ["Suriname"],
+    "hyphenated": "Surinam",
+    "hyphenatedPossessive": "Surinams"
+  },
+  "SS": { "label": "Sydsudan", "sentence": "Sydsudan", "possessive": "Sydsudans", "also": [], "hyphenated": "Sydsudan", "hyphenatedPossessive": "Sydsudans" },
+  "ST": {
+    "label": "São Tomé och Príncipe",
+    "sentence": "São Tomé och Príncipe",
+    "possessive": "São Tomé och Príncipes",
+    "also": ["São Tomé"],
+    "hyphenated": "São Tomé och Príncipe",
+    "hyphenatedPossessive": "São Tomé och Príncipes"
+  },
+  "SV": {
+    "label": "El Salvador",
+    "sentence": "El Salvador",
+    "possessive": "El Salvadors",
+    "also": ["Salvador"],
+    "hyphenated": "El Salvador",
+    "hyphenatedPossessive": "El Salvadors"
+  },
+  "SY": { "label": "Syrien", "sentence": "Syrien", "possessive": "Syriens", "also": [], "hyphenated": "Syrien", "hyphenatedPossessive": "Syriens" },
+  "SZ": {
+    "label": "Eswatini",
+    "sentence": "Eswatini",
+    "possessive": "Eswatinis",
+    "also": ["Swaziland"],
+    "hyphenated": "Eswatini",
+    "hyphenatedPossessive": "Eswatinis"
+  },
+  "TD": { "label": "Tchad", "sentence": "Tchad", "possessive": "Tchads", "also": [], "hyphenated": "Tchad", "hyphenatedPossessive": "Tchads" },
+  "TG": { "label": "Togo", "sentence": "Togo", "possessive": "Togos", "also": [], "hyphenated": "Togo", "hyphenatedPossessive": "Togos" },
+  "TH": { "label": "Thailand", "sentence": "Thailand", "possessive": "Thailands", "also": [], "hyphenated": "Thailand", "hyphenatedPossessive": "Thailands" },
+  "TJ": {
+    "label": "Tadzjikistan",
+    "sentence": "Tadzjikistan",
+    "possessive": "Tadzjikistans",
+    "also": ["Tadjikistan"],
+    "hyphenated": "Tadzjik­istan",
+    "hyphenatedPossessive": "Tadzjik­istans"
+  },
+  "TL": {
+    "label": "Östtimor",
+    "sentence": "Östtimor",
+    "possessive": "Östtimors",
+    "also": ["Timor-Leste"],
+    "hyphenated": "Östtimor",
+    "hyphenatedPossessive": "Östtimors"
+  },
+  "TM": {
+    "label": "Turkmenistan",
+    "sentence": "Turkmenistan",
+    "possessive": "Turkmenistans",
+    "also": [],
+    "hyphenated": "Turkmen­istan",
+    "hyphenatedPossessive": "Turkmen­istans"
+  },
+  "TN": { "label": "Tunisien", "sentence": "Tunisien", "possessive": "Tunisiens", "also": [], "hyphenated": "Tunisien", "hyphenatedPossessive": "Tunisiens" },
+  "TO": { "label": "Tonga", "sentence": "Tonga", "possessive": "Tongas", "also": [], "hyphenated": "Tonga", "hyphenatedPossessive": "Tongas" },
+  "TR": { "label": "Turkiet", "sentence": "Turkiet", "possessive": "Turkiets", "also": [], "hyphenated": "Turkiet", "hyphenatedPossessive": "Turkiets" },
+  "TT": {
+    "label": "Trinidad och Tobago",
+    "sentence": "Trinidad och Tobago",
+    "possessive": "Trinidad och Tobagos",
+    "also": ["Trinidad"],
+    "hyphenated": "Trinidad och Tobago",
+    "hyphenatedPossessive": "Trinidad och Tobagos"
+  },
+  "TV": { "label": "Tuvalu", "sentence": "Tuvalu", "possessive": "Tuvalus", "also": [], "hyphenated": "Tuvalu", "hyphenatedPossessive": "Tuvalus" },
+  "TW": {
+    "label": "Taiwan",
+    "sentence": "Taiwan",
+    "possessive": "Taiwans",
+    "also": ["Republiken Kina", "Formosa"],
+    "hyphenated": "Taiwan",
+    "hyphenatedPossessive": "Taiwans"
+  },
+  "TZ": { "label": "Tanzania", "sentence": "Tanzania", "possessive": "Tanzanias", "also": [], "hyphenated": "Tanzania", "hyphenatedPossessive": "Tanzanias" },
+  "UA": { "label": "Ukraina", "sentence": "Ukraina", "possessive": "Ukrainas", "also": [], "hyphenated": "Ukraina", "hyphenatedPossessive": "Ukrainas" },
+  "UG": { "label": "Uganda", "sentence": "Uganda", "possessive": "Ugandas", "also": [], "hyphenated": "Uganda", "hyphenatedPossessive": "Ugandas" },
+  "US": {
+    "label": "USA",
+    "sentence": "USA",
+    "possessive": "USA:s",
+    "also": ["Förenta staterna", "Amerikas förenta stater", "Amerika"],
+    "hyphenated": "USA",
+    "hyphenatedPossessive": "USA:s"
+  },
+  "UY": { "label": "Uruguay", "sentence": "Uruguay", "possessive": "Uruguays", "also": [], "hyphenated": "Uruguay", "hyphenatedPossessive": "Uruguays" },
+  "UZ": {
+    "label": "Uzbekistan",
+    "sentence": "Uzbekistan",
+    "possessive": "Uzbekistans",
+    "also": [],
+    "hyphenated": "Uzbek­istan",
+    "hyphenatedPossessive": "Uzbek­istans"
+  },
+  "VA": {
+    "label": "Vatikanstaten",
+    "sentence": "Vatikanstaten",
+    "possessive": "Vatikanstatens",
+    "also": ["Vatikanen", "Heliga stolen"],
+    "hyphenated": "Vatikan­staten",
+    "hyphenatedPossessive": "Vatikan­statens"
+  },
+  "VC": {
+    "label": "Saint Vincent och Grenadinerna",
+    "sentence": "Saint Vincent och Grenadinerna",
+    "possessive": "Saint Vincent och Grenadinernas",
+    "also": ["St Vincent och Grenadinerna", "S:t Vincent och Grenadinerna", "Sankt Vincent och Grenadinerna", "Saint Vincent", "St Vincent"],
+    "hyphenated": "Saint Vincent och Grena­dinerna",
+    "tooLongForACard": true,
+    "hyphenatedPossessive": "Saint Vincent och Grena­dinernas"
+  },
+  "VE": {
+    "label": "Venezuela",
+    "sentence": "Venezuela",
+    "possessive": "Venezuelas",
+    "also": [],
+    "hyphenated": "Vene­zuela",
+    "hyphenatedPossessive": "Vene­zuelas"
+  },
+  "VN": { "label": "Vietnam", "sentence": "Vietnam", "possessive": "Vietnams", "also": [], "hyphenated": "Vietnam", "hyphenatedPossessive": "Vietnams" },
+  "VU": { "label": "Vanuatu", "sentence": "Vanuatu", "possessive": "Vanuatus", "also": [], "hyphenated": "Vanuatu", "hyphenatedPossessive": "Vanuatus" },
+  "WS": { "label": "Samoa", "sentence": "Samoa", "possessive": "Samoas", "also": ["Västra Samoa"], "hyphenated": "Samoa", "hyphenatedPossessive": "Samoas" },
+  "XK": { "label": "Kosovo", "sentence": "Kosovo", "possessive": "Kosovos", "also": [], "hyphenated": "Kosovo", "hyphenatedPossessive": "Kosovos" },
+  "YE": { "label": "Jemen", "sentence": "Jemen", "possessive": "Jemens", "also": [], "hyphenated": "Jemen", "hyphenatedPossessive": "Jemens" },
+  "ZA": {
+    "label": "Sydafrika",
+    "sentence": "Sydafrika",
+    "possessive": "Sydafrikas",
+    "also": [],
+    "hyphenated": "Syd­afrika",
+    "hyphenatedPossessive": "Syd­afrikas"
+  },
+  "ZM": { "label": "Zambia", "sentence": "Zambia", "possessive": "Zambias", "also": [], "hyphenated": "Zambia", "hyphenatedPossessive": "Zambias" },
+  "ZW": { "label": "Zimbabwe", "sentence": "Zimbabwe", "possessive": "Zimbabwes", "also": [], "hyphenated": "Zimbabwe", "hyphenatedPossessive": "Zimbabwes" }
+}

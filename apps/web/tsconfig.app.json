@@ -1,0 +1,18 @@
+{
+  "extends": "../../tsconfig.base.json",
+  "compilerOptions": {
+    "lib": ["es2023", "dom", "dom.iterable"],
+    "types": ["vite/client"],
+    "jsx": "preserve"
+  },
+  "include": ["src/**/*.ts", "src/**/*.vue", "test/**/*.ts", "env.d.ts"],
+  "exclude": [
+    "test/styles.test.ts",
+    "test/offlineBuild.test.ts",
+    "test/siteHeaders.test.ts",
+    "test/storeCaptions.test.ts",
+    "test/site.test.ts",
+    "test/appFiles.test.ts",
+    "test/storeFinished.test.ts"
+  ]
+}

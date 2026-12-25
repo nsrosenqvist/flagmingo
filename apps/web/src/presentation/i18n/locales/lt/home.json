@@ -1,0 +1,10 @@
+{
+  "settings": "Nustatymai",
+  "level": "Pasirink lygį",
+  "games": "Pasirink žaidimą",
+  "levels": {
+    "easy": "Lengvas",
+    "medium": "Vidutinis",
+    "hard": "Sunkus"
+  }
+}

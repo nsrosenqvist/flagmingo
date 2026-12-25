@@ -1,0 +1,35 @@
+{
+  "$schema": "./node_modules/oxfmt/configuration_schema.json",
+  "printWidth": 160,
+  "singleQuote": true,
+  "semi": true,
+  "trailingComma": "all",
+  "arrowParens": "always",
+  "bracketSpacing": true,
+  "endOfLine": "lf",
+  "sortPackageJson": false,
+  "ignorePatterns": [
+    "pnpm-lock.yaml",
+    "**/*.md",
+    "**/*.geojson",
+    "**/*.topojson",
+    "apps/*/test/**/*.json",
+    "packages/*/test/**/*.json",
+    "apps/web/src/presentation/map/libertyStyle.json",
+    "packages/countries/generated/shapes.json"
+  ],
+  "overrides": [
+    {
+      "files": ["**/*.{ts,mts,cts,tsx,js,mjs,cjs,jsx}"],
+      "options": {
+        "embeddedLanguageFormatting": "off"
+      }
+    },
+    {
+      "files": ["**/*.jsonc"],
+      "options": {
+        "trailingComma": "none"
+      }
+    }
+  ]
+}

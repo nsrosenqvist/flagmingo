@@ -1,0 +1,38 @@
+{
+  "title": "Nustatymai",
+  "language": {
+    "title": "Kalba",
+    "failed": "Nepavyko pakeisti kalbos. Patikrink internetą ir bandyk dar kartą."
+  },
+  "voice": {
+    "title": "Balsas",
+    "on": "Įjungtas",
+    "off": "Išjungtas",
+    "try": "Išbandyti",
+    "none": "Šiame įrenginyje nėra lietuviško balso, todėl niekas neskaitoma garsiai. Gali jį pridėti įrenginio nustatymuose."
+  },
+  "sounds": {
+    "title": "Garso efektai",
+    "on": "Įjungti",
+    "off": "Išjungti"
+  },
+  "home": {
+    "title": "Tavo pasaulio dalis",
+    "about": "Šalys iš čia priklauso lengvosioms ir sąrašuose eina pirmos."
+  },
+  "sources": {
+    "open": "Rodyti šaltinius",
+    "title": "Žemėlapiai ir vėliavos",
+    "intro": "Žaidimas sukurtas iš šių šaltinių. Ačiū visiems, kurie dalijasi savo darbu.",
+    "flags": "Vėliavos",
+    "names": "Šalių pavadinimai",
+    "breaks": "Žodžių kėlimas",
+    "shapes": "Šalių formos",
+    "map": "Žemėlapis",
+    "font": "Raidės",
+    "icons": "Piktogramos",
+    "sounds": "Garsai",
+    "publicDomain": "Viešoji sritis",
+    "withOwnTerms": "{licenses} ir pačių autorių sąlygos"
+  }
+}

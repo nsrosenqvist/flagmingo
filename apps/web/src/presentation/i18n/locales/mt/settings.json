@@ -1,0 +1,38 @@
+{
+  "title": "Issettjar",
+  "language": {
+    "title": "Lingwa",
+    "failed": "Ma setax tinbidel il-lingwa. Iċċekkja l-internet u erġa’ pprova."
+  },
+  "voice": {
+    "title": "Vuċi",
+    "on": "Mixgħul",
+    "off": "Mitfi",
+    "try": "Ipprova",
+    "none": "Dan it-tagħmir m’għandux vuċi bil-Malti, għalhekk xejn ma jinqara b’leħen għoli. Tista’ żżid waħda fl-issettjar tat-tagħmir."
+  },
+  "sounds": {
+    "title": "Effetti tal-ħoss",
+    "on": "Mixgħulin",
+    "off": "Mitfijin"
+  },
+  "home": {
+    "title": "Il-parti tiegħek tad-dinja",
+    "about": "Il-pajjiżi minn hawn huma fost dawk faċli, u jiġu l-ewwel fil-listi."
+  },
+  "sources": {
+    "open": "Uri s-sorsi",
+    "title": "Mapep u bnadar",
+    "intro": "Il-logħba saret b’dawn. Grazzi lil kull min jaqsam ix-xogħol tiegħu.",
+    "flags": "Bnadar",
+    "names": "Ismijiet tal-pajjiżi",
+    "breaks": "Qsim tal-kliem",
+    "shapes": "Forom tal-pajjiżi",
+    "map": "Mappa",
+    "font": "Ittri",
+    "icons": "Ikoni",
+    "sounds": "Ħsejjes",
+    "publicDomain": "Dominju pubbliku (public domain)",
+    "withOwnTerms": "{licenses} u t-termini tal-awturi stess"
+  }
+}

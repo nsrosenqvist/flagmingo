@@ -1,0 +1,26 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  // Local development: `wrangler dev` without --env. No route and not on workers.dev, so deployed by mistake it would answer nobody.
+  "name": "flags-dev",
+  "main": "src/index.ts",
+  "workers_dev": false,
+  "preview_urls": false,
+  "compatibility_date": "2026-09-01",
+  // The web app's build, served by the same Worker. The game's files are static assets, which Cloudflare serves free and without a limit;
+  // only /api/* and an address no file has run the Worker's code. Not "single-page-application": it answers for a missing script with the
+  // page, which a browser then keeps as that script for a year (ADR 0006).
+  "assets": { "directory": "../web/dist", "binding": "ASSETS", "not_found_handling": "none", "run_worker_first": ["/api/*"] },
+  "env": {
+    // https://flagmingo.app. Released only through scripts/release, which refuses if this says anything but Flagmingo's own Worker
+    // and hostname (scripts/release/target.ts). An environment inherits every key above but bindings and variables, of which there are
+    // none; what decides where the game is reachable is spelled out all the same. No account id: it comes from CLOUDFLARE_ACCOUNT_ID.
+    "production": {
+      "name": "flagmingo",
+      "routes": [{ "pattern": "flagmingo.app", "custom_domain": true }],
+      "workers_dev": false,
+      "preview_urls": false,
+      // No log of requests: they hold the players' addresses.
+      "observability": { "enabled": false }
+    }
+  }
+}

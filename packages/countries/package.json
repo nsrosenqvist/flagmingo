@@ -1,0 +1,37 @@
+{
+  "name": "@flags/countries",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "The countries: codes, names per locale, regions, lookalikes, flags and shapes. Built from the sources in docs/data-sources.md.",
+  "exports": {
+    ".": "./src/index.ts",
+    "./flags/*": "./generated/flags/*",
+    "./shapes": "./generated/shapes.json"
+  },
+  "imports": {
+    "#topojson-client": {
+      "types": "./src/topojson-client.d.ts",
+      "default": "topojson-client"
+    }
+  },
+  "scripts": {
+    "test": "vitest run",
+    "coverage": "vitest run --coverage",
+    "typecheck": "tsc -p tsconfig.json",
+    "data": "node scripts/build.ts"
+  },
+  "dependencies": {
+    "topojson-client": "^3.1.0"
+  },
+  "devDependencies": {
+    "@flags/domain": "workspace:*",
+    "hyphen": "^1.14.1",
+    "i18n-iso-countries": "^7.14.0",
+    "sharp": "0.35.5",
+    "svg-country-flags": "^1.2.10",
+    "svgo": "^4.0.0",
+    "topojson-server": "^3.0.1",
+    "world-atlas": "^2.0.2"
+  }
+}

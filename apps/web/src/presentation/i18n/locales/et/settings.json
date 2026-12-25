@@ -1,0 +1,38 @@
+{
+  "title": "Seaded",
+  "language": {
+    "title": "Keel",
+    "failed": "Keelt ei õnnestunud vahetada. Kontrolli internetiühendust ja proovi uuesti."
+  },
+  "voice": {
+    "title": "Hääl",
+    "on": "Sees",
+    "off": "Väljas",
+    "try": "Proovi",
+    "none": "Selles seadmes pole eestikeelset häält, nii et midagi ette ei loeta. Saad selle lisada seadme seadetes."
+  },
+  "sounds": {
+    "title": "Heliefektid",
+    "on": "Sees",
+    "off": "Väljas"
+  },
+  "home": {
+    "title": "Sinu maailmanurk",
+    "about": "Siinsed riigid on kergete hulgas ja tulevad nimekirjades esimesena."
+  },
+  "sources": {
+    "open": "Näita allikaid",
+    "title": "Kaardid ja lipud",
+    "intro": "Mäng on tehtud nende abil. Aitäh kõigile, kes oma tööd jagavad.",
+    "flags": "Lipud",
+    "names": "Riikide nimed",
+    "breaks": "Poolitamine",
+    "shapes": "Riikide kujud",
+    "map": "Kaart",
+    "font": "Tähed",
+    "icons": "Ikoonid",
+    "sounds": "Helid",
+    "publicDomain": "Vabalt kasutatav (public domain)",
+    "withOwnTerms": "{licenses} ja autorite enda tingimused"
+  }
+}
