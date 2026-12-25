@@ -71,19 +71,22 @@ run instead: a history of versions with what changed in each, and nothing to set
 - Rolling back by itself, and a staging site: as in ADR 0006.
 - Skipping the end-to-end suite for a commit it already passed for: "Re-run failed jobs" covers the common case.
 
-## To see in the first run
+## What the first run showed
 
-What only GitHub and Cloudflare can show:
+The first whole run was run 2, on 2026-12-25. Run 1 ended at its first step: setup-node caches by itself for the package manager that
+`package.json` names, and that job has no pnpm. The jobs without it now say `package-manager-cache: false`.
 
-- That a token for one Worker is enough for `versions list`, `versions upload` with its files, `versions deploy` and `deployments status`. Cloudflare's
-  docs say so for the upload and the deployment, and wrangler 4.171 asks only for addresses under that Worker, besides the upload of the files,
-  which has a pass of its own. If a step answers "Authentication error", its message names the address.
+- A token for one Worker is enough to list, upload and deploy versions and to read what is live.
+- GitHub lets the workflow's token make the tag, and make and publish the release, with a newest commit on main that changes no workflow file.
+  By GitHub's docs it is refused when the target "adds or modifies" a workflow file "relative to the repository's default branch", and a target
+  that isn't named is that branch's newest commit, which can't differ from itself. A release right after a workflow change is still to be seen.
+- `releases/latest/download/flagmingo.apk` leads to the new app.
+
+Still to be seen:
+
 - That Cloudflare keeps counting the Worker as deployed by wrangler after a `versions deploy`. If the second release stops with "last updated via
   the script API", it doesn't, and `--strict` has to go.
-- That GitHub lets the workflow's token make the tag.
-- That it lets the token make and publish the release. By GitHub's docs it is refused when the target "adds or modifies" a workflow file "relative
-  to the repository's default branch", and a target that isn't named is that branch's newest commit, which can't differ from itself.
-- That `releases/latest/download/flagmingo.apk` leads to the new app, and still does after a release without one.
+- That `releases/latest/download/flagmingo.apk` still leads to the app after a release without one.
 - That Cloudflare answers a login as the tests' stand-in does when a release by hand asks whose the hostname is. If it doesn't, the release is
   refused, as it would be for a hostname that isn't ours.
 - That a job canceled during the live check still passes its outputs on, so that the release is recorded. GitHub's docs say that outputs are

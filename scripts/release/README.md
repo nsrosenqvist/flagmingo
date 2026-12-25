@@ -290,9 +290,9 @@ may have leaked: delete it in Cloudflare first, then look at `wrangler versions 
 
 ### 5. Switch it on
 
-- [ ] `gh variable set DEPLOY_ENABLED --body true`
-- [ ] **Actions** > **Release** > **Run workflow**. Watch this first one: what couldn't be tried before is listed in
-  `docs/adr/0008-releases-from-github.md`, "To see in the first run".
+- [x] `gh variable set DEPLOY_ENABLED --body true`
+- [x] **Actions** > **Release** > **Run workflow**. The first one went through on 2026-12-25. What it showed, and what is still to be seen:
+  `docs/adr/0008-releases-from-github.md`, "What the first run showed".
 
 ### 6. Phones with an earlier APK
 
