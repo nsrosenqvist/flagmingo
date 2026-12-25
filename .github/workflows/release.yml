@@ -53,6 +53,8 @@ jobs:
         with:
           node-version: 22
           check-latest: true
+          # setup-node caches for the pnpm that package.json names unless told not to, and fails: this job has no pnpm.
+          package-manager-cache: false
       - name: Which commit, and is the Android app built
         id: pick
         env:
@@ -162,6 +164,7 @@ jobs:
         with:
           node-version: 22
           check-latest: true
+          package-manager-cache: false
       # GitHub may refuse this token a tag on a commit that changes a workflow file. The message then has the command to make it by hand.
       - name: The tag
         id: tag
@@ -269,6 +272,7 @@ jobs:
         with:
           node-version: 22
           check-latest: true
+          package-manager-cache: false
       - if: needs.pick.outputs.apk == 'true'
         uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
