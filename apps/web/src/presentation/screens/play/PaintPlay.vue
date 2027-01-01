@@ -13,7 +13,8 @@ import PlayLayout from '../PlayLayout.vue';
 
 /**
  * A round of coloring in flags: on hard, first what the flag looks like, then a color and a part, until every part has its own. On easy
- * the flag to copy stands beside the one to color.
+ * the flag to copy stands beside the one to color. On a phone held sideways the colors stand three to a row, as all seven fit only so;
+ * on easy, where they are at most five and two flags need the width, two to a row.
  */
 const { choice } = defineProps<{ choice: GameChoice }>();
 const emit = defineEmits<{ again: [] }>();
@@ -33,7 +34,8 @@ const score = computed(() => firstTryLine(view.value.firstTry, view.value.flags)
     </div>
     <div
       v-else
-      class="mx-auto grid h-full max-w-6xl grid-cols-1 grid-rows-[minmax(0,1fr)_auto] gap-4 short:grid-cols-[minmax(0,1fr)_12.5rem] short:grid-rows-1"
+      class="mx-auto grid h-full max-w-6xl grid-cols-1 grid-rows-[minmax(0,1fr)_auto] gap-4 short:grid-rows-1"
+      :class="view.model ? 'short:grid-cols-[minmax(0,1fr)_8.5rem]' : 'short:grid-cols-[minmax(0,1fr)_12.5rem]'"
     >
       <div class="@container-size min-h-0 min-w-0">
         <div class="paint-flags flex size-full gap-4">

@@ -93,7 +93,8 @@ and questions, which countries and regions suit it. Screens, sessions and rules 
   shape and stops responding, the right one is cheered with the right answer's notes for a moment before the coloring starts.
 - **A finished flag** is named, and the next comes after a second and a half. The end shows the flags colored; medium and hard also say
   how many were colored with nothing wrong.
-- **On a phone held sideways** the colors stand beside the flag, three to a row.
+- **On a phone held sideways** the colors stand beside the flag, three to a row; on easy, where they are fewer and two flags need the
+  width, two to a row.
 
 ## What is said
 
