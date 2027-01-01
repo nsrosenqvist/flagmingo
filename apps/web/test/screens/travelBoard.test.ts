@@ -23,3 +23,14 @@ it('points the right one out, lights up none where every country can be pressed,
   const board = travelBoardOf({ places, question: { ...question, hint: true }, traveler: { at: 'NO', from: 'SE', flying: true }, lights: false }, 1000);
   expect(board).toMatchObject({ states: { NO: 'hint', DK: 'open' }, lit: [], traveler: { at: 'NO', from: 'SE', flightMs: 1000 } });
 });
+
+it('shows only the dot where a trip starts: its country looks like those round it, lit up or not', () => {
+  const start = [
+    { code: 'NO', state: 'open' },
+    { code: 'SE', state: 'start' },
+  ] as const;
+  const at = (lights: boolean) => travelBoardOf({ places: start, question, traveler: here, lights }, 1000);
+  expect(at(true)).toMatchObject({ states: { NO: 'open' }, lit: ['NO'], flagged: [], traveler: { at: 'SE' } });
+  expect(at(true).states).not.toHaveProperty('SE');
+  expect(at(false)).toMatchObject({ states: { NO: 'open', SE: 'open' }, lit: [], flagged: [], traveler: { at: 'SE' } });
+});

@@ -33,7 +33,7 @@ const begin = (level: Level, more: Partial<Parameters<typeof startTrip>[0]> = {}
   startTrip({ level, countries: WORLD, bounds: BOUNDS, home: HOME, own: 'AA', random: seeded(1), ...more });
 
 const target = (trip: Trip): string => trip.ask!.code;
-const inState = (trip: Trip, state: 'open' | 'wrong' | 'found'): string[] =>
+const inState = (trip: Trip, state: 'open' | 'wrong' | 'found' | 'start'): string[] =>
   viewOfTrip(trip)
     .places.filter((place) => place.state === state)
     .map(({ code }) => code);
@@ -116,7 +116,7 @@ describe('an easy trip', () => {
     const { asks } = flownThrough(begin('easy'));
     for (const ask of asks) {
       expect(viewOfTrip(ask)).toMatchObject({ question: { named: true, showsFlag: true }, lights: true, ticket: null });
-      expect(inState(ask, 'found')).toEqual([ask.at]);
+      expect(inState(ask, 'found')).toEqual(ask === asks[0] ? [] : [ask.at]);
     }
   });
 
@@ -239,14 +239,16 @@ describe('a medium trip', () => {
 });
 
 describe('a hard trip', () => {
-  it('is three tickets, of three, four and five flags, no two of them the same', () => {
+  const flagsOn = (trip: Trip): (string | null)[] => viewOfTrip(trip).ticket!.places.map(({ flag }) => flag);
+
+  it('is three tickets of three flags, no two of them the same', () => {
     for (const seed of SEEDS) {
       const { asks, end } = flownThrough(begin('hard', { random: seeded(seed) }));
-      expect(new Set(asks.map(target)).size).toBe(12);
+      expect(new Set(asks.map(target)).size).toBe(9);
       const shown = asks.filter(({ stage }) => stage === 'ticket').map((ask) => viewOfTrip(ask).ticket!);
-      expect(shown.map(({ places }) => places.length)).toEqual([3, 4, 5]);
+      expect(shown.map(({ places }) => places.length)).toEqual([3, 3, 3]);
       expect(shown.flatMap(({ places }) => places.map(({ flag }) => flag))).toEqual(asks.map(target));
-      expect(viewOfTrip(end)).toMatchObject({ total: 12, firstTry: 12 });
+      expect(viewOfTrip(end)).toMatchObject({ total: 9, firstTry: 9 });
     }
   });
 
@@ -270,17 +272,31 @@ describe('a hard trip', () => {
     expect(open(trip)).toEqual(WORLD.map(({ code }) => code).filter((code) => code !== 'AA'));
   });
 
-  it('fills a place as it is reached, and shows the flag wanted again once another country was pressed', () => {
+  it('fills a place as it is reached', () => {
     const trip = turnTicket(begin('hard'));
     const [first, second] = trip.ticket!.stops;
-    expect(viewOfTrip(pressWrong(trip)).ticket!.places[0]).toEqual({ flag: first, state: 'next' });
-    expect(viewOfTrip(press(trip, first!)).ticket!.places[0]).toEqual({ flag: null, state: 'next' });
+    expect(flagsOn(press(trip, first!))).toEqual([null, null, null]);
     const landed = arrive(trip);
     expect(viewOfTrip(landed).ticket!.places.slice(0, 2)).toEqual([
       { flag: first, state: 'reached' },
       { flag: null, state: 'next' },
     ]);
     expect(target(goOn(landed))).toBe(second);
+  });
+
+  it('shows the flag wanted only while its country is pointed out, and never the next one’s', () => {
+    for (const wrongs of [0, 1, 2, 3]) {
+      const trip = pressWrong(turnTicket(begin('hard')), wrongs);
+      const [first] = trip.ticket!.stops;
+      const { question } = viewOfTrip(trip);
+      expect(question!.hint).toBe(wrongs >= 2);
+      expect(flagsOn(trip), `after ${wrongs} wrong`).toEqual([question!.hint ? first : null, null, null]);
+      const flying = press(trip, first!);
+      expect(flagsOn(flying), `flying after ${wrongs} wrong`).toEqual(flagsOn(trip));
+      const landed = land(flying).trip;
+      expect(flagsOn(landed), `landed after ${wrongs} wrong`).toEqual([first, null, null]);
+      expect(flagsOn(goOn(landed)), `asked on after ${wrongs} wrong`).toEqual([first, null, null]);
+    }
   });
 
   it('turns the ticket up for another look, which costs the first try of that stop alone, and is no miss', () => {
@@ -308,13 +324,24 @@ describe('a hard trip', () => {
   it('has the countries of a small part of the world come again on a later ticket, never twice in a row or on one', () => {
     for (const seed of SEEDS) {
       const { asks } = flownThrough(begin('hard', { countries: WORLD.slice(0, 7), random: seeded(seed) }));
-      expect(asks).toHaveLength(12);
+      expect(asks).toHaveLength(9);
       for (const ask of asks) {
         expect(target(ask)).not.toBe(ask.at);
         expect(new Set(ask.ticket!.stops).size).toBe(ask.ticket!.stops.length);
       }
     }
   });
+});
+
+it('finds nothing where a trip starts, until its first landing', () => {
+  for (const level of ['easy', 'medium', 'hard'] as const) {
+    const trip = asking(begin(level));
+    const flying = press(trip, target(trip));
+    for (const before of [begin(level), trip, flying]) expect([inState(before, 'start'), inState(before, 'found')]).toEqual([['AA'], []]);
+    expect(flyTo(trip, 'AA').outcome).toEqual({ kind: 'ignored' });
+    const landed = land(flying).trip;
+    expect([inState(landed, 'start'), inState(landed, 'found')]).toEqual([[], [target(trip)]]);
+  }
 });
 
 describe('a wrong country', () => {

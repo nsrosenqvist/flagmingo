@@ -122,9 +122,10 @@ export interface TripView {
   } | null;
   /**
    * The countries that are more than land. `open` can be pressed, and shows no flag: its flag may be the question. `wrong` was pressed for
-   * this ask; `found` is where the traveler stands. These two show their flag.
+   * this ask; `found` is where the traveler has landed. These two show their flag. `start` is where it stands until its first landing: it
+   * was never asked for, so it is to look like the land round it, and a press on it does nothing.
    */
-  readonly places: readonly { readonly code: string; readonly state: 'open' | 'wrong' | 'found' }[];
+  readonly places: readonly { readonly code: string; readonly state: 'open' | 'wrong' | 'found' | 'start' }[];
   /** The countries to press are few, and lit up. Else every country can be pressed, and nothing tells them from each other. */
   readonly lights: boolean;
   /** The red dot: where it is or is going, and where it came from while it flies and until the next ask. */
@@ -528,8 +529,12 @@ function choicesIn({ ask, codes, at }: Trip): readonly string[] {
 
 const openIn = (trip: Trip): readonly string[] => choicesIn(trip).filter((code) => !trip.wrong.includes(code));
 
+/** The answer is given: the right country is pointed out on the map, and its flag on a ticket, from enough wrong ones until the traveler is there. */
+const isPointedOut = (trip: Trip): boolean =>
+  trip.stage !== 'landed' && (trip.wrong.length >= WRONG_BEFORE_HINT || (trip.wrong.length > 0 && openIn(trip).length <= LEFT_BEFORE_HINT));
+
 export function viewOfTrip(trip: Trip): TripView {
-  const { definition, ask, stage, at, to, from, start, wrong, stops, total } = trip;
+  const { definition, ask, stage, at, to, from, start, stops, total } = trip;
   const isThere = stage === 'landed';
   const codes = stops.map(({ code }) => code);
   return {
@@ -543,7 +548,7 @@ export function viewOfTrip(trip: Trip): TripView {
       kind: ask.kind,
       named: isThere || definition.clues[ask.kind].includes('name'),
       showsFlag: isThere || (trip.ticket === null && definition.clues[ask.kind].includes('flag')),
-      hint: !isThere && (wrong.length >= WRONG_BEFORE_HINT || (wrong.length > 0 && openIn(trip).length <= LEFT_BEFORE_HINT)),
+      hint: isPointedOut(trip),
     },
     ticket: ticketOf(trip),
     places: placesOf(trip),
@@ -557,30 +562,32 @@ export function viewOfTrip(trip: Trip): TripView {
   };
 }
 
-/** A place fills with its flag as it is reached. The one wanted shows it once another country was pressed for it, and all do while it is up. */
-function ticketOf({ ticket, stage, wrong }: Trip): TripView['ticket'] {
+/** A place fills with its flag as it is reached. The one wanted shows it only where its country is pointed out, and all do while it is up. */
+function ticketOf(trip: Trip): TripView['ticket'] {
+  const { ticket, stage } = trip;
   if (ticket === null) return null;
   const isUp = stage === 'ticket';
+  const given = isPointedOut(trip);
   return {
     isUp,
     places: ticket.stops.map((code, index) => {
       const state = index < ticket.reached ? 'reached' : index === ticket.reached ? 'next' : 'ahead';
-      return { flag: isUp || state === 'reached' || (state === 'next' && wrong.length > 0) ? code : null, state };
+      return { flag: isUp || state === 'reached' || (state === 'next' && given) ? code : null, state };
     }),
   };
 }
 
 /**
  * The countries the map draws as more than land. While one is asked for, no flag tells of those to press, nor which of them the trip has
- * been to: only where the traveler stands, and what was pressed and wasn't it, show theirs.
+ * been to: only where the traveler has landed, and what was pressed and wasn't it, show theirs.
  */
 function placesOf(trip: Trip): TripView['places'] {
-  const { at, wrong, stage } = trip;
+  const { at, wrong, stage, stops } = trip;
   const open = stage === 'landed' ? [] : openIn(trip);
   return [
     ...open.map((code) => ({ code, state: 'open' as const })),
     ...wrong.map((code) => ({ code, state: 'wrong' as const })),
-    { code: at, state: 'found' as const },
+    { code: at, state: stops.length > 0 ? ('found' as const) : ('start' as const) },
   ];
 }
 

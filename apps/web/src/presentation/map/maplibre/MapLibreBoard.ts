@@ -177,7 +177,8 @@ export class MapLibreBoard implements Board {
     this.map.stop();
     const view = this.view();
     const way = wayBetween(this.standsAt(from), this.standsAt(to), WIDEST);
-    const after = this.viewOn([way, this.flagAt(from, this.planted().get(from) === 'under' ? 'under' : 'over'), this.flagAt(to, 'over')], view);
+    const left = this.showsFlag(from) ? [this.flagAt(from, this.planted().get(from) === 'under' ? 'under' : 'over')] : [];
+    const after = this.viewOn([way, ...left, this.flagAt(to, 'over')], view);
     if (after === view) return null;
     this.letTo(after);
     return { from: view, to: after, share: flightMs === null ? 1 : Math.min(1, TRIP_TIMES.camera / flightMs) };
@@ -227,6 +228,15 @@ export class MapLibreBoard implements Board {
       },
     };
   }
+
+  /** The traveler where it stands: its dot, and the country's flag beside it where that is planted, as it isn't where a trip starts. */
+  private travelerAt(code: string): Seen {
+    if (this.showsFlag(code)) return this.flagAt(code, 'either');
+    return { at: this.standsAt(code), reach: () => ({ left: WIDEST, right: WIDEST, up: WIDEST, down: WIDEST }) };
+  }
+
+  /** Whether a country has its flag on the map. */
+  private readonly showsFlag = (code: string): boolean => this.looks.get(code) === 'found' || this.flagged.includes(code);
 
   /** A country's middle on the turned map's plane. */
   private readonly standsAt = (code: string): MapPoint => toPlane(...this.onMap(this.options.countryOf(code).middle));
@@ -355,11 +365,11 @@ export class MapLibreBoard implements Board {
     return camera?.zoom === undefined ? undefined : this.withTraveler({ center: LngLat.convert(camera.center!), zoom: camera.zoom });
   }
 
-  /** Where a trip's map goes, so that the traveler and its flag are on it too, unless the countries to press would be too near each other. */
+  /** Where a trip's map goes, so that the traveler and its flag, where it has one, are on it too, unless the countries to press would be too near each other. */
   private withTraveler({ center: { lng, lat }, zoom }: { readonly center: LngLat; readonly zoom: number }): { center: [number, number]; zoom: number } {
     const view: View = { center: toPlane(lng, lat), zoom };
     const toPress = this.frame!.filter((code) => code !== this.at).map((code) => toPlane(...this.turnedCenterOf(code)));
-    const after = this.at === null ? view : this.viewOn([this.flagAt(this.at, 'either')], view);
+    const after = this.at === null ? view : this.viewOn([this.travelerAt(this.at)], view);
     return cameraOf(nearestOf(toPress) * worldSize(after.zoom) < FINGER_TARGET_PX ? view : after);
   }
 
@@ -431,11 +441,10 @@ export class MapLibreBoard implements Board {
 
   /** The found and the flagged countries' flags on the map, each as soon as it is drawn. */
   private async showFlags(): Promise<void> {
-    const isFound = ({ code }: Place) => this.looks.get(code) === 'found' || this.flagged.includes(code);
     const show = () =>
       this.map.getSource<GeoJSONSource>('flags')?.setData(
         flagPointsAt(
-          this.places.filter((place) => isFound(place) && this.flagsReady.has(place.code)),
+          this.places.filter((place) => this.showsFlag(place.code) && this.flagsReady.has(place.code)),
           this.places,
           // One that is planted stands where the traveler does.
           (code) => (this.standing.has(code) ? this.onMap(this.options.countryOf(code).middle) : this.turnedCenterOf(code)),
@@ -445,7 +454,7 @@ export class MapLibreBoard implements Board {
     show();
     await Promise.all(
       this.places
-        .filter((place) => isFound(place) && !this.flagsReady.has(place.code))
+        .filter((place) => this.showsFlag(place.code) && !this.flagsReady.has(place.code))
         .map(async ({ code }) => {
           const { flagRatio, flagIsRectangle } = this.options.countryOf(code);
           const picture = await flagPicture(this.options.flagUrl(code), flagRatio, flagIsRectangle ? this.palette.border : null).catch(() => null);

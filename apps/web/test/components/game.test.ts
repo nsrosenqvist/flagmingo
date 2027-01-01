@@ -394,7 +394,7 @@ describe('a trip’s ticket', () => {
     const bar = mountInApp(TicketBar, { props: { words, ticket: { isUp: false, places: places(['SE', null, null]) } } });
     expect(bar.findAllComponents(FlagImage).map((flag) => flag.props('code'))).toEqual(['SE']);
     expect(bar.findAll('[data-place]').map((place) => place.text())).toEqual(['', '2', '3']);
-    expect(bar.findAll('.bg-select').map((place) => place.attributes('data-place'))).toEqual(['next']);
+    expect(bar.findAll('[data-place]:has(.ring-select-ledge)').map((place) => place.attributes('data-place'))).toEqual(['next']);
     expect(bar.html()).not.toContain('NO');
     expect(bar.attributes('aria-label')).toBe('Where do we fly now? Turn the ticket over');
   });
@@ -402,7 +402,7 @@ describe('a trip’s ticket', () => {
   it('shows them in order while it is up, names none, and is turned at a press', async () => {
     const bar = mountInApp(TicketBar, { props: { words, ticket: { isUp: true, places: places(['SE', 'NO', 'DK']) } } });
     expect(bar.findAll('img').map((image) => image.attributes('alt'))).toEqual(['A flag', 'A flag', 'A flag']);
-    expect(bar.find('.bg-select').exists()).toBe(false);
+    expect(bar.find('.ring-select-ledge').exists()).toBe(false);
     await bar.trigger('click');
     expect(bar.emitted('say')).toHaveLength(1);
   });

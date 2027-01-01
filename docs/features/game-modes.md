@@ -18,7 +18,7 @@ and questions, which countries and regions suit it. Screens, sessions and rules 
 | Pairs (`pairs`) | 3 pairs of flags | 6 pairs of flags | 9 pairs: a flag and its country's name (never one too long for a card in the language shown: Saint Vincent and the Grenadines in English) |
 | Learn the flags (`explore`) | Taps a flag, hears its name; nothing is asked | the same | the same |
 | Color the flag (`paint`) | Colors 5 flags of up to 3 parts, the real flag beside it to copy; the colors are the flag's and 2 others | 10 flags of up to 5 parts, from memory, all 7 colors | The same, after picking the flag's shape among 3 |
-| Around the world (`travel`; a preview awaiting the owner, in no release) | Hears a name and sees its flag, flies a red dot there among 2–4 lit up (the first alone): 5 new countries, and back to 3 of them | Sees a flag, flies to its country among 4–6 lit up on a continent: 6 new ones, and back to 4 by name alone | Looks at a ticket of flags, turns it over and flies it in order from memory: 3, 4, then 5 flags; the world or a continent |
+| Around the world (`travel`; a preview awaiting the owner, in no release) | Hears a name and sees its flag, flies a red dot there among 2–4 lit up (the first alone): 5 new countries, and back to 3 of them | Sees a flag, flies to its country among 4–6 lit up on a continent: 6 new ones, and back to 4 by name alone | Looks at a ticket of flags, turns it over and flies it in order from memory: three tickets of 3 flags; the world or a continent |
 
 ## A round of questions
 
@@ -103,7 +103,8 @@ and questions, which countries and regions suit it. Screens, sessions and rules 
 A preview that awaits the owner's word (ADR 0002, *Around the world*). The rules are in `packages/domain/src/travel.ts`.
 
 - **The start** is the player's own country, where the device tells one of the home region; else one of the home region's best known.
-  A trip on a continent the home region isn't in starts at one of the best known there.
+  A trip on a continent the home region isn't in starts at one of the best known there. Until the first landing only the dot is there: the
+  country looks like those round it, shows no flag, and does nothing when pressed.
 - **A flight** takes a second, whatever the distance, on an arc with a thin line behind it. A press on the map lands it, but not
   within 0.35 seconds of the press that started it. With reduced motion the dot moves at once.
   All of it is in view: where the start, the arc, the landing or a flag at either end would be outside the map, or at its very edge, the map
@@ -113,7 +114,7 @@ A preview that awaits the owner's word (ADR 0002, *Around the world*). The rules
   for, and not at all where they are in view already, and large enough. Medium's shows its continent. On hard the player's pan and zoom
   stay from one question to the next, or where a flight has zoomed out to.
 - **While a country is asked for** no flag is on any that can be pressed, and one the trip has been to looks like the rest. Flags are on the
-  one where the dot stands and on those pressed wrong, until the next ask.
+  one where the dot has landed and on those pressed wrong, until the next ask.
 - **A wrong country** isn't flown to. It is named, shows its flag and stops responding for that ask. After two the right one is pointed out;
   after one, where no more than two are left. The stop isn't right at the first try, and the country comes again in a later game.
   On hard a twin of the flag wanted (Monaco for Indonesia) does nothing; medium never lights one up.
@@ -126,9 +127,10 @@ A preview that awaits the owner's word (ADR 0002, *Around the world*). The rules
 - **Medium** is flown on a continent, ten stops or as many as it has: three new, then back and new by turns. One is gone back to once, two
   stops after it was first reached at the soonest, a missed one first. Of the 4–6 lit up half are visited and half new, as far as there are.
   They are 56 pixels apart, except in North America, where they are at least 36.
-- **Hard** has three tickets, of 3, 4 and 5 flags, on the world or a continent, twelve different countries where it has them. The ticket is where the question is
+- **Hard** has three tickets of 3 flags each, on the world or a continent, nine different countries where it has them. The ticket is where the question is
   elsewhere. Its flags are up until "Fly!" is pressed; then they turn over, to numbers, the next one framed. Each place shows its
-  flag again as it is reached. Every country can be pressed and none is lit up. After a wrong one the place shows the flag it wants. A press
+  flag again as it is reached. Every country can be pressed and none is lit up. No flag ahead shows by itself: the next place shows its
+  flag only once the right country is pointed out on the map, until the landing there. A press
   on the ticket turns it up and over again: the stop being flown isn't right at the first try then, the rest can be. No ticket
   has twins.
 - **The end** comes after the landing at the last stop, and shows the flags of the trip. Medium and hard also say how many were right at the first try.

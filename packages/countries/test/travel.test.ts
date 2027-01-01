@@ -121,7 +121,7 @@ describe('a hard trip', () => {
       const { bounds } = regionOf(id);
       const asks = asksOf(startTrip({ level: 'hard', countries: inRegion(id), bounds, home: inRegion('nordics'), own: 'SE', random: seeded(seed) }), seed);
       const tickets = asks.filter(({ stage }) => stage === 'ticket').map(({ ticket }) => ticket!.stops);
-      expect(tickets.map((stops) => stops.length)).toEqual([3, 4, 5]);
+      expect(tickets.map((stops) => stops.length)).toEqual([3, 3, 3]);
       for (const stops of tickets) for (const code of stops) expect(stops).not.toContain(COUNTRIES.find((country) => country.code === code)!.twin);
     }
   });

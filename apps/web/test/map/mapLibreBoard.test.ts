@@ -603,12 +603,18 @@ describe('a trip', () => {
     const { board, map } = begin();
     // Norway's middle is far north of where its flag sits in other games.
     map.zoom = 1;
-    map.cameraForBounds.mockReturnValue({ center: [onMap(WORLD, 10), 50], zoom: 4 } as never);
+    map.cameraForBounds.mockReturnValue({ center: [onMap(WORLD, 10), 60], zoom: 4 } as never);
     board.setTraveler({ at: 'NO', from: null, flightMs: null });
-    board.ask(['NO', 'DE', 'IT']);
-    expect(map.easeTo.mock.lastCall![0].zoom).toBeLessThan(4);
-    board.ask(['NO', 'BE', 'LU']);
-    expect(map.easeTo.mock.lastCall![0].zoom).toBe(4);
+    const zoomFor = (frame: readonly string[]): number => {
+      board.ask(frame);
+      return map.easeTo.mock.lastCall![0].zoom;
+    };
+    // Where a trip starts there is only the dot; where it has landed, its flag too.
+    const dotAlone = zoomFor(['NO', 'DE', 'IT']);
+    expect(dotAlone).toBeLessThan(4);
+    board.setLooks(new Map([['NO', 'found']]));
+    expect(zoomFor(['NO', 'DE', 'IT'])).toBeLessThan(dotAlone);
+    expect(zoomFor(['NO', 'BE', 'LU'])).toBe(4);
   });
 
   it('moves for a finger’s tap only once the finger has left: MapLibre stops the map as it does', () => {

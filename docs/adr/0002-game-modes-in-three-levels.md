@@ -31,7 +31,7 @@ A **level** is the player's choice on the home screen, kept on the device, and c
 | `pairs` | Cards face down | 3 pairs of flags | 6 pairs of flags | 9 pairs, a flag and its country's name |
 | `explore` | Nothing | Tap a flag, hear its name | the same | the same |
 | `paint` | A country's flag, blank | Color 5 simple flags, the real one beside it; its colors and 2 others | Color 10 from memory, all colors | First pick the flag's shape among 3, then color |
-| `travel` (a preview, *Around the world*) | Where to fly next. Easy: name and flag. Medium: the flag of a new country, the name of one to go back to. Hard: a ticket of flags, turned over | Fly to one of 2–4 lit up: 5 new ones, and back to 3 of them | One of 4–6 lit up on a continent: 6 new ones, and back to 4 | Fly three tickets of 3, 4 and 5 flags in order, from memory; nothing is lit up |
+| `travel` (a preview, *Around the world*) | Where to fly next. Easy: name and flag. Medium: the flag of a new country, the name of one to go back to. Hard: a ticket of three flags, turned over | Fly to one of 2–4 lit up: 5 new ones, and back to 3 of them | One of 4–6 lit up on a continent: 6 new ones, and back to 4 | Fly three tickets of 3 flags in order, from memory; nothing is lit up |
 
 A mode is a definition per level (what is asked, how it is answered, how many options, which countries), run by one shared round. A level
 a mode doesn't have is simply not offered.
@@ -115,7 +115,7 @@ another try where the download failed, as in a game on the map. A written answer
 
 ## Around the world (a preview, 2027-01-01)
 
-Status: **built to be tried, awaiting the owner.** They have played it twice, and this is the third version. Whether it is fun is for them to
+Status: **built to be tried, awaiting the owner.** They have played it three times, and this is the fourth version. Whether it is fun is for them to
 say after playing it with a child, in an Android build of its own. Until then it is in no release. What they may well change is under
 *Chosen in the build*.
 
@@ -135,25 +135,26 @@ player, so each ask has a "from here", and it asks back to where the child has j
   player's own, stays as the flight left it (`apps/web/src/presentation/map/flightView.ts`).
 - **Landing teaches.** The country shows its flag and is named. Progress is the row of filled circles that every game has.
 - **It ends at the last stop.** After its landing comes the end, with the trip's flags. There is no way home, and no word of one: the player's
-  own country, where the device tells it, is only the first place the dot stands.
+  own country, where the device tells it, is only the first place the dot stands. It is never asked for, so nothing marks it: until the first
+  landing its country looks like those round it, with the dot on it.
 - **A wrong country is never flown to,** on any level. It is what it is in Find on the map: named, with the same sound, its flag shown,
   and it fades and doesn't respond again for that ask. The dot stays where it is, and nothing turns green but where it lands.
 - **No flag on the map answers the question.** A country that can be pressed shows none, and looks the same whether the trip has been there
-  or not. Only where the dot stands and what was pressed wrong show theirs.
+  or not. Only where the dot has landed and what was pressed wrong show theirs.
 - **Easy** says and shows the next country: "Fly to Iceland!". The first has the map to itself, so that a child learns how the game goes.
   After it, each new one is lit up beside others the trip has been to, so a child who remembers those finds it without knowing it
   beforehand. Three times of eight the trip asks back: "Fly back to Iceland!". The countries to choose from are 2 at first, and grow to 3
   and 4 as in the other easy games.
 - **Medium** shows a new country's flag, and asks back by the name alone: "Fly back to Serbia!". Going back is thus a question of its own,
   on what the landing taught. It comes two stops later at the soonest, for a missed country first. Those lit up are both visited and new, half and half.
-- **Hard is the ticket:** three flags in order, to look at for as long as the child likes. A press on "Fly!" turns them over, and the
-  trip is flown from memory, with every country there to press and none lit up. The next tickets have four flags and five. After a wrong
-  country the flag wanted shows again in the ticket; a press on the question turns the whole ticket up for another look. Neither is a loss:
-  the stop just doesn't count as right at the first try.
+- **Hard is the ticket:** three flags in order, to look at for as long as the child likes, three times over. A press on "Fly!" turns them over, and the
+  trip is flown from memory, with every country there to press and none lit up. No flag ahead shows by itself, or there would be
+  nothing to remember: only where the right country is pointed out on the map, and so given, does the ticket show its flag as well. A press on
+  the question turns the whole ticket up for another look. Neither is a loss: the stop just doesn't count as right at the first try.
 - **Trips go further as more are finished:** the first stays among the 8 well-known countries nearest its start, and each easy trip flown to its last
   stop adds the next 4. At least one stop is then from the newest. For this only the number of finished trips is kept.
 
-What the owner said of the first two versions, and what was dropped for it:
+What the owner said of the first three versions, and what was dropped for it:
 
 | They said | It had been | Why it went |
 | --- | --- | --- |
@@ -166,6 +167,10 @@ What the owner said of the first two versions, and what was dropped for it:
 | Flying from central Europe to Norway, you don't see where it lands | The map held the spots where flags sit in every mode, and the dot lands in a country's middle: Norway's is far north of its flag's. And a move asked for by a finger's tap was stopped as the finger left | The flight itself is now what must be in view, and the map moves with it |
 | Only this game has flags in its progress bar. Why? | A passport, stamped with each country's flag | It was a picture of the trip, but told nothing the end doesn't, and one game's progress looked unlike all others' |
 | The flight back home distracts, goes too fast, and home is confusing | After the last stop the dot flew home, the whole trip's flags on the map, with "Now we fly home!" | It asked nothing and taught nothing. A child's home is where they live, not a dot's first place |
+| The country flown out from is colored as a right guess, though nothing ever mentions it | Green with its flag, as every country the dot stands in | It wasn't found. The dot alone says where the trip starts |
+| Hard is too hard: five in a row can't be remembered | Tickets of 3, 4 and 5 flags | Three tickets of three |
+| The next flag flashes by, though it was to be remembered | One wrong press showed the flag wanted. And on the ground after such a stop the next place passed for the wanted one, and showed its flag for 1.2 seconds | A mistake in the code, and a clue that came too soon. The flag now shows by the same rule as the ring on the map |
+| The frame round the ticket's numbers is uneven | A dark line and a yellow fill round a card, with the same corners inside as outside | One band, as wide at the corners as along the sides |
 
 Chosen in the build:
 

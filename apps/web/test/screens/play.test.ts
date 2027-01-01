@@ -611,6 +611,8 @@ describe('a trip', () => {
     expect((west + east) / 2).toBeCloseTo(catalog.countryOf('SE').center[0]);
     expect(game.speaker.said).toEqual([`Around the world. ${game.question()}`]);
     expect(looks('lit')).toEqual([goal(game)]);
+    // Where it starts is land with the dot on it: no find, and no flag.
+    expect([looks('found'), board().looks.has('SE'), board().setTraveler.mock.lastCall]).toEqual([[], false, [{ at: 'SE', from: null, flightMs: null }]]);
     for (let stop = 0; stop < 8; stop++) {
       const code = goal(game);
       if (stop === 2) expect(game.question()).toMatch(/^Fly back to /);
@@ -640,7 +642,7 @@ describe('a trip', () => {
     await press(wrong);
     expect(game.reply()).toBe(`That’s ${labelOf(wrong)}.`);
     expect(game.sounds.played).toEqual(['wrong']);
-    expect([looks('wrong'), board().setFlagged.mock.lastCall, looks('found')]).toEqual([[wrong], [[wrong]], ['SE']]);
+    expect([looks('wrong'), board().setFlagged.mock.lastCall, looks('found')]).toEqual([[wrong], [[wrong]], []]);
     expect(board().setTraveler.mock.lastCall).toEqual([{ at: 'SE', from: null, flightMs: null }]);
     expect([game.question(), goal(game), filled(game)]).toEqual(['Where is this country?', code, 0]);
   });
@@ -660,7 +662,8 @@ describe('a trip', () => {
     await game.button('Fly!')!.trigger('click');
     expect([game.question(), shown(), game.sounds.played]).toEqual(['Where do we fly now?', [], ['turn']]);
     for (const code of codes) expect(game.app.html()).not.toContain(catalog.flagUrl(code));
-    expect(looks('open')).toHaveLength(catalog.regionOf('europe').countries.length - 1);
+    // All alike, where it starts too: only the dot tells of it.
+    expect([looks('open').length, looks('found')]).toEqual([catalog.regionOf('europe').countries.length, []]);
     await arrive(game, codes[0]!);
     expect(shown()).toEqual([catalog.flagUrl(codes[0]!)]);
     expect(filled(game)).toBe(1);
