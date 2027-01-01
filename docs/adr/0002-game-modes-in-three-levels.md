@@ -168,3 +168,10 @@ another try where the download failed, as in a game on the map. A written answer
   off. The button in a game silences both, because that is what its sign says, and brings back what it silenced (`toggleSound`). With the
   sounds off nothing says "yes" or "well done" to a child who can't read, so the voice says them (`heardOf`), after a name that is new: what
   comes last may be cut off by the next question.
+- **2027-01-01, by the owner,** after meeting the same few of Europe's countries in game after game: a game draws those never met first,
+  then those met longest ago, in every mode that chooses some of a region's. By chance alone it took about 9 games on easy, and 17 on
+  medium, to meet them all.
+- **2027-01-01, by the owner:** on easy new countries join once the child has found all that easy starts with in that part of the world, a
+  few at a time. Medium and hard keep their tiers. Nothing is locked by it: every level stays open from the start. Chosen in the build: two
+  at a time, so that a game is never mostly strangers with no further rule for it; and in questions only the answer to an easy question
+  counts for those that joined, for a bigger child on the same device may have found them all on hard.

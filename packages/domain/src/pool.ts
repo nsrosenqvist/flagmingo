@@ -1,4 +1,4 @@
-import { EVERY_TIER, type CountryFacts, type Tier } from './modes';
+import { EVERY_TIER, type CountryFacts, type Joining, type ModeDefinition, type Tier } from './modes';
 import { shuffled, type Random } from './random';
 
 /** What a new game's countries are drawn by, from the games before it (`earlierGames` in `progress.ts`). */
@@ -7,16 +7,26 @@ export interface EarlierGames {
   readonly missed: readonly string[];
   /** The number of the game each country was last met in. One that isn't here was never met. */
   readonly met: Readonly<Record<string, number>>;
+  /** The countries found at least once, in any game; and those found as the answer to an easy question. */
+  readonly found: readonly string[];
+  readonly foundOnEasy: readonly string[];
 }
 
-export const NO_GAMES_YET: EarlierGames = { missed: [], met: {} };
+export const NO_GAMES_YET: EarlierGames = { missed: [], met: {}, found: [], foundOnEasy: [] };
+
+/** Which countries a game may ask about: a definition's part. */
+type Scope = Pick<ModeDefinition, 'tiers' | 'joins'>;
 
 /**
  * The countries to ask about, in a random order: those of the tiers, and where they are fewer than `atLeast` (Oceania has few that a
- * small child knows) the best known of the others as well, in turn.
+ * small child knows) the best known of the others as well: in turn, or where others join, those that are first to (`grown`).
  */
-export function askable<C extends CountryFacts>(countries: readonly C[], tiers: readonly Tier[], atLeast: number, earlier: EarlierGames, random: Random): C[] {
+export function askable<C extends CountryFacts>(countries: readonly C[], { tiers, joins }: Scope, atLeast: number, earlier: EarlierGames, random: Random): C[] {
   const mixed = shuffled(countries, random);
+  if (joins !== null) {
+    const all = grown(countries, tiers, atLeast, joins, earlier);
+    return mixed.filter((country) => all.includes(country));
+  }
   const pool = mixed.filter((country) => tiers.includes(country.tier));
   for (const tier of EVERY_TIER.filter((other) => !tiers.includes(other))) {
     const short = Math.max(0, atLeast - pool.length);
@@ -24,6 +34,26 @@ export function askable<C extends CountryFacts>(countries: readonly C[], tiers: 
     pool.push(...inTurn(others, short, earlier, random).slice(0, short));
   }
   return pool;
+}
+
+/**
+ * The countries of a level that grows with the child: those of its tiers, or the best known up to `atLeast`, until each has been found in
+ * some game; then `atATime` more, the best known first, and the next when those have been found as `once` says. So no more than `atATime` of
+ * them are new at once. The order is always the same, so none leaves again.
+ */
+function grown<C extends CountryFacts>(
+  countries: readonly C[],
+  tiers: readonly Tier[],
+  atLeast: number,
+  { atATime, once }: Joining,
+  earlier: EarlierGames,
+): C[] {
+  const inOrder = countries.toSorted((a, b) => a.tier - b.tier);
+  const first = Math.max(atLeast, inOrder.filter((country) => tiers.includes(country.tier)).length);
+  if (!inOrder.slice(0, first).every(({ code }) => earlier.found.includes(code))) return inOrder.slice(0, first);
+  const joining = inOrder.slice(first);
+  const next = joining.findIndex(({ code }) => !earlier[once].includes(code));
+  return next < 0 ? inOrder : inOrder.slice(0, first + atATime * (Math.floor(next / atATime) + 1));
 }
 
 /**

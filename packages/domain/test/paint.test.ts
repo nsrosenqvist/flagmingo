@@ -295,7 +295,7 @@ describe('coloring in flags', () => {
   it('counts a flag finished as a flag found', () => {
     const game = settlePaint(paintRight(start('medium')));
     const progress = withPaint(NO_PROGRESS, game);
-    expect(progress.countries[game.flags[0]!.design.code]).toEqual({ found: 1, missed: null, met: 1 });
+    expect(progress.countries[game.flags[0]!.design.code]).toEqual({ found: 1, missed: null, met: 1, foundOnEasy: false });
     expect(withPaint(NO_PROGRESS, start('medium'))).toBe(NO_PROGRESS);
   });
 });

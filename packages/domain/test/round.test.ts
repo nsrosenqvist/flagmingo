@@ -7,6 +7,7 @@ import {
   LEVELS,
   modesFor,
   next,
+  NO_GAMES_YET,
   startRound,
   viewOf,
   type CountryFacts,
@@ -357,13 +358,13 @@ describe('which countries', () => {
 
   it('asks again about some that were missed before, up to a third of the round', () => {
     const missed = ['AA', 'AD', 'AG', 'AJ', 'AM', 'AP'];
-    let round = start('find-flag', 'medium', 60, 3, { earlier: { missed: ['ZZ', ...missed], met: {} } });
+    let round = start('find-flag', 'medium', 60, 3, { earlier: { ...NO_GAMES_YET, missed: ['ZZ', ...missed] } });
     const codes: string[] = [];
     for (; !viewOf(round).over; round = next(right(round))) codes.push(asked(round).code);
     expect(codes).toEqual(expect.arrayContaining(['AA', 'AD', 'AG']));
     expect(codes).toHaveLength(10);
     // A country only hard asks about isn't asked on easy for having been missed there.
-    round = start('find-flag', 'easy', 60, 3, { earlier: { missed: ['AC'], met: {} } });
+    round = start('find-flag', 'easy', 60, 3, { earlier: { ...NO_GAMES_YET, missed: ['AC'] } });
     for (; !viewOf(round).over; round = next(right(round))) expect(asked(round).code).not.toBe('AC');
   });
 

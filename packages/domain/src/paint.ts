@@ -164,7 +164,7 @@ export function startPaint({
   const designOf = new Map(paintableAt(level, designs).map((design) => [design.code, design]));
   const pool = askable(
     countries.filter((country) => designOf.has(country.code)),
-    definition.tiers,
+    definition,
     definition.flags,
     earlier,
     random,

@@ -5,7 +5,6 @@ import {
   definitionOf,
   earlierGames,
   fitsAFinger,
-  LEVELS,
   next,
   NO_PROGRESS,
   paintPart,
@@ -23,6 +22,7 @@ import {
   withRound,
   type FlagDesign,
   type Level,
+  type PaintDefinition,
   type Progress,
   type Random,
 } from '@flags/domain';
@@ -100,12 +100,11 @@ const askedAt = (region: string, level: Level) =>
     .map(({ code }) => code);
 const metIn = (games: readonly (readonly string[])[]) => [...new Set(games.flat())].sort();
 const sharedBy = (one: readonly string[], other: readonly string[]) => one.filter((code) => other.includes(code)).length;
-const LENGTH = { easy: 5, medium: 10, hard: 10 } as const;
 
 describe.each(['europe', 'world'])('games one after another, %s', (region) => {
-  describe.each(LEVELS)('%s', (level) => {
+  describe.each(['medium', 'hard'] as const)('%s', (level) => {
     const all = askedAt(region, level).sort();
-    const length = LENGTH[level];
+    const length = 10;
     const fewest = Math.ceil(all.length / length);
 
     it('meet every country in as few games as there can be, and again and again, where nothing is missed', () => {
@@ -128,8 +127,7 @@ describe.each(['europe', 'world'])('games one after another, %s', (region) => {
       for (const seed of SEEDS) {
         const games = played(30, seed, (before, random) => round(region, level, before, random, 0));
         for (const [index, asked] of games.slice(1).entries()) expect(sharedBy(asked, games[index]!)).toBe(mustShare);
-        // Europe's 15 on easy would be three games for ever, if those met longest ago always came first.
-        expect(new Set(games.map((asked) => [...asked].sort().join(' '))).size).toBeGreaterThan(10);
+        expect(new Set(games.map((asked) => [...asked].sort().join(' '))).size).toBe(games.length);
       }
     });
 
@@ -142,7 +140,82 @@ describe.each(['europe', 'world'])('games one after another, %s', (region) => {
   });
 });
 
-describe.each(LEVELS)('the other games that choose some countries, %s', (level) => {
+/** The countries of a region in the order they join on easy: the best known first, and always the same. */
+const joiningOrder = (region: string) => {
+  const countries = countriesIn(region);
+  return [1, 2, 3].flatMap((tier) => countries.filter((country) => country.tier === tier).map(({ code }) => code));
+};
+/** Progress with these found in some game before it was kept in which. */
+const foundBefore = (codes: readonly string[]): Progress => ({
+  ...NO_PROGRESS,
+  rounds: 9,
+  countries: Object.fromEntries(codes.map((code) => [code, { found: 1, missed: null, met: 0, foundOnEasy: false }])),
+});
+
+describe.each(['europe', 'world', 'oceania'])('easy games one after another, %s', (region) => {
+  const order = joiningOrder(region);
+  const first = Math.max(5, askedAt(region, 'easy').length);
+  const fewest = Math.ceil(first / 5);
+  // The best known, and then two more a game at the most.
+  const all = fewest + Math.ceil((order.length - first) / 2);
+
+  it('go through the best known, and then bring two more a game, until every country has come', () => {
+    for (const seed of SEEDS) {
+      const games = played(all + 2, seed, (before, random) => round(region, 'easy', before, random, 0));
+      expect(metIn(games.slice(0, fewest))).toEqual(order.slice(0, first).sort());
+      expect(metIn(games)).toEqual([...order].sort());
+    }
+  });
+
+  it.each([0, 0.5])('never ask about more than two new ones in a game, nor out of their order, whatever is missed (chance %d)', (misses) => {
+    for (const seed of SEEDS) {
+      const met = new Set(order.slice(0, first));
+      let open = first;
+      for (const asked of played(all + 2, seed, (before, random) => round(region, 'easy', before, random, misses))) {
+        const strangers = asked.filter((code) => !met.has(code));
+        expect(strangers.length).toBeLessThanOrEqual(2);
+        for (const code of strangers) met.add(code);
+        open = Math.max(open, ...asked.map((code) => order.indexOf(code) + 1));
+        expect(open).toBeLessThanOrEqual(met.size + 1);
+      }
+    }
+  });
+
+  it('bring two to a child who had found the first ones before any joined, and no more however many were found elsewhere', () => {
+    for (const seed of SEEDS) {
+      const { asked } = round(region, 'easy', foundBefore(order.slice(0, first)), seeded(seed), 0);
+      const joined = order.slice(first, first + 2);
+      expect(asked.filter((code) => order.indexOf(code) >= first).sort()).toEqual([...joined].sort());
+      const games = played(1, seed, (_, random) => round(region, 'easy', foundBefore(order), random, 0));
+      for (const code of games.flat()) expect(order.indexOf(code)).toBeLessThan(first + 2);
+    }
+  });
+
+  it('offer as many flags that are clearly apart when all have joined as at first', () => {
+    const facts = countriesIn(region);
+    const factsOf = (code: string) => facts.find((country) => country.code === code)!;
+    const everyone: Progress = {
+      ...NO_PROGRESS,
+      countries: Object.fromEntries(order.map((code) => [code, { found: 1, missed: null, met: 0, foundOnEasy: true }])),
+    };
+    for (const before of [NO_PROGRESS, foundBefore(order.slice(0, first)), everyone]) {
+      for (const seed of SEEDS) {
+        const random = seeded(seed);
+        let game = startRound({ mode: 'find-flag', level: 'easy', countries: facts, region, random, options: 4, earlier: earlierGames(before) });
+        for (let { question } = viewOf(game); question !== null; { question } = viewOf(game)) {
+          const answered = factsOf(question.code);
+          const others = question.options.filter(({ code }) => code !== answered.code).map(({ code }) => factsOf(code));
+          expect(others.length, answered.code).toBe(3);
+          for (const other of others) expect([...answered.lookalikes, answered.twin], other.code).not.toContain(other.code);
+          for (const other of others) expect([...other.lookalikes, other.twin], answered.code).not.toContain(answered.code);
+          game = next(answer(game, answered.code).round);
+        }
+      }
+    }
+  });
+});
+
+describe.each(['medium', 'hard'] as const)('the other games that choose some countries, %s', (level) => {
   it.each(['europe', 'world'])('pairs, %s: every country is dealt, those that look alike in games of their own', (region) => {
     const definition = definitionOf('pairs', level)!;
     if (definition.play !== 'pairs') throw new Error('not pairs');
@@ -164,5 +237,31 @@ describe.each(LEVELS)('the other games that choose some countries, %s', (level) 
       .sort();
     const fewest = Math.ceil(all.length / definition.flags);
     for (const seed of SEEDS) expect(metIn(played(fewest + 1, seed, (before, random) => paint('world', level, before, random)))).toEqual(all);
+  });
+});
+
+describe('the other games that choose some countries, easy', () => {
+  /** No knowing whose flag it is takes part in these, so a country found in them lets the next join. */
+  it.each(['europe', 'world', 'oceania'])('pairs, %s: go through the best known, and then bring two more a game', (region) => {
+    const order = joiningOrder(region);
+    const first = Math.max(3, askedAt(region, 'easy').length);
+    const most = Math.ceil(first / 3) + Math.ceil((order.length - first) / 2);
+    for (const seed of SEEDS) {
+      const games = played(2 * most, seed, (before, random) => pairs(region, 'easy', before, random));
+      expect(metIn(games)).toEqual([...order].sort());
+    }
+  });
+
+  it('coloring in: every flag easy has comes to be colored, the best known first', () => {
+    const { parts } = definitionOf('paint', 'easy') as PaintDefinition;
+    const fits = DESIGNS.filter((design) => colorsOf(design).length <= parts && fitsAFinger(design)).map(({ code }) => code);
+    const order = joiningOrder('world').filter((code) => fits.includes(code));
+    const first = askedAt('world', 'easy').filter((code) => fits.includes(code)).length;
+    const fewest = Math.ceil(first / 5);
+    for (const seed of SEEDS) {
+      const games = played(fewest + Math.ceil((order.length - first) / 2) + 2, seed, (before, random) => paint('world', 'easy', before, random));
+      expect(metIn(games.slice(0, fewest))).toEqual(order.slice(0, first).sort());
+      expect(metIn(games)).toEqual([...order].sort());
+    }
   });
 });

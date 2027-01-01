@@ -10,7 +10,7 @@ describe('the progress kept', () => {
     const store = new MemoryStore();
     const progress: Progress = {
       rounds: 4,
-      countries: { SE: { found: 3, missed: null, met: 2 }, NO: { found: 0, missed: 4, met: null } },
+      countries: { SE: { found: 3, missed: null, met: 2, foundOnEasy: true }, NO: { found: 0, missed: 4, met: null, foundOnEasy: false } },
       options: { 'find-flag': 3 },
     };
     writeProgress(store, progress);
@@ -30,10 +30,10 @@ describe('the progress kept', () => {
     const progress = readProgress(store);
     expect(progress).toEqual({
       rounds: 7,
-      countries: { SE: { found: 3, missed: null, met: 0 }, NO: { found: 1, missed: 5, met: 5 } },
+      countries: { SE: { found: 3, missed: null, met: 0, foundOnEasy: false }, NO: { found: 1, missed: 5, met: 5, foundOnEasy: false } },
       options: { 'find-flag': 4 },
     });
-    expect(earlierGames(progress)).toEqual({ missed: ['NO'], met: { SE: 0, NO: 5 } });
+    expect(earlierGames(progress)).toEqual({ missed: ['NO'], met: { SE: 0, NO: 5 }, found: ['SE', 'NO'], foundOnEasy: [] });
   });
 
   it('keeps the good entries next to bad ones', () => {
@@ -43,7 +43,11 @@ describe('the progress kept', () => {
     store.write(KEY, JSON.stringify({ rounds: 2, countries, options: { 'find-flag': 3, 'which-flag': 'four', 'map-pick': 3, chess: 2 } }));
     expect(readProgress(store)).toEqual({
       rounds: 2,
-      countries: { SE: { found: 2, missed: null, met: 0 }, FI: { found: 1, missed: null, met: 0 }, IS: { found: 1, missed: 2, met: 2 } },
+      countries: {
+        SE: { found: 2, missed: null, met: 0, foundOnEasy: false },
+        FI: { found: 1, missed: null, met: 0, foundOnEasy: false },
+        IS: { found: 1, missed: 2, met: 2, foundOnEasy: false },
+      },
       options: { 'find-flag': 3 },
     });
   });

@@ -11,11 +11,12 @@ export function readProgress(store: KeyValueStore): Progress {
   const kept = recordOf(readJson(store, KEY));
   const countries: Record<string, CountryProgress> = {};
   for (const [code, value] of Object.entries(recordOf(kept.countries))) {
-    const { found, missed, met } = recordOf(value);
+    const { found, missed, met, foundOnEasy } = recordOf(value);
     if (!/^[A-Z]{2}$/.test(code) || !isCount(found)) continue;
     const lastMissed = isCount(missed) ? missed : null;
     // From before `met` was kept, when it was met isn't known: no later than any that is, so it comes after the countries never met and before the rest.
-    countries[code] = { found, missed: lastMissed, met: met === null || isCount(met) ? met : (lastMissed ?? 0) };
+    const lastMet = met === null || isCount(met) ? met : (lastMissed ?? 0);
+    countries[code] = { found, missed: lastMissed, met: lastMet, foundOnEasy: foundOnEasy === true };
   }
   const options: Partial<Record<ModeId, number>> = {};
   const keptOptions = recordOf(kept.options);

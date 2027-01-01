@@ -7,6 +7,7 @@ import {
   LEVELS,
   modesFor,
   next,
+  NO_GAMES_YET,
   NO_PROGRESS,
   startPaint,
   startPairs,
@@ -98,7 +99,7 @@ describe('a country comes once a game', { timeout: 30_000 }, () => {
   });
 
   it('though it is named twice among those missed before', () => {
-    const earlier = { missed: ['AA', 'AA', 'AB'], met: {} };
+    const earlier = { ...NO_GAMES_YET, missed: ['AA', 'AA', 'AB'] };
     const round = startRound({ mode: 'find-flag', level: 'medium', countries: COUNTRIES, region: 'some', random: seeded(1), earlier });
     const { asked } = playedOut(round, seeded(2));
     expect(asked).toEqual(expect.arrayContaining(['AA', 'AB']));
@@ -162,7 +163,7 @@ describe('two countries whose flags look the same', () => {
         [['AD', 'AA'], 'AD', 'AA'],
       ] as const) {
         const random = seeded(seed);
-        const { asked } = playedOut(startRound({ mode, level, countries: COUNTRIES, region: 'some', random, earlier: { missed, met: {} } }), random);
+        const { asked } = playedOut(startRound({ mode, level, countries: COUNTRIES, region: 'some', random, earlier: { ...NO_GAMES_YET, missed } }), random);
         expect(asked).toContain(comes);
         expect(asked).not.toContain(stays);
       }
@@ -173,6 +174,22 @@ describe('two countries whose flags look the same', () => {
     const { asked } = playedOut(start('map-find', 'hard', 60, seeded(1), NO_PROGRESS), seeded(2));
     expect(bothOf(asked)).toBe(bothOf(codesOf(COUNTRIES)));
   });
+});
+
+it('a level of just three games’ countries is not the same three games for ever, and no two in a row share any', () => {
+  // Tiers 1 and 2 of 45: thirty countries, ten a game. Those met longest ago, and no others, would be the same ten each time.
+  const thirty = countries(45);
+  const random = seeded(1);
+  let progress = NO_PROGRESS;
+  const games: string[][] = [];
+  for (let game = 0; game < 30; game++) {
+    let round = startRound({ mode: 'find-flag', level: 'medium', countries: thirty, region: 'some', random, earlier: earlierGames(progress) });
+    while (!viewOf(round).over) round = next(answer(round, viewOf(round).question!.code).round);
+    games.push(codesOf(viewOf(round).found));
+    progress = withRound(progress, round);
+  }
+  for (const [index, asked] of games.slice(1).entries()) expect(asked.filter((code) => games[index]!.includes(code))).toEqual([]);
+  expect(new Set(games.map((asked) => asked.toSorted().join(' '))).size).toBeGreaterThan(20);
 });
 
 describe('a country missed', () => {

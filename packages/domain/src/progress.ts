@@ -23,6 +23,11 @@ export interface CountryProgress {
    * A round that asks about all of its region chooses nothing: it leaves this as it was, or one game of it would put every country level.
    */
   readonly met: number | null;
+  /**
+   * It was found as the answer to a question of a level that grows (easy): what says that the child, and not a bigger one at another level
+   * or by turning cards, found it. False for what was found before this was kept.
+   */
+  readonly foundOnEasy: boolean;
 }
 
 export const NO_PROGRESS: Progress = { rounds: 0, countries: {}, options: {} };
@@ -35,7 +40,7 @@ export function withRound(progress: Progress, round: Round): Progress {
     found.map((country) => country.code),
     missed,
     found.filter((country) => country.firstTry).map((country) => country.code),
-    definition.questions !== 'all',
+    { chosen: definition.questions !== 'all', onEasy: definition.joins !== null },
   );
   const grows = definition.options !== null && definition.options.max > definition.options.start;
   return grows && added !== progress ? { ...added, options: { ...added.options, [definition.mode]: round.optionCount } } : added;
@@ -51,18 +56,28 @@ export function withPaint(progress: Progress, game: PaintGame): Progress {
   return withCountries(progress, game.done, [], []);
 }
 
-/** Adds a round's countries. `chosen`: the round drew them from those it could have asked about, so they are met. */
-function withCountries(progress: Progress, found: readonly string[], missed: readonly string[], known: readonly string[], chosen = true): Progress {
+/**
+ * Adds a round's countries. `chosen`: the round drew them from those it could have asked about, so they are met. `onEasy`: those found
+ * answered an easy question.
+ */
+function withCountries(
+  progress: Progress,
+  found: readonly string[],
+  missed: readonly string[],
+  known: readonly string[],
+  { chosen = true, onEasy = false }: { readonly chosen?: boolean; readonly onEasy?: boolean } = {},
+): Progress {
   const touched = new Set([...found, ...missed]);
   if (touched.size === 0) return progress;
   const rounds = progress.rounds + 1;
   const countries = { ...progress.countries };
   for (const code of touched) {
-    const before = countries[code] ?? { found: 0, missed: null, met: null };
+    const before = countries[code] ?? { found: 0, missed: null, met: null, foundOnEasy: false };
     countries[code] = {
       found: before.found + (found.includes(code) ? 1 : 0),
       missed: missed.includes(code) ? rounds : known.includes(code) ? null : before.missed,
       met: chosen ? rounds : before.met,
+      foundOnEasy: before.foundOnEasy || (onEasy && found.includes(code)),
     };
   }
   return { ...progress, rounds, countries };
@@ -74,11 +89,13 @@ export function collected(progress: Progress): readonly string[] {
 }
 
 /** What a new game's countries are drawn by: what every game that draws some is started with. */
-export function earlierGames({ countries }: Progress): EarlierGames {
-  const all = Object.entries(countries);
+export function earlierGames(progress: Progress): EarlierGames {
+  const all = Object.entries(progress.countries);
   const missed = all.flatMap(([code, country]) => (country.missed === null ? [] : [{ code, round: country.missed }]));
   return {
     missed: missed.sort((a, b) => b.round - a.round).map(({ code }) => code),
     met: Object.fromEntries(all.flatMap(([code, { met }]) => (met === null ? [] : [[code, met]]))),
+    found: collected(progress),
+    foundOnEasy: all.flatMap(([code, { foundOnEasy }]) => (foundOnEasy ? [code] : [])),
   };
 }

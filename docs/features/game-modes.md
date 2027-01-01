@@ -26,10 +26,18 @@ and questions, which countries and regions suit it. Screens, sessions and rules 
 - **Countries:** easy asks about the best-known ones (tier 1), medium about tiers 1 and 2, hard about all. Where a region has too few of
   them, the next best known fill the round. The player's home region is best known to them: its countries are tier 1 in every mode
   (ADR 0003), so a child in Sweden meets Norway on easy and a child in Canada meets Cuba. `map-find` asks about all of its region.
+- **Easy's countries grow with the child.** Once each of a region's best-known ones has been found at least once, in any game, two more
+  join them, and the next two when those have been found: tier 2 before tier 3, always in the same order (`joins` in `modes.ts`, `grown` in
+  `pool.ts`). A new one comes in the next game, so a game of 5 has two at the most that are new and at least three that aren't. Europe's 15
+  become all 46 over about 19 games, and the world's 32 all 197 over about 90. Where the best known are fewer than a game's length, the next
+  best known that fill it are always the same too. In questions, those that joined count as found by the answer to an easy question only: a pair
+  matched, or a big sister's round on hard, says little of what this child knows. In pairs and coloring in, which take no knowing whose flag
+  it is, found in any game is enough. What was found before this was built counts for the best known, so such a child gets two new ones at
+  once and not all. Medium and hard keep to their tiers, and `map-find` asks about all of its region anyway.
 - **Every country has its turn** (`asked` in `packages/domain/src/pool.ts`). In every game that chooses some countries (questions, pairs,
   coloring in) those never met come first, then those met longest ago, and one from the last game only where there are too few others. So a
-  part of the world is gone through before it repeats: Europe in 3 games on easy and 5 on medium and hard, the world in 7, 13 and 20, or a
-  few more where missed ones come again. Once all have been met, a country may fall back in that order by chance, by less than a game's
+  part of the world is gone through before it repeats: Europe's best known in 3 games on easy, all that medium and hard ask about in 5,
+  the world's in 7, 13 and 20, or a few more where missed ones come again. Once all have been met, a country may fall back in that order by chance, by less than a game's
   length, so the same ones don't come together for ever. No country waits more than about a game longer than the rest.
 - **Wrong options** never have a flag like the answer's on easy and medium: rather one option fewer. On hard they are its lookalikes first.
   Two flags the eye can't tell apart (Romania and Chad, Indonesia and Monaco) are never offered together, in any mode.
@@ -139,5 +147,6 @@ On the device only (`settings.v1` and `progress.v1`), and nothing in it says whe
   chooses its countries, a pair matched and a flag colored included: its flag was seen and its name heard. `map-find` asks about the whole
   region and chooses nothing, so it leaves this as it was: one game of it would put every country level, and the turns would start over.
   Progress from before this was kept stays whole. Its countries count as met before all others: those never met still go first.
+- **Whether a country was found as the answer to an easy question** is kept for easy's growing (*A round of questions*).
 - **Missed countries come again in a later game:** up to a third of a round's questions are countries missed in earlier
   rounds, the latest first. The first play has none, and neither has pairs or coloring in, which ask no question.

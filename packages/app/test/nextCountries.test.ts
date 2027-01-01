@@ -10,7 +10,11 @@ describe('a game’s countries are those not met yet', () => {
   const metAllBut = (fresh: readonly string[], seed = 1) => {
     const outside = ports(seed);
     const met = EUROPE.countries.filter((code) => !fresh.includes(code));
-    writeProgress(outside.store, { rounds: 3, countries: Object.fromEntries(met.map((code) => [code, { found: 1, missed: null, met: 3 }])), options: {} });
+    writeProgress(outside.store, {
+      rounds: 3,
+      countries: Object.fromEntries(met.map((code) => [code, { found: 1, missed: null, met: 3, foundOnEasy: true }])),
+      options: {},
+    });
     return outside;
   };
 

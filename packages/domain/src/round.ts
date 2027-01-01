@@ -140,7 +140,7 @@ export function startRound({ mode, level, countries, region, random, options, ea
   const definition = definitionOf(mode, level);
   if (definition?.play !== 'questions') throw new RangeError(`${mode} has no round of questions at ${level}`);
   const wanted = definition.questions === 'all' ? countries.length : Math.min(definition.questions, countries.length);
-  const pool = askable(countries, definition.tiers, wanted, earlier, random);
+  const pool = askable(countries, definition, wanted, earlier, random);
   const ahead = asked(pool, wanted, earlier, random).map((country) => ({
     code: country.code,
     others: wrongOptions(country, definition, pool, countries, random),
@@ -197,7 +197,7 @@ function wrongOptions(
   // A twin is never set against the answer: whose flag is whose can't be seen.
   const others = [
     ...shuffled(pool, random),
-    ...askable(countries, [], countries.length, NO_GAMES_YET, random).filter((country) => !pool.includes(country)),
+    ...askable(countries, { tiers: [], joins: null }, countries.length, NO_GAMES_YET, random).filter((country) => !pool.includes(country)),
   ].filter((country) => country !== answer && !areTwins(country, answer));
   const inOrder = IN_ORDER[options.flags](others, answer);
   return shuffled(inOrder.slice(0, options.max - 1), random).map((country) => country.code);

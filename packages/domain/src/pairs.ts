@@ -68,7 +68,7 @@ export function startPairs({
 }): PairsGame {
   const definition = definitionOf('pairs', level);
   if (definition?.play !== 'pairs') throw new RangeError(`no pairs at ${level}`);
-  const pool = askable(dealtInPairs(level, countries, tooLongForACard), definition.tiers, definition.pairs, earlier, random);
+  const pool = askable(dealtInPairs(level, countries, tooLongForACard), definition, definition.pairs, earlier, random);
   // Two flags that look alike would be a pair that isn't one: they share a game only where there are no others.
   // A miss is of a question, which turning cards doesn't ask: none comes back here.
   const chosen = asked(pool, definition.pairs, { ...earlier, missed: [] }, random, lookAlike);
