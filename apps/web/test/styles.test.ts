@@ -44,6 +44,11 @@ it('has a theme color for every color class the app uses', () => {
   expect([...used].filter((role) => !themed.has(role))).toEqual([]);
 });
 
+it('draws the speaker of what is read aloud in the color of what lies on yellow, in both themes', () => {
+  const drawn = /--speaker: url\("[^"]*stroke='%23([0-9a-f]{6})'/.exec(styles)?.[1];
+  expect([light!.get('on-select'), dark!.get('on-select')]).toEqual([`#${drawn}`, `#${drawn}`]);
+});
+
 describe.each([
   ['light', light!],
   ['dark', dark!],

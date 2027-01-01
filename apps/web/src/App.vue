@@ -3,6 +3,7 @@ import { computed, onScopeDispose } from 'vue';
 import { updateQuietly } from './presentation/appUpdate';
 import { useIconStyle } from './presentation/iconStyle';
 import { useNavigation } from './presentation/navigation';
+import { useReadAloud } from './presentation/readAloud/useReadAloud';
 import HomeScreen from './presentation/screens/HomeScreen.vue';
 import PlayScreen from './presentation/screens/PlayScreen.vue';
 import RegionsScreen from './presentation/screens/RegionsScreen.vue';
@@ -17,6 +18,8 @@ useIconStyle();
 const { route } = useNavigation();
 // Sets the game's language before the first screen is drawn.
 const settings = useSettingsStore();
+// Every control with words on it reads them aloud when it is held (`v-readable`), on every screen.
+useReadAloud();
 const screen = computed(() => screenOf(route.value, settings.level, settings.home, catalog));
 // A newer version waits for a moment out of a game: the screen shown, which the address alone doesn't say.
 onScopeDispose(updateQuietly(updates, screen, document));

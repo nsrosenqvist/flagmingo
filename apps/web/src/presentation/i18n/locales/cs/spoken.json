@@ -9,6 +9,39 @@
     "explore": "Poznej vlajky.",
     "paint": "Vybarvi vlajku."
   },
+  "howToPlay": {
+    "find-flag": {
+      "easy": "Poslechni si, která je to země, a klepni na její vlajku.",
+      "hard": "Poslechni si, která je to země, a najdi její vlajku mezi podobnými."
+    },
+    "name-flag": {
+      "medium": "Podívej se na vlajku a klepni na název její země.",
+      "hard": "Podívej se na vlajku a napiš název její země."
+    },
+    "which-flag": {
+      "easy": "Na mapě se rozsvítí země a ty klepneš na její vlajku."
+    },
+    "map-find": {
+      "easy": "Poslechni si, která je to země, a klepni na ni na mapě.",
+      "hard": "Podívej se na vlajku a klepni na její zemi na mapě."
+    },
+    "name-country": {
+      "medium": "Na mapě se rozsvítí země a ty klepneš na její název.",
+      "hard": "Na mapě se rozsvítí země a ty napíšeš její název."
+    },
+    "pairs": {
+      "easy": "Otoč dvě karty a najdi dvě stejné vlajky.",
+      "hard": "Otoč dvě karty a najdi vlajku a název její země."
+    },
+    "explore": {
+      "easy": "Klepni na vlajku a uslyšíš, které zemi patří."
+    },
+    "paint": {
+      "easy": "Vyber barvu a vybarvi vlajku stejně jako tu druhou.",
+      "medium": "Vyber barvu a klepni tam, kam na vlajce patří.",
+      "hard": "Nejdřív vyber, jak vlajka vypadá, a pak ji vybarvi."
+    }
+  },
   "place": "{name}.",
   "find": "Najdi: {name}.",
   "which-country": "Která je to země?",

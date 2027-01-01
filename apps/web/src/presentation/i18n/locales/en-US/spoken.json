@@ -9,6 +9,39 @@
     "explore": "Learn the flags.",
     "paint": "Color the flag."
   },
+  "howToPlay": {
+    "find-flag": {
+      "easy": "You hear a country, and you tap its flag.",
+      "hard": "You hear a country, and you find its flag among some that look alike."
+    },
+    "name-flag": {
+      "medium": "Look at the flag, and tap the name of its country.",
+      "hard": "Look at the flag, and write the name of its country."
+    },
+    "which-flag": {
+      "easy": "A country lights up on the map, and you tap its flag."
+    },
+    "map-find": {
+      "easy": "You hear a country, and you tap it on the map.",
+      "hard": "Look at the flag, and tap its country on the map."
+    },
+    "name-country": {
+      "medium": "A country lights up on the map, and you tap its name.",
+      "hard": "A country lights up on the map, and you write its name."
+    },
+    "pairs": {
+      "easy": "Turn over two cards, and find two flags that are the same.",
+      "hard": "Turn over two cards, and find a flag and its country’s name."
+    },
+    "explore": {
+      "easy": "Tap a flag, and you hear which country it belongs to."
+    },
+    "paint": {
+      "easy": "Pick a color, and make the flag look just like the other one.",
+      "medium": "Pick a color, and tap where it goes on the flag.",
+      "hard": "First pick what the flag looks like, and then color it."
+    }
+  },
   "place": "{name}.",
   "find": "Can you find {name}?",
   "which-country": "Which country is this?",

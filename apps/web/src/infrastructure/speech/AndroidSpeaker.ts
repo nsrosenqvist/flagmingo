@@ -17,8 +17,10 @@ export interface SpeechPlugin {
    * Says `text`, cutting the line before. `starting` when it couldn't, since the engine is starting over (another was chosen in the
    * phone's settings): it tells its voices again once it has.
    */
-  speak(line: { readonly text: string; readonly voice: string; readonly rate: number }): Promise<{ readonly starting: boolean }>;
+  speak(line: { readonly text: string; readonly voice: string; readonly rate: number; readonly line: number }): Promise<{ readonly starting: boolean }>;
   stop(): Promise<void>;
+  /** Tells that the line with this number is over: said, cut, or given up. */
+  addListener(event: 'over', listener: (told: { readonly line: number }) => void): Promise<unknown>;
   /** In the same order at every start; none when the phone has no speech engine. */
   addListener(event: 'voices', listener: (told: { readonly voices: readonly PhoneVoice[] }) => void): Promise<unknown>;
 }
@@ -33,10 +35,12 @@ export class AndroidSpeaker implements DeviceSpeaker {
   private voices: readonly PhoneVoice[] | null = null;
   private readonly held = new HeldLine(
     () => this.voices !== null,
-    (text, locale) => this.say(text, locale),
+    (text, locale, onOver) => this.say(text, locale, onOver),
   );
   /** Counts the lines asked for and the stops: an answer about an older line than the last is no news. */
   private asked = 0;
+  /** Told when the last line asked for is over by itself. */
+  private onOver: (() => void) | undefined;
   private readonly listeners = new Set<() => void>();
 
   public constructor(
@@ -44,11 +48,14 @@ export class AndroidSpeaker implements DeviceSpeaker {
     private readonly plugin: SpeechPlugin = registerPlugin<SpeechPlugin>('Speech'),
   ) {
     void plugin.addListener('voices', ({ voices }) => this.listed(voices));
+    void plugin.addListener('over', ({ line }) => {
+      if (line === this.asked) this.onOver?.();
+    });
     void plugin.list();
   }
 
-  public speak(text: string, locale: Locale): void {
-    this.held.speak(text, locale);
+  public speak(text: string, locale: Locale, onOver?: () => void): void {
+    this.held.speak(text, locale, onOver);
   }
 
   public stop(): void {
@@ -58,7 +65,11 @@ export class AndroidSpeaker implements DeviceSpeaker {
   }
 
   public hasVoice(locale: Locale): boolean | null {
-    return this.voices === null ? null : voiceFor(this.voices, spokenIn(locale, this.languages)) !== null;
+    return this.voices === null ? null : this.voiceIn(locale) !== null;
+  }
+
+  public hasOwnVoice(locale: Locale): boolean | null {
+    return this.voices === null ? null : (this.voiceIn(locale)?.localService ?? false);
   }
 
   /** The phone speaks without a tap: a line held while its engine starts is said once it has. */
@@ -66,19 +77,29 @@ export class AndroidSpeaker implements DeviceSpeaker {
     return false;
   }
 
+  public letSpeak(): void {}
+
   public onChange(listener: () => void): () => void {
     this.listeners.add(listener);
     return () => this.listeners.delete(listener);
   }
 
-  private say(text: string, locale: Locale): void {
-    const voice = voiceFor(this.voices!, spokenIn(locale, this.languages));
-    if (voice === null) return this.stop();
+  private voiceIn(locale: Locale): PhoneVoice | null {
+    return voiceFor(this.voices!, spokenIn(locale, this.languages));
+  }
+
+  private say(text: string, locale: Locale, onOver?: () => void): void {
+    const voice = this.voiceIn(locale);
+    if (voice === null) {
+      this.stop();
+      return onOver?.();
+    }
     const line = ++this.asked;
-    void this.plugin.speak({ text, voice: voice.id, rate: RATE }).then(({ starting }) => {
+    this.onOver = onOver;
+    void this.plugin.speak({ text, voice: voice.id, rate: RATE, line }).then(({ starting }) => {
       if (!starting || line !== this.asked) return;
       this.voices = null;
-      this.held.speak(text, locale);
+      this.held.speak(text, locale, onOver);
     });
   }
 

@@ -30,7 +30,8 @@ export interface SettingsCatalog {
 
 /** The device's voice (ADR 0002). A new line cuts the one being said. Without a voice for the language nothing is said. */
 export interface Speaker {
-  speak(text: string, locale: Locale): void;
+  /** `onOver` is told once the line is over by itself: said to its end, or not said at all. Not where a new line or `stop` cut it. */
+  speak(text: string, locale: Locale, onOver?: () => void): void;
   stop(): void;
 }
 

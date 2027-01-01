@@ -19,6 +19,8 @@ import {
 export type Line =
   /** What is being opened: a game by its name, or the place it is about. */
   | { readonly kind: 'game'; readonly mode: ModeId }
+  /** How a game is played on a level, in one sentence, for a child who asks before picking it. */
+  | { readonly kind: 'how-to-play'; readonly mode: ModeId; readonly level: Level }
   | { readonly kind: 'place'; readonly region: string }
   | { readonly kind: 'find'; readonly code: string }
   | { readonly kind: 'which-country' }
@@ -56,6 +58,7 @@ export type Line =
  */
 const IS_REPLY = {
   game: false,
+  'how-to-play': false,
   place: false,
   find: false,
   'which-country': false,
@@ -106,6 +109,14 @@ function startsWithoutChoice(mode: ModeId, level: Level): boolean {
  */
 export function linesForChoosing(level: Level, mode: ModeId): readonly Line[] {
   return level === 'easy' && !startsWithoutChoice(mode, level) ? [{ kind: 'game', mode }] : [];
+}
+
+/** What a game's tile says when it is asked to read itself aloud, on every level: the game's name, then how it is played on this one. */
+export function linesForTile(level: Level, mode: ModeId): readonly Line[] {
+  return [
+    { kind: 'game', mode },
+    { kind: 'how-to-play', mode, level },
+  ];
 }
 
 /**

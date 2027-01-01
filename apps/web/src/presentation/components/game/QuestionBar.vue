@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { Volume2 } from '@lucide/vue';
 import { useI18n } from '../../i18n';
+import { vReadable } from '../../readAloud/readable';
 import type { Words } from '../../wording';
 import FlagImage from './FlagImage.vue';
 
@@ -8,7 +9,7 @@ import FlagImage from './FlagImage.vue';
  * The question, in the same place in every mode: the speaker, what is asked, and the flag when it is part of it, centered in the bar, and
  * nothing else. The question keeps the room of two lines on every screen, so the bar is as high for a short question as for a long one
  * and the board under it stands still. What an answer came to is said, not written here: a screen reader hears it from `PlayLayout`'s
- * live region. A press says the question again.
+ * live region. A press says the question again, and so does a hold.
  *
  * The question is written with a long country name breakable at a syllable (`words.shown`, "Centralafri-kanska") and read out whole
  * (`words.heard`). Where the bar is cramped for its own text (`@max-cramped`, styles.css: a large system font): the
@@ -26,6 +27,7 @@ const { t } = useI18n();
 
 <template>
   <button
+    v-readable="words.heard"
     type="button"
     class="press-card @container grid w-full grid-cols-[auto_minmax(0,1fr)] items-center gap-3 p-3 text-left"
     :aria-label="`${words.heard} ${t('play.sayAgain')}`"

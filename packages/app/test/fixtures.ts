@@ -222,7 +222,12 @@ export class HeardVoice implements Voice {
 export class HeardSpeaker implements Speaker {
   said: string[] = [];
   stops = 0;
-  speak = (text: string, locale: Locale) => void this.said.push(`${locale}: ${text}`);
+  /** Each line's end, for the test to tell. */
+  ends: (() => void)[] = [];
+  speak = (text: string, locale: Locale, onOver?: () => void) => {
+    this.said.push(`${locale}: ${text}`);
+    this.ends.push(() => onOver?.());
+  };
   stop = () => void this.stops++;
 }
 

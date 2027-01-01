@@ -9,6 +9,39 @@
     "explore": "Aprende las banderas.",
     "paint": "Pinta la bandera."
   },
+  "howToPlay": {
+    "find-flag": {
+      "easy": "Escucha qué país es y toca su bandera.",
+      "hard": "Escucha qué país es y busca su bandera entre otras que se parecen."
+    },
+    "name-flag": {
+      "medium": "Mira la bandera y toca el nombre de su país.",
+      "hard": "Mira la bandera y escribe el nombre de su país."
+    },
+    "which-flag": {
+      "easy": "Un país se ilumina en el mapa y tú tocas su bandera."
+    },
+    "map-find": {
+      "easy": "Escucha qué país es y tócalo en el mapa.",
+      "hard": "Mira la bandera y toca su país en el mapa."
+    },
+    "name-country": {
+      "medium": "Un país se ilumina en el mapa y tú tocas su nombre.",
+      "hard": "Un país se ilumina en el mapa y tú escribes su nombre."
+    },
+    "pairs": {
+      "easy": "Dale la vuelta a dos cartas y busca dos banderas iguales.",
+      "hard": "Dale la vuelta a dos cartas y busca una bandera y el nombre de su país."
+    },
+    "explore": {
+      "easy": "Toca una bandera y oirás de qué país es."
+    },
+    "paint": {
+      "easy": "Elige un color y pinta la bandera igual que la otra.",
+      "medium": "Elige un color y toca dónde va en la bandera.",
+      "hard": "Primero elige cómo es la bandera y después píntala."
+    }
+  },
   "place": "{name}.",
   "find": "Busca: {name}.",
   "which-country": "¿Qué país es este?",

@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { linesForChoosing, startOf } from '@flags/app';
+import { linesForChoosing, linesForTile, startOf } from '@flags/app';
 import { Settings, Sprout, TreeDeciduous, Trees } from '@lucide/vue';
 import { LEVELS, modesFor, type Level, type ModeId } from '@flags/domain';
 import { computed } from 'vue';
@@ -49,7 +49,15 @@ function open(mode: ModeId): void {
       <SegmentedChoice v-model="settings.level" :label="t('home.level')" label-hidden :options="levels" @pick="sayLevel" />
     </template>
     <template #default="{ place }">
-      <ChoiceCard v-for="(mode, index) in modes" :key="mode" :label="t(`modes.${mode}`)" :tint="MODE_TINTS[mode]" :style="place(index)" @click="open(mode)">
+      <ChoiceCard
+        v-for="(mode, index) in modes"
+        :key="mode"
+        :label="t(`modes.${mode}`)"
+        :reading="linesForTile(settings.level, mode)"
+        :tint="MODE_TINTS[mode]"
+        :style="place(index)"
+        @click="open(mode)"
+      >
         <ModePicture :mode="mode" />
       </ChoiceCard>
     </template>

@@ -9,6 +9,39 @@
     "explore": "Apprends les drapeaux.",
     "paint": "Colorie le drapeau."
   },
+  "howToPlay": {
+    "find-flag": {
+      "easy": "Écoute le nom du pays et touche son drapeau.",
+      "hard": "Écoute le nom du pays et trouve son drapeau parmi d’autres qui lui ressemblent."
+    },
+    "name-flag": {
+      "medium": "Regarde le drapeau et touche le nom de son pays.",
+      "hard": "Regarde le drapeau et écris le nom de son pays."
+    },
+    "which-flag": {
+      "easy": "Un pays s’allume sur la carte et tu touches son drapeau."
+    },
+    "map-find": {
+      "easy": "Écoute le nom du pays et touche-le sur la carte.",
+      "hard": "Regarde le drapeau et touche son pays sur la carte."
+    },
+    "name-country": {
+      "medium": "Un pays s’allume sur la carte et tu touches son nom.",
+      "hard": "Un pays s’allume sur la carte et tu écris son nom."
+    },
+    "pairs": {
+      "easy": "Retourne deux cartes et trouve deux drapeaux pareils.",
+      "hard": "Retourne deux cartes et trouve un drapeau et le nom de son pays."
+    },
+    "explore": {
+      "easy": "Touche un drapeau et tu entends de quel pays il est."
+    },
+    "paint": {
+      "easy": "Choisis une couleur et colorie le drapeau comme l’autre.",
+      "medium": "Choisis une couleur et touche l’endroit où elle va sur le drapeau.",
+      "hard": "Choisis d’abord à quoi ressemble le drapeau, puis colorie-le."
+    }
+  },
   "place": "{name}.",
   "find": "Trouve : {name}.",
   "which-country": "Quel est ce pays ?",

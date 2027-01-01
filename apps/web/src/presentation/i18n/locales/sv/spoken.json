@@ -9,6 +9,39 @@
     "explore": "Lär dig flaggorna.",
     "paint": "Måla flaggan."
   },
+  "howToPlay": {
+    "find-flag": {
+      "easy": "Lyssna vilket land det är och tryck på rätt flagga.",
+      "hard": "Lyssna vilket land det är och hitta rätt flagga bland några som liknar varandra."
+    },
+    "name-flag": {
+      "medium": "Titta på flaggan och tryck på landet som den hör till.",
+      "hard": "Titta på flaggan och skriv vilket land den hör till."
+    },
+    "which-flag": {
+      "easy": "Ett land lyser på kartan, och du trycker på landets flagga."
+    },
+    "map-find": {
+      "easy": "Lyssna vilket land det är och peka på det på kartan.",
+      "hard": "Titta på flaggan och peka på landet på kartan."
+    },
+    "name-country": {
+      "medium": "Ett land lyser på kartan, och du trycker på rätt namn.",
+      "hard": "Ett land lyser på kartan, och du skriver vad det heter."
+    },
+    "pairs": {
+      "easy": "Vänd på två kort och hitta två flaggor som är likadana.",
+      "hard": "Vänd på två kort och hitta en flagga och ett namn som hör ihop."
+    },
+    "explore": {
+      "easy": "Tryck på en flagga, så får du höra vilket land den hör till."
+    },
+    "paint": {
+      "easy": "Välj en färg och måla flaggan så att den blir likadan som den andra.",
+      "medium": "Välj en färg och tryck där den ska vara på flaggan.",
+      "hard": "Välj först hur flaggan ser ut och måla den sedan."
+    }
+  },
   "place": "{name}.",
   "find": "Kan du hitta {name}?",
   "which-country": "Vilket land är det här?",

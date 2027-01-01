@@ -9,6 +9,39 @@
     "explore": "Õpi lippe.",
     "paint": "Värvi lipp."
   },
+  "howToPlay": {
+    "find-flag": {
+      "easy": "Kuula, mis riik see on, ja puuduta selle lippu.",
+      "hard": "Kuula, mis riik see on, ja leia selle lipp sarnaste seast."
+    },
+    "name-flag": {
+      "medium": "Vaata lippu ja puuduta selle riigi nime.",
+      "hard": "Vaata lippu ja kirjuta selle riigi nimi."
+    },
+    "which-flag": {
+      "easy": "Üks riik läheb kaardil helendama ja sina puudutad selle lippu."
+    },
+    "map-find": {
+      "easy": "Kuula, mis riik see on, ja puuduta seda kaardil.",
+      "hard": "Vaata lippu ja puuduta selle riiki kaardil."
+    },
+    "name-country": {
+      "medium": "Üks riik läheb kaardil helendama ja sina puudutad selle nime.",
+      "hard": "Üks riik läheb kaardil helendama ja sina kirjutad selle nime."
+    },
+    "pairs": {
+      "easy": "Keera kaks kaarti ümber ja leia kaks ühesugust lippu.",
+      "hard": "Keera kaks kaarti ümber ja leia lipp ja selle riigi nimi."
+    },
+    "explore": {
+      "easy": "Puuduta lippu ja kuuled, mis riigi oma see on."
+    },
+    "paint": {
+      "easy": "Vali värv ja värvi lipp samasuguseks nagu teine.",
+      "medium": "Vali värv ja puuduta kohta, kuhu see lipul käib.",
+      "hard": "Vali kõigepealt, milline lipp välja näeb, ja siis värvi see."
+    }
+  },
   "place": "{name}.",
   "find": "Kus on {name}?",
   "which-country": "Mis riik see on?",

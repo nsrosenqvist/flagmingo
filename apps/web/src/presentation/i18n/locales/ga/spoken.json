@@ -9,6 +9,39 @@
     "explore": "Foghlaim na bratacha.",
     "paint": "Dathaigh an bhratach."
   },
+  "howToPlay": {
+    "find-flag": {
+      "easy": "Éist leis an tír agus tapáil a bratach.",
+      "hard": "Éist leis an tír agus aimsigh a bratach i measc cinn atá cosúil léi."
+    },
+    "name-flag": {
+      "medium": "Féach ar an mbratach agus tapáil ainm na tíre.",
+      "hard": "Féach ar an mbratach agus scríobh ainm na tíre."
+    },
+    "which-flag": {
+      "easy": "Lasann tír ar an léarscáil agus tapálann tusa a bratach."
+    },
+    "map-find": {
+      "easy": "Éist leis an tír agus tapáil í ar an léarscáil.",
+      "hard": "Féach ar an mbratach agus tapáil an tír ar an léarscáil."
+    },
+    "name-country": {
+      "medium": "Lasann tír ar an léarscáil agus tapálann tusa a hainm.",
+      "hard": "Lasann tír ar an léarscáil agus scríobhann tusa a hainm."
+    },
+    "pairs": {
+      "easy": "Iompaigh dhá chárta agus aimsigh dhá bhratach atá mar an gcéanna.",
+      "hard": "Iompaigh dhá chárta agus aimsigh bratach agus ainm a tíre."
+    },
+    "explore": {
+      "easy": "Tapáil bratach agus cloisfidh tú cén tír ar léi í."
+    },
+    "paint": {
+      "easy": "Roghnaigh dath agus dathaigh an bhratach ar nós an chinn eile.",
+      "medium": "Roghnaigh dath agus tapáil an áit a dtéann sé ar an mbratach.",
+      "hard": "Roghnaigh ar dtús cén chuma atá ar an mbratach agus dathaigh ansin í."
+    }
+  },
   "place": "{name}.",
   "find": "Cá bhfuil {name}?",
   "which-country": "Cén tír í seo?",

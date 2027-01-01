@@ -23,13 +23,16 @@ const browserSynthesis = (): Synthesis | null =>
 export class BrowserSpeaker implements DeviceSpeaker {
   /** Held until it ends: a browser may collect an utterance nobody holds, and its end is then never told. */
   private current: SpeechSynthesisUtterance | null = null;
+  /** Told when `current` is over by itself. */
+  private onOver: (() => void) | undefined;
   private timer: ReturnType<typeof setTimeout> | undefined;
+  /** Whether lines are said at once: from the first tap on, before the tapped control hears it. */
   private tapped = false;
   private waited = false;
   private readonly listeners = new Set<() => void>();
   private readonly held = new HeldLine(
     () => this.tapped,
-    (text, locale) => this.say(text, locale),
+    (text, locale, onOver) => this.say(text, locale, onOver),
   );
 
   public constructor(
@@ -43,8 +46,8 @@ export class BrowserSpeaker implements DeviceSpeaker {
     page.addEventListener('click', () => this.afterFirstTap(), { once: true });
   }
 
-  public speak(text: string, locale: Locale): void {
-    this.held.speak(text, locale);
+  public speak(text: string, locale: Locale, onOver?: () => void): void {
+    this.held.speak(text, locale, onOver);
     this.tellWait();
   }
 
@@ -52,14 +55,25 @@ export class BrowserSpeaker implements DeviceSpeaker {
     this.held.forget();
     this.tellWait();
     if (this.current === null) return;
-    this.over(this.current);
+    this.end(this.current);
     this.synthesis?.cancel();
   }
 
   public hasVoice(locale: Locale): boolean | null {
-    if (this.synthesis === null) return false;
+    const voice = this.voiceIn(locale);
+    return voice === undefined ? null : voice !== null;
+  }
+
+  public hasOwnVoice(locale: Locale): boolean | null {
+    const voice = this.voiceIn(locale);
+    return voice === undefined ? null : voice !== null && voice.localService;
+  }
+
+  /** The voice that speaks the language; null for none, undefined while the browser hasn't listed its voices. */
+  private voiceIn(locale: Locale): SpeechSynthesisVoice | null | undefined {
+    if (this.synthesis === null) return null;
     const voices = this.synthesis.getVoices();
-    return voices.length === 0 ? null : voiceFor(voices, spokenIn(locale, this.languages)) !== null;
+    return voices.length === 0 ? undefined : voiceFor(voices, spokenIn(locale, this.languages));
   }
 
   public waitsForTap(): boolean {
@@ -75,6 +89,13 @@ export class BrowserSpeaker implements DeviceSpeaker {
     };
   }
 
+  /** The first click still opens the voice after it: whether Safari takes a touch without one for a tap isn't known. */
+  public letSpeak(): void {
+    if (this.tapped) return;
+    this.tapped = true;
+    this.afterFirstTap();
+  }
+
   /** Tells the listeners where a line has started or stopped waiting for the first tap. */
   private tellWait(): void {
     if (this.waitsForTap() === this.waited) return;
@@ -82,18 +103,15 @@ export class BrowserSpeaker implements DeviceSpeaker {
     for (const listener of this.listeners) listener();
   }
 
-  private say(text: string, locale: Locale): void {
+  private say(text: string, locale: Locale, onOver?: () => void): void {
     this.stop();
-    if (this.synthesis === null) return;
-    const voices = this.synthesis.getVoices();
-    const spoken = spokenIn(locale, this.languages);
-    const voice = voiceFor(voices, spoken);
-    if (voice === null && voices.length > 0) return;
+    const voice = this.voiceIn(locale);
+    if (voice === null) return onOver?.();
     const line = this.utterance(text);
-    line.lang = spoken;
+    line.lang = spokenIn(locale, this.languages);
     line.rate = RATE;
-    if (voice !== null) line.voice = voice;
-    this.start(line);
+    if (voice !== undefined) line.voice = voice;
+    this.start(line, onOver);
   }
 
   private afterFirstTap(): void {
@@ -105,18 +123,24 @@ export class BrowserSpeaker implements DeviceSpeaker {
     this.start(silence);
   }
 
-  private start(line: SpeechSynthesisUtterance): void {
+  private start(line: SpeechSynthesisUtterance, onOver?: () => void): void {
     this.current = line;
-    line.onend = () => this.over(line);
-    line.onerror = () => this.over(line);
-    this.timer = setTimeout(() => this.stop(), stuckAfterMs(line.text));
+    this.onOver = onOver;
+    const over = (): void => this.end(line)?.();
+    line.onend = over;
+    line.onerror = over;
+    this.timer = setTimeout(() => {
+      this.stop();
+      onOver?.();
+    }, stuckAfterMs(line.text));
     this.synthesis!.speak(line);
   }
 
-  /** The end of `line`; one that was cut tells its end late, when another is being said. */
-  private over(line: SpeechSynthesisUtterance): void {
-    if (this.current !== line) return;
+  /** The end of `line`: answers who is to be told, where it ended by itself. One that was cut tells its end late, when another is being said. */
+  private end(line: SpeechSynthesisUtterance): (() => void) | undefined {
+    if (this.current !== line) return undefined;
     this.current = null;
     clearTimeout(this.timer);
+    return this.onOver;
   }
 }

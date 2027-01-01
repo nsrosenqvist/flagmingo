@@ -1,9 +1,9 @@
 import type { Line } from '@flags/app';
-import { MODES } from '@flags/domain';
+import { definitionOf, LEVELS, MODES } from '@flags/domain';
 import { afterEach, describe, expect, expectTypeOf, it } from 'vitest';
 import { packagedCatalog as catalog } from '../src/infrastructure/countries/packagedCatalog';
 import { messagesOf, setLocale } from '../src/presentation/i18n';
-import { forTheEar, WORDINGS, wordingOf, type Wordings } from '../src/presentation/wording';
+import { forTheEar, HOW_TO_PLAY, WORDINGS, wordingOf, type Wordings } from '../src/presentation/wording';
 import './support/everyLanguage';
 
 const { byName, countryLabel, heardLines, sentenceName, shownLines, wordsOf } = wordingOf(catalog);
@@ -36,6 +36,7 @@ it('words a line without a country, in the language of the moment', () => {
 /** A line of every kind: a new kind doesn't typecheck here until it is worded below. */
 const EVERY_KIND: { readonly [K in Line['kind']]: Extract<Line, { readonly kind: K }> } = {
   game: { kind: 'game', mode: 'find-flag' },
+  'how-to-play': { kind: 'how-to-play', mode: 'find-flag', level: 'easy' },
   place: { kind: 'place', region: 'nordics' },
   find: { kind: 'find', code: 'NL' },
   'which-country': { kind: 'which-country' },
@@ -69,6 +70,7 @@ describe('every kind of line', () => {
     const words = Object.fromEntries(Object.values(EVERY_KIND).map((line) => [line.kind, heardLines([line])]));
     expect(words).toEqual({
       game: 'Find the flag.',
+      'how-to-play': 'You hear a country, and you tap its flag.',
       place: 'The Nordics.',
       find: 'Can you find the Netherlands?',
       'which-country': 'Which country is this?',
@@ -98,6 +100,8 @@ describe('every kind of line', () => {
     const { spoken } = await messagesOf(locale);
     await setLocale(locale, catalog);
     for (const line of Object.values(EVERY_KIND)) {
+      // Its sentences take no values, and each is checked below.
+      if (line.kind === 'how-to-play') continue;
       const message: string = line.kind === 'game' ? spoken.games[line.mode] : spoken[line.kind];
       const values = message.match(/\{\w+\}/g) ?? [];
       const words = heardLines([line]);
@@ -125,6 +129,30 @@ describe('a game said by its name', () => {
     expect(heardLines([{ kind: 'game', mode: 'map-find' }])).toBe('Find the country on the map.');
     setLocale('sv', catalog);
     expect(heardLines([{ kind: 'game', mode: 'which-flag' }])).toBe('Vilken flagga?');
+  });
+});
+
+describe('how a game is played', () => {
+  const PLAYED = MODES.flatMap((mode) => LEVELS.map((level) => ({ mode, level, exists: definitionOf(mode, level) !== null })));
+
+  it('is told of every level a game has, and of no other', () => {
+    for (const { mode, level, exists } of PLAYED) expect(HOW_TO_PLAY[mode][level] !== null, `${mode} on ${level}`).toBe(exists);
+  });
+
+  it.each(catalog.locales)('in %s, is one short sentence after the game’s name, with no mark in it that ends one', async (locale) => {
+    await setLocale(locale, catalog);
+    for (const { mode, level, exists } of PLAYED) {
+      if (!exists) continue;
+      const words = heardLines([{ kind: 'how-to-play', mode, level }]);
+      expect(words, `${mode} on ${level}`).toMatch(/^\p{Lu}[^.!?;]+\.$/u);
+      expect(words.length, words).toBeLessThanOrEqual(90);
+    }
+  });
+
+  it('uses every sentence there is', async () => {
+    const { spoken } = await messagesOf('en-US');
+    const sentences = Object.entries(spoken.howToPlay).flatMap(([mode, levels]) => Object.keys(levels).map((level) => `spoken.howToPlay.${mode}.${level}`));
+    expect(new Set(Object.values(HOW_TO_PLAY).flatMap((levels) => Object.values(levels).filter((key) => key !== null)))).toEqual(new Set(sentences));
   });
 });
 

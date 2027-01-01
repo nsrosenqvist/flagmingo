@@ -9,6 +9,39 @@
     "explore": "Tgħallem il-bnadar.",
     "paint": "Lewwen il-bandiera."
   },
+  "howToPlay": {
+    "find-flag": {
+      "easy": "Isma’ liema pajjiż hu u tektek fuq il-bandiera tiegħu.",
+      "hard": "Isma’ liema pajjiż hu u sib il-bandiera tiegħu fost oħrajn li jixxiebhu."
+    },
+    "name-flag": {
+      "medium": "Ħares lejn il-bandiera u tektek fuq isem il-pajjiż tagħha.",
+      "hard": "Ħares lejn il-bandiera u ikteb isem il-pajjiż tagħha."
+    },
+    "which-flag": {
+      "easy": "Pajjiż jixgħel fuq il-mappa u int ittektek fuq il-bandiera tiegħu."
+    },
+    "map-find": {
+      "easy": "Isma’ liema pajjiż hu u tektek fuqu fil-mappa.",
+      "hard": "Ħares lejn il-bandiera u tektek fuq il-pajjiż tagħha fil-mappa."
+    },
+    "name-country": {
+      "medium": "Pajjiż jixgħel fuq il-mappa u int ittektek fuq ismu.",
+      "hard": "Pajjiż jixgħel fuq il-mappa u int tikteb ismu."
+    },
+    "pairs": {
+      "easy": "Aqleb żewġ karti u sib żewġ bnadar l-istess.",
+      "hard": "Aqleb żewġ karti u sib bandiera u isem il-pajjiż tagħha."
+    },
+    "explore": {
+      "easy": "Tektek fuq bandiera u tisma’ ta’ liema pajjiż hi."
+    },
+    "paint": {
+      "easy": "Agħżel kulur u lewwen il-bandiera bħall-oħra.",
+      "medium": "Agħżel kulur u tektek fejn imur fuq il-bandiera.",
+      "hard": "L-ewwel agħżel kif tidher il-bandiera, u mbagħad lewwinha."
+    }
+  },
   "place": "{name}.",
   "find": "Sib: {name}.",
   "which-country": "Liema pajjiż hu dan?",

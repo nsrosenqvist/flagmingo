@@ -24,6 +24,7 @@ import {
   cueOf,
   heardOf,
   linesForChoosing,
+  linesForTile,
   linesForFlag,
   linesForOpening,
   linesForPaint,
@@ -190,6 +191,14 @@ describe('what is said as a game is picked and as it opens', () => {
     expect(linesForChoosing('easy', 'map-find')).toEqual([{ kind: 'game', mode: 'map-find' }]);
     expect(linesForChoosing('easy', 'find-flag')).toEqual([]);
     expect(linesForChoosing('medium', 'map-find')).toEqual([]);
+  });
+
+  it('is the game and how it is played on the level, on any level, where its tile is asked before it is picked', () => {
+    const lines = [
+      { kind: 'game', mode: 'pairs' },
+      { kind: 'how-to-play', mode: 'pairs', level: 'hard' },
+    ];
+    expect(linesForTile('hard', 'pairs')).toEqual(lines);
   });
 
   // Every kind of place a game is played in: the rule reads the game, not the place, and this keeps it so.

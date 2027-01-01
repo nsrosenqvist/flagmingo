@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import type { OptionView } from '@flags/domain';
 import { computed, useTemplateRef } from 'vue';
+import { vReadable } from '../../readAloud/readable';
 import { useWording } from '../../wording';
 import { answerables, NAME_LOOK } from './answerState';
 import { useSize } from './boardGrid';
@@ -9,7 +10,7 @@ import StateBadge from './StateBadge.vue';
 /**
  * Names to choose from, one under the other, or two by two where the board is wide and every name fits on its line in a column, its
  * badge beside it. `hinted` is the one pointed out. Where there is room (a tablet, a desk) they are larger, to stand by the large
- * picture they ask about. A wrong one goes pale and keeps its shape, so it lines up with the others.
+ * picture they ask about. A wrong one goes pale and keeps its shape, so it lines up with the others. Held, a name is read and not chosen.
  */
 const { options, hinted = null } = defineProps<{ options: readonly OptionView[]; hinted?: string | null }>();
 const emit = defineEmits<{ choose: [code: string] }>();
@@ -32,6 +33,7 @@ const twoFit = computed(() => room.value === null || twoNeed.value === null || t
       <button
         v-for="row in rows"
         :key="row.code"
+        v-readable="countryLabel(row.code)"
         type="button"
         class="press-card"
         :class="[NAME, NAME_LOOK[row.state]]"

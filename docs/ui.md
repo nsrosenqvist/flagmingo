@@ -12,7 +12,7 @@ How a screen is built for children. Change the guide when a decision changes, in
 5. **Show every item:** no menu caps, no control hidden until there are N items.
 6. **One thing to do per screen in play:** the question, the board, and a way out. Everything else waits until the round ends.
 7. **In play, the flags, the map and the question draw the eye before the controls do.** A flag one presses lies on a white card,
-   and a flag only to look at is a piece of its own; neither lies flat on the sky. The controls round them are white, and yellow there is the question's speaker alone.
+   and a flag only to look at is a piece of its own; neither lies flat on the sky. The controls round them are white, and yellow there is the voice's speaker alone: the question's, and the one on a button that is being read aloud.
 8. **An action never looks like an answer.** An action is a pill or a circle, an answer a card with corners; a child who can't read
    tells them apart by their shape.
 
@@ -68,6 +68,11 @@ Screens in `presentation/screens/`, pieces in `presentation/components/`.
     Unlike a sheet's list, a closed `<select>` on a desktop chooses as the arrow keys or typed letters move it: typing "Sl" to reach
     Slovenščina shows the game in Slovak on the way. Every native picker works so; it was chosen for its languages, and a language
     passed on the way is gone again at the next key.
+- **Words on a control can be heard** (`v-readable`; ChoiceCard, UiButton, SegmentedChoice, NameChoices, FlagGallery and QuestionBar have it): held, or
+  right-clicked with a mouse, it reads itself, and isn't pressed (`docs/features/app-shell.md`, *Read aloud*). A new control with
+  words on it gets it, with nothing else to handle; one whose words or picture are the answer never does. While it is read, a yellow
+  speaker with a `select-ledge` rim stands on its corner (`data-reading`, styles.css), still, after one small pop. No text tells of
+  the hold, and nothing may need it.
 - **A screen** is `.screen`: a bar that stays (`TopBar`) and a `.screen-body` that scrolls. What scrolls in a game's screen (a round's end,
   the flags to learn) is a `.scroll-part`, with room for its pieces' edges. A game's board never scrolls; its pieces size
   themselves by the room they get, not by the screen. A board of tiles (flags or blank flags to choose from, pairs) is a `TileBoard`: it lays

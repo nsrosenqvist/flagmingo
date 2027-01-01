@@ -9,6 +9,39 @@
     "explore": "Învață steagurile.",
     "paint": "Colorează steagul."
   },
+  "howToPlay": {
+    "find-flag": {
+      "easy": "Ascultă ce țară este și atinge steagul ei.",
+      "hard": "Ascultă ce țară este și găsește steagul ei printre altele care seamănă."
+    },
+    "name-flag": {
+      "medium": "Uită-te la steag și atinge numele țării lui.",
+      "hard": "Uită-te la steag și scrie numele țării lui."
+    },
+    "which-flag": {
+      "easy": "O țară se luminează pe hartă, iar tu atingi steagul ei."
+    },
+    "map-find": {
+      "easy": "Ascultă ce țară este și atinge-o pe hartă.",
+      "hard": "Uită-te la steag și atinge țara lui pe hartă."
+    },
+    "name-country": {
+      "medium": "O țară se luminează pe hartă, iar tu atingi numele ei.",
+      "hard": "O țară se luminează pe hartă, iar tu scrii numele ei."
+    },
+    "pairs": {
+      "easy": "Întoarce două cărți și găsește două steaguri la fel.",
+      "hard": "Întoarce două cărți și găsește un steag și numele țării lui."
+    },
+    "explore": {
+      "easy": "Atinge un steag și auzi al cărei țări este."
+    },
+    "paint": {
+      "easy": "Alege o culoare și fă steagul la fel ca pe celălalt.",
+      "medium": "Alege o culoare și atinge locul ei pe steag.",
+      "hard": "Alege mai întâi cum arată steagul, apoi colorează-l."
+    }
+  },
   "place": "{name}.",
   "find": "Găsește: {name}.",
   "which-country": "Ce țară e asta?",

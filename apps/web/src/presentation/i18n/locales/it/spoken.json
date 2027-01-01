@@ -9,6 +9,39 @@
     "explore": "Impara le bandiere.",
     "paint": "Colora la bandiera."
   },
+  "howToPlay": {
+    "find-flag": {
+      "easy": "Ascolta il nome del paese e tocca la sua bandiera.",
+      "hard": "Ascolta il nome del paese e trova la sua bandiera tra altre che si somigliano."
+    },
+    "name-flag": {
+      "medium": "Guarda la bandiera e tocca il nome del suo paese.",
+      "hard": "Guarda la bandiera e scrivi il nome del suo paese."
+    },
+    "which-flag": {
+      "easy": "Un paese si illumina sulla mappa e tu tocchi la sua bandiera."
+    },
+    "map-find": {
+      "easy": "Ascolta il nome del paese e toccalo sulla mappa.",
+      "hard": "Guarda la bandiera e tocca il suo paese sulla mappa."
+    },
+    "name-country": {
+      "medium": "Un paese si illumina sulla mappa e tu tocchi il suo nome.",
+      "hard": "Un paese si illumina sulla mappa e tu scrivi il suo nome."
+    },
+    "pairs": {
+      "easy": "Gira due carte e trova due bandiere uguali.",
+      "hard": "Gira due carte e trova una bandiera e il nome del suo paese."
+    },
+    "explore": {
+      "easy": "Tocca una bandiera e senti di quale paese è."
+    },
+    "paint": {
+      "easy": "Scegli un colore e fai la bandiera uguale all’altra.",
+      "medium": "Scegli un colore e tocca dove va sulla bandiera.",
+      "hard": "Prima scegli com’è la bandiera e poi colorala."
+    }
+  },
   "place": "{name}.",
   "find": "Trova: {name}.",
   "which-country": "Che paese è questo?",

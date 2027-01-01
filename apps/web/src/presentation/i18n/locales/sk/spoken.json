@@ -9,6 +9,39 @@
     "explore": "Spoznaj vlajky.",
     "paint": "Vyfarbi vlajku."
   },
+  "howToPlay": {
+    "find-flag": {
+      "easy": "Vypočuj si, ktorá je to krajina, a ťukni na jej vlajku.",
+      "hard": "Vypočuj si, ktorá je to krajina, a nájdi jej vlajku medzi podobnými."
+    },
+    "name-flag": {
+      "medium": "Pozri sa na vlajku a ťukni na názov jej krajiny.",
+      "hard": "Pozri sa na vlajku a napíš názov jej krajiny."
+    },
+    "which-flag": {
+      "easy": "Na mape sa rozsvieti krajina a ty ťukneš na jej vlajku."
+    },
+    "map-find": {
+      "easy": "Vypočuj si, ktorá je to krajina, a ťukni na ňu na mape.",
+      "hard": "Pozri sa na vlajku a ťukni na jej krajinu na mape."
+    },
+    "name-country": {
+      "medium": "Na mape sa rozsvieti krajina a ty ťukneš na jej názov.",
+      "hard": "Na mape sa rozsvieti krajina a ty napíšeš jej názov."
+    },
+    "pairs": {
+      "easy": "Otoč dve karty a nájdi dve rovnaké vlajky.",
+      "hard": "Otoč dve karty a nájdi vlajku a názov jej krajiny."
+    },
+    "explore": {
+      "easy": "Ťukni na vlajku a budeš počuť, ktorej krajine patrí."
+    },
+    "paint": {
+      "easy": "Vyber farbu a vyfarbi vlajku rovnako ako tú druhú.",
+      "medium": "Vyber farbu a ťukni tam, kam na vlajke patrí.",
+      "hard": "Najprv vyber, ako vlajka vyzerá, a potom ju vyfarbi."
+    }
+  },
   "place": "{name}.",
   "find": "Nájdi: {name}.",
   "which-country": "Ktorá je to krajina?",

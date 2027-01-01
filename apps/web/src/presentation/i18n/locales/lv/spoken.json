@@ -9,6 +9,39 @@
     "explore": "Iepazīsti karogus.",
     "paint": "Izkrāso karogu."
   },
+  "howToPlay": {
+    "find-flag": {
+      "easy": "Paklausies, kura valsts tā ir, un pieskaries tās karogam.",
+      "hard": "Paklausies, kura valsts tā ir, un atrodi tās karogu starp līdzīgiem."
+    },
+    "name-flag": {
+      "medium": "Paskaties uz karogu un pieskaries tā valsts nosaukumam.",
+      "hard": "Paskaties uz karogu un uzraksti tā valsts nosaukumu."
+    },
+    "which-flag": {
+      "easy": "Kartē iedegas valsts, un tu pieskaries tās karogam."
+    },
+    "map-find": {
+      "easy": "Paklausies, kura valsts tā ir, un pieskaries tai kartē.",
+      "hard": "Paskaties uz karogu un pieskaries tā valstij kartē."
+    },
+    "name-country": {
+      "medium": "Kartē iedegas valsts, un tu pieskaries tās nosaukumam.",
+      "hard": "Kartē iedegas valsts, un tu uzraksti tās nosaukumu."
+    },
+    "pairs": {
+      "easy": "Apgriez divas kartītes un atrodi divus vienādus karogus.",
+      "hard": "Apgriez divas kartītes un atrodi karogu un tā valsts nosaukumu."
+    },
+    "explore": {
+      "easy": "Pieskaries karogam, un tu dzirdēsi, kuras valsts tas ir."
+    },
+    "paint": {
+      "easy": "Izvēlies krāsu un izkrāso karogu tādu pašu kā otru.",
+      "medium": "Izvēlies krāsu un pieskaries tur, kur tai karogā jābūt.",
+      "hard": "Vispirms izvēlies, kā karogs izskatās, un tad to izkrāso."
+    }
+  },
   "place": "{name}.",
   "find": "Atrodi: {name}.",
   "which-country": "Kura ir šī valsts?",

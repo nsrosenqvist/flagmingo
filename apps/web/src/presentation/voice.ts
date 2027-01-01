@@ -13,6 +13,11 @@ export interface ScreenVoice extends Voice {
   readonly waitsForTap: Readonly<Ref<boolean>>;
   /** Says words that are on the screen: a mode's name, a region's. */
   sayText(text: string): void;
+  /**
+   * Says words the player asked to have read, in a voice of the device's own alone: without one they stay unsaid, as with the voice off.
+   * `onOver` is told once they are over: said, cut by what is said next, or not said.
+   */
+  readText(text: string, onOver: () => void): void;
 }
 
 /** The device's voice in the game's language, and the game's sounds before it: each silent when the player switched it off. */
@@ -37,6 +42,7 @@ export function useVoice(): ScreenVoice {
       return aloud.soundsOn;
     },
     sayText: (text) => hear(text),
+    readText: (text, onOver) => (voices.hasOwnVoice(currentLocale()) === false ? onOver() : aloud.say(text, currentLocale(), null, onOver)),
     say: (lines, sound) => hear(heardLines(lines), sound),
     stop: () => aloud.stop(),
   };

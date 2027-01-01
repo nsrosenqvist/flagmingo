@@ -16,6 +16,8 @@ export class Aloud {
   readonly #sounds: SoundPlayer;
   readonly #timer: Timer;
   #waiting: (() => void) | null = null;
+  /** Told once the words being said, or waiting, are over. */
+  #onOver: (() => void) | null = null;
   #voiceOn = true;
   #soundsOn = true;
 
@@ -47,19 +49,26 @@ export class Aloud {
 
   /**
    * Plays the sound, if any, and says the text on its tail; at once without a sound, or when it is turned off or can't be played.
-   * Nothing to hear cuts nothing.
+   * Nothing to hear cuts nothing. `onOver` is told once, when these words are over: said to their end, cut, or not said at all.
    */
-  say(text: string, locale: Locale, sound: Sound | null = null): void {
+  say(text: string, locale: Locale, sound: Sound | null = null, onOver: (() => void) | null = null): void {
     const words = this.#voiceOn ? text : '';
     const played = this.#soundsOn ? sound : null;
-    if (words === '' && played === null) return;
+    if (words === '' && played === null) return onOver?.();
     this.stop();
     const lead = played === null ? 0 : this.#sounds.play(played);
-    if (words === '') return;
-    if (lead <= 0) return this.#speaker.speak(words, locale);
+    if (words === '') return onOver?.();
+    // A function of its own for every line, so that the end of one that was cut, told late, isn't taken for this one's.
+    const over = (): void => onOver?.();
+    this.#onOver = over;
+    const speak = (): void =>
+      this.#speaker.speak(words, locale, () => {
+        if (this.#onOver === over) this.#wordsOver();
+      });
+    if (lead <= 0) return speak();
     this.#waiting = this.#timer.after(lead, () => {
       this.#waiting = null;
-      this.#speaker.speak(words, locale);
+      speak();
     });
   }
 
@@ -72,5 +81,12 @@ export class Aloud {
     this.#waiting?.();
     this.#waiting = null;
     this.#speaker.stop();
+    this.#wordsOver();
+  }
+
+  #wordsOver(): void {
+    const over = this.#onOver;
+    this.#onOver = null;
+    over?.();
   }
 }
