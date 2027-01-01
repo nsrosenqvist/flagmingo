@@ -49,7 +49,7 @@ function labelOf({ kind, state }: LayoutView): string {
           stroke-width="2"
           vector-effect="non-scaling-stroke"
           stroke-linejoin="round"
-          class="stroke-line-strong"
+          class="stroke-hatch-edge"
         />
         <rect :width="size[0]" :height="size[1]" fill="none" vector-effect="non-scaling-stroke" stroke-width="1" class="stroke-flag-line" />
       </svg>
