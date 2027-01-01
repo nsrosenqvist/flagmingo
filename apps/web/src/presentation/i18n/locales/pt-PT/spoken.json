@@ -7,7 +7,46 @@
     "name-country": "Que país é?",
     "pairs": "Encontra os pares.",
     "explore": "Aprende as bandeiras.",
-    "paint": "Pinta a bandeira."
+    "paint": "Pinta a bandeira.",
+    "travel": "A volta ao mundo."
+  },
+  "howToPlay": {
+    "find-flag": {
+      "easy": "Ouve qual é o país e toca na bandeira dele.",
+      "hard": "Ouve qual é o país e encontra a bandeira dele entre outras parecidas."
+    },
+    "name-flag": {
+      "medium": "Olha para a bandeira e toca no nome do país.",
+      "hard": "Olha para a bandeira e escreve o nome do país."
+    },
+    "which-flag": {
+      "easy": "Um país acende-se no mapa e tu tocas na bandeira dele."
+    },
+    "map-find": {
+      "easy": "Ouve qual é o país e toca nele no mapa.",
+      "hard": "Olha para a bandeira e toca no país no mapa."
+    },
+    "name-country": {
+      "medium": "Um país acende-se no mapa e tu tocas no nome dele.",
+      "hard": "Um país acende-se no mapa e tu escreves o nome dele."
+    },
+    "pairs": {
+      "easy": "Vira duas cartas e encontra duas bandeiras iguais.",
+      "hard": "Vira duas cartas e encontra uma bandeira e o nome do país dela."
+    },
+    "explore": {
+      "easy": "Toca numa bandeira e ouves de que país é."
+    },
+    "paint": {
+      "easy": "Escolhe uma cor e pinta a bandeira igual à outra.",
+      "medium": "Escolhe uma cor e toca no sítio dela na bandeira.",
+      "hard": "Primeiro escolhe como é a bandeira e depois pinta-a."
+    },
+    "travel": {
+      "easy": "Voa para o país que ouves. Toca nele no mapa!",
+      "medium": "Olha para a bandeira ou ouve o nome e voa para o país certo.",
+      "hard": "Decora as bandeiras pela ordem certa. Depois voa até lá, um país de cada vez!"
+    }
   },
   "place": "{name}.",
   "find": "Encontra: {name}.",
@@ -30,5 +69,10 @@
   "color": "{name}",
   "part-is": "Este pedaço é {color}.",
   "pick-color": "Primeiro escolhe uma cor.",
-  "painted": "Sim! Esta é a bandeira: {owner}."
+  "painted": "Sim! Esta é a bandeira: {owner}.",
+  "fly-to": "Voa: {name}!",
+  "fly-back": "Voa de volta: {name}!",
+  "fly-to-flag": "Voa para este país!",
+  "ticket": "Decora a ordem!",
+  "next-stop": "Para onde voamos agora?"
 }

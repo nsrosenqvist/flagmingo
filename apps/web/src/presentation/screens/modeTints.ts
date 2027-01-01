@@ -14,4 +14,5 @@ export const MODE_TINTS: Readonly<Record<ModeId, Tint>> = {
   paint: 'grape',
   'name-flag': 'lime',
   'name-country': 'teal',
+  travel: 'orchid',
 };

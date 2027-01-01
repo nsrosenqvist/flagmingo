@@ -1,8 +1,9 @@
 // @vitest-environment node
 import type { ShapeCollection } from '@flags/countries';
+import { toPlane } from '@flags/domain';
 import { describe, expect, it } from 'vitest';
 import { packagedCatalog as catalog } from '../../src/infrastructure/countries/packagedCatalog';
-import { isOn, placesOf, toPlane } from '../../src/presentation/map/shapes';
+import { isOn, placesOf } from '../../src/presentation/map/shapes';
 
 const { countryOf, loadShapes } = catalog;
 

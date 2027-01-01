@@ -1,4 +1,5 @@
 import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
+import type { Line } from '@flags/app';
 import type { Locale } from '@flags/countries';
 import { LEVELS, MODES } from '@flags/domain';
 import { packagedCatalog as catalog } from '../src/infrastructure/countries/packagedCatalog';
@@ -10,7 +11,7 @@ import { questionLines, questionWidth } from './support/questionFit';
 import questionType from './support/questionType.json';
 
 const { countries, locales: LOCALES, regions, sourceLocale } = catalog;
-const { shownLines } = wordingOf(catalog);
+const { shownLines, wordsOf } = wordingOf(catalog);
 
 const leaves = (value: object, path = ''): [string, string][] =>
   Object.entries(value).flatMap(([key, inner]) => (typeof inner === 'string' ? [[path + key, inner]] : leaves(inner as object, `${path}${key}.`)));
@@ -20,6 +21,13 @@ const MESSAGES = {} as Record<Locale, Messages>;
 beforeAll(async () => {
   for (const locale of LOCALES) MESSAGES[locale] = await messagesOf(locale);
 });
+
+/** A language's own words for the ear, which it has only where the bar shows fewer: each beside the line it is heard for. */
+const IS_HEARD = /^spoken\.heard\./;
+const heardIn = (locale: Locale): [key: string, heard: string, shown: string][] => {
+  const here = new Map(leaves(MESSAGES[locale]));
+  return [...here].filter(([key]) => IS_HEARD.test(key)).map(([key, heard]) => [key, heard, here.get(key.replace('.heard.', '.'))!]);
+};
 
 describe('the locales', () => {
   it('are a folder each, and no other', async () => {
@@ -34,11 +42,22 @@ describe('the locales', () => {
   it.each(LOCALES)('%s has every key, with words and the same placeholders', (locale) => {
     const english = leaves(MESSAGES['en-US']);
     const here = new Map(leaves(MESSAGES[locale]));
-    expect([...here.keys()]).toEqual(english.map(([key]) => key));
+    expect([...here.keys()].filter((key) => !IS_HEARD.test(key))).toEqual(english.map(([key]) => key));
     for (const [key, text] of english) {
       expect(here.get(key)!.trim(), key).not.toBe('');
       expect(placeholders(here.get(key)!), key).toEqual(placeholders(text));
     }
+  });
+
+  it.each(LOCALES)('%s words a line anew for the ear only where it shows less, and says it', async (locale) => {
+    await setLocale(locale, catalog);
+    for (const [key, heard, shown] of heardIn(locale)) {
+      expect(placeholders(heard), key).toEqual(placeholders(shown));
+      expect(questionWidth(heard), key).toBeGreaterThan(questionWidth(shown));
+      const line = { kind: key.split('.').at(-1), code: 'IS' } as Line;
+      expect(wordsOf([line]).heard, key).toBe(heard.replace('{name}', catalog.nameOf('IS', locale).sentence));
+    }
+    await setLocale(sourceLocale, catalog);
   });
 
   it('words every place, and no place there isn’t', () => {
@@ -76,6 +95,8 @@ describe('a question', () => {
     ['find', BESIDE_A_FLAG],
     ['here', BESIDE_A_FLAG],
     ['name', BESIDE_A_FLAG],
+    ['fly-to', BESIDE_A_FLAG],
+    ['fly-back', BESIDE_A_FLAG],
     ['flag-of', ROOM],
     ['paint', ROOM],
     ['which-layout', ROOM],
@@ -102,6 +123,11 @@ describe('a question', () => {
 
   it('is measured as Chromium draws it, its characters’ widths summed', () => {
     for (const [sentence, width] of Object.entries(questionType.sentences)) expect(Math.abs(questionWidth(sentence) / width - 1), sentence).toBeLessThan(0.01);
+  });
+
+  it.each(LOCALES)('%s asks for the flag beside it in two lines at the most', async (locale) => {
+    await setLocale(locale, catalog);
+    for (const kind of ['where', 'fly-to-flag'] as const) expect(questionLines(shownLines([{ kind }]), BESIDE_A_FLAG), kind).toBeLessThanOrEqual(2);
   });
 
   // The bar keeps two lines' room, so that the board under it stands still; a longer question grows it. English sets the budget: a

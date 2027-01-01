@@ -23,8 +23,12 @@ const { FakeMap, FakeMarker, FakeLngLat, GPUInitializationError, flagPicture } =
     public readonly updateImage = vi.fn();
     public readonly touchZoomRotate = { disableRotation: vi.fn() };
     public readonly keyboard = { disableRotation: vi.fn() };
-    public readonly easeTo = vi.fn();
+    /** Sets out, as MapLibre does: it tells so, with what it was given to tell. It is there when a test says so. */
+    public readonly easeTo = vi.fn((_to: { center: [number, number]; zoom: number }, told?: object) => this.fire('movestart', told));
+    public readonly stop = vi.fn();
+    public readonly redraw = vi.fn();
     public zoom = 3;
+    public center = { lng: 0, lat: 52 };
     public constructor(
       public readonly options: {
         interactive: boolean;
@@ -46,8 +50,10 @@ const { FakeMap, FakeMarker, FakeLngLat, GPUInitializationError, flagPicture } =
       for (const listener of this.listeners.get(type) ?? []) listener(event);
     }
     public getZoom = () => this.zoom;
+    public getCenter = () => this.center;
     public addImage = (id: string) => void this.images.add(id);
-    public setFeatureState = ({ source, id }: { source: string; id: string }, state: { look: string }) => void this.states.set(`${source} ${id}`, state.look);
+    public setFeatureState = ({ source, id }: { source: string; id: string }, state: { look?: string; shown?: boolean }) =>
+      void this.states.set(`${source} ${id}`, state.look ?? state.shown);
     public setPaintProperty = (layer: string, name: string, value: unknown) => void this.paint.set(`${layer} ${name}`, value);
     public getSource = () => ({ setData: (data: FakeMap['shown']) => (this.shown = data) });
     /** Ten pixels a degree, with 0° in the middle of a frame 1000 wide. */
@@ -102,7 +108,7 @@ const OCEANIA = [112, -48, 210, 16] as const;
 /** A longitude on a map with these bounds: their middle is 0. */
 const onMap = ([west, , east]: readonly [number, number, number, number], longitude: number) => longitude - (west + east) / 2;
 const boards: InstanceType<typeof MapLibreBoard>[] = [];
-const boardOf = (motion: MapMotion = 'still', bounds: readonly [number, number, number, number] = EUROPE) => {
+const boardOf = (motion: MapMotion = 'still', bounds: readonly [number, number, number, number] = EUROPE, frame: readonly string[] | null = null) => {
   const container = Object.defineProperties(document.createElement('div'), { clientWidth: { value: 1000 }, clientHeight: { value: 400 } });
   const board = new MapLibreBoard({
     container,
@@ -112,18 +118,21 @@ const boardOf = (motion: MapMotion = 'still', bounds: readonly [number, number, 
     flagUrl,
     bounds,
     motion,
+    frame,
     palette: PALETTE,
     onTap,
     onState,
   });
   boards.push(board);
-  return { board, map: FakeMap.last };
+  return { board, container, map: FakeMap.last };
 };
-const flagsShown = (map: InstanceType<typeof FakeMap>) => map.shown.features.map((feature) => feature.properties.code);
+const flagsLaid = (map: InstanceType<typeof FakeMap>) => map.shown.features.map((feature) => feature.properties.code);
+/** The flags there are to see: one that is laid out may still be hidden. */
+const flagsShown = (map: InstanceType<typeof FakeMap>) => flagsLaid(map).filter((code) => map.states.get(`flags ${code}`) === true);
 /** Where a place on the map is on the page (`FakeMap.unproject`). */
 const onPage = (lng: number, lat: number) => ({ clientX: 100 + 500 + 10 * lng, clientY: 200 + 200 - 10 * (lat - 20) });
-const pointer = (type: string, id: number, { clientX, clientY }: { clientX: number; clientY: number }) =>
-  new PointerEvent(type, { pointerId: id, clientX, clientY, button: 0, bubbles: true });
+const pointer = (type: string, id: number, { clientX, clientY }: { clientX: number; clientY: number }, pointerType = 'mouse') =>
+  new PointerEvent(type, { pointerId: id, clientX, clientY, button: 0, bubbles: true, pointerType });
 /** A finger down at a place on the map and up `slide` pixels to the right of it. */
 const tap = (map: InstanceType<typeof FakeMap>, lng: number, lat: number, slide = 0) => {
   const at = onPage(lng, lat);
@@ -174,7 +183,7 @@ describe('the map', () => {
     expect(returning.map.easeTo).not.toHaveBeenCalled();
     returning.map.fire('movestart', { originalEvent: {} });
     returning.board.ask();
-    expect(returning.map.easeTo).toHaveBeenCalledExactlyOnceWith(region);
+    expect(returning.map.easeTo).toHaveBeenCalledExactlyOnceWith(region, expect.anything());
     returning.map.zoom = 5;
     returning.map.fire('resize');
     expect(returning.map.jumpTo).toHaveBeenLastCalledWith(region);
@@ -274,7 +283,54 @@ describe('the map', () => {
     board.setLooks(outside);
     board.setLooks(new Map(outside));
     expect(map.easeTo).toHaveBeenCalledOnce();
-    expect(map.easeTo).toHaveBeenCalledWith({ center: [expect.closeTo(onMap(EUROPE, countryOf('JP').center[0])), countryOf('JP').center[1]] });
+    expect(map.easeTo).toHaveBeenCalledWith(
+      { center: [expect.closeTo(onMap(EUROPE, countryOf('JP').center[0])), countryOf('JP').center[1]] },
+      expect.anything(),
+    );
+  });
+
+  it('goes on to it where the map’s own size changes on the way, and is moved nowhere by that otherwise', () => {
+    const { board, map } = boardOf('free');
+    map.fire('style.load');
+    map.fire('movestart', { originalEvent: {} });
+    board.setLooks(new Map([['JP', 'hint']]));
+    map.fire('resize');
+    expect(map.easeTo).toHaveBeenCalledTimes(2);
+    expect(map.easeTo.mock.calls[1]).toEqual(map.easeTo.mock.calls[0]);
+    // There.
+    map.fire('moveend');
+    map.fire('resize');
+    expect(map.easeTo).toHaveBeenCalledTimes(2);
+  });
+
+  it('stays with the player’s own pan, which the map glides on from, where its size changes meanwhile', () => {
+    const { board, map } = boardOf('free');
+    map.fire('style.load');
+    board.setLooks(new Map([['JP', 'hint']]));
+    // Takes over from the board's move, or comes after it.
+    for (const ended of [false, true]) {
+      if (ended) map.fire('moveend');
+      map.fire('movestart', { originalEvent: {} });
+      map.fire('resize');
+      expect(map.easeTo).toHaveBeenCalledOnce();
+    }
+  });
+
+  it('keeps from MapLibre the mouse press a browser makes up after a finger’s tap, which would stop the map, and no mouse’s own', () => {
+    const { container, map } = boardOf('free');
+    // Where MapLibre listens.
+    container.append(map.surface);
+    const heard = vi.fn();
+    map.surface.addEventListener('mousedown', heard);
+    const press = (pointerType: string) => {
+      map.surface.dispatchEvent(pointer('pointerdown', 1, onPage(0, 50), pointerType));
+      window.dispatchEvent(pointer('pointerup', 1, onPage(0, 50), pointerType));
+      map.surface.dispatchEvent(new MouseEvent('mousedown', { bubbles: true }));
+    };
+    press('touch');
+    expect(heard).not.toHaveBeenCalled();
+    press('mouse');
+    expect(heard).toHaveBeenCalledOnce();
   });
 
   it('stands still where the game says so', () => {
@@ -385,5 +441,246 @@ describe('the looks', () => {
     await new Promise((resolve) => setTimeout(resolve));
     expect(map.remove).toHaveBeenCalledOnce();
     expect(map.images).toEqual(before);
+  });
+});
+
+describe('a trip', () => {
+  const WORLD = [-170, -56, 190, 78] as const;
+  /** A trip from Sweden to Norway, both in the frame of the made-up map. */
+  const begin = () => {
+    const game = boardOf('returns', WORLD, ['SE', 'NO']);
+    game.map.fire('style.load');
+    return { ...game, container: (game.board as unknown as { options: { container: HTMLElement } }).options.container };
+  };
+  const dot = (container: HTMLElement) => {
+    const circle = container.querySelector('.map-traveler-dot')!;
+    return { x: Number(circle.getAttribute('cx')), y: Number(circle.getAttribute('cy')), r: Number(circle.getAttribute('r')) };
+  };
+  const planted = (map: InstanceType<typeof FakeMap>) =>
+    Object.fromEntries(map.shown.features.map(({ properties }) => [properties.code, (properties as unknown as { planted: string }).planted]));
+  const trail = (container: HTMLElement) => container.querySelector('.map-trail')!.getAttribute('d');
+  const xOf = (code: string) => 500 + 10 * onMap(WORLD, countryOf(code).middle[0]);
+
+  afterEach(() => vi.useRealTimers());
+
+  it('opens on its countries, and no further in than shows where they are', () => {
+    const { map } = begin();
+    const [bounds, options] = map.cameraForBounds.mock.lastCall! as unknown as [number[], { maxZoom: number }];
+    for (const code of ['SE', 'NO']) {
+      const longitude = onMap(WORLD, countryOf(code).center[0]);
+      expect(longitude).toBeGreaterThan(bounds[0]!);
+      expect(longitude).toBeLessThan(bounds[2]!);
+      expect(countryOf(code).center[1]).toBeGreaterThan(bounds[1]!);
+      expect(countryOf(code).center[1]).toBeLessThan(bounds[3]!);
+    }
+    expect(options.maxZoom).toBeLessThan(5);
+  });
+
+  it('stands still for a new ask whose countries are in view, and near enough, and moves for one whose aren’t', () => {
+    const { board, map } = begin();
+    board.ask(['SE', 'DK']);
+    expect(map.easeTo).not.toHaveBeenCalled();
+    board.ask(['SE', 'JP']);
+    expect(map.easeTo).toHaveBeenCalledOnce();
+    map.zoom = 1;
+    board.ask(['SE', 'DK']);
+    expect(map.easeTo).toHaveBeenCalledTimes(2);
+    map.zoom = 3;
+    map.fire('movestart', { originalEvent: {} });
+    board.ask(['SE', 'DK']);
+    expect(map.easeTo).toHaveBeenCalledTimes(3);
+    expect(map.easeTo).toHaveBeenLastCalledWith({ center: expect.anything(), zoom: 2.5, duration: expect.any(Number) }, expect.anything());
+  });
+
+  it('leaves the map to the ask where the country lit up is out of view, and rings one drawn smaller than a finger', () => {
+    const { board, map } = begin();
+    board.ask(['SE', 'JP']);
+    map.easeTo.mockClear();
+    board.setLooks(new Map([['SG', 'lit']]));
+    expect(map.easeTo).not.toHaveBeenCalled();
+    expect(FakeMarker.last.on).toBe(true);
+    board.setLooks(new Map([['RU', 'lit']]));
+    expect(FakeMarker.last.on).toBe(false);
+    board.setLooks(
+      new Map([
+        ['SG', 'lit'],
+        ['RU', 'lit'],
+      ]),
+    );
+    expect(FakeMarker.last.on).toBe(false);
+  });
+
+  it('shows the flag of a wrong one, in its middle', async () => {
+    const { board, map } = begin();
+    board.setFlagged(['NO']);
+    board.setLooks(new Map([['NO', 'wrong']]));
+    await vi.waitFor(() => expect(flagsShown(map)).toEqual(['NO']));
+    expect(planted(map)).toEqual({ NO: '' });
+    board.setFlagged([]);
+    expect(flagsShown(map)).toEqual([]);
+  });
+
+  it('puts the traveler in its country’s middle, and lets it follow the map', () => {
+    const { board, map, container } = begin();
+    board.setTraveler({ at: 'SE', from: null, flightMs: null });
+    expect(dot(container)).toMatchObject({ x: expect.closeTo(xOf('SE')), y: expect.closeTo(map.project([0, countryOf('SE').middle[1]]).y) });
+    expect(trail(container)).toBe('');
+    map.project = () => ({ x: 7, y: 9 });
+    map.fire('move');
+    expect(dot(container).x).toBe(7);
+    map.project = () => ({ x: 8, y: 9 });
+    map.fire('resize');
+    expect(dot(container).x).toBe(8);
+    board.remove();
+    expect(container.querySelector('.map-traveler')).toBeNull();
+  });
+
+  it('plants the flags of where the traveler stands and came from clear of its dot, and no other', async () => {
+    const { board, map } = begin();
+    board.setTraveler({ at: 'NO', from: 'SE', flightMs: null });
+    board.setLooks(
+      new Map([
+        ['NO', 'found'],
+        ['SE', 'found'],
+        ['DK', 'found'],
+      ]),
+    );
+    await vi.waitFor(() => expect(planted(map)).toEqual({ NO: 'over', SE: 'over', DK: '' }));
+  });
+
+  it('lays the flag of where it flies to there on the way, hidden, so that it only has to show as it lands', async () => {
+    const { board, map } = begin();
+    board.setTraveler({ at: 'SE', from: null, flightMs: null });
+    expect(flagPicture).not.toHaveBeenCalled();
+    board.setLooks(new Map([['NO', 'lit']]));
+    board.setTraveler({ at: 'NO', from: 'SE', flightMs: 1000 });
+    await vi.waitFor(() => expect(flagsLaid(map)).toEqual(['NO']));
+    expect(flagsShown(map)).toEqual([]);
+    const laid = JSON.stringify(map.shown);
+    board.setLooks(new Map([['NO', 'found']]));
+    expect(flagsShown(map)).toEqual(['NO']);
+    // Where it was laid is where it stands: the map has nothing to lay out anew.
+    expect(JSON.stringify(map.shown)).toBe(laid);
+    expect(flagPicture).toHaveBeenCalledOnce();
+  });
+
+  it('flies it over the map with a line behind it, larger on the way, and lands it in time', () => {
+    vi.useFakeTimers();
+    const { board, map, container } = begin();
+    board.setTraveler({ at: 'SE', from: null, flightMs: null });
+    const { r } = dot(container);
+    board.setTraveler({ at: 'NO', from: 'SE', flightMs: 1000 });
+    vi.advanceTimersByTime(500);
+    expect(dot(container).x).toBeLessThan(xOf('SE'));
+    expect(dot(container).x).toBeGreaterThan(xOf('NO'));
+    expect(dot(container).r).toBeGreaterThan(r);
+    expect(trail(container)).toMatch(/^M\S+ \S+Q/);
+    // The same again flies on.
+    board.setTraveler({ at: 'NO', from: 'SE', flightMs: 1000 });
+    vi.advanceTimersByTime(600);
+    expect(dot(container)).toEqual({ x: expect.closeTo(xOf('NO')), y: expect.any(Number), r: expect.closeTo(r) });
+    expect(vi.getTimerCount()).toBe(0);
+    expect(map.easeTo).not.toHaveBeenCalled();
+  });
+
+  it('puts it down at once where the flight is cut short', () => {
+    vi.useFakeTimers();
+    const { board, container } = begin();
+    board.setTraveler({ at: 'NO', from: 'SE', flightMs: 1000 });
+    vi.advanceTimersByTime(300);
+    board.setTraveler({ at: 'NO', from: 'SE', flightMs: null });
+    expect(dot(container).x).toBeCloseTo(xOf('NO'));
+    expect(vi.getTimerCount()).toBe(0);
+  });
+
+  describe('whose flight goes out of view', () => {
+    /** Close in on Denmark, as the player has it: Norway's middle is north of the frame. */
+    const closeIn = (motion: MapMotion = 'returns') => {
+      vi.useFakeTimers();
+      const game = boardOf(motion, WORLD, motion === 'free' ? null : ['DK', 'NO']);
+      game.map.fire('style.load');
+      const { map, board } = game;
+      map.jumpTo.mockImplementation(({ center, zoom }: { center?: [number, number]; zoom: number }) => {
+        map.zoom = zoom;
+        if (center !== undefined) map.center = { lng: center[0], lat: center[1] };
+      });
+      map.zoom = 5;
+      map.center = { lng: onMap(WORLD, 10), lat: 56 };
+      board.setTraveler({ at: 'DK', from: null, flightMs: null });
+      map.jumpTo.mockClear();
+      return game;
+    };
+
+    it('zooms out with it and is there before it lands, drawn with the dot, and stays there', () => {
+      const { board, map } = closeIn();
+      board.setTraveler({ at: 'NO', from: 'DK', flightMs: 1000 });
+      vi.advanceTimersByTime(300);
+      const halfWay = map.zoom;
+      expect(halfWay).toBeLessThan(5);
+      vi.advanceTimersByTime(330);
+      const there = map.zoom;
+      expect(there).toBeLessThan(halfWay);
+      const moves = map.jumpTo.mock.calls.length;
+      expect(map.redraw).toHaveBeenCalledTimes(moves);
+      vi.advanceTimersByTime(500);
+      board.setTraveler({ at: 'NO', from: 'DK', flightMs: null });
+      expect([map.jumpTo.mock.calls.length, map.easeTo.mock.calls.length]).toEqual([moves, 0]);
+      // The question's line may change the map's height by a hair as it lands.
+      map.fire('resize');
+      expect(map.zoom).toBe(there);
+    });
+
+    it('is there at once where the flight is cut short, or there is none', () => {
+      const flying = closeIn();
+      flying.board.setTraveler({ at: 'NO', from: 'DK', flightMs: 1000 });
+      vi.advanceTimersByTime(100);
+      flying.board.setTraveler({ at: 'NO', from: 'DK', flightMs: null });
+      const there = flying.map.zoom;
+      const still = closeIn();
+      still.board.setTraveler({ at: 'NO', from: 'DK', flightMs: null });
+      expect(still.map.jumpTo).toHaveBeenCalledOnce();
+      expect(still.map.zoom).toBeCloseTo(there);
+      expect(there).toBeLessThan(5);
+    });
+
+    it('leaves the map to the player’s fingers', () => {
+      const { board, map } = closeIn();
+      board.setTraveler({ at: 'NO', from: 'DK', flightMs: 1000 });
+      vi.advanceTimersByTime(100);
+      map.fire('movestart', { originalEvent: {} });
+      map.jumpTo.mockClear();
+      vi.advanceTimersByTime(1000);
+      expect(map.jumpTo).not.toHaveBeenCalled();
+    });
+
+    it('goes back to the region for the next question where it returns, and stays where it is free', () => {
+      for (const [motion, moves] of [
+        ['returns', 1],
+        ['free', 0],
+      ] as const) {
+        const { board, map } = closeIn(motion);
+        board.setTraveler({ at: 'NO', from: 'DK', flightMs: null });
+        board.ask();
+        expect(map.easeTo, motion).toHaveBeenCalledTimes(moves);
+      }
+    });
+  });
+
+  it('has the traveler on the map it goes to, unless that would bring the countries to press too near each other', () => {
+    const { board, map } = begin();
+    // Norway's middle is far north of where its flag sits in other games.
+    map.zoom = 1;
+    map.cameraForBounds.mockReturnValue({ center: [onMap(WORLD, 10), 60], zoom: 4 } as never);
+    board.setTraveler({ at: 'NO', from: null, flightMs: null });
+    const zoomFor = (frame: readonly string[]): number => {
+      board.ask(frame);
+      return map.easeTo.mock.lastCall![0].zoom;
+    };
+    // Where a trip starts there is only the dot; where it has landed, its flag too.
+    const dotAlone = zoomFor(['NO', 'DE', 'IT']);
+    expect(dotAlone).toBeLessThan(4);
+    board.setLooks(new Map([['NO', 'found']]));
+    expect(zoomFor(['NO', 'DE', 'IT'])).toBeLessThan(dotAlone);
+    expect(zoomFor(['NO', 'BE', 'LU'])).toBe(4);
   });
 });

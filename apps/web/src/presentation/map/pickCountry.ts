@@ -1,5 +1,5 @@
-import { FINGER_REACH_PX, FINGER_TARGET_PX } from '@flags/domain';
-import { isOn, type Place, type Point } from './shapes';
+import { FINGER_REACH_PX, FINGER_TARGET_PX, type MapPoint } from '@flags/domain';
+import { isOn, type Place } from './shapes';
 import { drawnExtent, worldSize } from './sizes';
 
 /**
@@ -13,7 +13,7 @@ export const SLIP = 8;
  */
 export const ROOMY = 2 * FINGER_TARGET_PX;
 
-function distanceToEdge(p: Point, a: Point, b: Point): number {
+function distanceToEdge(p: MapPoint, a: MapPoint, b: MapPoint): number {
   const [dx, dy] = [b.x - a.x, b.y - a.y];
   const length = dx * dx + dy * dy;
   const along = length === 0 ? 0 : Math.min(1, Math.max(0, ((p.x - a.x) * dx + (p.y - a.y) * dy) / length));
@@ -21,7 +21,7 @@ function distanceToEdge(p: Point, a: Point, b: Point): number {
 }
 
 /** From `p` to the country: 0 on it, `Infinity` past `reach`. All on the map's plane. */
-function distanceTo(p: Point, place: Place, reach: number): number {
+function distanceTo(p: MapPoint, place: Place, reach: number): number {
   let nearest = Infinity;
   for (const { box, rings } of place.parts) {
     if (p.x < box.minX - reach || p.x > box.maxX + reach || p.y < box.minY - reach || p.y > box.maxY + reach) continue;
@@ -48,7 +48,7 @@ const nearestOf = (found: readonly { readonly code: string; readonly distance: n
  * 4. one under the finger that doesn't respond (found already, a wrong one, or not a choice): its code, for the round to ignore;
  * 5. none: the sea, or scenery.
  */
-export function pickCountry(tap: Point, zoom: number, places: readonly Place[], isTappable: (code: string) => boolean): string | null {
+export function pickCountry(tap: MapPoint, zoom: number, places: readonly Place[], isTappable: (code: string) => boolean): string | null {
   const size = worldSize(zoom);
   const near: { code: string; distance: number; drawn: number; land: number; fromCenter: number; tappable: boolean }[] = [];
   // A tap past 180° may be given by either of its two longitudes.

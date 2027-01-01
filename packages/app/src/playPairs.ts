@@ -1,6 +1,7 @@
 import type { CountryCode, Locale } from '@flags/countries';
-import { dealtInPairs, settle, startPairs, turn, viewOfPairs, withPairs, type PairsGame, type PairsView, type Progress } from '@flags/domain';
+import { dealtInPairs, earlierGames, settle, startPairs, turn, viewOfPairs, withPairs, type PairsGame, type PairsView, type Progress } from '@flags/domain';
 import { countriesOf, type GameChoice } from './choice';
+import { readProgress } from './progressStore';
 import { GameSession, type GamePorts } from './session';
 import { cueForCard, cueOf, type Line } from './spoken';
 
@@ -27,7 +28,7 @@ export class PairsSession extends GameSession<PairsView, number> {
     super(ports);
     const tooLongForACard = catalog.tooLongForACardIn(locale);
     this.dealt = dealtInPairs(level, catalog.countries, tooLongForACard).map(({ code }) => code);
-    this.#game = startPairs({ level, countries: countriesOf(choice, catalog), tooLongForACard, random });
+    this.#game = startPairs({ level, countries: countriesOf(choice, catalog), tooLongForACard, earlier: earlierGames(readProgress(ports.store)), random });
     this.#view = viewOfPairs(this.#game);
     this.open(choice, 'pairs', cueOf([]));
   }
@@ -41,8 +42,7 @@ export class PairsSession extends GameSession<PairsView, number> {
     return this.said.length > 0 ? this.said : [{ kind: 'game', mode: 'pairs' }];
   }
 
-  tap(cardIndex: number): void {
-    if (this.left) return;
+  protected press(cardIndex: number): void {
     const { game, outcome } = turn(this.#game, cardIndex);
     if (outcome.kind === 'ignored') return;
     this.stopWaiting();

@@ -7,7 +7,46 @@
     "name-country": "Katera država je to?",
     "pairs": "Najdi pare.",
     "explore": "Spoznaj zastave.",
-    "paint": "Pobarvaj zastavo."
+    "paint": "Pobarvaj zastavo.",
+    "travel": "Okoli sveta."
+  },
+  "howToPlay": {
+    "find-flag": {
+      "easy": "Poslušaj, katera država je, in se dotakni njene zastave.",
+      "hard": "Poslušaj, katera država je, in najdi njeno zastavo med podobnimi."
+    },
+    "name-flag": {
+      "medium": "Poglej zastavo in se dotakni imena njene države.",
+      "hard": "Poglej zastavo in napiši ime njene države."
+    },
+    "which-flag": {
+      "easy": "Na zemljevidu zasveti država, ti pa se dotakneš njene zastave."
+    },
+    "map-find": {
+      "easy": "Poslušaj, katera država je, in se je dotakni na zemljevidu.",
+      "hard": "Poglej zastavo in se dotakni njene države na zemljevidu."
+    },
+    "name-country": {
+      "medium": "Na zemljevidu zasveti država, ti pa se dotakneš njenega imena.",
+      "hard": "Na zemljevidu zasveti država, ti pa napišeš njeno ime."
+    },
+    "pairs": {
+      "easy": "Obrni dve karti in najdi dve enaki zastavi.",
+      "hard": "Obrni dve karti in najdi zastavo in ime njene države."
+    },
+    "explore": {
+      "easy": "Dotakni se zastave in slišiš, katere države je."
+    },
+    "paint": {
+      "easy": "Izberi barvo in pobarvaj zastavo tako kot drugo.",
+      "medium": "Izberi barvo in se dotakni mesta, kjer je na zastavi.",
+      "hard": "Najprej izberi, kakšna je zastava, potem pa jo pobarvaj."
+    },
+    "travel": {
+      "easy": "Poleti v državo, ki jo slišiš. Dotakni se je na zemljevidu!",
+      "medium": "Poglej zastavo ali poslušaj ime in poleti v pravo državo.",
+      "hard": "Zapomni si zastave v pravem vrstnem redu. Potem poleti tja, v eno državo za drugo!"
+    }
   },
   "place": "{name}.",
   "find": "Najdi: {name}.",
@@ -30,5 +69,14 @@
   "color": "{name}",
   "part-is": "Sem pride {color}.",
   "pick-color": "Najprej izberi barvo.",
-  "painted": "Ja! To je zastava: {owner}."
+  "painted": "Ja! To je zastava: {owner}.",
+  "fly-to": "Zdaj {name}!",
+  "fly-back": "Nazaj: {name}!",
+  "fly-to-flag": "Poleti v to državo!",
+  "ticket": "Zapomni si vrstni red!",
+  "next-stop": "Kam letimo zdaj?",
+  "heard": {
+    "fly-to": "Zdaj poleti: {name}!",
+    "fly-back": "Poleti nazaj: {name}!"
+  }
 }

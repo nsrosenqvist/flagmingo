@@ -1,6 +1,7 @@
+import { DOUBLE_TAP_MS, TRIP_TIMES } from '@flags/app';
 import type { ShapeCollection } from '@flags/countries';
 import { flushPromises } from '@vue/test-utils';
-import { afterEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, describe, expect, it, onTestFinished, vi } from 'vitest';
 import App from '../../src/App.vue';
 import { packagedCatalog as catalog } from '../../src/infrastructure/countries/packagedCatalog';
 import { FADE_MS, REPLY_MS } from '../../src/presentation/reply';
@@ -91,6 +92,7 @@ describe('a question with flags', () => {
     await game.button('Next')!.trigger('click');
     expect(game.question()).toMatch(/^Can you find/);
     expect(game.button('Next')).toBeUndefined();
+    await game.timer.pass(DOUBLE_TAP_MS);
     await answer();
     await game.timer.pass(1500);
     expect(game.question()).toMatch(/^Can you find/);
@@ -491,6 +493,15 @@ describe('the voice', () => {
     expect(silent.app.get('[data-say]').classes()).not.toContain('animate-nudge');
   });
 
+  it('puts no ring on a trip’s ticket meanwhile, whose press would turn the flags away, and speaks at “Fly!”', async () => {
+    const game = await play('travel/europe', { level: 'hard', home: 'nordics' });
+    game.speaker.waitForTap(true);
+    await flushPromises();
+    expect(game.app.html()).not.toContain('animate-nudge');
+    await game.button('Fly!')!.trigger('click');
+    expect(game.speaker.said.at(-1)).toBe('Where do we fly now?');
+  });
+
   it('where it isn’t heard, writes what a tap came to in the top bar for a moment, over the progress, and tells a screen reader once', async () => {
     const silent = await play('find-flag/europe', { level: 'medium', voice: false });
     const question = silent.question();
@@ -580,5 +591,134 @@ describe('learn the flags', () => {
     const { stops } = game.speaker;
     await goAway(true);
     expect(game.speaker.stops).toBe(stops + 1);
+  });
+});
+
+describe('a trip', () => {
+  const SETTINGS = { home: 'nordics' };
+  const { flight, landed } = TRIP_TIMES;
+  const board = () => FakeBoard.last;
+  const looks = (look: string) => [...board().looks].filter(([, its]) => its === look).map(([code]) => code);
+  /** The country asked for: its flag is in the bar. */
+  const goal = (game: Game) => game.countryIn(game.app.get('[data-flag]'));
+  const press = async (code: string | null) => {
+    board().options.onTap(code);
+    await flushPromises();
+  };
+  /** How many places of the progress row are filled, as in every game. */
+  const filled = (game: Game) => game.app.findAll('header [role=img] .bg-select').length;
+  const arrive = async (game: Game, code: string) => {
+    await press(code);
+    await game.timer.pass(flight);
+    await game.timer.pass(landed);
+  };
+
+  it('flies from the player’s own country to the one lit up, fills the progress row, and ends at the last with them all', async () => {
+    const game = await play('travel/world', SETTINGS);
+    expect(board().options.frame!.toSorted()).toEqual(['SE', goal(game)].toSorted());
+    // The start is in the middle of the world.
+    const [west, , east] = board().options.bounds;
+    expect((west + east) / 2).toBeCloseTo(catalog.countryOf('SE').center[0]);
+    expect(game.speaker.said).toEqual([`Around the world. ${game.question()}`]);
+    expect(looks('lit')).toEqual([goal(game)]);
+    // Where it starts is land with the dot on it: no find, and no flag.
+    expect([looks('found'), board().looks.has('SE'), board().setTraveler.mock.lastCall]).toEqual([[], false, [{ at: 'SE', from: null, flightMs: null }]]);
+    for (let stop = 0; stop < 8; stop++) {
+      const code = goal(game);
+      if (stop === 2) expect(game.question()).toMatch(/^Fly back to /);
+      if (stop > 0) expect(looks('lit').length).toBeGreaterThanOrEqual(2);
+      // No flag tells of the countries to press.
+      expect(board().setFlagged.mock.lastCall?.[0] ?? []).toEqual([]);
+      await press(code);
+      expect(board().setTraveler.mock.lastCall).toEqual([{ at: code, from: expect.any(String), flightMs: flight }]);
+      await game.timer.pass(flight);
+      expect(game.question()).toMatch(/^Yes! /);
+      expect(filled(game)).toBe(stop + 1);
+      expect(looks('found')).toEqual([code]);
+      await game.timer.pass(landed);
+    }
+    expect(game.app.text()).toContain('Well done!');
+    expect(game.app.findAll('li')).toHaveLength(5);
+  });
+
+  it('gives neither name nor flag of the lit countries away on medium, and stays where it is at a wrong one', async () => {
+    const game = await play('travel/europe', { ...SETTINGS, level: 'medium' });
+    const code = goal(game);
+    expect([game.question(), board().options.frame, board().setFlagged.mock.calls]).toEqual(['Fly to this country!', null, []]);
+    expect(looks('lit').length).toBeGreaterThanOrEqual(4);
+    for (const name of looks('lit').map(labelOf)) expect(game.app.html()).not.toContain(name);
+    for (const other of looks('lit')) if (other !== code) expect(game.app.html()).not.toContain(catalog.flagUrl(other));
+    const wrong = looks('lit').find((other) => other !== code)!;
+    await press(wrong);
+    expect(game.reply()).toBe(`That’s ${labelOf(wrong)}.`);
+    expect(game.sounds.played).toEqual(['wrong']);
+    expect([looks('wrong'), board().setFlagged.mock.lastCall, looks('found')]).toEqual([[wrong], [[wrong]], []]);
+    expect(board().setTraveler.mock.lastCall).toEqual([{ at: 'SE', from: null, flightMs: null }]);
+    expect([game.question(), goal(game), filled(game)]).toEqual(['Fly to this country!', code, 0]);
+  });
+
+  it('asks back on medium by the name alone', async () => {
+    const game = await play('travel/europe', { ...SETTINGS, level: 'medium' });
+    for (let stop = 0; stop < 3; stop++) await arrive(game, goal(game));
+    expect(game.question()).toMatch(/^Fly back to /);
+    expect(game.app.find('[data-flag]').exists()).toBe(false);
+  });
+
+  it('shows a ticket on hard, turns it over to fly, and tells nothing of what it hides', async () => {
+    const game = await play('travel/europe', { ...SETTINGS, level: 'hard' });
+    const shown = () => game.app.findAll('[data-place] img').map((flag) => flag.attributes('src'));
+    const codes = game.app.findAll('[data-place]').map((place) => game.countryIn(place));
+    expect([game.question(), codes.length, looks('lit')]).toEqual(['Remember the order!', 3, []]);
+    await game.button('Fly!')!.trigger('click');
+    expect([game.question(), shown(), game.sounds.played]).toEqual(['Where do we fly now?', [], ['turn']]);
+    for (const code of codes) expect(game.app.html()).not.toContain(catalog.flagUrl(code));
+    // All alike, where it starts too: only the dot tells of it.
+    expect([looks('open').length, looks('found')]).toEqual([catalog.regionOf('europe').countries.length, []]);
+    await game.timer.pass(DOUBLE_TAP_MS);
+    await arrive(game, codes[0]!);
+    expect(shown()).toEqual([catalog.flagUrl(codes[0]!)]);
+    expect(filled(game)).toBe(1);
+    await game.app.get('[data-ticket]').trigger('click');
+    expect(shown()).toHaveLength(3);
+  });
+
+  it('has every flag it will show in the bar loaded before it does, and out of the page', async () => {
+    const loaded: HTMLImageElement[] = [];
+    const Picture = window.Image;
+    const counted = class extends Picture {
+      public constructor() {
+        super();
+        loaded.push(this);
+      }
+    };
+    vi.stubGlobal('Image', counted);
+    onTestFinished(() => void vi.unstubAllGlobals());
+    const sources = () => loaded.map((image) => image.getAttribute('src'));
+    const hard = await play('travel/europe', { ...SETTINGS, level: 'hard' });
+    const ticket = hard.app.findAll('[data-place] img').map((flag) => flag.attributes('src')!);
+    await hard.button('Fly!')!.trigger('click');
+    // Once each, and still held when the ticket has been turned.
+    expect(sources().toSorted()).toEqual(ticket.toSorted());
+    expect(loaded.every((image) => !image.isConnected)).toBe(true);
+
+    loaded.length = 0;
+    const medium = await play('travel/europe', { ...SETTINGS, level: 'medium' });
+    for (let stop = 0; stop < 3; stop++) await arrive(medium, goal(medium));
+    // Asked back by the name alone: its flag comes as it lands.
+    expect(medium.app.find('[data-flag]').exists()).toBe(false);
+    const name = medium.question().replace(/^Fly back to (.*)!$/, '$1');
+    const back = catalog.regionOf('europe').countries.find((code) => catalog.nameOf(code, 'en-US').sentence === name)!;
+    expect(sources()).toContain(catalog.flagUrl(back));
+  });
+
+  it('moves the dot at once where the device asks for less motion', async () => {
+    vi.spyOn(window, 'matchMedia').mockImplementation(
+      (query) => ({ matches: query.includes('reduced-motion'), addEventListener: vi.fn(), removeEventListener: vi.fn() }) as unknown as MediaQueryList,
+    );
+    const game = await play('travel/world', SETTINGS);
+    const code = goal(game);
+    await press(code);
+    expect(game.question()).toMatch(/^Yes! /);
+    expect(board().setTraveler.mock.lastCall).toEqual([{ at: code, from: 'SE', flightMs: null }]);
   });
 });

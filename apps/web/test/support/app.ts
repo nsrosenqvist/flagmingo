@@ -65,8 +65,19 @@ export class FakeSpeaker implements DeviceSpeaker {
   private waiting = false;
   private readonly listeners = new Set<() => void>();
 
-  public speak(text: string): void {
+  /** The language's voice is one that needs the network. */
+  public online = false;
+  public readonly letSpeak = vi.fn();
+  private onOver: (() => void) | undefined;
+
+  public speak(text: string, _locale: Locale, onOver?: () => void): void {
     this.said.push(text);
+    this.onOver = onOver;
+  }
+
+  /** The last line is said to its end: here a line never ends by itself. */
+  public ends(): void {
+    this.onOver?.();
   }
 
   public stop(): void {
@@ -75,6 +86,11 @@ export class FakeSpeaker implements DeviceSpeaker {
 
   public hasVoice(locale: Locale): boolean | null {
     return this.voices[locale] ?? null;
+  }
+
+  public hasOwnVoice(locale: Locale): boolean | null {
+    const has = this.hasVoice(locale);
+    return has === null ? null : has && !this.online;
   }
 
   public onChange(listener: () => void): () => void {

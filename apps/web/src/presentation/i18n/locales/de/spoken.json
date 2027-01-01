@@ -7,7 +7,46 @@
     "name-country": "Welches Land?",
     "pairs": "Finde die Paare.",
     "explore": "Lerne die Flaggen.",
-    "paint": "Male die Flagge."
+    "paint": "Male die Flagge.",
+    "travel": "Um die Welt."
+  },
+  "howToPlay": {
+    "find-flag": {
+      "easy": "Du hörst ein Land und tippst auf seine Flagge.",
+      "hard": "Du hörst ein Land und suchst seine Flagge unter ein paar ähnlichen."
+    },
+    "name-flag": {
+      "medium": "Schau dir die Flagge an und tippe auf den Namen des Landes.",
+      "hard": "Schau dir die Flagge an und schreib den Namen des Landes."
+    },
+    "which-flag": {
+      "easy": "Ein Land leuchtet auf der Karte, und du tippst auf seine Flagge."
+    },
+    "map-find": {
+      "easy": "Du hörst ein Land und tippst es auf der Karte an.",
+      "hard": "Schau dir die Flagge an und tippe auf der Karte auf ihr Land."
+    },
+    "name-country": {
+      "medium": "Ein Land leuchtet auf der Karte, und du tippst auf seinen Namen.",
+      "hard": "Ein Land leuchtet auf der Karte, und du schreibst seinen Namen."
+    },
+    "pairs": {
+      "easy": "Dreh zwei Karten um und finde zwei gleiche Flaggen.",
+      "hard": "Dreh zwei Karten um und finde eine Flagge und den Namen, der dazugehört."
+    },
+    "explore": {
+      "easy": "Tippe auf eine Flagge, dann hörst du, zu welchem Land sie gehört."
+    },
+    "paint": {
+      "easy": "Wähl eine Farbe und male die Flagge so aus wie die andere.",
+      "medium": "Wähl eine Farbe und tippe dahin, wo sie auf die Flagge gehört.",
+      "hard": "Wähl zuerst, wie die Flagge aussieht, und male sie dann aus."
+    },
+    "travel": {
+      "easy": "Flieg in das Land, das du hörst. Tipp es auf der Karte an!",
+      "medium": "Schau dir die Flagge an oder hör den Namen und flieg ins richtige Land.",
+      "hard": "Merk dir die Reihenfolge der Flaggen. Dann flieg hin, ein Land nach dem anderen!"
+    }
   },
   "place": "{name}.",
   "find": "Finde: {name}.",
@@ -30,5 +69,13 @@
   "color": "{name}",
   "part-is": "Dieser Teil ist {color}.",
   "pick-color": "Wähl zuerst eine Farbe.",
-  "painted": "Ja! Das ist die Flagge: {owner}."
+  "painted": "Ja! Das ist die Flagge: {owner}.",
+  "fly-to": "Jetzt {name}!",
+  "fly-back": "Flieg zurück: {name}!",
+  "fly-to-flag": "Flieg in dieses Land!",
+  "ticket": "Merk dir die Reihenfolge!",
+  "next-stop": "Wohin fliegen wir jetzt?",
+  "heard": {
+    "fly-to": "Flieg los: {name}!"
+  }
 }

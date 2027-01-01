@@ -13,6 +13,8 @@
   "typePlaceholder": "Uzraksti nosaukumu",
   "answer": "Atbildēt",
   "next": "Tālāk",
+  "takeOff": "Lidojam!",
+  "turnTicket": "Apgriezt biļeti",
   "notThat": "Nav „{text}”. Mēģini vēlreiz.",
   "hintName": "Atbilde: {name}",
   "map": "Karte",

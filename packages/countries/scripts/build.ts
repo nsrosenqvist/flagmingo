@@ -5,8 +5,8 @@ import { gzipSync } from 'node:zlib';
 import type { ContinentId, Country, Region } from '../src/index.ts';
 import { CENTERS, CONTINENT_COUNTRIES, FIT, HOMES, LOOKALIKES, NOT_RECTANGLES, SMALL_REGIONS, TIERS, TWINS } from './curated.ts';
 import { buildFlag, sourceFlag } from './flags.ts';
-import { largest, visualCenter } from './geometry.ts';
-import type { Point } from './geometry.ts';
+import { largest, middleOf, polygonArea, visualCenter } from './geometry.ts';
+import type { Point, Polygon } from './geometry.ts';
 import { readLand, toShapes } from './land.ts';
 import type { Land } from './land.ts';
 import { homesOf } from './homes.ts';
@@ -41,8 +41,14 @@ function lookalikesOf(code: string): string[] {
   return [...new Set([...own, ...codes.filter((other) => LOOKALIKES[other]?.includes(code))])];
 }
 
-function centerOf(code: string): [number, number] {
-  const [x, y] = CENTERS[code] ?? visualCenter(largest(polygonsOf(code)));
+/** How much land a country has, as the map draws it. */
+const areaOf = (code: string): number => polygonsOf(code).reduce((sum, polygon) => sum + polygonArea(polygon), 0);
+
+const centerOf = (code: string) => placeIn(code, visualCenter);
+
+/** A place in a country's largest part, or the curated one, for the data. */
+function placeIn(code: string, pick: (polygon: Polygon) => Point): [number, number] {
+  const [x, y] = CENTERS[code] ?? pick(largest(polygonsOf(code)));
   const round = (value: number) => Number(value.toFixed(3));
   return [round(x > 180 ? x - 360 : x), round(y)];
 }
@@ -71,18 +77,21 @@ mkdirSync(new URL('names/', out), { recursive: true });
 const placed = codes.map((code) => ({ code, continent: continentOf.get(code)!, center: centerOf(code) }));
 const homes = homesOf(placed, SMALL_REGIONS, HOMES);
 
+const bySize = codes.toSorted((a, b) => areaOf(b) - areaOf(a));
 const countries: Country[] = codes.map((code) => {
   const { svg, ratio } = buildFlag(code, sourceFlag(code));
   writeFileSync(new URL(`flags/${code.toLowerCase()}.svg`, out), `${svg}\n`);
   return {
     code,
     tier: TIERS[1].includes(code) ? 1 : TIERS[2].includes(code) ? 2 : 3,
+    rank: bySize.indexOf(code) + 1,
     continent: continentOf.get(code)!,
     flagRatio: ratio,
     flagIsRectangle: !NOT_RECTANGLES.includes(code),
     lookalikes: lookalikesOf(code),
     twin: TWINS.find((pair) => pair.includes(code))?.find((other) => other !== code) ?? null,
     center: centerOf(code),
+    middle: placeIn(code, middleOf),
     neighbors: neighbors.get(code) ?? [],
     home: homes.get(code)!,
   };

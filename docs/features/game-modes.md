@@ -18,6 +18,7 @@ and questions, which countries and regions suit it. Screens, sessions and rules 
 | Pairs (`pairs`) | 3 pairs of flags | 6 pairs of flags | 9 pairs: a flag and its country's name (never one too long for a card in the language shown: Saint Vincent and the Grenadines in English) |
 | Learn the flags (`explore`) | Taps a flag, hears its name; nothing is asked | the same | the same |
 | Color the flag (`paint`) | Colors 5 flags of up to 3 parts, the real flag beside it to copy; the colors are the flag's and 2 others | 10 flags of up to 5 parts, from memory, all 7 colors | The same, after picking the flag's shape among 3 |
+| Around the world (`travel`) | Hears a name and sees its flag, flies a red dot there among 2–4 lit up (the first alone): 5 new countries, and back to 3 of them | Sees a flag, flies to its country among 4–6 lit up on a continent: 6 new ones, and back to 4 by name alone | Looks at a ticket of flags, turns it over and flies it in order from memory: three tickets of 3 flags; the world or a continent |
 
 ## A round of questions
 
@@ -26,6 +27,19 @@ and questions, which countries and regions suit it. Screens, sessions and rules 
 - **Countries:** easy asks about the best-known ones (tier 1), medium about tiers 1 and 2, hard about all. Where a region has too few of
   them, the next best known fill the round. The player's home region is best known to them: its countries are tier 1 in every mode
   (ADR 0003), so a child in Sweden meets Norway on easy and a child in Canada meets Cuba. `map-find` asks about all of its region.
+- **Easy's countries grow with the child.** Once each of a region's best-known ones has been found at least once, in any game, two more
+  join them, and the next two when those have been found: tier 2 before tier 3, and in a tier the largest first, which a child finds and
+  remembers more easily (`joins` in `modes.ts`, `grown` in `pool.ts`; the order is the country data's `rank`, the same for everyone). A new one comes in the next game, so a game of 5 has two at the most that are new and at least three that aren't. Europe's 15
+  become all 46 over about 19 games, and the world's 32 all 197 over about 90. Where the best known are fewer than a game's length, the next
+  best known that fill it are always the same too. In questions, those that joined count as found by the answer to an easy question only: a pair
+  matched, or a big sister's round on hard, says little of what this child knows. In pairs and coloring in, which take no knowing whose flag
+  it is, found in any game is enough. What was found before this was built counts for the best known, so such a child gets two new ones at
+  once and not all. Medium and hard keep to their tiers, and `map-find` asks about all of its region anyway.
+- **Every country has its turn** (`asked` in `packages/domain/src/pool.ts`). In every game that chooses some countries (questions, pairs,
+  coloring in, trips) those never met come first, then those met longest ago, and one from the last game only where there are too few others. So a
+  part of the world is gone through before it repeats: Europe's best known in 3 games on easy, all that medium and hard ask about in 5,
+  the world's in 7, 13 and 20, or a few more where missed ones come again. Once all have been met, a country may fall back in that order by chance, by less than a game's
+  length, so the same ones don't come together for ever. No country waits more than about a game longer than the rest.
 - **Wrong options** never have a flag like the answer's on easy and medium: rather one option fewer. On hard they are its lookalikes first.
   Two flags the eye can't tell apart (Romania and Chad, Indonesia and Monaco) are never offered together, in any mode.
   In `which-flag`, where a small region's flags may all look alike (the Nordics' crosses), they are the region's least like the answer's:
@@ -36,10 +50,11 @@ and questions, which countries and regions suit it. Screens, sessions and rules 
 - **A flag's twin isn't wrong.** Where the flag is all there is to go by (hard), Chad for Romania's flag spends no try and has no sound: the voice says that its
   flag looks the same, and the question stays open.
 - **A right answer** stays on the screen for a second and a half, then the next question comes by itself, or at a tap anywhere on the board. A
-  tap in the first 0.6 seconds does nothing, so a double tap is one answer.
+  tap in the first 0.6 seconds does nothing, so a double tap is one answer. Where a tap goes on, a second one within
+  0.35 seconds (`DOUBLE_TAP_MS`) is no answer to the question that has just come. The same holds in every game.
 - **A country comes once a game,** in every mode and at every level. One that was missed is asked about again in a later game (*What is kept*),
   not in this one. Two whose flags the eye can't tell apart (Romania and Chad) don't share a game of 5 or 10 questions either, unless the
-  region has too few others: which of them comes is chance, but one missed before goes first. `map-find` asks about both.
+  region has too few others: the one missed before goes first, then the one whose turn it is. `map-find` asks about both.
 - **The progress** at the top has a segment for each question (pair, flag to color), or one bar where they are more than 16. Each answered
   question fills one, missed first or not, as soon as it is answered: the last is full before the end shows.
 - **On the map** a country that was asked about keeps its flag and is inactive, missed first or not.
@@ -97,6 +112,48 @@ and questions, which countries and regions suit it. Screens, sessions and rules 
 - **On a phone held sideways** the colors stand beside the flag, three to a row; on easy, where they are fewer and two flags need the
   width, two to a row.
 
+## Around the world
+
+Why it is as it is: ADR 0002, *Around the world*. The rules are in `packages/domain/src/travel.ts`.
+
+- **The start** is the player's own country, where the device tells one of the home region; else one of the home region's best known.
+  A trip on a continent the home region isn't in starts at one of the best known there. Until the first landing only the dot is there: the
+  country looks like those round it, shows no flag, and does nothing when pressed.
+- **A flight** takes a second, whatever the distance, on an arc with a thin line behind it. A press on the map lands it, but not
+  within 0.35 seconds of the press that started it. With reduced motion the dot moves at once.
+  All of it is in view: where the start, the arc, the landing or a flag at either end would be outside the map, or at its very edge, the map
+  zooms out with the flight, just enough, and is there before the dot lands. Else it stands still. It never zooms in.
+- **A landing** shows the country's flag and name for 1.2 seconds, or until a press. It fills a circle of the progress row. These times are in `packages/app/src/tripTimes.ts`.
+  Both flags, the bar's and the map's, come with the landing and not after it: they are loaded, and laid out on the map unseen, while the dot flies.
+- **The map** on easy shows where the traveler is and every country to press. It moves there in 0.6 seconds while the next one is asked
+  for, and not at all where they are in view already, and large enough. Medium's shows its continent. On hard the player's pan and zoom
+  stay from one question to the next, or where a flight has zoomed out to.
+- **While a country is asked for** no flag is on any that can be pressed, and one the trip has been to looks like the rest. Flags are on the
+  one where the dot has landed and on those pressed wrong, until the next ask.
+- **A wrong country** isn't flown to. It is named, shows its flag and stops responding for that ask. After two the right one is pointed out;
+  after one, where no more than two are left. The stop isn't right at the first try, and the country comes again in a later game.
+  On hard a twin of the flag wanted (Monaco for Indonesia) does nothing; medium never lights one up.
+- **Easy** is flown on the whole world, its start in the middle, with no choice of place: eight stops, new, new, back, new, new, back, new,
+  back. The first country has the map to itself, ringed where it is drawn small. Pressed without a choice, it is met and collected, but
+  clears no miss and doesn't count as found on easy; so it is none that the next ones wait for to join, nor one missed before, where there is another. A later new one is lit up beside ones the
+  trip has been to; one to go back to, beside others it has been to and at most one it hasn't. Two are lit up at first, then 3 and 4 by the other
+  easy games' rule. Never the one where the dot stands. They are at least 56 pixels apart on the smallest phone (320 by 440 for the map).
+- **Further each time:** easy's countries are those every easy game has, which grow as the child finds them (*A round of questions*); of those a trip goes
+  to the 8 nearest the start, 4 more for each easy trip flown to its last stop, and always as far as one that the next wait for to join. One of
+  those is always among its stops, so a trip has something new until all the world is found: about 90 trips, if nothing else is played.
+- **Every country has its turn** on a trip too, on every level: those never met come first. Medium's trips have gone to all of Europe it asks about, and
+  hard's as well, before one comes back to a country.
+- **Medium** is flown on a continent, ten stops or as many as it has: three new, then back and new by turns. One is gone back to once, two
+  stops after it was first reached at the soonest, a missed one first. Of the 4–6 lit up half are visited and half new, as far as there are.
+  They are 56 pixels apart, except in North America, where they are at least 36.
+- **Hard** has three tickets of 3 flags each, on the world or a continent, nine different countries where it has them. The ticket is where the question is
+  elsewhere. Its flags are up until "Fly!" is pressed; then they turn over, to numbers, the next one framed. Each place shows its
+  flag again as it is reached. Every country can be pressed and none is lit up. No flag ahead shows by itself: the next place shows its
+  flag only once the right country is pointed out on the map, until the landing there. A press
+  on the ticket turns it up and over again: the stop being flown isn't right at the first try then, the rest can be. No ticket
+  has twins.
+- **The end** comes after the landing at the last stop, and shows the flags of the trip. Medium and hard also say how many were right at the first try.
+
 ## What is said
 
 The screen shows the lines, and what is heard comes from the same place (`packages/app/src/spoken.ts`): a short sound, then the voice on
@@ -109,6 +166,9 @@ With the voice off, the lines are only shown, and the sounds still play. With th
   flag is asked for: "Which flag does Finland have?".
 - **As a game opens** on easy: its name, then the question. Where the place is picked after the game, the game is named as it is
   picked and the place as the game opens. Either way the game is named once. Playing again starts with the question.
+- **A game's tile, held** (`app-shell.md`, *Read aloud*), says the game's name and a short sentence or two on how it is played, on every level:
+  "Find the flag. Listen for the country, and tap its flag." Levels played alike share the words (`HOW_TO_PLAY` in
+  `presentation/wording.ts`, where a game without one doesn't compile).
 - **A right answer:** one soft steel drum note, and the screen says "Yes!" and the name. The voice says the name where the question didn't:
   where a flag or a place was asked about, or the name was written.
 - **A wrong answer** has a quick, soft flutter with no tune. The voice then says whose it was ("That's Norway."), in full: a name alone could be heard as a yes.
@@ -123,12 +183,26 @@ With the voice off, the lines are only shown, and the sounds still play. With th
   on the bar says the last line again, with its sound. While nothing has been said, the bar shows the game's spoken sentence ("Find the pairs."), and a
   press says it.
 
+- **On a trip** easy says "Fly to Iceland!" and "Fly back to Iceland!", with the country's flag beside it.
+  Medium says "Fly to this country!" beside a flag and "Fly back to Iceland!" with none. Hard says "Remember the order!" while the
+  ticket is up and "Where do we fly now?" once it is turned, with the sound of a card. A landing has the right answer's note and the
+  country's name, on every level: now the child is there. A wrong country sounds and is named as in every game.
+  What the bar shows and what the voice and a screen reader say may differ here: Swedish shows "Till Island!" and says "Flyg till Island!". In
+  16 languages the words for flying would give many questions a third line beside the flag, and the bar would grow and move the map. The shorter
+  line is shown, and the full one is heard: when the question opens, is pressed, or is held (`heard` in the language's `spoken.json`).
+
 ## What is kept
 
 On the device only (`settings.v1` and `progress.v1`), and nothing in it says when or how often a child plays.
 
 - **Settings:** language (the device's, or one of the EU's 24), voice, sound effects, level, part of the world. A device in any other language gets English.
 - **Progress:** how many rounds each country was found in, whether it was missed since it was last right at the first try, and how many
-  options each easy mode had come to. A round left half-way counts as far as it came.
+  options each easy mode had come to, and how many easy trips were flown to their last stop. A round left half-way counts as far as it came, a trip as far
+  as its stops.
+- **When a country was last met** is kept as the number of the round, never a date. Met is asked about, right or wrong, in any mode that
+  chooses its countries, a pair matched and a flag colored included: its flag was seen and its name heard. `map-find` asks about the whole
+  region and chooses nothing, so it leaves this as it was: one game of it would put every country level, and the turns would start over.
+  Progress from before this was kept stays whole. Its countries count as met before all others: those never met still go first.
+- **Whether a country was found as the answer to an easy question** is kept for easy's growing (*A round of questions*).
 - **Missed countries come again in a later game:** up to a third of a round's questions are countries missed in earlier
-  rounds, the latest first. The first play has none.
+  rounds, the latest first. The first play has none, and neither has pairs or coloring in, which ask no question.

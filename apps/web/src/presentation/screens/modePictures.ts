@@ -24,6 +24,8 @@ export interface Picture {
   readonly question?: { readonly x: number; readonly y: number };
   /** A flag being colored in, its paints and a brush. */
   readonly paint?: true;
+  /** A globe, and the red dot on its way over it (`map/maplibre/TravelerMark.ts`). */
+  readonly trip?: true;
   /** A speaker: the flags are said by their names. */
   readonly speaker?: Spot;
   /** The hand that taps the answer. */
@@ -56,4 +58,5 @@ export const PICTURES: Readonly<Record<ModeId, Picture>> = {
   pairs: { cards: true },
   explore: { flags: [{ code: 'FR', x: 18, y: 22, width: 92 }], speaker: { x: 116, y: 42, size: 38 } },
   paint: { paint: true },
+  travel: { trip: true },
 };

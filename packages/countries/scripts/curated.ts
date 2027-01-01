@@ -323,7 +323,7 @@ export const FIT: Readonly<Record<string, readonly [number, number, number, numb
   ZA: [16, -35, 33, -22],
 };
 
-/** Where the visual center would mislead: Russia's is in Siberia, outside a map of Europe. Still inside the largest part. */
+/** Where the visual center and the middle would mislead: Russia's are in Siberia, outside a map of Europe. Still inside the largest part. */
 export const CENTERS: Readonly<Record<string, readonly [number, number]>> = { RU: [42, 58] };
 
 /** The flags that aren't rectangles: Nepal's two pennants. A test finds them by their see-through corners, so a new one can't be missed. */

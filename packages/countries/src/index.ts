@@ -43,6 +43,8 @@ export interface Country {
    * The player's home region is tier 1 for them as well (`atHome` in packages/domain).
    */
   readonly tier: 1 | 2 | 3;
+  /** Its place among all 197 by size, 1 the largest: a child finds and remembers a large one more easily. */
+  readonly rank: number;
   readonly continent: ContinentId;
   /** Flag width divided by height. */
   readonly flagRatio: number;
@@ -57,6 +59,8 @@ export interface Country {
   readonly twin: CountryCode | null;
   /** Where its flag sits on the map, `[longitude, latitude]`: inside its largest part. */
   readonly center: readonly [number, number];
+  /** Where the eye has the middle of its largest part, and a traveler stands: Chile’s is half way down, its roomy `center` in the desert up north. */
+  readonly middle: readonly [number, number];
   /** The countries it shares a land border with. */
   readonly neighbors: readonly CountryCode[];
   /** The small region a child there calls home (ADR 0003): `nordics` for Sweden, `north-america-big` for the United States. */

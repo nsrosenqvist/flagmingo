@@ -7,7 +7,46 @@
     "name-country": "Kuri tai šalis?",
     "pairs": "Rask poras.",
     "explore": "Pažink vėliavas.",
-    "paint": "Nuspalvink vėliavą."
+    "paint": "Nuspalvink vėliavą.",
+    "travel": "Aplink pasaulį."
+  },
+  "howToPlay": {
+    "find-flag": {
+      "easy": "Paklausyk, kuri tai šalis, ir paliesk jos vėliavą.",
+      "hard": "Paklausyk, kuri tai šalis, ir rask jos vėliavą tarp panašių."
+    },
+    "name-flag": {
+      "medium": "Pažiūrėk į vėliavą ir paliesk jos šalies pavadinimą.",
+      "hard": "Pažiūrėk į vėliavą ir parašyk jos šalies pavadinimą."
+    },
+    "which-flag": {
+      "easy": "Žemėlapyje sužimba šalis, o tu palieti jos vėliavą."
+    },
+    "map-find": {
+      "easy": "Paklausyk, kuri tai šalis, ir paliesk ją žemėlapyje.",
+      "hard": "Pažiūrėk į vėliavą ir paliesk jos šalį žemėlapyje."
+    },
+    "name-country": {
+      "medium": "Žemėlapyje sužimba šalis, o tu palieti jos pavadinimą.",
+      "hard": "Žemėlapyje sužimba šalis, o tu parašai jos pavadinimą."
+    },
+    "pairs": {
+      "easy": "Apversk dvi korteles ir rask dvi vienodas vėliavas.",
+      "hard": "Apversk dvi korteles ir rask vėliavą ir jos šalies pavadinimą."
+    },
+    "explore": {
+      "easy": "Paliesk vėliavą ir išgirsi, kurios šalies ji yra."
+    },
+    "paint": {
+      "easy": "Pasirink spalvą ir nuspalvink vėliavą taip pat kaip kitą.",
+      "medium": "Pasirink spalvą ir paliesk, kur jos vieta vėliavoje.",
+      "hard": "Pirma pasirink, kaip vėliava atrodo, o tada ją nuspalvink."
+    },
+    "travel": {
+      "easy": "Skrisk į šalį, kurią išgirsi. Paliesk ją žemėlapyje!",
+      "medium": "Pažiūrėk į vėliavą arba paklausyk pavadinimo ir skrisk į tą šalį.",
+      "hard": "Įsimink vėliavas iš eilės. Tada skrisk į tas šalis, į vieną po kitos!"
+    }
   },
   "place": "{name}.",
   "find": "Rask: {name}.",
@@ -30,5 +69,13 @@
   "color": "{name}",
   "part-is": "Ši dalis {color}.",
   "pick-color": "Pirma pasirink spalvą.",
-  "painted": "Taip! Tai vėliava: {owner}."
+  "painted": "Taip! Tai vėliava: {owner}.",
+  "fly-to": "Čia: {name}!",
+  "fly-back": "Skrisk vėl: {name}!",
+  "fly-to-flag": "Skrisk į šią šalį!",
+  "ticket": "Įsimink eilės tvarką!",
+  "next-stop": "Kur dabar skrendame?",
+  "heard": {
+    "fly-to": "Skrisk čia: {name}!"
+  }
 }

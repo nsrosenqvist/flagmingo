@@ -11,5 +11,6 @@ export const TINTS = {
   grape: 'bg-tint-grape',
   teal: 'bg-tint-teal',
   lime: 'bg-tint-lime',
+  orchid: 'bg-tint-orchid',
 } as const;
 export type Tint = keyof typeof TINTS;

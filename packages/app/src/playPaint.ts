@@ -1,5 +1,6 @@
 import {
   chooseLayout,
+  earlierGames,
   paintAt,
   paintPart,
   pickColor,
@@ -14,6 +15,7 @@ import {
   type Progress,
 } from '@flags/domain';
 import { countriesOf, type GameChoice } from './choice';
+import { readProgress } from './progressStore';
 import { GameSession, type GamePorts } from './session';
 import { cueForPaint, cueForPaintStep, cueOf, linesForPaint, type Line } from './spoken';
 
@@ -40,7 +42,13 @@ export class PaintSession extends GameSession<PaintView, PaintTarget> {
     const { level } = choice;
     const { catalog, random } = ports;
     super(ports);
-    this.#game = startPaint({ level, countries: countriesOf(choice, catalog), designs: catalog.paintable, random });
+    this.#game = startPaint({
+      level,
+      countries: countriesOf(choice, catalog),
+      designs: catalog.paintable,
+      earlier: earlierGames(readProgress(ports.store)),
+      random,
+    });
     this.#view = viewOfPaint(this.#game);
     // Where there is nothing to color, the round is over before it starts.
     if (this.#view.over) this.finish(level);
@@ -56,8 +64,7 @@ export class PaintSession extends GameSession<PaintView, PaintTarget> {
     return linesForPaint(this.#view);
   }
 
-  tap(target: PaintTarget): void {
-    if (this.left) return;
+  protected press(target: PaintTarget): void {
     const { game, outcome } = this.#step(target);
     if (outcome.kind === 'ignored') return;
     this.#show(game);

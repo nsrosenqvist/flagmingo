@@ -231,3 +231,29 @@ it('reads the map’s colors from the page', () => {
   expect(readPalette(element)).toMatchObject({ sea: '#abcdef' });
   element.remove();
 });
+
+it('follows a trip: its countries in view at each ask, the flags of those to press, and the traveler after them', async () => {
+  const traveler = { at: 'SE', from: null, flightMs: null };
+  const wrapper = await open({ motion: 'returns', asked: 'NO', frame: ['SE', 'NO'], flagged: ['NO'], traveler });
+  const board = FakeBoard.last;
+  expect(board.options.frame).toEqual(['SE', 'NO']);
+  expect(board.setFlagged).toHaveBeenLastCalledWith(['NO']);
+  expect(board.setTraveler).toHaveBeenLastCalledWith(traveler);
+  const next = { at: 'NO', from: 'SE', flightMs: 1500 };
+  await wrapper.setProps({ asked: 'DK', frame: ['NO', 'DK'], flagged: ['DK'], traveler: next });
+  expect(board.ask).toHaveBeenLastCalledWith(['NO', 'DK']);
+  expect(board.setFlagged).toHaveBeenLastCalledWith(['DK']);
+  expect(board.setTraveler).toHaveBeenLastCalledWith(next);
+  expect(board.ask.mock.invocationCallOrder[0]).toBeLessThan(board.setTraveler.mock.invocationCallOrder.at(-1)!);
+  await wrapper.setProps({ traveler: null });
+  expect(board.setTraveler).toHaveBeenCalledTimes(2);
+});
+
+it('shows the traveler with the map, not on an empty sea before it', async () => {
+  FakeBoard.waits = true;
+  await open({ traveler: { at: 'SE', from: null, flightMs: null } });
+  expect(FakeBoard.last.setTraveler).not.toHaveBeenCalled();
+  FakeBoard.last.draw();
+  await flushPromises();
+  expect(FakeBoard.last.setTraveler).toHaveBeenCalledOnce();
+});

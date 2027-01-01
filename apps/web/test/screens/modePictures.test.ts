@@ -55,3 +55,10 @@ it('gives a smaller map its own sea, and lays a whole picture’s map on the car
       .exists(),
   ).toBe(false);
 });
+
+it('draws a trip as a globe with its land cut to it, and the red dot at the end of its way', () => {
+  const picture = mountInApp(ModePicture, { props: { mode: 'travel' } });
+  const cut = picture.get('clipPath').attributes('id');
+  expect(picture.get('g[clip-path]').attributes('clip-path')).toBe(`url(#${cut})`);
+  expect(picture.findAll('circle.map-traveler-dot')).toHaveLength(1);
+});

@@ -13,12 +13,17 @@ import {
   type PairsOutcome,
   type PairsView,
   type RoundView,
+  type LandingOutcome,
+  type PressOutcome,
+  type TripView,
 } from '@flags/domain';
 
 /** What there is to say, as codes: the client words it in the player's language, and the voice and the screen say the same. */
 export type Line =
   /** What is being opened: a game by its name, or the place it is about. */
   | { readonly kind: 'game'; readonly mode: ModeId }
+  /** How a game is played on a level, in a short sentence or two, for a child who asks before picking it. */
+  | { readonly kind: 'how-to-play'; readonly mode: ModeId; readonly level: Level }
   | { readonly kind: 'place'; readonly region: string }
   | { readonly kind: 'find'; readonly code: string }
   | { readonly kind: 'which-country' }
@@ -48,7 +53,15 @@ export type Line =
   /** A part tapped with another color than its own: which is its own. */
   | { readonly kind: 'part-is'; readonly color: Paint }
   | { readonly kind: 'pick-color' }
-  | { readonly kind: 'painted'; readonly code: string };
+  | { readonly kind: 'painted'; readonly code: string }
+  /** A trip: a new country to fly to, and one it has been to. */
+  | { readonly kind: 'fly-to'; readonly code: string }
+  | { readonly kind: 'fly-back'; readonly code: string }
+  /** And one to fly to by the flag beside the words, whose name is kept. */
+  | { readonly kind: 'fly-to-flag' }
+  /** A ticket that is up, to be remembered; and turned over, its next stop to be flown to. */
+  | { readonly kind: 'ticket' }
+  | { readonly kind: 'next-stop' };
 
 /**
  * Whether each kind of line answers a tap (what was tapped, or what to do first), and so is written for a moment in the top bar as it is
@@ -56,6 +69,7 @@ export type Line =
  */
 const IS_REPLY = {
   game: false,
+  'how-to-play': false,
   place: false,
   find: false,
   'which-country': false,
@@ -78,6 +92,11 @@ const IS_REPLY = {
   'part-is': true,
   'pick-color': true,
   painted: false,
+  'fly-to': false,
+  'fly-back': false,
+  'fly-to-flag': false,
+  ticket: false,
+  'next-stop': false,
 } as const satisfies Record<Line['kind'], boolean>;
 const isReply = (line: Line): boolean => IS_REPLY[line.kind];
 
@@ -106,6 +125,14 @@ function startsWithoutChoice(mode: ModeId, level: Level): boolean {
  */
 export function linesForChoosing(level: Level, mode: ModeId): readonly Line[] {
   return level === 'easy' && !startsWithoutChoice(mode, level) ? [{ kind: 'game', mode }] : [];
+}
+
+/** What a game's tile says when it is asked to read itself aloud, on every level: the game's name, then how it is played on this one. */
+export function linesForTile(level: Level, mode: ModeId): readonly Line[] {
+  return [
+    { kind: 'game', mode },
+    { kind: 'how-to-play', mode, level },
+  ];
 }
 
 /**
@@ -236,8 +263,13 @@ export function cueForAnswer({ question }: RoundView, outcome: Outcome): Cue {
   if (!question || outcome.kind === 'ignored') return cueOf([]);
   if (outcome.kind === 'right') return cueForRight(outcome.code, { nameSaid: question.asksByName });
   if (outcome.kind === 'twin') return cueOf([{ kind: 'twin', code: outcome.code }]);
-  const tried: Line = outcome.code === null ? { kind: 'not-a-country' } : { kind: 'thats', code: outcome.code };
-  return withSound('wrong', question?.hint && question.named ? [tried, { kind: 'here', code: question.code }] : [tried]);
+  return cueForWrong(outcome.code, question);
+}
+
+/** A wrong answer, in any game: its sound, what was tapped or written, and the right one where it is pointed out and may be named. */
+function cueForWrong(code: string | null, { hint, named, code: right }: { readonly hint: boolean; readonly named: boolean; readonly code: string }): Cue {
+  const tried: Line = code === null ? { kind: 'not-a-country' } : { kind: 'thats', code };
+  return withSound('wrong', hint && named ? [tried, { kind: 'here', code: right }] : [tried]);
 }
 
 /**
@@ -300,4 +332,40 @@ export function cueForPaintStep(outcome: PaintOutcome): Cue {
     case 'ignored':
       return cueOf([]);
   }
+}
+
+/**
+ * What a trip asks now, and at a press on it: to remember its ticket, or where its next stop is; the country by its name where the trip
+ * says it is `named`, else to fly to the flag's; where the traveler is once it has landed there.
+ * Nothing once it is over: the session says the end.
+ */
+export function linesForTrip({ question, stage, ticket }: Pick<TripView, 'question' | 'stage' | 'ticket'>): readonly Line[] {
+  if (stage === 'over' || question === null) return [];
+  const { code, named, hint, kind } = question;
+  if (stage === 'landed') return [{ kind: 'name', code }];
+  if (ticket !== null) return [{ kind: stage === 'ticket' ? 'ticket' : 'next-stop' }];
+  if (!named) return [{ kind: 'fly-to-flag' }];
+  if (hint) return [{ kind: 'here', code }];
+  return [{ kind: kind === 'back' ? 'fly-back' : 'fly-to', code }];
+}
+
+/** What a trip asks now, and at a press on it. */
+export function cueForTrip(view: Pick<TripView, 'question' | 'stage' | 'ticket'>): Cue {
+  return cueOf(linesForTrip(view));
+}
+
+/** As a ticket is turned, over or up again: a card's soft flip, then what to do. */
+export function cueForTicket(view: Pick<TripView, 'question' | 'stage' | 'ticket'>): Cue {
+  return withSound('turn', linesForTrip(view));
+}
+
+/** After a press on a country that the traveler doesn't leave for, as after an answer in a round. Nothing where it leaves: it lands with a cue. */
+export function cueForPress({ question }: Pick<TripView, 'question'>, outcome: PressOutcome): Cue {
+  if (question !== null && outcome.kind === 'wrong') return cueForWrong(outcome.code, question);
+  return cueOf(outcome.kind === 'twin' ? [{ kind: 'twin', code: outcome.code }] : []);
+}
+
+/** As the traveler lands: the right answer's sound and the country's name, also where the ask said it, for now the child is there. */
+export function cueForLanding(outcome: LandingOutcome): Cue {
+  return outcome.kind === 'arrived' ? cueForRight(outcome.code, { nameSaid: false }) : cueOf([]);
 }

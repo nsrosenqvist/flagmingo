@@ -64,6 +64,45 @@ describe('what is heard', () => {
     expect([sounds.stops, speaker.stops, timer.waiting]).toEqual([4, 4, 0]);
   });
 
+  describe('the end of words', () => {
+    const over = (at: string[], name: string) => () => void at.push(name);
+
+    it('is told once: when they are said', () => {
+      const { aloud, speaker, timer } = device();
+      const ended: string[] = [];
+      aloud.say('Finland', 'en-US', 'right', over(ended, 'Finland'));
+      timer.pass(200);
+      expect(ended).toEqual([]);
+      speaker.ends[0]!();
+      speaker.ends[0]!();
+      aloud.stop();
+      expect(ended).toEqual(['Finland']);
+    });
+
+    it('is told when they are cut, said or still waiting, before the next are said; a late end of theirs is not the next’s', () => {
+      const { aloud, speaker, timer } = device();
+      const ended: string[] = [];
+      aloud.say('Finland', 'en-US', null, over(ended, 'Finland'));
+      aloud.say('Sweden', 'en-US', 'right', over(ended, 'Sweden'));
+      expect(ended).toEqual(['Finland']);
+      aloud.say('Norway', 'en-US', null, over(ended, 'Norway'));
+      speaker.ends[0]!();
+      timer.pass(200);
+      expect(ended).toEqual(['Finland', 'Sweden']);
+      aloud.voiceOn = false;
+      expect(ended).toEqual(['Finland', 'Sweden', 'Norway']);
+    });
+
+    it('is told at once where nothing is said', () => {
+      const { aloud } = device();
+      const ended: string[] = [];
+      aloud.voiceOn = false;
+      aloud.say('Finland', 'en-US', null, over(ended, 'silent'));
+      aloud.say('Finland', 'en-US', 'right', over(ended, 'a sound alone'));
+      expect(ended).toEqual(['silent', 'a sound alone']);
+    });
+  });
+
   it('says words at once with the sounds off, and plays none', () => {
     const { aloud, speaker, sounds, timer } = device();
     aloud.soundsOn = false;

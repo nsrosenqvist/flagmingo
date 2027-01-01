@@ -13,6 +13,8 @@
   "typePlaceholder": "Skriv namnet",
   "answer": "Svara",
   "next": "Nästa",
+  "takeOff": "Flyg!",
+  "turnTicket": "Vänd på biljetten",
   "notThat": "Inte ”{text}”. Försök igen.",
   "hintName": "Det är {name}",
   "map": "Karta",

@@ -13,6 +13,8 @@
   "typePlaceholder": "Kirjuta nimi",
   "answer": "Vasta",
   "next": "Järgmine",
+  "takeOff": "Lendame!",
+  "turnTicket": "Pööra pilet ümber",
   "notThat": "Mitte „{text}“. Proovi uuesti.",
   "hintName": "See on {name}",
   "map": "Kaart",

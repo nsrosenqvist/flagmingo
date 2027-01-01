@@ -1,5 +1,6 @@
 export * from './modes';
-export { atHome } from './pool';
+export { atHome, NO_GAMES_YET, type EarlierGames } from './pool';
+export type { Growth } from './growth';
 export * from './round';
 export * from './pairs';
 export * from './typed';
@@ -7,5 +8,7 @@ export * from './language';
 export * from './progress';
 export * from './random';
 export * from './touch';
+export * from './plane';
+export * from './travel';
 export * from './flagDesign';
 export * from './paint';

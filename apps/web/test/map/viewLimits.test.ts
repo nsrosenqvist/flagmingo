@@ -1,6 +1,6 @@
 // @vitest-environment node
 import { describe, expect, it } from 'vitest';
-import { toPlane } from '../../src/presentation/map/shapes';
+import { toPlane } from '@flags/domain';
 import { keepInFrame, limitsOf, withOpening } from '../../src/presentation/map/viewLimits';
 
 describe('where the player may look', () => {

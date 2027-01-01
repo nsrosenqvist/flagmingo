@@ -67,7 +67,8 @@ The screens, the settings, the voice, the pieces games are drawn with, and the m
   the language, those on the device first, then the best sounding where the phone rates them. One line at a time: a new one cuts the old.
 - **Before the first tap** browsers refuse to speak (the Android app may). The newest line is kept and said at that tap, unless the tap has
   something to say itself. A game opened by its address, or loaded again to recover, meets its first question before any tap: while the
-  question waits, the speaker in the question bar nudges with a ring, the look of what there is to press, until a tap lets it speak.
+  question waits, the speaker in the question bar nudges with a ring, the look of what there is to press, until a tap lets it speak. A trip's ticket
+  has no ring: pressing it turns its flags away.
 - **No voice for the language:** nothing is said, never another language's voice; the settings say so under the language (and a screen reader
   hears it with the picker), and the text is on the screen as always. It speaks of the language the words are in, not of one still being
   fetched. A voice of the same language from another country counts (pt-BR for Portuguese).
@@ -82,6 +83,29 @@ The screens, the settings, the voice, the pieces games are drawn with, and the m
   language; without a network it says nothing.
 - `infrastructure/speech/createSpeaker.ts` picks the speaker, `voices.ts` holds the pace and the choice of voice for both, and
   `HeldLine.ts` the line kept until a speaker can say it.
+
+## Read aloud
+
+- **A button with words on it is read when it is held**, for a child who can't read it yet: a finger for half a second (or the phone's own
+  long press, where that is set shorter), a mouse's right click. A game says its name and then, in a short sentence or two, how it is played on the
+  level picked (`game-modes.md`, *What is said*). Everything else says the words on it: the levels, the parts of the world, the
+  countries offered as answers, the question, a trip's ticket (its line, never a flag on it), the flags with names, a round end's buttons, and the settings' buttons and choices. Not
+  a flag to choose, a country on the map, a blank shape or a card in pairs: what they are is the answer. Nor the languages, which are
+  the device's own list, or a button with an icon alone.
+- **A hold is never a press:** as the finger comes up nothing opens and nothing is answered, with the voice off too. A tap is as quick
+  as ever. A finger that slides further than a tap may, a scroll or a second finger ends the hold. A mouse's left button presses
+  however long it is down.
+- **No menu of the phone's or the browser's** comes up on these buttons. Everywhere else the right click is the browser's, and so is a
+  menu asked for by a key.
+- **While it is read** a yellow speaker stands on the button's corner (the question's own gets a rim). It goes as the words end, at any press, at the next hold,
+  with its screen, and as the app goes out of sight.
+- **It takes its turn with the game's voice:** one line at a time, the newest. Holding a name while the question is said cuts the
+  question, and a question that comes cuts the name. A press on the question says it again.
+- **Silent** with the voice off, and where the language has no voice on the device itself: a reading is never sent to a voice that needs
+  the network. In a browser that waits for the first tap, a hold before it is said as the finger comes up.
+- No text tells of it, and nothing needs it: the game is played without.
+- `v-readable` (`presentation/readAloud/readable.ts`) marks such a control and says what it says; `useReadAloud`, made once by `App.vue`,
+  listens for the whole page and is the only one that decides when. Its `read(element)` reads the control at an element, for another way to ask.
 
 ## Sounds
 
@@ -163,6 +187,12 @@ The screens, the settings, the voice, the pieces games are drawn with, and the m
   islands stay yellow, a wrong one is striped, a found one shows its flag, the one
   pointed out has a ring that beats. Land nobody asks about is a duller sand and doesn't respond. Where the map shows the question beside options to
   tap, it stripes the country of a wrong option, and the country lit up gets its flag once it is answered.
+  Lit neighbors have a thin border between them.
+- **A trip's map** (*Around the world*) has the traveler over all of this: a red dot with a white edge, in both themes, and while it
+  flies a thin line along its arc, which fades as it lands. It stands in the middle of the country's main land (`middle` in the country data:
+  where the land balances, or the nearest place to it with land around). The country's flag is planted over it, its foot clear of the dot and
+  at least 30 px wide, or under it where it would hide a country to press. A country to press shows no flag.
+  A flight that would leave the map's frame, its flags and its arc too, zooms the map out with it, just enough to hold it all.
 - **A found country's flag** sits on the piece of land holding the country's middle and is sized by that land's area, so neighbors of a
   size get flags of a size: Norway's long coast and Svalbard don't make its flag larger than Sweden's. It is 60 % of that land's side,
   never narrower than 18 px nor wider than 60, and narrower where it would come within 8 px of the middle of another country drawn

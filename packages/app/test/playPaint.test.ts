@@ -1,6 +1,6 @@
 import { colorsOf, shapesOf, type Level } from '@flags/domain';
 import { describe, expect, it } from 'vitest';
-import { PAUSE_MS, playPaint, readProgress, type PaintSession } from '../src/index';
+import { DOUBLE_TAP_MS, PAUSE_MS, playPaint, readProgress, type PaintSession } from '../src/index';
 import { linesForPaint } from '../src/spoken';
 import { EUROPE, HOME, MemoryCatalog, ports, region } from './fixtures';
 
@@ -148,10 +148,13 @@ describe('coloring in flags', () => {
     expect(outside.voice.take()).toEqual([{ kind: 'paint', code: second }]);
     paintRight(session);
     session.next();
+    // The pause is over; only a second tap's moment runs.
+    outside.timer.pass(DOUBLE_TAP_MS);
     expect(outside.timer.waiting).toBe(0);
     for (let flag = 2; flag < 5; flag++) {
       paintRight(session);
       session.next();
+      outside.timer.pass(DOUBLE_TAP_MS);
     }
     expect(session.view).toMatchObject({ over: true, finished: 5, flags: 5 });
     expect(session.said).toEqual([{ kind: 'round-over' }, { kind: 'play-again' }]);

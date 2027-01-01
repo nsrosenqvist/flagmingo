@@ -13,6 +13,7 @@ import QuestionBar from '../../src/presentation/components/game/QuestionBar.vue'
 import ReplyToast from '../../src/presentation/components/game/ReplyToast.vue';
 import { FADE_MS } from '../../src/presentation/reply';
 import type { Words } from '../../src/presentation/wording';
+import TicketBar from '../../src/presentation/components/game/TicketBar.vue';
 import RoundProgress from '../../src/presentation/components/game/RoundProgress.vue';
 import TypedAnswer from '../../src/presentation/components/game/TypedAnswer.vue';
 import { device, mountInApp } from '../support/app';
@@ -382,6 +383,29 @@ it('progress fills a segment for each question answered', () => {
   const progress = mountInApp(RoundProgress, { props: { done: 2, total: 5 } });
   expect(progress.attributes('aria-label')).toBe('2 of 5 done');
   expect(progress.findAll('span').map((segment) => segment.classes().includes('bg-select'))).toEqual([true, true, false, false, false]);
+});
+
+describe('a trip’s ticket', () => {
+  const words = sameWords('Where do we fly now?');
+  const places = (flags: readonly (string | null)[]) =>
+    flags.map((flag, index) => ({ flag, state: index === 0 ? ('reached' as const) : index === 1 ? ('next' as const) : ('ahead' as const) }));
+
+  it('hides the flags it is turned over, by their numbers, and marks the next place', () => {
+    const bar = mountInApp(TicketBar, { props: { words, ticket: { isUp: false, places: places(['SE', null, null]) } } });
+    expect(bar.findAllComponents(FlagImage).map((flag) => flag.props('code'))).toEqual(['SE']);
+    expect(bar.findAll('[data-place]').map((place) => place.text())).toEqual(['', '2', '3']);
+    expect(bar.findAll('[data-place]:has(.ring-select-ledge)').map((place) => place.attributes('data-place'))).toEqual(['next']);
+    expect(bar.html()).not.toContain('NO');
+    expect(bar.attributes('aria-label')).toBe('Where do we fly now? Turn the ticket over');
+  });
+
+  it('shows them in order while it is up, names none, and is turned at a press', async () => {
+    const bar = mountInApp(TicketBar, { props: { words, ticket: { isUp: true, places: places(['SE', 'NO', 'DK']) } } });
+    expect(bar.findAll('img').map((image) => image.attributes('alt'))).toEqual(['A flag', 'A flag', 'A flag']);
+    expect(bar.find('.ring-select-ledge').exists()).toBe(false);
+    await bar.trigger('click');
+    expect(bar.emitted('say')).toHaveLength(1);
+  });
 });
 
 it('progress is one bar when there are too many questions to tell segments apart', () => {

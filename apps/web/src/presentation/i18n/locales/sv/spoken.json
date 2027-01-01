@@ -7,7 +7,46 @@
     "name-country": "Vilket land?",
     "pairs": "Hitta paren.",
     "explore": "Lär dig flaggorna.",
-    "paint": "Måla flaggan."
+    "paint": "Måla flaggan.",
+    "travel": "Jorden runt."
+  },
+  "howToPlay": {
+    "find-flag": {
+      "easy": "Lyssna på landets namn och tryck på rätt flagga.",
+      "hard": "Lyssna på landets namn och hitta rätt flagga. Några liknar varandra!"
+    },
+    "name-flag": {
+      "medium": "Titta på flaggan och tryck på rätt land.",
+      "hard": "Titta på flaggan och skriv vilket land det är."
+    },
+    "which-flag": {
+      "easy": "Ett land lyser på kartan. Tryck på landets flagga!"
+    },
+    "map-find": {
+      "easy": "Lyssna på landets namn och tryck på landet på kartan.",
+      "hard": "Titta på flaggan och tryck på landet på kartan."
+    },
+    "name-country": {
+      "medium": "Ett land lyser på kartan. Tryck på rätt namn!",
+      "hard": "Ett land lyser på kartan. Skriv vad det heter!"
+    },
+    "pairs": {
+      "easy": "Vänd på två kort och hitta två flaggor som är likadana.",
+      "hard": "Vänd på två kort och hitta en flagga och ett namn som hör ihop."
+    },
+    "explore": {
+      "easy": "Tryck på en flagga, så får du höra vilket land den hör till."
+    },
+    "paint": {
+      "easy": "Välj en färg och måla flaggan så att den blir likadan som den andra.",
+      "medium": "Välj en färg och tryck där den ska vara på flaggan.",
+      "hard": "Välj först hur flaggan ser ut och måla den sedan."
+    },
+    "travel": {
+      "easy": "Lyssna på landets namn. Tryck på landet på kartan, så flyger vi dit!",
+      "medium": "Titta på flaggan eller lyssna på namnet och flyg till rätt land på kartan.",
+      "hard": "Kom ihåg flaggorna i rätt ordning. Flyg sedan dit, en i taget!"
+    }
   },
   "place": "{name}.",
   "find": "Kan du hitta {name}?",
@@ -30,5 +69,14 @@
   "color": "{name}",
   "part-is": "Den här delen är {color}.",
   "pick-color": "Välj en färg först.",
-  "painted": "Ja! Det är {owner} flagga."
+  "painted": "Ja! Det är {owner} flagga.",
+  "fly-to": "Till {name}!",
+  "fly-back": "Tillbaka till {name}!",
+  "fly-to-flag": "Flyg till det här landet!",
+  "ticket": "Kom ihåg ordningen!",
+  "next-stop": "Vart flyger vi nu?",
+  "heard": {
+    "fly-to": "Flyg till {name}!",
+    "fly-back": "Flyg tillbaka till {name}!"
+  }
 }

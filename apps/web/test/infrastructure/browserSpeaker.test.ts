@@ -62,6 +62,34 @@ describe('speaking', () => {
     expect(synthesis.cancel).not.toHaveBeenCalled();
   });
 
+  it('tells when a line is over by itself: said, failed or given up, or with no voice to say it', () => {
+    const { speaker, synthesis } = speakerOn();
+    const over = vi.fn();
+    speaker.speak('One', 'en-US', over);
+    synthesis.lines[0]!.onend?.({} as SpeechSynthesisEvent);
+    expect(over).toHaveBeenCalledTimes(1);
+    speaker.speak('Two', 'en-US', over);
+    synthesis.lines[1]!.onerror?.({} as SpeechSynthesisErrorEvent);
+    expect(over).toHaveBeenCalledTimes(2);
+    speaker.speak('Three', 'en-US', over);
+    vi.advanceTimersByTime(60_000);
+    expect(over).toHaveBeenCalledTimes(3);
+    speaker.speak('Hallo', 'de', over);
+    speaker.speak(' ', 'en-US', over);
+    expect(over).toHaveBeenCalledTimes(5);
+  });
+
+  it('tells nothing of a line that was cut: who cuts it knows', () => {
+    const { speaker, synthesis } = speakerOn();
+    const over = vi.fn();
+    speaker.speak('One', 'en-US', over);
+    speaker.speak('Two', 'en-US', over);
+    synthesis.lines[0]!.onerror?.({} as SpeechSynthesisErrorEvent);
+    speaker.stop();
+    synthesis.lines[1]!.onerror?.({} as SpeechSynthesisErrorEvent);
+    expect(over).not.toHaveBeenCalled();
+  });
+
   it('gives up on a line whose end never comes', () => {
     const { speaker, synthesis } = speakerOn();
     speaker.speak('One', 'en-US');
@@ -143,6 +171,21 @@ describe('before the first tap', () => {
     expect(mute.waitsForTap()).toBe(false);
   });
 
+  it('says it too at a touch that made no click, as a held control’s, once', () => {
+    const { speaker, page, synthesis } = speakerOn(new FakeSynthesis(), false);
+    const over = vi.fn();
+    speaker.speak('Held', 'en-US', over);
+    speaker.letSpeak();
+    expect([synthesis.said, speaker.waitsForTap()]).toEqual([['Held'], false]);
+    synthesis.lines[0]!.onend?.({} as SpeechSynthesisEvent);
+    expect(over).toHaveBeenCalledOnce();
+    speaker.letSpeak();
+    expect(synthesis.lines).toHaveLength(1);
+    // The first click opens the voice as ever, with a silent line.
+    tap(page);
+    expect(synthesis.lines[1]).toMatchObject({ volume: 0 });
+  });
+
   it('opens the voice with a silent line when nobody has anything to say', () => {
     const { page, synthesis } = speakerOn(new FakeSynthesis(), false);
     tap(page);
@@ -160,6 +203,15 @@ describe('the device’s voices', () => {
     expect(speaker.hasVoice('sv')).toBe(false);
     synthesis.voices = [];
     expect(speaker.hasVoice('sv')).toBeNull();
+  });
+
+  it('are the device’s own, or need the network', () => {
+    const { speaker, synthesis } = speakerOn();
+    synthesis.voices = [voice('en-US'), voice('sv-SE', false)];
+    expect([speaker.hasOwnVoice('en-US'), speaker.hasOwnVoice('sv'), speaker.hasOwnVoice('de')]).toEqual([true, false, false]);
+    synthesis.voices = [];
+    expect(speaker.hasOwnVoice('sv')).toBeNull();
+    expect(speakerOn(null).speaker.hasOwnVoice('sv')).toBe(false);
   });
 
   it('tell when they change, until nobody listens', () => {

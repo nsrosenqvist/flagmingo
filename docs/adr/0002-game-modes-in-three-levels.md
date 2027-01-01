@@ -31,6 +31,7 @@ A **level** is the player's choice on the home screen, kept on the device, and c
 | `pairs` | Cards face down | 3 pairs of flags | 6 pairs of flags | 9 pairs, a flag and its country's name |
 | `explore` | Nothing | Tap a flag, hear its name | the same | the same |
 | `paint` | A country's flag, blank | Color 5 simple flags, the real one beside it; its colors and 2 others | Color 10 from memory, all colors | First pick the flag's shape among 3, then color |
+| `travel` (*Around the world*) | Where to fly next. Easy: name and flag. Medium: the flag of a new country, the name of one to go back to. Hard: a ticket of three flags, turned over | Fly to one of 2–4 lit up: 5 new ones, and back to 3 of them | One of 4–6 lit up on a continent: 6 new ones, and back to 4 | Fly three tickets of 3 flags in order, from memory; nothing is lit up |
 
 A mode is a definition per level (what is asked, how it is answered, how many options, which countries), run by one shared round. A level
 a mode doesn't have is simply not offered.
@@ -39,8 +40,8 @@ a mode doesn't have is simply not offered.
 color is a part showing its own color for a moment, as a wrong answer elsewhere names what was tapped. Its flags are only those a child can
 color in parts (stripes, a Nordic cross, a disc), described in the country data and checked against the real flags' drawings, and it plays
 on the whole world only. What was tapped is said: a color is named as it is picked, on every level. A part colored right, the right shape on
-hard and a flag colored in full play the `right` sound, with no words: the question already named the flag. Later: neighbors (a journey
-through bordering countries), capitals, a clock by choice.
+hard and a flag colored in full play the `right` sound, with no words: the question already named the flag. Later: capitals, a clock by
+choice. (A journey through bordering countries was on this list; *Around the world* flies instead.)
 
 ### In every mode
 
@@ -112,6 +113,86 @@ like it first. Never its twin, in any mode.
 Options beside a map wait for it to be drawn: what they ask about is on it. A map that can't be drawn keeps them off and says so, with
 another try where the download failed, as in a game on the map. A written answer doesn't wait.
 
+## Around the world (2027-01-01)
+
+Status: accepted by the owner, 2027-01-01, after playing four versions of it in Android builds of its own. It is a game like the others. What
+they may still change is under *Chosen in the build*.
+
+A trip round the world: a dot flies from country to country. It is the first game with a place on the map for the
+player, so each ask has a "from here", and it asks back to where the child has just been.
+
+- **It flies, always, and never goes border by border.** This list once had a journey through bordering countries in mind. The owner had
+  imagined flying: every country can be reached, islands too, the next one can be anywhere, and a child needn't know what a border is.
+- **The traveler is a red dot** with a white edge, not the mascot: the flamingo stays off the map (ADR 0004). It stands in the middle of the
+  country's main land, the country's flag planted over it, and no other mark of the game's is red. It has no name.
+- **A flight takes a second, whatever the distance,** quick off and soft to land, on an arc with a thin line behind it that ends in the dot's
+  middle. The next ask comes 1.2 seconds after the landing, when the name has been heard; a press goes on at once. With the device's reduced
+  motion the dot just moves. All the times are in `packages/app/src/tripTimes.ts`.
+- **The whole flight is in view,** on every level and however the player has zoomed: where it leaves, its arc, where it lands and the flag
+  that stands there. Where it isn't, the map zooms out with the flight, no more than it takes, and is there before the dot. Where it is, the
+  map stands still, and it never zooms in. Afterwards easy and medium go to where the next question needs them; hard, where the map is the
+  player's own, stays as the flight left it (`apps/web/src/presentation/map/flightView.ts`).
+- **Landing teaches.** The country shows its flag and is named. Progress is the row of filled circles that every game has.
+- **It ends at the last stop.** After its landing comes the end, with the trip's flags. There is no way home, and no word of one: the player's
+  own country, where the device tells it, is only the first place the dot stands. It is never asked for, so nothing marks it: until the first
+  landing its country looks like those round it, with the dot on it.
+- **A wrong country is never flown to,** on any level. It is what it is in Find on the map: named, with the same sound, its flag shown,
+  and it fades and doesn't respond again for that ask. The dot stays where it is, and nothing turns green but where it lands.
+- **No flag on the map answers the question.** A country that can be pressed shows none, and looks the same whether the trip has been there
+  or not. Only where the dot has landed and what was pressed wrong show theirs.
+- **Easy** says and shows the next country: "Fly to Iceland!". The first has the map to itself, so that a child learns how the game goes.
+  After it, each new one is lit up beside others the trip has been to, so a child who remembers those finds it without knowing it
+  beforehand. Three times of eight the trip asks back: "Fly back to Iceland!". The countries to choose from are 2 at first, and grow to 3
+  and 4 as in the other easy games.
+- **Medium** shows a new country's flag, "Fly to this country!", and asks back by the name alone: "Fly back to Serbia!". Going back is thus a question of its own,
+  on what the landing taught. It comes two stops later at the soonest, for a missed country first. Those lit up are both visited and new, half and half.
+- **Hard is the ticket:** three flags in order, to look at for as long as the child likes, three times over. A press on "Fly!" turns them over, and the
+  trip is flown from memory, with every country there to press and none lit up. No flag ahead shows by itself, or there would be
+  nothing to remember: only where the right country is pointed out on the map, and so given, does the ticket show its flag as well. A press on
+  the question turns the whole ticket up for another look. Neither is a loss: the stop just doesn't count as right at the first try.
+- **Trips go further as more are finished:** the first stays among the 8 well-known countries nearest its start, and each easy trip flown to its last
+  stop adds the next 4. For this only the number of finished trips is kept. Which countries there are to go to is the rule of every easy game:
+  new ones join as the child finds those there are. The two could hold each other up, a country that the next wait for lying further off than a
+  trip goes. So a trip always reaches the nearest such one, and has one among its stops.
+
+What the owner said of the versions they played, and what was dropped for it:
+
+| They said | It had been | Why it went |
+| --- | --- | --- |
+| Easy is too easy: only ever one country to fly on to, and the flag both asked about and on the map flying back | One country lit up, which couldn't be got wrong; going back among countries with their flags on | Matching two pictures teaches neither the place nor the name |
+| The dot lands in odd places, always at the bottom of a country | The dot under the flag, which sat in the middle | The dot is the traveler, so the middle is its own. The country's roomiest place, where flags sit in every mode, isn't the middle either: Chile's is in the desert up north. So the data has a `middle` too |
+| A wrong country got the flight, and turned green | A detour: flown to, named, asked again from there | It was meant to take the sting out of a mistake. It looked like being right |
+| Medium never goes back anywhere, and so never teaches as easy does | Ten flags, no country twice | – |
+| No hard? | Left for later | Built |
+| The flights are a bit slow | 1.5 seconds, then 1.5 more on the ground | 3 seconds from a press to the next ask are now 2.2 |
+| Flying from central Europe to Norway, you don't see where it lands | The map held the spots where flags sit in every mode, and the dot lands in a country's middle: Norway's is far north of its flag's. And a move asked for by a finger's tap was stopped by the mouse press that browsers make up after it | The flight itself is now what must be in view, and the map moves with it |
+| Only this game has flags in its progress bar. Why? | A passport, stamped with each country's flag | It was a picture of the trip, but told nothing the end doesn't, and one game's progress looked unlike all others' |
+| The flight back home distracts, goes too fast, and home is confusing | After the last stop the dot flew home, the whole trip's flags on the map, with "Now we fly home!" | It asked nothing and taught nothing. A child's home is where they live, not a dot's first place |
+| The country flown out from is colored as a right guess, though nothing ever mentions it | Green with its flag, as every country the dot stands in | It wasn't found. The dot alone says where the trip starts |
+| Hard is too hard: five in a row can't be remembered | Tickets of 3, 4 and 5 flags | Three tickets of three |
+| The next flag flashes by, though it was to be remembered | One wrong press showed the flag wanted. And on the ground after such a stop the next place passed for the wanted one, and showed its flag for 1.2 seconds | A mistake in the code, and a clue that came too soon. The flag now shows by the same rule as the ring on the map |
+| The frame round the ticket's numbers is uneven | A dark line and a yellow fill round a card, with the same corners inside as outside | One band, as wide at the corners as along the sides |
+| "Where is this country?" on medium feels off when one is traveling | The words of Find on the map, for a country shown by its flag alone | Every line of a trip now speaks of flying, or of going there: where a language's word for flying would make the question a line longer beside the flag, the short line is shown and the full one said ("Till Island!", "Flyg till Island!") |
+
+Chosen in the build:
+
+- Easy has no choice of place and is flown on the whole world, its start in the middle of the map, so that no flight crosses its edge.
+- An easy trip's new stops follow each other by nearness, so that the dot wanders outward rather than to and fro. Only the first may be further
+  off: it is pressed without a choice and so says nothing of what the child knows, so no country that others wait for, nor one to ask about
+  again, goes there while there is another.
+- **The right one is pointed out after two wrong,** as elsewhere, but after one where only two countries are left: pressing the other to be rid of it
+  teaches nothing. Where the flag is the question, the ring comes without the name.
+- Countries to choose from are a finger's target apart on the smallest phone (320 by 440 for the map). North America hasn't four such:
+  only Canada and Mexico are clear of Cuba, Jamaica and Haiti. There they are as far apart as they come, 36 pixels at least.
+- No two flags that can't be told apart are on one ticket, and on hard pressing the twin of the one wanted does nothing. Medium never lights one up.
+- The next country, drawn smaller than a finger's target, gets the beating ring of one pointed out where it is the only one lit up.
+- The flag goes under the dot where it would hide a country to press.
+- As easy asks for the next country its map also holds the dot and its flag, except where the countries to press would come closer than a
+  finger: then those go first, and the flight brings the dot into view.
+- Lit neighbors have a thin border between them, in every mode, or several would look like one.
+- A double tap doesn't land a flight: the second press within 0.35 seconds does nothing. After an answer elsewhere it is 0.6, which would be
+  more than half of this flight.
+
 ## Chosen without the owner
 
 - **Disputed areas:** Crimea is drawn as Ukraine, Somaliland as Somalia, Northern Cyprus as Cyprus; Western Sahara is scenery in
@@ -168,3 +249,18 @@ another try where the download failed, as in a game on the map. A written answer
   off. The button in a game silences both, because that is what its sign says, and brings back what it silenced (`toggleSound`). With the
   sounds off nothing says "yes" or "well done" to a child who can't read, so the voice says them (`heardOf`), after a name that is new: what
   comes last may be cut off by the next question.
+- **2027-01-01, by the owner:** a button with words on it is read aloud when it is held, or right-clicked with a mouse, and a game's tile also
+  says in a short sentence or two how it is played. Turned down: a help dialog, a "?" in the header, and hints on the screen, which a child who can't
+  read can't use. Nothing shows that it can be done, so nothing may need it. Silent without a voice on the device itself: what a
+  child holds is never sent to an online voice.
+- **2027-01-01, in the build:** one listener for the page (`useReadAloud`) and a mark on each control (`v-readable`), not a handler in each, so
+  a gamepad's button can ask for the same (`read`). A mouse's long left press stays a press, as it was. A hold is half a second, or the phone's
+  own long press where that comes first: a phone makes no click of a press it took for a long one, so a press between the two would
+  do nothing at all.
+- **2027-01-01, by the owner,** after meeting the same few of Europe's countries in game after game: a game draws those never met first,
+  then those met longest ago, in every mode that chooses some of a region's. By chance alone it took about 9 games on easy, and 17 on
+  medium, to meet them all.
+- **2027-01-01, by the owner:** on easy new countries join once the child has found all that easy starts with in that part of the world, a
+  few at a time. Medium and hard keep their tiers. Nothing is locked by it: every level stays open from the start. Chosen in the build: two
+  at a time, so that a game is never mostly strangers with no further rule for it; and in questions only the answer to an easy question
+  counts for those that joined, for a bigger child on the same device may have found them all on hard.

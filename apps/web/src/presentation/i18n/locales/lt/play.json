@@ -13,6 +13,8 @@
   "typePlaceholder": "Parašyk pavadinimą",
   "answer": "Atsakyti",
   "next": "Toliau",
+  "takeOff": "Skrendame!",
+  "turnTicket": "Apversti bilietą",
   "notThat": "Ne „{text}“. Bandyk dar kartą.",
   "hintName": "Tai {name}",
   "map": "Žemėlapis",

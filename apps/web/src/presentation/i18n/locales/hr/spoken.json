@@ -7,7 +7,46 @@
     "name-country": "Koja je ovo zemlja?",
     "pairs": "Nađi parove.",
     "explore": "Upoznaj zastave.",
-    "paint": "Oboji zastavu."
+    "paint": "Oboji zastavu.",
+    "travel": "Put oko svijeta."
+  },
+  "howToPlay": {
+    "find-flag": {
+      "easy": "Poslušaj koja je zemlja i dodirni njezinu zastavu.",
+      "hard": "Poslušaj koja je zemlja i nađi njezinu zastavu među sličnima."
+    },
+    "name-flag": {
+      "medium": "Pogledaj zastavu i dodirni ime njezine zemlje.",
+      "hard": "Pogledaj zastavu i napiši ime njezine zemlje."
+    },
+    "which-flag": {
+      "easy": "Na karti zasvijetli zemlja, a ti dodirneš njezinu zastavu."
+    },
+    "map-find": {
+      "easy": "Poslušaj koja je zemlja i dodirni je na karti.",
+      "hard": "Pogledaj zastavu i dodirni njezinu zemlju na karti."
+    },
+    "name-country": {
+      "medium": "Na karti zasvijetli zemlja, a ti dodirneš njezino ime.",
+      "hard": "Na karti zasvijetli zemlja, a ti napišeš njezino ime."
+    },
+    "pairs": {
+      "easy": "Okreni dvije kartice i nađi dvije iste zastave.",
+      "hard": "Okreni dvije kartice i nađi zastavu i ime njezine zemlje."
+    },
+    "explore": {
+      "easy": "Dodirni zastavu i čut ćeš koje je zemlje."
+    },
+    "paint": {
+      "easy": "Odaberi boju i oboji zastavu isto kao onu drugu.",
+      "medium": "Odaberi boju i dodirni gdje ide na zastavi.",
+      "hard": "Prvo odaberi kako zastava izgleda, a onda je oboji."
+    },
+    "travel": {
+      "easy": "Odleti u zemlju koju čuješ. Dodirni je na karti!",
+      "medium": "Pogledaj zastavu ili poslušaj ime i odleti u pravu zemlju.",
+      "hard": "Zapamti zastave pravim redom. Onda odleti u te zemlje, jednu po jednu!"
+    }
   },
   "place": "{name}.",
   "find": "Nađi: {name}.",
@@ -30,5 +69,10 @@
   "color": "{name}",
   "part-is": "Ovdje ide {color}.",
   "pick-color": "Prvo odaberi boju.",
-  "painted": "Da! To je zastava: {owner}."
+  "painted": "Da! To je zastava: {owner}.",
+  "fly-to": "Leti: {name}!",
+  "fly-back": "Leti opet: {name}!",
+  "fly-to-flag": "Odleti u ovu zemlju!",
+  "ticket": "Zapamti redoslijed!",
+  "next-stop": "Kamo sada letimo?"
 }

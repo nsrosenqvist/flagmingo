@@ -46,6 +46,7 @@
   --flag-edge: #475670;
   /* A card that lies face down, and what dims the screen behind a sheet. */
   --card-back: #5b3cc4;
+  --on-card-back: #ffffff;
   --card-trim: #c9b8ff;
   --scrim: rgb(12 30 60 / 0.5);
   /* A game's picture on its home card lies on its own tint (screens/modeTints.ts), drawn in `on-tint`; a hand or a brush in it is filled
@@ -60,6 +61,7 @@
   --tint-grape: #8e6cef;
   --tint-teal: #2ebfa5;
   --tint-lime: #b7d84b;
+  --tint-orchid: #e08be0;
 
   --map-sea: #a9ddf5;
   --map-scenery: #e9e0c6;
@@ -70,6 +72,9 @@
   --map-border: #5f7493;
   --map-lit-line: #946200;
   --map-strong: #17305a;
+  /* The red dot that travels, and its white edge, which shows it on land, sea and flags alike: the same in both themes. */
+  --map-traveler: #d81e2c;
+  --map-traveler-edge: #ffffff;
 }
 
 /* The night sky: a deep navy page, its pieces a lighter navy on darker ledges, the accents tuned to be read on them. */
@@ -103,6 +108,7 @@
     --flag-line: #8b9bad;
     --flag-edge: #8b9bad;
     --card-back: #8e6cef;
+    --on-card-back: #ffffff;
     --card-trim: #d9ccff;
     --scrim: rgb(0 0 0 / 0.6);
     --on-tint: #0b1530;
@@ -115,6 +121,7 @@
     --tint-grape: #8466e6;
     --tint-teal: #22a58f;
     --tint-lime: #9cbf34;
+    --tint-orchid: #c46fc6;
 
     --map-sea: #122e4f;
     --map-scenery: #2f3d5a;
@@ -125,6 +132,8 @@
     --map-border: #0b1530;
     --map-lit-line: #946200;
     --map-strong: #ffffff;
+    --map-traveler: #d81e2c;
+    --map-traveler-edge: #ffffff;
   }
 }
 
@@ -157,6 +166,7 @@
   --color-flag-line: var(--flag-line);
   --color-flag-edge: var(--flag-edge);
   --color-card-back: var(--card-back);
+  --color-on-card-back: var(--on-card-back);
   --color-card-trim: var(--card-trim);
   --color-scrim: var(--scrim);
   --color-on-tint: var(--on-tint);
@@ -168,6 +178,7 @@
   --color-tint-grape: var(--tint-grape);
   --color-tint-teal: var(--tint-teal);
   --color-tint-lime: var(--tint-lime);
+  --color-tint-orchid: var(--tint-orchid);
   --color-sea: var(--map-sea);
   --color-land: var(--map-open);
   --color-scenery: var(--map-scenery);
@@ -376,6 +387,11 @@
   --piece-depth: 5px;
 }
 
+/* Lucide's Volume2, for what a style sheet draws: in `--on-select`, the same in both themes, which a picture can't read (styles.test.ts). */
+:root {
+  --speaker: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2317305a' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M11 4.702a.705.705 0 0 0-1.203-.498L6.413 7.587A1.4 1.4 0 0 1 5.416 8H3a1 1 0 0 0-1 1v6a1 1 0 0 0 1 1h2.416a1.4 1.4 0 0 1 .997.413l3.383 3.384A.705.705 0 0 0 11 19.298zM16 9a5 5 0 0 1 0 6M19.364 18.364a9 9 0 0 0 0-12.728'/%3E%3C/svg%3E");
+}
+
 /*
  * A tray: a white piece that holds pieces (a round's end, a sheet, a narrow screen's body on a desk). On it a piece is a shade off
  * white, on a ledge of the line color, so it still stands out from what it lies on (`.piece` reads them). What is chosen, done with or
@@ -512,6 +528,50 @@
     --rise: 0px;
   }
   /*
+   * What can be read aloud (`v-readable`): held, it opens nothing of the phone's, no callout on a picture in it (the page's own
+   * `user-select` keeps its words from being selected). While it is read, a speaker stands on its corner, as the question's own does in its
+   * bar: yellow, with a rim that shows on a yellow piece too. Over what is beside it, and never in the way of a press.
+   */
+  [data-readable] {
+    -webkit-touch-callout: none;
+  }
+  [data-reading] {
+    position: relative;
+    &::after {
+      content: '';
+      position: absolute;
+      /* No higher than a `scroll-part` leaves room over its first row. */
+      top: -0.25rem;
+      right: -0.5rem;
+      z-index: 1;
+      box-sizing: border-box;
+      width: 2rem;
+      height: 2rem;
+      border: 2px solid var(--select-ledge);
+      border-radius: var(--radius-full);
+      background: var(--select) var(--speaker) center / 1.25rem no-repeat;
+      pointer-events: none;
+      animation: var(--animate-pop);
+    }
+    /* An option has no edge of its own until it is chosen: inside its place, so that it isn't taken for the next one's. */
+    .segments > &::after {
+      right: 0;
+    }
+    /* Words with no piece round them: beside them. */
+    &[data-kind='link']::after {
+      top: calc(50% - 1rem);
+      right: -2.25rem;
+    }
+    /* The question's bar has a speaker of its own. */
+    &:has(> [data-say])::after {
+      content: none;
+    }
+    & > [data-say] {
+      box-shadow: 0 0 0 3px var(--select-ledge);
+      animation: var(--animate-pop);
+    }
+  }
+  /*
    * A piece that is done with: a wrong answer, a found flag, a found pair. It keeps its shape, its place and its ledge, so it lines up
    * with the pieces beside it, and only its color goes pale; what is in it fades (answerState.ts), and a badge says why.
    */
@@ -601,6 +661,34 @@
   }
   .map-hint > span {
     @apply block size-16 animate-beat rounded-full border-4 border-hint ring-2 ring-surface;
+  }
+  /* The red dot that travels over the map and the thin line behind it (TravelerMark.ts). It lets taps through to the countries. */
+  .map-traveler {
+    @apply pointer-events-none absolute inset-0 size-full;
+  }
+  .map-trail,
+  .map-trail-edge {
+    fill: none;
+    stroke: var(--map-traveler);
+    stroke-width: 2.5px;
+    stroke-linecap: round;
+    transition: opacity 200ms ease-out;
+  }
+  .map-trail-edge {
+    stroke: var(--map-traveler-edge);
+    stroke-width: 5px;
+  }
+  .map-traveler[data-landed] :is(.map-trail, .map-trail-edge) {
+    opacity: 0;
+  }
+  .map-traveler-dot {
+    fill: var(--map-traveler);
+  }
+  .map-traveler-edge {
+    fill: var(--map-traveler-edge);
+  }
+  .map-traveler-line {
+    fill: var(--map-border);
   }
 }
 

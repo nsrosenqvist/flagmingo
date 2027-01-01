@@ -44,6 +44,11 @@ it('has a theme color for every color class the app uses', () => {
   expect([...used].filter((role) => !themed.has(role))).toEqual([]);
 });
 
+it('draws the speaker of what is read aloud in the color of what lies on yellow, in both themes', () => {
+  const drawn = /--speaker: url\("[^"]*stroke='%23([0-9a-f]{6})'/.exec(styles)?.[1];
+  expect([light!.get('on-select'), dark!.get('on-select')]).toEqual([`#${drawn}`, `#${drawn}`]);
+});
+
 describe.each([
   ['light', light!],
   ['dark', dark!],
@@ -69,6 +74,8 @@ describe.each([
     ['line-strong', 'surface'],
     ['line-strong', 'page'],
     ['card-back', 'page'],
+    // A ticket's numbers: large and bold.
+    ['on-card-back', 'card-back'],
     ['right', 'surface'],
     ['right', 'page'],
     ['hint', 'surface'],
@@ -83,6 +90,9 @@ describe.each([
     ['flag-edge', 'page'],
     ['map-lit-line', 'map-lit'],
     ['map-strong', 'map-open'],
+    // The dot shows on any land, sea or flag by its white edge, and that by the border's line round it.
+    ['map-traveler-edge', 'map-traveler'],
+    ['map-border', 'map-traveler-edge'],
     ...[...colors.keys()].filter((role) => role.startsWith('tint-')).map((tint) => ['on-tint', tint]),
   ])('%s shows against %s', (mark, background) => expect(contrast(colors.get(mark)!, colors.get(background)!)).toBeGreaterThanOrEqual(3));
 });

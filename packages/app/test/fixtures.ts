@@ -16,12 +16,14 @@ export function seeded(seed: number): () => number {
 const country = (code: string, home: string): Country => ({
   code,
   tier: 1,
+  rank: 1,
   continent: 'europe',
   flagRatio: 1.6,
   flagIsRectangle: true,
   lookalikes: [],
   twin: null,
   center: [0, 0],
+  middle: [0, 0],
   neighbors: [],
   home,
 });
@@ -222,7 +224,12 @@ export class HeardVoice implements Voice {
 export class HeardSpeaker implements Speaker {
   said: string[] = [];
   stops = 0;
-  speak = (text: string, locale: Locale) => void this.said.push(`${locale}: ${text}`);
+  /** Each line's end, for the test to tell. */
+  ends: (() => void)[] = [];
+  speak = (text: string, locale: Locale, onOver?: () => void) => {
+    this.said.push(`${locale}: ${text}`);
+    this.ends.push(() => onOver?.());
+  };
   stop = () => void this.stops++;
 }
 

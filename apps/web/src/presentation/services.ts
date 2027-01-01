@@ -8,11 +8,15 @@ import type { AppUpdates } from './appUpdate';
 export interface DeviceVoices {
   /** Null while the device hasn't listed its voices. */
   hasVoice(locale: Locale): boolean | null;
+  /** Whether the voice it speaks the language in is on the device itself, and needs no network. Null while the device hasn't listed its voices. */
+  hasOwnVoice(locale: Locale): boolean | null;
   /**
    * Whether a line waits for the player's first tap, which a browser needs before it speaks: on a page opened by its address or loaded
    * again, the question is said only at that tap.
    */
   waitsForTap(): boolean;
+  /** The player has touched the page without a click, as a held control makes none: it lets the browser speak as the first tap does. */
+  letSpeak(): void;
   /** Calls `listener` when the device's voices change (browsers list them late), and when a line starts or stops waiting for a tap. Returns what ends it. */
   onChange(listener: () => void): () => void;
 }

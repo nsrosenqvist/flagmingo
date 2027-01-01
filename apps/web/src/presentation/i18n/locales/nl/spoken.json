@@ -7,7 +7,46 @@
     "name-country": "Welk land?",
     "pairs": "Zoek de paren.",
     "explore": "Leer de vlaggen.",
-    "paint": "Kleur de vlag."
+    "paint": "Kleur de vlag.",
+    "travel": "De wereld rond."
+  },
+  "howToPlay": {
+    "find-flag": {
+      "easy": "Je hoort een land en tikt op de vlag van dat land.",
+      "hard": "Je hoort een land en zoekt de vlag tussen vlaggen die op elkaar lijken."
+    },
+    "name-flag": {
+      "medium": "Kijk naar de vlag en tik op de naam van het land.",
+      "hard": "Kijk naar de vlag en schrijf de naam van het land."
+    },
+    "which-flag": {
+      "easy": "Een land licht op op de kaart en jij tikt op de vlag van dat land."
+    },
+    "map-find": {
+      "easy": "Je hoort een land en tikt het aan op de kaart.",
+      "hard": "Kijk naar de vlag en tik het land aan op de kaart."
+    },
+    "name-country": {
+      "medium": "Een land licht op op de kaart en jij tikt op de naam.",
+      "hard": "Een land licht op op de kaart en jij schrijft de naam."
+    },
+    "pairs": {
+      "easy": "Draai twee kaartjes om en zoek twee vlaggen die hetzelfde zijn.",
+      "hard": "Draai twee kaartjes om en zoek een vlag en een naam die bij elkaar horen."
+    },
+    "explore": {
+      "easy": "Tik op een vlag en je hoort van welk land die is."
+    },
+    "paint": {
+      "easy": "Kies een kleur en maak de vlag net zo als de andere.",
+      "medium": "Kies een kleur en tik op de plek waar die hoort op de vlag.",
+      "hard": "Kies eerst hoe de vlag eruitziet en kleur hem daarna."
+    },
+    "travel": {
+      "easy": "Vlieg naar het land dat je hoort. Tik het aan op de kaart!",
+      "medium": "Kijk naar de vlag of luister naar de naam, en vlieg naar het goede land.",
+      "hard": "Onthoud de vlaggen in de goede volgorde. Vlieg er dan heen, één voor één!"
+    }
   },
   "place": "{name}.",
   "find": "Zoek: {name}.",
@@ -30,5 +69,13 @@
   "color": "{name}",
   "part-is": "Dit stukje is {color}.",
   "pick-color": "Kies eerst een kleur.",
-  "painted": "Ja! Dit is de vlag: {owner}."
+  "painted": "Ja! Dit is de vlag: {owner}.",
+  "fly-to": "Naar {name}!",
+  "fly-back": "Vlieg terug: {name}!",
+  "fly-to-flag": "Vlieg naar dit land!",
+  "ticket": "Onthoud de volgorde!",
+  "next-stop": "Waar vliegen we nu heen?",
+  "heard": {
+    "fly-to": "Vlieg naar {name}!"
+  }
 }

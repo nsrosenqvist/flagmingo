@@ -13,6 +13,8 @@
   "typePlaceholder": "Írd be a nevet",
   "answer": "Válasz",
   "next": "Tovább",
+  "takeOff": "Repüljünk!",
+  "turnTicket": "A jegy megfordítása",
   "notThat": "Nem „{text}”. Próbáld újra.",
   "hintName": "A válasz: {name}",
   "map": "Térkép",
