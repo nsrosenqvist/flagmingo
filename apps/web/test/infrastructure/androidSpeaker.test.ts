@@ -11,12 +11,16 @@ const NEW_SWEDISH: PhoneVoice = { id: 'new-swedish', lang: 'sv-SE', localService
 /** The phone's engine: `tells` is its `voices` event; `startingOver` while another engine starts. */
 class FakePlugin implements SpeechPlugin {
   public tells: (told: { voices: readonly PhoneVoice[] }) => void = () => undefined;
+  /** The line with this number is over. */
+  public over: (told: { line: number }) => void = () => undefined;
+  public readonly lines: number[] = [];
   public readonly did: string[] = [];
   public readonly list = vi.fn(async () => undefined);
   public startingOver = false;
 
-  public async speak({ text, voice, rate }: { text: string; voice: string; rate: number }): Promise<{ starting: boolean }> {
+  public async speak({ text, voice, rate, line }: { text: string; voice: string; rate: number; line: number }): Promise<{ starting: boolean }> {
     if (this.startingOver) return { starting: true };
+    this.lines.push(line);
     this.did.push(`${voice} at ${rate}: ${text}`);
     return { starting: false };
   }
@@ -25,8 +29,9 @@ class FakePlugin implements SpeechPlugin {
     this.did.push('stop');
   }
 
-  public async addListener(_event: 'voices', listener: FakePlugin['tells']): Promise<void> {
-    this.tells = listener;
+  public async addListener(event: 'voices' | 'over', listener: FakePlugin['tells'] | FakePlugin['over']): Promise<void> {
+    if (event === 'voices') this.tells = listener as FakePlugin['tells'];
+    else this.over = listener as FakePlugin['over'];
   }
 }
 
@@ -55,6 +60,43 @@ describe('once the engine has started', () => {
   it('stops', () => {
     speaker.stop();
     expect(plugin.did).toEqual(['stop']);
+  });
+});
+
+describe('the end of a line', () => {
+  beforeEach(() => plugin.tells({ voices: [ENGLISH, SWEDISH_ONLINE] }));
+
+  it('is told of the last one only, and not once it was stopped: a line that was cut tells its end late', () => {
+    const [first, second] = [vi.fn(), vi.fn()];
+    speaker.speak('One', 'en-US', first);
+    speaker.speak('Two', 'en-US', second);
+    plugin.over({ line: plugin.lines[0]! });
+    expect(first).not.toHaveBeenCalled();
+    plugin.over({ line: plugin.lines[1]! });
+    expect(second).toHaveBeenCalledOnce();
+    speaker.speak('Three', 'en-US', first);
+    speaker.stop();
+    plugin.over({ line: plugin.lines[2]! });
+    expect(first).not.toHaveBeenCalled();
+  });
+
+  it('comes at once where no voice speaks the language, and with the line a new engine says', async () => {
+    plugin.tells({ voices: [ENGLISH] });
+    const over = vi.fn();
+    speaker.speak('Hej', 'sv', over);
+    expect(over).toHaveBeenCalledOnce();
+    plugin.startingOver = true;
+    speaker.speak('One', 'en-US', over);
+    await vi.waitFor(() => expect(speaker.hasVoice('en-US')).toBeNull());
+    plugin.startingOver = false;
+    plugin.tells({ voices: [ENGLISH] });
+    plugin.over({ line: plugin.lines.at(-1)! });
+    expect(over).toHaveBeenCalledTimes(2);
+  });
+
+  it('knows a voice on the phone from one that needs the network', () => {
+    expect([speaker.hasOwnVoice('en-US'), speaker.hasOwnVoice('sv'), speaker.hasOwnVoice('fi')]).toEqual([true, false, false]);
+    expect(new AndroidSpeaker(catalog, new FakePlugin()).hasOwnVoice('sv')).toBeNull();
   });
 });
 

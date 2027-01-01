@@ -1,6 +1,6 @@
 import type { Line } from '@flags/app';
 import type { CountryName } from '@flags/countries';
-import type { LayoutKind, Paint } from '@flags/domain';
+import type { LayoutKind, Level, ModeId, Paint } from '@flags/domain';
 import { useGameData, type CountryNames } from './gameData';
 import { currentLocale, t, type MessageKey } from './i18n';
 
@@ -42,6 +42,22 @@ const namesFor =
     return medium === 'eye' ? { name: hyphenatedSentence, owner: hyphenatedPossessive } : { name: sentence, owner: possessive };
   };
 
+/**
+ * How each game is played on each level, in a short sentence or two, null where the game doesn't have the level; levels played alike share them. Every game
+ * is here: a new one doesn't typecheck until its levels are.
+ */
+export const HOW_TO_PLAY: Readonly<Record<ModeId, Readonly<Record<Level, MessageKey | null>>>> = {
+  'find-flag': { easy: 'spoken.howToPlay.find-flag.easy', medium: 'spoken.howToPlay.find-flag.easy', hard: 'spoken.howToPlay.find-flag.hard' },
+  'name-flag': { easy: null, medium: 'spoken.howToPlay.name-flag.medium', hard: 'spoken.howToPlay.name-flag.hard' },
+  'which-flag': { easy: 'spoken.howToPlay.which-flag.easy', medium: null, hard: null },
+  'map-find': { easy: 'spoken.howToPlay.map-find.easy', medium: 'spoken.howToPlay.map-find.easy', hard: 'spoken.howToPlay.map-find.hard' },
+  'name-country': { easy: null, medium: 'spoken.howToPlay.name-country.medium', hard: 'spoken.howToPlay.name-country.hard' },
+  pairs: { easy: 'spoken.howToPlay.pairs.easy', medium: 'spoken.howToPlay.pairs.easy', hard: 'spoken.howToPlay.pairs.hard' },
+  explore: { easy: 'spoken.howToPlay.explore.easy', medium: 'spoken.howToPlay.explore.easy', hard: 'spoken.howToPlay.explore.easy' },
+  paint: { easy: 'spoken.howToPlay.paint.easy', medium: 'spoken.howToPlay.paint.medium', hard: 'spoken.howToPlay.paint.hard' },
+  travel: { easy: 'spoken.howToPlay.travel.easy', medium: 'spoken.howToPlay.travel.medium', hard: 'spoken.howToPlay.travel.hard' },
+};
+
 type LineOf<K extends Line['kind']> = Extract<Line, { readonly kind: K }>;
 
 /**
@@ -52,6 +68,10 @@ export type Wordings = { readonly [K in Line['kind']]: (line: LineOf<K>, namesOf
 
 export const WORDINGS: Wordings = {
   game: ({ mode }) => t(`spoken.games.${mode}`),
+  'how-to-play': ({ mode, level }) => {
+    const key = HOW_TO_PLAY[mode][level];
+    return key === null ? '' : t(key);
+  },
   place: ({ region }) => t('spoken.place', { name: regionLabel(region) }),
   find: ({ code }, namesOf) => t('spoken.find', { name: namesOf(code).name }),
   'which-country': () => t('spoken.which-country'),

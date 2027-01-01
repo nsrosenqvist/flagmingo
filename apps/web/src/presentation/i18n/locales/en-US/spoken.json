@@ -10,6 +10,44 @@
     "paint": "Color the flag.",
     "travel": "Around the world."
   },
+  "howToPlay": {
+    "find-flag": {
+      "easy": "Listen for the country, and tap its flag.",
+      "hard": "Listen for the country, and find its flag. Some look alike!"
+    },
+    "name-flag": {
+      "medium": "Look at the flag, and tap the name of its country.",
+      "hard": "Look at the flag, and write the name of its country."
+    },
+    "which-flag": {
+      "easy": "A country lights up on the map. Tap its flag!"
+    },
+    "map-find": {
+      "easy": "Listen for the country, and tap it on the map.",
+      "hard": "Look at the flag, and tap its country on the map."
+    },
+    "name-country": {
+      "medium": "A country lights up on the map. Tap its name!",
+      "hard": "A country lights up on the map. Write its name!"
+    },
+    "pairs": {
+      "easy": "Turn over two cards, and find two flags that are the same.",
+      "hard": "Turn over two cards, and find a flag and its country’s name."
+    },
+    "explore": {
+      "easy": "Tap a flag to hear which country it belongs to."
+    },
+    "paint": {
+      "easy": "Pick a color, and make the flag look just like the other one.",
+      "medium": "Pick a color, and tap where it goes on the flag.",
+      "hard": "First pick what the flag looks like, and then color it."
+    },
+    "travel": {
+      "easy": "Fly to the country you hear. Tap it on the map!",
+      "medium": "Look at the flag or listen to the name, and fly to the right country.",
+      "hard": "Remember the flags in the right order. Then fly there, one at a time!"
+    }
+  },
   "place": "{name}.",
   "find": "Can you find {name}?",
   "which-country": "Which country is this?",

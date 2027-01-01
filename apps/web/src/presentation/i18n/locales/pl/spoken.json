@@ -10,6 +10,44 @@
     "paint": "Pokoloruj flagę.",
     "travel": "Dookoła świata."
   },
+  "howToPlay": {
+    "find-flag": {
+      "easy": "Posłuchaj, jaki to kraj, i dotknij jego flagi.",
+      "hard": "Posłuchaj, jaki to kraj, i znajdź jego flagę wśród podobnych."
+    },
+    "name-flag": {
+      "medium": "Popatrz na flagę i dotknij nazwy jej kraju.",
+      "hard": "Popatrz na flagę i napisz nazwę jej kraju."
+    },
+    "which-flag": {
+      "easy": "Na mapie świeci się jeden kraj, a ty dotykasz jego flagi."
+    },
+    "map-find": {
+      "easy": "Posłuchaj, jaki to kraj, i dotknij go na mapie.",
+      "hard": "Popatrz na flagę i dotknij jej kraju na mapie."
+    },
+    "name-country": {
+      "medium": "Na mapie świeci się jeden kraj, a ty dotykasz jego nazwy.",
+      "hard": "Na mapie świeci się jeden kraj, a ty piszesz jego nazwę."
+    },
+    "pairs": {
+      "easy": "Odwróć dwie karty i znajdź dwie takie same flagi.",
+      "hard": "Odwróć dwie karty i znajdź flagę i nazwę jej kraju."
+    },
+    "explore": {
+      "easy": "Dotknij flagi, a usłyszysz, jaki to kraj."
+    },
+    "paint": {
+      "easy": "Wybierz kolor i pokoloruj flagę tak samo jak tę drugą.",
+      "medium": "Wybierz kolor i dotknij miejsca, gdzie ma być na fladze.",
+      "hard": "Najpierw wybierz, jak wygląda flaga, a potem ją pokoloruj."
+    },
+    "travel": {
+      "easy": "Leć do kraju, który słyszysz. Dotknij go na mapie!",
+      "medium": "Popatrz na flagę albo posłuchaj nazwy i leć do właściwego kraju.",
+      "hard": "Zapamiętaj kolejność flag. Potem leć do tych krajów, po kolei!"
+    }
+  },
   "place": "{name}.",
   "find": "Znajdź: {name}.",
   "which-country": "Jaki to kraj?",

@@ -1,5 +1,6 @@
 <script setup lang="ts" generic="T extends string">
 import { useId, type Component } from 'vue';
+import { vReadable } from '../../readAloud/readable';
 
 /**
  * One of a few short choices, side by side in a track: a setting, the level. Native radio buttons: the arrow keys and screen readers
@@ -8,7 +9,7 @@ import { useId, type Component } from 'vue';
  * added, so the chosen one sits evenly in it, and it doesn't rise under a mouse, which would take from the room over it (`segments`);
  * stacked, the gap between two options holds the ledge too. An option with an `icon` shows it above its word and is a 56 px target, for
  * a child who picks by the picture. `labelHidden` leaves the label to screen readers where the options say enough; `labelledby` names
- * the choice by text already on screen instead, with no label of its own.
+ * the choice by text already on screen instead, with no label of its own. An option held says its words, and isn't chosen.
  *
  * `pick` is for what is said aloud or to close what holds the choice. Side by side, it is every press and every change, the option
  * already chosen too. `stacked` lays many options out one under another, the chosen one `autofocus` (a `Sheet` that holds them focuses
@@ -67,6 +68,7 @@ function chosen(value: T): void {
       <label
         v-for="option in options"
         :key="option.value"
+        v-readable="option.label"
         class="text-body flex flex-1 cursor-pointer items-center rounded-control border-2 has-focus-visible:outline-3 has-focus-visible:outline-offset-2 has-focus-visible:outline-ink"
         :class="[
           model === option.value ? 'piece piece-select font-extrabold' : 'border-transparent font-bold text-muted hover:border-line-strong hover:text-ink',

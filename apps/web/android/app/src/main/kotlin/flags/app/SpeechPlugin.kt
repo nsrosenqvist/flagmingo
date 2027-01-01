@@ -1,6 +1,7 @@
 package flags.app
 
 import android.speech.tts.TextToSpeech
+import android.speech.tts.UtteranceProgressListener
 import android.speech.tts.Voice
 import com.getcapacitor.JSArray
 import com.getcapacitor.JSObject
@@ -14,7 +15,8 @@ import com.getcapacitor.annotation.CapacitorPlugin
  * - the event `voices` tells every voice that can speak now, when the engine has started, after `list`, and when the app is seen
  *   again, since a language may have been installed meanwhile; none when the phone has no engine;
  * - `speak` says a text in one of them, cutting the line before, and answers `starting` when it can't, since the engine is starting
- *   over: the page keeps the line until the voices are told again; `stop` cuts it, as leaving the app does.
+ *   over: the page keeps the line until the voices are told again; `stop` cuts it, as leaving the app does;
+ * - the event `over` tells that a line is over, by the number it was asked for with: said, cut, or not said at all.
  *
  * Everything runs on the thread Capacitor calls its plugins on; the end too, which the bridge runs before it lets that thread go.
  */
@@ -62,21 +64,41 @@ class SpeechPlugin : Plugin() {
             call.resolve(JSObject().put("starting", true))
             return
         }
-        val voice = voices[call.getString("voice")]
-        if (voice != null) {
-            engine?.apply {
-                setVoice(voice)
-                setSpeechRate(call.getFloat("rate") ?: 1f)
-                speak(call.getString("text"), TextToSpeech.QUEUE_FLUSH, null, "line")
-            }
-        }
+        val line = call.getInt("line").toString()
+        val isQueued = say(call.getString("text"), voices[call.getString("voice")], call.getFloat("rate") ?: 1f, line)
         call.resolve(JSObject().put("starting", false))
+        if (!isQueued) over(line)
     }
 
     @PluginMethod
     fun stop(call: PluginCall) {
         engine?.stop()
         call.resolve()
+    }
+
+    /** Whether the engine took the line, whose end it then tells. */
+    private fun say(text: String?, voice: Voice?, rate: Float, line: String): Boolean {
+        val engine = engine
+        if (engine == null || voice == null) return false
+        engine.setVoice(voice)
+        engine.setSpeechRate(rate)
+        return engine.speak(text, TextToSpeech.QUEUE_FLUSH, null, line) == TextToSpeech.SUCCESS
+    }
+
+    private fun over(line: String?) {
+        notifyListeners("over", JSObject().put("line", line?.toIntOrNull()))
+    }
+
+    /** The engine tells it on threads of its own. */
+    private val ends = object : UtteranceProgressListener() {
+        override fun onStart(line: String?) = Unit
+
+        override fun onDone(line: String?) = onPluginThread { over(line) }
+
+        @Deprecated("The engine tells an error's code too, which this is called for.")
+        override fun onError(line: String?) = onPluginThread { over(line) }
+
+        override fun onStop(line: String?, interrupted: Boolean) = onPluginThread { over(line) }
     }
 
     private fun start() {
@@ -86,6 +108,7 @@ class SpeechPlugin : Plugin() {
         lateinit var started: TextToSpeech
         // Without an engine it answers inside the constructor: posted, the answer always finds `engine` set.
         started = TextToSpeech(context.applicationContext) { status -> onPluginThread { if (engine === started) answered(status) } }
+        started.setOnUtteranceProgressListener(ends)
         engine = started
     }
 

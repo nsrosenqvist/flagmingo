@@ -2,6 +2,7 @@
 import type { TripView } from '@flags/domain';
 import { computed } from 'vue';
 import { useI18n } from '../../i18n';
+import { vReadable } from '../../readAloud/readable';
 import type { Words } from '../../wording';
 import FlagImage from './FlagImage.vue';
 
@@ -9,7 +10,8 @@ import FlagImage from './FlagImage.vue';
  * A trip's ticket, in the question's place (`QuestionBar`): what to do, and under it the flags to fly to, in order. Turned over, a place
  * is a card's back with its number, and nothing in the page tells which flag it hides; one that was reached shows it. The next place has
  * a sunshine band round it: a ring drawn on the card's own edge, so that it is as wide at the corners; its color lies under
- * the card too, or the white behind would show between the two. A press turns the ticket, over or up again.
+ * the card too, or the white behind would show between the two. A press turns the ticket, over or up again; a hold only
+ * says its line.
  *
  * It keeps its height as it is turned, so that the map under it stands still. Three flags share the bar of the narrowest phone.
  */
@@ -23,6 +25,7 @@ const columns = computed(() => ({ gridTemplateColumns: `repeat(${ticket.places.l
 
 <template>
   <button
+    v-readable="words.heard"
     type="button"
     class="press-card flex w-full flex-col gap-2 p-3 text-center short:gap-1 short:p-2"
     :class="{ 'animate-nudge ring-4 ring-hint': nudge }"

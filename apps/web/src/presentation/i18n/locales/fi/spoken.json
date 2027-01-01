@@ -10,6 +10,44 @@
     "paint": "Väritä lippu.",
     "travel": "Maailman ympäri."
   },
+  "howToPlay": {
+    "find-flag": {
+      "easy": "Kuuntele, mikä maa se on, ja paina sen lippua.",
+      "hard": "Kuuntele, mikä maa se on, ja etsi sen lippu samannäköisten joukosta."
+    },
+    "name-flag": {
+      "medium": "Katso lippua ja paina sen maan nimeä.",
+      "hard": "Katso lippua ja kirjoita sen maan nimi."
+    },
+    "which-flag": {
+      "easy": "Kartalla syttyy yksi maa, ja sinä painat sen lippua."
+    },
+    "map-find": {
+      "easy": "Kuuntele, mikä maa se on, ja paina sitä kartalla.",
+      "hard": "Katso lippua ja paina sen maata kartalla."
+    },
+    "name-country": {
+      "medium": "Kartalla syttyy yksi maa, ja sinä painat sen nimeä.",
+      "hard": "Kartalla syttyy yksi maa, ja sinä kirjoitat sen nimen."
+    },
+    "pairs": {
+      "easy": "Käännä kaksi korttia ja etsi kaksi samanlaista lippua.",
+      "hard": "Käännä kaksi korttia ja etsi lippu ja sen maan nimi."
+    },
+    "explore": {
+      "easy": "Paina lippua, niin kuulet, minkä maan lippu se on."
+    },
+    "paint": {
+      "easy": "Valitse väri ja tee lipusta samanlainen kuin toinen.",
+      "medium": "Valitse väri ja paina kohtaa, johon se lipussa kuuluu.",
+      "hard": "Valitse ensin, miltä lippu näyttää, ja väritä se sitten."
+    },
+    "travel": {
+      "easy": "Lennä maahan, jonka nimen kuulet. Paina sitä kartalla!",
+      "medium": "Katso lippua tai kuuntele nimi ja lennä oikeaan maahan.",
+      "hard": "Muista liput oikeassa järjestyksessä. Lennä sitten maihin yksi kerrallaan!"
+    }
+  },
   "place": "{name}.",
   "find": "Missä on {name}?",
   "which-country": "Mikä maa tämä on?",

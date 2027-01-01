@@ -10,6 +10,44 @@
     "paint": "Színezd ki a zászlót.",
     "travel": "A világ körül."
   },
+  "howToPlay": {
+    "find-flag": {
+      "easy": "Hallgasd meg, melyik ország az, és koppints a zászlójára.",
+      "hard": "Hallgasd meg, melyik ország az, és keresd meg a zászlóját a hasonlók között."
+    },
+    "name-flag": {
+      "medium": "Nézd meg a zászlót, és koppints az országa nevére.",
+      "hard": "Nézd meg a zászlót, és írd be az országa nevét."
+    },
+    "which-flag": {
+      "easy": "Egy ország felragyog a térképen, te pedig a zászlójára koppintasz."
+    },
+    "map-find": {
+      "easy": "Hallgasd meg, melyik ország az, és koppints rá a térképen.",
+      "hard": "Nézd meg a zászlót, és koppints az országára a térképen."
+    },
+    "name-country": {
+      "medium": "Egy ország felragyog a térképen, te pedig a nevére koppintasz.",
+      "hard": "Egy ország felragyog a térképen, te pedig beírod a nevét."
+    },
+    "pairs": {
+      "easy": "Fordíts fel két kártyát, és keress két egyforma zászlót.",
+      "hard": "Fordíts fel két kártyát, és keress egy zászlót meg az országa nevét."
+    },
+    "explore": {
+      "easy": "Koppints egy zászlóra, és meghallod, melyik országé."
+    },
+    "paint": {
+      "easy": "Válassz egy színt, és színezd ki a zászlót ugyanolyanra, mint a másik.",
+      "medium": "Válassz egy színt, és koppints oda, ahová a zászlón való.",
+      "hard": "Először válaszd ki, milyen a zászló, aztán színezd ki."
+    },
+    "travel": {
+      "easy": "Repülj abba az országba, amelyiket hallod. Koppints rá a térképen!",
+      "medium": "Nézd meg a zászlót, vagy hallgasd meg a nevet, és repülj a jó országba.",
+      "hard": "Jegyezd meg a zászlók sorrendjét. Aztán repülj el az országokba, sorban egymás után!"
+    }
+  },
   "place": "{name}.",
   "find": "Keresd meg: {name}.",
   "which-country": "Melyik ország ez?",

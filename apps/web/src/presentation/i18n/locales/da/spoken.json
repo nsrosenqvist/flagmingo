@@ -10,6 +10,44 @@
     "paint": "Mal flaget.",
     "travel": "Jorden rundt."
   },
+  "howToPlay": {
+    "find-flag": {
+      "easy": "Lyt til, hvilket land det er, og tryk på det rigtige flag.",
+      "hard": "Lyt til, hvilket land det er, og find flaget blandt nogle, der ligner hinanden."
+    },
+    "name-flag": {
+      "medium": "Se på flaget, og tryk på det land, det hører til.",
+      "hard": "Se på flaget, og skriv, hvilket land det hører til."
+    },
+    "which-flag": {
+      "easy": "Et land lyser op på kortet, og du trykker på landets flag."
+    },
+    "map-find": {
+      "easy": "Lyt til, hvilket land det er, og tryk på det på kortet.",
+      "hard": "Se på flaget, og tryk på landet på kortet."
+    },
+    "name-country": {
+      "medium": "Et land lyser op på kortet, og du trykker på det rigtige navn.",
+      "hard": "Et land lyser op på kortet, og du skriver, hvad det hedder."
+    },
+    "pairs": {
+      "easy": "Vend to kort, og find to flag, der er ens.",
+      "hard": "Vend to kort, og find et flag og et navn, der hører sammen."
+    },
+    "explore": {
+      "easy": "Tryk på et flag, så hører du, hvilket land det hører til."
+    },
+    "paint": {
+      "easy": "Vælg en farve, og mal flaget, så det ligner det andet.",
+      "medium": "Vælg en farve, og tryk der, hvor den skal være på flaget.",
+      "hard": "Vælg først, hvordan flaget ser ud, og mal det bagefter."
+    },
+    "travel": {
+      "easy": "Flyv til det land, du hører. Tryk på det på kortet!",
+      "medium": "Se på flaget, eller lyt til navnet, og flyv til det rigtige land på kortet.",
+      "hard": "Husk flagene i den rigtige rækkefølge. Flyv så derhen, ét land ad gangen!"
+    }
+  },
   "place": "{name}.",
   "find": "Kan du finde {name}?",
   "which-country": "Hvilket land er det her?",

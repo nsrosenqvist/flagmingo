@@ -1,12 +1,13 @@
 <script setup lang="ts">
 import type { Component } from 'vue';
+import { vReadable } from '../../readAloud/readable';
 
 /**
  * An action: a button with words, the verb of what happens, and an icon beside them, a pill (`.press-action`). One `primary` a
  * screen at most, raspberry; `quiet` is white. `link` is no piece but underlined words in the ink, a small icon before them, for a way
  * aside that a screen offers without pressing it on the player (Settings' sources): as tall a target as the others, its focus the
  * page's ring. `busy` is while what it does is under way: dimmed like a `disabled` one, but it keeps the keyboard's focus, so the
- * caller passes over a press meanwhile.
+ * caller passes over a press meanwhile. Held, it says its words.
  */
 const {
   icon,
@@ -25,6 +26,7 @@ const {
 
 <template>
   <button
+    v-readable
     :type="type"
     :disabled="disabled"
     :aria-disabled="busy || undefined"
