@@ -1,6 +1,6 @@
 import { TRIP_TIMES } from '@flags/app';
 import { FINGER_TARGET_PX, FRAME_PADDING_PX, frameOf, toPlane, type MapBox, type MapPoint } from '@flags/domain';
-import { GPUInitializationError, LngLat, Map as MapLibre, Marker, setWorkerUrl, type GeoJSONSource, type MapOptions } from 'maplibre-gl';
+import { GPUInitializationError, LngLat, Map as MapLibre, Marker, setWorkerUrl, type EaseToOptions, type GeoJSONSource, type MapOptions } from 'maplibre-gl';
 import 'maplibre-gl/dist/maplibre-gl.css';
 import workerUrl from 'maplibre-gl/dist/maplibre-gl-worker.mjs?worker&url';
 import { NoWebGL, type Board, type BoardOptions, type BoardState, type Traveler } from '../board';
@@ -71,6 +71,8 @@ export class MapLibreBoard implements Board {
   /** The player has moved the map since it was last where the question has it; or a flight has. */
   private moved = false;
   private followed = false;
+  /** It is on a way of its own (`go`), which no finger has taken over. */
+  private going = false;
   /** What it told `onState`, once. */
   private told: BoardState | null = null;
 
@@ -124,7 +126,9 @@ export class MapLibreBoard implements Board {
       this.tell('failed');
     });
     this.listenForTaps();
+    this.map.on('moveend', () => (this.going = false));
     this.map.on('movestart', (event) => {
+      this.going = 'isOwn' in event;
       if (event.originalEvent === undefined) return;
       this.moved = true;
       // The player's fingers go before a flight.
@@ -132,10 +136,10 @@ export class MapLibreBoard implements Board {
     });
     // A turned phone or a resized window: the region fills it again, or the player's zoom stays where they moved, down to the new least.
     this.map.on('resize', () => {
-      const wasMoving = this.map.isMoving();
+      const wasGoing = this.going;
       this.fit();
       // The words over the map may take another line just as it sets out to the country pointed out. Fitting it stops it: it goes on.
-      if (wasMoving) this.lookAgain();
+      if (wasGoing) this.lookAgain();
     });
   }
 
@@ -324,7 +328,12 @@ export class MapLibreBoard implements Board {
     if (camera === undefined) return;
     this.moved = false;
     this.followed = false;
-    this.map.easeTo(this.frame === null ? camera : { ...camera, duration: TRIP_TIMES.camera });
+    this.go(this.frame === null ? camera : { ...camera, duration: TRIP_TIMES.camera });
+  }
+
+  /** Moves the map on the game's own account: its moves tell so, and a player's never do. */
+  private go(to: EaseToOptions): void {
+    this.map.easeTo(to, { isOwn: true });
   }
 
   /** Where the traveler stands at a country, in the frame: in its middle. */
@@ -438,7 +447,7 @@ export class MapLibreBoard implements Board {
     const isNew = code !== this.lookedAt;
     this.lookedAt = code;
     if (code === undefined || !isNew || this.options.motion === 'still') return;
-    if (!this.isInFrame(code, HINT_ROOM)) this.map.easeTo({ center: [...this.turnedCenterOf(code)] });
+    if (!this.isInFrame(code, HINT_ROOM)) this.go({ center: [...this.turnedCenterOf(code)] });
   }
 
   /** Whether a country's middle is in the frame, `room` pixels from its edge at least. */

@@ -23,7 +23,8 @@ const { FakeMap, FakeMarker, FakeLngLat, GPUInitializationError, flagPicture } =
     public readonly updateImage = vi.fn();
     public readonly touchZoomRotate = { disableRotation: vi.fn() };
     public readonly keyboard = { disableRotation: vi.fn() };
-    public readonly easeTo = vi.fn();
+    /** Sets out, as MapLibre does: it tells so, with what it was given to tell. It is there when a test says so. */
+    public readonly easeTo = vi.fn((_to: { center: [number, number]; zoom: number }, told?: object) => this.fire('movestart', told));
     public readonly stop = vi.fn();
     public readonly redraw = vi.fn();
     public zoom = 3;
@@ -65,8 +66,6 @@ const { FakeMap, FakeMarker, FakeLngLat, GPUInitializationError, flagPicture } =
     public getCanvasContainer = () => this.surface;
     public readonly canvas = document.createElement('canvas');
     public getCanvas = () => this.canvas;
-    public moving = false;
-    public isMoving = () => this.moving;
   }
   class FakeMarker {
     public static last: FakeMarker;
@@ -184,7 +183,7 @@ describe('the map', () => {
     expect(returning.map.easeTo).not.toHaveBeenCalled();
     returning.map.fire('movestart', { originalEvent: {} });
     returning.board.ask();
-    expect(returning.map.easeTo).toHaveBeenCalledExactlyOnceWith(region);
+    expect(returning.map.easeTo).toHaveBeenCalledExactlyOnceWith(region, expect.anything());
     returning.map.zoom = 5;
     returning.map.fire('resize');
     expect(returning.map.jumpTo).toHaveBeenLastCalledWith(region);
@@ -284,7 +283,10 @@ describe('the map', () => {
     board.setLooks(outside);
     board.setLooks(new Map(outside));
     expect(map.easeTo).toHaveBeenCalledOnce();
-    expect(map.easeTo).toHaveBeenCalledWith({ center: [expect.closeTo(onMap(EUROPE, countryOf('JP').center[0])), countryOf('JP').center[1]] });
+    expect(map.easeTo).toHaveBeenCalledWith(
+      { center: [expect.closeTo(onMap(EUROPE, countryOf('JP').center[0])), countryOf('JP').center[1]] },
+      expect.anything(),
+    );
   });
 
   it('goes on to it where the map’s own size changes on the way, and is moved nowhere by that otherwise', () => {
@@ -292,14 +294,26 @@ describe('the map', () => {
     map.fire('style.load');
     map.fire('movestart', { originalEvent: {} });
     board.setLooks(new Map([['JP', 'hint']]));
-    map.moving = true;
     map.fire('resize');
     expect(map.easeTo).toHaveBeenCalledTimes(2);
     expect(map.easeTo.mock.calls[1]).toEqual(map.easeTo.mock.calls[0]);
-    // There, or the player has gone on elsewhere.
-    map.moving = false;
+    // There.
+    map.fire('moveend');
     map.fire('resize');
     expect(map.easeTo).toHaveBeenCalledTimes(2);
+  });
+
+  it('stays with the player’s own pan, which the map glides on from, where its size changes meanwhile', () => {
+    const { board, map } = boardOf('free');
+    map.fire('style.load');
+    board.setLooks(new Map([['JP', 'hint']]));
+    // Takes over from the board's move, or comes after it.
+    for (const ended of [false, true]) {
+      if (ended) map.fire('moveend');
+      map.fire('movestart', { originalEvent: {} });
+      map.fire('resize');
+      expect(map.easeTo).toHaveBeenCalledOnce();
+    }
   });
 
   it('keeps from MapLibre the mouse press a browser makes up after a finger’s tap, which would stop the map, and no mouse’s own', () => {
@@ -475,7 +489,7 @@ describe('a trip', () => {
     map.fire('movestart', { originalEvent: {} });
     board.ask(['SE', 'DK']);
     expect(map.easeTo).toHaveBeenCalledTimes(3);
-    expect(map.easeTo).toHaveBeenLastCalledWith({ center: expect.anything(), zoom: 2.5, duration: expect.any(Number) });
+    expect(map.easeTo).toHaveBeenLastCalledWith({ center: expect.anything(), zoom: 2.5, duration: expect.any(Number) }, expect.anything());
   });
 
   it('leaves the map to the ask where the country lit up is out of view, and rings one drawn smaller than a finger', () => {
