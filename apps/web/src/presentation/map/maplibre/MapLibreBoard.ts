@@ -40,6 +40,8 @@ export class MapLibreBoard implements Board {
   private readonly taps = new Taps();
   /** The pointer listeners, to take off with the map. */
   private readonly unlisten: (() => void)[] = [];
+  /** The last press on the map was a finger's. */
+  private byFinger = false;
   private ready = false;
   private moved = false;
   /** What it told `onState`, once. */
@@ -195,7 +197,10 @@ export class MapLibreBoard implements Board {
       target.addEventListener(type, listener as EventListener);
       this.unlisten.push(() => target.removeEventListener(type, listener as EventListener));
     };
-    on(surface, 'pointerdown', (event) => this.taps.press(event.pointerId, event.clientX, event.clientY, event.button === 0));
+    on(surface, 'pointerdown', (event) => {
+      this.byFinger = event.pointerType === 'touch';
+      this.taps.press(event.pointerId, event.clientX, event.clientY, event.button === 0);
+    });
     // On the window: a finger may come up past the map's edge.
     on(window, 'pointermove', (event) => this.taps.move(event.pointerId, event.clientX, event.clientY));
     on(window, 'pointerup', (event) => {
@@ -203,6 +208,14 @@ export class MapLibreBoard implements Board {
       if (at !== null) this.tapAt(at);
     });
     on(window, 'pointercancel', (event) => this.taps.cancel(event.pointerId));
+    // After a finger's tap the browser makes up a mouse's press as well. MapLibre would stop the map for it, just as the tap has sent it
+    // somewhere: to the country pointed out, or back to the whole region. So it never hears of that press.
+    const { container } = this.options;
+    const keepBack = (event: Event) => {
+      if (this.byFinger) event.stopPropagation();
+    };
+    container.addEventListener('mousedown', keepBack, { capture: true });
+    this.unlisten.push(() => container.removeEventListener('mousedown', keepBack, { capture: true }));
   }
 
   /** A tap at a place on the page. */

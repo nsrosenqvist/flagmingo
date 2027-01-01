@@ -117,13 +117,13 @@ const boardOf = (motion: MapMotion = 'still', bounds: readonly [number, number, 
     onState,
   });
   boards.push(board);
-  return { board, map: FakeMap.last };
+  return { board, container, map: FakeMap.last };
 };
 const flagsShown = (map: InstanceType<typeof FakeMap>) => map.shown.features.map((feature) => feature.properties.code);
 /** Where a place on the map is on the page (`FakeMap.unproject`). */
 const onPage = (lng: number, lat: number) => ({ clientX: 100 + 500 + 10 * lng, clientY: 200 + 200 - 10 * (lat - 20) });
-const pointer = (type: string, id: number, { clientX, clientY }: { clientX: number; clientY: number }) =>
-  new PointerEvent(type, { pointerId: id, clientX, clientY, button: 0, bubbles: true });
+const pointer = (type: string, id: number, { clientX, clientY }: { clientX: number; clientY: number }, pointerType = 'mouse') =>
+  new PointerEvent(type, { pointerId: id, clientX, clientY, button: 0, bubbles: true, pointerType });
 /** A finger down at a place on the map and up `slide` pixels to the right of it. */
 const tap = (map: InstanceType<typeof FakeMap>, lng: number, lat: number, slide = 0) => {
   const at = onPage(lng, lat);
@@ -275,6 +275,23 @@ describe('the map', () => {
     board.setLooks(new Map(outside));
     expect(map.easeTo).toHaveBeenCalledOnce();
     expect(map.easeTo).toHaveBeenCalledWith({ center: [expect.closeTo(onMap(EUROPE, countryOf('JP').center[0])), countryOf('JP').center[1]] });
+  });
+
+  it('keeps from MapLibre the mouse press a browser makes up after a finger’s tap, which would stop the map, and no mouse’s own', () => {
+    const { container, map } = boardOf('free');
+    // Where MapLibre listens.
+    container.append(map.surface);
+    const heard = vi.fn();
+    map.surface.addEventListener('mousedown', heard);
+    const press = (pointerType: string) => {
+      map.surface.dispatchEvent(pointer('pointerdown', 1, onPage(0, 50), pointerType));
+      window.dispatchEvent(pointer('pointerup', 1, onPage(0, 50), pointerType));
+      map.surface.dispatchEvent(new MouseEvent('mousedown', { bubbles: true }));
+    };
+    press('touch');
+    expect(heard).not.toHaveBeenCalled();
+    press('mouse');
+    expect(heard).toHaveBeenCalledOnce();
   });
 
   it('stands still where the game says so', () => {
