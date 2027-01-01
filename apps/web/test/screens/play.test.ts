@@ -493,6 +493,15 @@ describe('the voice', () => {
     expect(silent.app.get('[data-say]').classes()).not.toContain('animate-nudge');
   });
 
+  it('puts no ring on a trip’s ticket meanwhile, whose press would turn the flags away, and speaks at “Fly!”', async () => {
+    const game = await play('travel/europe', { level: 'hard', home: 'nordics' });
+    game.speaker.waitForTap(true);
+    await flushPromises();
+    expect(game.app.html()).not.toContain('animate-nudge');
+    await game.button('Fly!')!.trigger('click');
+    expect(game.speaker.said.at(-1)).toBe('Where do we fly now?');
+  });
+
   it('where it isn’t heard, writes what a tap came to in the top bar for a moment, over the progress, and tells a screen reader once', async () => {
     const silent = await play('find-flag/europe', { level: 'medium', voice: false });
     const question = silent.question();

@@ -67,7 +67,8 @@ The screens, the settings, the voice, the pieces games are drawn with, and the m
   the language, those on the device first, then the best sounding where the phone rates them. One line at a time: a new one cuts the old.
 - **Before the first tap** browsers refuse to speak (the Android app may). The newest line is kept and said at that tap, unless the tap has
   something to say itself. A game opened by its address, or loaded again to recover, meets its first question before any tap: while the
-  question waits, the speaker in the question bar nudges with a ring, the look of what there is to press, until a tap lets it speak.
+  question waits, the speaker in the question bar nudges with a ring, the look of what there is to press, until a tap lets it speak. A trip's ticket
+  has no ring: pressing it turns its flags away.
 - **No voice for the language:** nothing is said, never another language's voice; the settings say so under the language (and a screen reader
   hears it with the picker), and the text is on the screen as always. It speaks of the language the words are in, not of one still being
   fetched. A voice of the same language from another country counts (pt-BR for Portuguese).

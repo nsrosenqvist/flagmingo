@@ -13,9 +13,12 @@ import FlagImage from './FlagImage.vue';
  * the card too, or the white behind would show between the two. A press turns the ticket, over or up again; a hold only
  * says its line.
  *
+ * It has no ring while the browser waits for a first tap to speak (`QuestionBar`'s `nudge`): that would invite a press which turns the flags
+ * away, and a look at them again costs the first try. Any press lets the game speak, "Fly!" too.
+ *
  * It keeps its height as it is turned, so that the map under it stands still. Three flags share the bar of the narrowest phone.
  */
-const { words, ticket, nudge = false } = defineProps<{ words: Words; ticket: NonNullable<TripView['ticket']>; nudge?: boolean }>();
+const { words, ticket } = defineProps<{ words: Words; ticket: NonNullable<TripView['ticket']> }>();
 const emit = defineEmits<{ say: [] }>();
 const { t } = useI18n();
 /** While every flag is up they are all the same to look at: only on the way is one of them the next. */
@@ -28,7 +31,6 @@ const columns = computed(() => ({ gridTemplateColumns: `repeat(${ticket.places.l
     v-readable="words.heard"
     type="button"
     class="press-card flex w-full flex-col gap-2 p-3 text-center short:gap-1 short:p-2"
-    :class="{ 'animate-nudge ring-4 ring-hint': nudge }"
     :aria-label="`${words.heard} ${t('play.turnTicket')}`"
     data-ticket
     @click="emit('say')"

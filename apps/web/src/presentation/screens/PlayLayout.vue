@@ -88,7 +88,7 @@ const width = computed(() => (wide ? '' : 'desk:mx-auto desk:w-full desk:max-w-(
         @click="settings.pressSound()"
       />
       <div v-if="question !== null" class="w-full short:min-w-0 short:flex-1">
-        <TicketBar v-if="ticket !== null" :words="question" :ticket :nudge="waitsForTap" @say="emit('say')" />
+        <TicketBar v-if="ticket !== null" :words="question" :ticket @say="emit('say')" />
         <QuestionBar v-else :words="question" :flag :nudge="waitsForTap" @say="emit('say')" />
       </div>
     </header>
