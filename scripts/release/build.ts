@@ -6,8 +6,8 @@ import { TEST_HOOK } from '../../apps/web/vite.testHooks.ts';
 
 /** Workers Free, https://developers.cloudflare.com/workers/platform/limits/#static-assets (read 2026-12-25). */
 export const FREE_PLAN = { files: 20_000, fileBytes: 25 * 1024 * 1024 } as const;
-/** What the game can't start or update without, the headers Cloudflare reads, and what a search engine and a shared link read. */
-const NEEDED = ['index.html', 'sw.js', 'manifest.webmanifest', '_headers', 'robots.txt', 'sitemap.xml', 'og.png'];
+/** What the game can't start or update without, the headers Cloudflare reads, and what a search engine and a shared link read (the old link preview's redirect too). */
+const NEEDED = ['index.html', 'sw.js', 'manifest.webmanifest', '_headers', '_redirects', 'robots.txt', 'sitemap.xml', 'og.jpg'];
 
 export interface BuildFile {
   readonly path: string;

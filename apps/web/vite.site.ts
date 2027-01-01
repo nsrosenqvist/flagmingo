@@ -16,20 +16,24 @@ const HOME = `${ORIGIN}/`;
 export const SITE = {
   name: 'Flagmingo',
   title: 'Flagmingo: a map and flag quiz for kids',
-  /** The line under the name in the link preview (`public/og.png`, brand/play/linkPreview.ts). */
+  /** The line under the name in the link preview (`public/og.jpg`, brand/play/linkPreview.ts). */
   tagline: 'A map and flag quiz for kids',
   description:
     `Find countries on the map and learn their flags, in ${LOCALES.length} languages. The easy level plays by ear and pictures, for a child ` +
     'who can’t read yet. Free, with no ads and no account.',
   /** The link preview: made by brand/link-preview.sh, its size checked by test/site.test.ts. */
-  image: { path: '/og.png', width: 1200, height: 630, type: 'image/png', alt: 'Flagmingo, a flamingo in a yellow cap holding a flag, standing on a globe' },
+  image: { path: '/og.jpg', width: 1200, height: 630, type: 'image/jpeg', alt: 'Flagmingo, a flamingo in a yellow cap holding a flag, standing on a globe' },
 } as const;
 
+/** The link preview's address in posts shared before it was a JPEG. Cloudflare sends it on to the picture (`public/_redirects`). */
+export const OLD_IMAGE_PATH = '/og.png';
+
 /**
- * Files of the site's own that an installed app never asks for, so the service worker keeps no copy of them (vite.offline.ts): the link
- * preview, and the files for search engines this plugin writes.
+ * Files of the site's own that an installed app never asks for, so the service worker keeps no copy of them (vite.offline.ts) and the
+ * Android app holds none (scripts/appFiles.ts): the link preview, what sends its old address on to it, and the files for search engines
+ * this plugin writes.
  */
-export const ONLINE_ONLY: readonly string[] = [SITE.image.path.slice(1), 'robots.txt', 'sitemap.xml'];
+export const ONLINE_ONLY: readonly string[] = [SITE.image.path.slice(1), '_redirects', 'robots.txt', 'sitemap.xml'];
 
 /** The head's tags for a description, a canonical address and a link preview. */
 export function siteTags(): HtmlTagDescriptor[] {

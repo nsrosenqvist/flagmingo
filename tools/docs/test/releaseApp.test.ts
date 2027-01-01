@@ -80,7 +80,8 @@ describe('whether a release builds the app', () => {
     'apps/web/brand/build.sh',
     'apps/web/scripts/measureType.ts',
     // The link preview: the site's alone (vite.site.ts's ONLINE_ONLY).
-    'apps/web/public/og.png',
+    'apps/web/public/og.jpg',
+    'apps/web/public/_redirects',
     'apps/web/android/app/src/test/kotlin/flags/app/SpeechTest.kt',
     'packages/domain/test/round.test.ts',
     'packages/domain/vitest.config.ts',

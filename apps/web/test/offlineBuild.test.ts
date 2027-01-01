@@ -40,8 +40,8 @@ describe('the build the service worker keeps', () => {
   });
 
   it('leaves out the files only a visitor online asks for, from the list and the version', () => {
-    const online = new Map([...BUILT, ['og.png', 'png'], ['robots.txt', 'User-agent: *']]);
-    expect(offlineBuild(online, 'sw', ['og.png', 'robots.txt'])).toEqual(offlineBuild(BUILT, 'sw'));
+    const online = new Map([...BUILT, ['og.jpg', 'jpg'], ['robots.txt', 'User-agent: *']]);
+    expect(offlineBuild(online, 'sw', ['og.jpg', 'robots.txt'])).toEqual(offlineBuild(BUILT, 'sw'));
   });
 });
 

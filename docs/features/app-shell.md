@@ -220,11 +220,13 @@ The screens, the settings, the voice, the pieces games are drawn with, and the m
 
 ## A shared link and a search engine
 
-- **A shared link** to <https://flagmingo.app> shows its preview: the flamingo on its globe on the sky, "Flagmingo" large over it in the
-  app's black face and navy, "A map and flag quiz for kids" under it, and six flags on white pieces at their true proportions at the
-  sides (`public/og.png`, 1200 × 630, made by `brand/link-preview.sh`). An app that cuts it to the square in its middle keeps the name,
-  the line and the bird. With it come the title "Flagmingo: a map and flag quiz for kids" and a line saying what the game is: find
-  countries and learn their flags in 24 languages, the easy level by ear and pictures, free, no ads, no account.
+- **A shared link** to <https://flagmingo.app> shows its preview: the flamingo on its globe, a summer sky shining from behind it,
+  "Flagmingo" large over it in the app's black face and navy, "A map and flag quiz for kids" under it, and six flags at their true
+  proportions at the sides, each a raised piece of its own shape, as the question's flag is in the game (`public/og.jpg`, 1200 × 630,
+  made by `brand/link-preview.sh`). Its earlier address, `/og.png`, leads to it (`public/_redirects`), for links already shared. An app that
+  cuts it to the square in its middle keeps the name, the line and the bird. With it come the title "Flagmingo: a map and flag quiz for
+  kids" and a line saying what the game is: find countries and learn their flags in 24 languages, the easy level by ear and pictures, free,
+  no ads, no account.
 - **A search engine** reads the same description, the page's one address (`canonical`), and its structured data (schema.org, one JSON-LD
   block): the site, and the game as a free web game for children in the game's languages. It says nothing the game doesn't have: no
   rating, no reviews, no store, no profiles elsewhere, nobody's name. `robots.txt` lets it read the page, and its sitemap names that one
@@ -244,7 +246,7 @@ The screens, the settings, the voice, the pieces games are drawn with, and the m
   installed or in a tab. It downloads the build whole or keeps none of it, so it never plays from a copy with a part missing.
   The page has to be that build's too: while a release spreads, a place that doesn't have it yet still answers with the page before it. A
   page that loads a file the build doesn't have, or none, fails the download; the copy in use stays, and the browser tries again later.
-  It answers the app's addresses with the page, and leaves a file it doesn't keep to the site: `/og.png` opened by itself is the picture.
+  It answers the app's addresses with the page, and leaves a file it doesn't keep to the site: `/og.jpg` opened by itself is the picture.
 - **A new release** downloads quietly while the app is open, whole, beside the copy in use, which goes on serving the page until the
   new one takes over: never a mix of the two. It takes over the next time the app is opened, or as the app goes out of sight with no game
   open, and the page reloads into it at the screen it was on. It never takes over during a game, which a reload would start over, nor
