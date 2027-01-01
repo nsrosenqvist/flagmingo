@@ -5,7 +5,7 @@ describe('the modes', () => {
   it('offers at each level the modes of the ADR', () => {
     expect(modesFor('easy')).toEqual(['find-flag', 'which-flag', 'map-find', 'pairs', 'explore', 'paint', 'travel']);
     expect(modesFor('medium')).toEqual(['find-flag', 'name-flag', 'map-find', 'name-country', 'pairs', 'explore', 'paint', 'travel']);
-    expect(modesFor('hard')).toEqual(['find-flag', 'name-flag', 'map-find', 'name-country', 'pairs', 'explore', 'paint']);
+    expect(modesFor('hard')).toEqual(['find-flag', 'name-flag', 'map-find', 'name-country', 'pairs', 'explore', 'paint', 'travel']);
   });
 
   it('has a definition exactly where a level offers the mode', () => {
@@ -24,7 +24,7 @@ describe('the modes', () => {
       expect(definition.scored).toBe(false);
       if (definition.play === 'pairs') expect(definition.faces).toEqual(['flag', 'flag']);
       if (definition.play === 'paint') expect(definition).toMatchObject({ model: true, palette: 'own', chooseLayout: false });
-      if (definition.play === 'travel') expect(definition).toMatchObject({ clues: ['name', 'flag'], choices: 1 });
+      if (definition.play === 'travel') expect(definition).toMatchObject({ course: 'outward', clues: { new: ['name', 'flag'], back: ['name', 'flag'] } });
       if (definition.play !== 'questions') continue;
       // Heard: the name is said. The answer is a picture: a flag or a country.
       expect(definition.clues).toContain('name');

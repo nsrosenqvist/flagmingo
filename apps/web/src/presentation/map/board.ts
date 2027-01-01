@@ -8,7 +8,10 @@ export type Bounds = readonly [number, number, number, number];
 
 /** What the map needs to know about a country besides its shape. */
 export interface BoardCountry {
+  /** Where its flag and its ring go: the roomiest place on its main land. */
   readonly center: readonly [number, number];
+  /** Where a traveler stands in it: the middle of its main land. */
+  readonly middle: readonly [number, number];
   readonly flagRatio: number;
   readonly flagIsRectangle: boolean;
 }
@@ -26,6 +29,8 @@ export interface BoardOptions {
   readonly motion: MapMotion;
   /** The countries to open on, where the game follows a trip: as `ask`'s. */
   readonly frame?: readonly string[] | null;
+  /** Where the traveler is as the map opens, where the game has one: its dot comes with `setTraveler`. */
+  readonly traveler?: Traveler | null;
   readonly palette: Palette;
   readonly onTap: (code: string | null) => void;
   /** How far it has come: once, `drawn` or `failed`, whichever comes first. */
@@ -60,9 +65,9 @@ export interface Traveler {
 export interface Board {
   /** How each country looks: lit up, found, wrong, pointed out. One without a look is land that doesn't respond. */
   setLooks(looks: ReadonlyMap<string, CountryLook>): void;
-  /** The countries that show their flag though they can be pressed. A found one always does. */
+  /** The countries that show their flag though they aren't found. A found one always does. */
   setFlagged(codes: readonly string[]): void;
-  /** Where the traveler is. Both ends of a flight are brought into view. */
+  /** Where the traveler is. Both ends of a flight are brought into view, and the flag of a country it stands in is planted over it. */
   setTraveler(traveler: Traveler): void;
   /** What a screen reader calls the map. */
   setTitle(title: string): void;

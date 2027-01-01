@@ -106,20 +106,26 @@ export interface PaintDefinition extends Definition {
   readonly chooseLayout: boolean;
 }
 
+/** An ask of a trip: a country it hasn't been to, or back to one it has. */
+export type StopKind = 'new' | 'back';
+
 /** A trip flown from country to country on the map (`travel.ts`). */
 export interface TravelDefinition extends Definition {
   readonly play: 'travel';
-  /** What tells where to fly: the flag always, and on easy the name. */
-  readonly clues: readonly Clue[];
-  /** New countries to come to. */
-  readonly stops: number;
-  /** How many countries are lit up to choose from, at most, when a new one is asked for. One: it is only to be pressed. */
-  readonly choices: number;
   /**
-   * After how many new countries, and at the end, the trip goes back to one it has been to, asked for among those. Such a trip starts at
-   * home and the map follows it. Null where there is none: the map then stays on the part of the world it is flown in.
+   * How its stops are drawn. `outward`: near home, each close to the last, and the map follows them. `around`: anywhere in the part of
+   * the world it is flown in, all of it on the map. `tickets`: as `around`, several at a time, to be flown in their order from memory.
    */
-  readonly recallAfter: number | null;
+  readonly course: 'outward' | 'around' | 'tickets';
+  /** What tells where to fly, by the kind of stop. A flag that isn't a clue isn't shown until the landing, as a name isn't said. */
+  readonly clues: Readonly<Record<StopKind, readonly Clue[]>>;
+  /** The stops in order. */
+  readonly asks: readonly StopKind[];
+  /** How many stops each ticket has, where there are tickets: they share out `asks`. */
+  readonly tickets: readonly number[] | null;
+  /** How many countries are lit up to choose from, fewer where no more fit. Null where every country can be pressed, and none is lit. */
+  readonly choices: { readonly start: number; readonly max: number } | null;
+  readonly map: MapMotion;
   /** Each trip finished lets the next go further from home. */
   readonly goesFurther: boolean;
 }
@@ -180,8 +186,39 @@ const RULES: Readonly<Record<ModeId, Readonly<Partial<Record<Level, AnyRules>>>>
     hard: { ...PAINT, flags: 10, parts: 5, model: false, palette: 'all', chooseLayout: true },
   },
   travel: {
-    easy: { play: 'travel', clues: ['name', 'flag'], stops: 5, choices: 1, recallAfter: 2, goesFurther: true, regions: ['world'] },
-    medium: { play: 'travel', clues: ['flag'], stops: 10, choices: 6, recallAfter: null, goesFurther: false, regions: ['continent'] },
+    easy: {
+      play: 'travel',
+      course: 'outward',
+      clues: { new: ['name', 'flag'], back: ['name', 'flag'] },
+      asks: ['new', 'new', 'back', 'new', 'new', 'back', 'new', 'back'],
+      tickets: null,
+      choices: { start: 2, max: 4 },
+      map: 'returns',
+      goesFurther: true,
+      regions: ['world'],
+    },
+    medium: {
+      play: 'travel',
+      course: 'around',
+      clues: { new: ['flag'], back: ['name'] },
+      asks: ['new', 'new', 'new', 'back', 'new', 'back', 'new', 'back', 'new', 'back'],
+      tickets: null,
+      choices: { start: 6, max: 6 },
+      map: 'returns',
+      goesFurther: false,
+      regions: ['continent'],
+    },
+    hard: {
+      play: 'travel',
+      course: 'tickets',
+      clues: { new: ['flag'], back: ['flag'] },
+      asks: Array.from({ length: 12 }, () => 'new' as const),
+      tickets: [3, 4, 5],
+      choices: null,
+      map: 'free',
+      goesFurther: false,
+      regions: ['world', 'continent'],
+    },
   },
 };
 

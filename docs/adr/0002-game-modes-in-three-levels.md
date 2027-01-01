@@ -31,7 +31,7 @@ A **level** is the player's choice on the home screen, kept on the device, and c
 | `pairs` | Cards face down | 3 pairs of flags | 6 pairs of flags | 9 pairs, a flag and its country's name |
 | `explore` | Nothing | Tap a flag, hear its name | the same | the same |
 | `paint` | A country's flag, blank | Color 5 simple flags, the real one beside it; its colors and 2 others | Color 10 from memory, all colors | First pick the flag's shape among 3, then color |
-| `travel` (a preview, *Around the world*) | Where to fly next. Easy: name and flag. Medium: the flag alone | Fly to the one country lit up, 5 new ones, and back to some of them | Pick it among 4–6 lit up; a continent | – |
+| `travel` (a preview, *Around the world*) | Where to fly next. Easy: name and flag. Medium: the flag of a new country, the name of one to go back to. Hard: a ticket of flags, turned over | Fly to one of 2–4 lit up: 5 new ones, and back to 3 of them | One of 4–6 lit up on a continent: 6 new ones, and back to 4 | Fly three tickets of 3, 4 and 5 flags in order, from memory; nothing is lit up |
 
 A mode is a definition per level (what is asked, how it is answered, how many options, which countries), run by one shared round. A level
 a mode doesn't have is simply not offered.
@@ -115,43 +115,65 @@ another try where the download failed, as in a game on the map. A written answer
 
 ## Around the world (a preview, 2027-01-01)
 
-Status: **built to be tried, awaiting the owner.** The idea and its rules were agreed with them; whether it is fun and how its pace feels is
-for them to say after playing it with a child, in an Android build of its own. Until then it is in no release. What they
-may well change is under *Chosen in the build*.
+Status: **built to be tried, awaiting the owner.** They have played it once, and this is the second version. Whether it is fun is for them to
+say after playing it with a child, in an Android build of its own. Until then it is in no release. What they may well change is under
+*Chosen in the build*.
 
 A trip round the world: a dot flies from country to country, and back home at the end. It is the first game with a place on the map for the
 player, so each ask has a "from here", and it asks back to where the child has just been.
 
 - **It flies, always, and never goes border by border.** This list once had a journey through bordering countries in mind. The owner had
   imagined flying: every country can be reached, islands too, the next one can be anywhere, and a child needn't know what a border is.
-- **The traveler is a red dot** with a white edge, not the mascot: the flamingo stays off the map (ADR 0004). It is drawn over land, sea and
-  flags, under the flag of the country it stands in, and no other mark of the game's is red. It has no name.
-- **A flight takes a second and a half, whatever the distance,** on an arc with a thin line behind it. A press on the map lands it at once.
-  The map shows both ends before the flight starts and stands still while it flies. With the device's reduced motion the dot just moves.
-- **Landing teaches.** The country shows its flag and is named, and its flag is stamped in a small passport where other games show their
-  progress. The end shows the trip's flags.
-- **Easy** has one country to press, the next one, named and lit up: it can't be got wrong. After every two new ones, and at the end, it
-  asks back: "Fly back to Iceland!", among countries the trip has been to, with their flags. That is the only thing to remember, and
-  it comes while it is fresh.
-- **Medium** shows a flag and lights up countries all over the region; which of them has that flag is the question. Neither the name nor another
-  choice's flag is shown until the landing.
-- **A wrong country is a detour, not a mistake.** The dot flies there, "This is Norway." is said and shown, and the same ask goes on from there.
-  No flutter: nothing went wrong, the child saw another country. It doesn't respond again for that ask, and after two detours the right one
-  is pointed out. On medium a stop reached by a detour isn't right at the first try; easy has no score.
+- **The traveler is a red dot** with a white edge, not the mascot: the flamingo stays off the map (ADR 0004). It stands in the middle of the
+  country's main land, the country's flag planted over it, and no other mark of the game's is red. It has no name.
+- **A flight takes a second, whatever the distance,** quick off and soft to land, on an arc with a thin line behind it that ends in the dot's
+  middle. The next ask comes 1.2 seconds after the landing, when the name has been heard; a press goes on at once. With the device's reduced
+  motion the dot just moves. All the times are in `packages/app/src/tripTimes.ts`.
+- **Landing teaches.** The country shows its flag and is named. On easy and medium its flag is stamped in a small passport where other games
+  show their progress. The end shows the trip's flags.
+- **A wrong country is never flown to,** on any level. It is what it is in Find on the map: named, with the same sound, its flag shown,
+  and it fades and doesn't respond again for that ask. The dot stays where it is, and nothing turns green but where it lands.
+- **No flag on the map answers the question.** A country that can be pressed shows none, and looks the same whether the trip has been there
+  or not. Only where the dot stands and what was pressed wrong show theirs.
+- **Easy** says and shows the next country: "Fly to Iceland!". The first has the map to itself, so that a child learns how the game goes.
+  After it, each new one is lit up beside others the trip has been to, so a child who remembers those finds it without knowing it
+  beforehand. Three times of eight the trip asks back: "Fly back to Iceland!". The countries to choose from are 2 at first, and grow to 3
+  and 4 as in the other easy games.
+- **Medium** shows a new country's flag, and asks back by the name alone: "Fly back to Serbia!". Going back is thus a question of its own,
+  on what the landing taught. It comes two stops later at the soonest, for a missed country first. Those lit up are both visited and new, half and half.
+- **Hard is the ticket:** three flags in order, to look at for as long as the child likes. A press on "Fly!" turns them over, and the
+  trip is flown from memory, with every country there to press and none lit up. The next tickets have four flags and five. After a wrong
+  country the flag wanted shows again in the ticket; a press on the question turns the whole ticket up for another look. Neither is a loss:
+  the stop just doesn't count as right at the first try.
 - **Trips go further as more are finished:** the first stays among the 8 well-known countries nearest home, and each easy trip flown home
   adds the next 4. At least one stop is then from the newest. For this only the number of finished trips is kept.
-- **No hard level yet,** and none is offered. The idea: the ticket shows three flags and turns over, and the trip is flown in that order from memory,
-  one stop longer each time.
+
+What the owner said of the first version, and what was dropped for it:
+
+| They said | It had been | Why it went |
+| --- | --- | --- |
+| Easy is too easy: only ever one country to fly on to, and the flag both asked about and on the map flying back | One country lit up, which couldn't be got wrong; going back among countries with their flags on | Matching two pictures teaches neither the place nor the name |
+| The dot lands in odd places, always at the bottom of a country | The dot under the flag, which sat in the middle | The dot is the traveler, so the middle is its own. The country's roomiest place, where flags sit in every mode, isn't the middle either: Chile's is in the desert up north. So the data has a `middle` too |
+| A wrong country got the flight, and turned green | A detour: flown to, named, asked again from there | It was meant to take the sting out of a mistake. It looked like being right |
+| Medium never goes back anywhere, and so never teaches as easy does | Ten flags, no country twice | – |
+| No hard? | Left for later | Built |
+| The flights are a bit slow | 1.5 seconds, then 1.5 more on the ground | 3 seconds from a press to the next ask are now 2.2 |
 
 Chosen in the build:
 
 - Easy has no choice of place and is flown on the whole world, home in the middle of the map, so that no way there or back crosses its edge.
-- A trip's stops follow each other by nearness, so that the dot wanders outward rather than to and fro.
-- An easy trip asks back among up to four countries, only ones a finger can tell apart on the smallest phone. On medium the
-  choices are a finger's target apart too, except where a region has too few such: there, four as far apart as they come.
-- The next country, drawn smaller than a finger's target, gets the beating ring of one pointed out.
+- An easy trip's new stops follow each other by nearness, so that the dot wanders outward rather than to and fro.
+- **The right one is pointed out after two wrong,** as elsewhere, but after one where only two countries are left: pressing the other to be rid of it
+  teaches nothing. Where the flag is the question, the ring comes without the name.
+- Countries to choose from are a finger's target apart on the smallest phone (320 by 440 for the map). North America hasn't four such:
+  only Canada and Mexico are clear of Cuba, Jamaica and Haiti. There they are as far apart as they come, 36 pixels at least.
+- No two flags that can't be told apart are on one ticket, and on hard pressing the twin of the one wanted does nothing. Medium never lights one up.
+- On hard the progress is the plain row of the other games: twelve flags would be a second ticket, and give away the one being flown.
+- The next country, drawn smaller than a finger's target, gets the beating ring of one pointed out where it is the only one lit up.
+- The flag goes under the dot where it would hide a country to press.
 - Lit neighbors have a thin border between them, in every mode, or several would look like one.
-- A double tap doesn't land a flight: the second press within 0.6 seconds does nothing, as after an answer.
+- A double tap doesn't land a flight: the second press within 0.35 seconds does nothing. After an answer elsewhere it is 0.6, which would be
+  more than half of this flight.
 
 ## Chosen without the owner
 

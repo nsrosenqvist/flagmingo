@@ -401,8 +401,10 @@ describe('a trip', () => {
     const circle = container.querySelector('.map-traveler-dot')!;
     return { x: Number(circle.getAttribute('cx')), y: Number(circle.getAttribute('cy')), r: Number(circle.getAttribute('r')) };
   };
+  const planted = (map: InstanceType<typeof FakeMap>) =>
+    Object.fromEntries(map.shown.features.map(({ properties }) => [properties.code, (properties as unknown as { planted: string }).planted]));
   const trail = (container: HTMLElement) => container.querySelector('.map-trail')!.getAttribute('d');
-  const xOf = (code: string) => 500 + 10 * onMap(WORLD, countryOf(code).center[0]);
+  const xOf = (code: string) => 500 + 10 * onMap(WORLD, countryOf(code).middle[0]);
 
   afterEach(() => vi.useRealTimers());
 
@@ -453,23 +455,20 @@ describe('a trip', () => {
     expect(FakeMarker.last.on).toBe(false);
   });
 
-  it('shows the flag of one that can be pressed', async () => {
+  it('shows the flag of a wrong one, in its middle', async () => {
     const { board, map } = begin();
-    board.setFlagged(['SE']);
-    board.setLooks(new Map([['SE', 'lit']]));
-    await vi.waitFor(() => expect(flagsShown(map)).toEqual(['SE']));
-    tap(map, onMap(WORLD, 15), 60);
-    expect(onTap.mock.calls).toEqual([['SE']]);
+    board.setFlagged(['NO']);
+    board.setLooks(new Map([['NO', 'wrong']]));
+    await vi.waitFor(() => expect(flagsShown(map)).toEqual(['NO']));
+    expect(planted(map)).toEqual({ NO: '' });
     board.setFlagged([]);
     expect(flagsShown(map)).toEqual([]);
   });
 
-  it('puts the traveler under its country’s flag, and lets it follow the map', () => {
+  it('puts the traveler in its country’s middle, and lets it follow the map', () => {
     const { board, map, container } = begin();
     board.setTraveler({ at: 'SE', from: null, flightMs: null });
-    const { x, y } = dot(container);
-    expect(x).toBeCloseTo(xOf('SE'));
-    expect(y).toBeGreaterThan(200);
+    expect(dot(container)).toMatchObject({ x: expect.closeTo(xOf('SE')), y: expect.closeTo(map.project([0, countryOf('SE').middle[1]]).y) });
     expect(trail(container)).toBe('');
     map.project = () => ({ x: 7, y: 9 });
     map.fire('move');
@@ -479,6 +478,19 @@ describe('a trip', () => {
     expect(dot(container).x).toBe(8);
     board.remove();
     expect(container.querySelector('.map-traveler')).toBeNull();
+  });
+
+  it('plants the flags of where the traveler stands and came from clear of its dot, and no other', async () => {
+    const { board, map } = begin();
+    board.setTraveler({ at: 'NO', from: 'SE', flightMs: null });
+    board.setLooks(
+      new Map([
+        ['NO', 'found'],
+        ['SE', 'found'],
+        ['DK', 'found'],
+      ]),
+    );
+    await vi.waitFor(() => expect(planted(map)).toEqual({ NO: 'over', SE: 'over', DK: '' }));
   });
 
   it('flies it over the map with a line behind it, larger on the way, and lands it in time', () => {

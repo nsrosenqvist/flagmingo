@@ -13,6 +13,8 @@
   "typePlaceholder": "Skriv navnet",
   "answer": "Svar",
   "next": "Næste",
+  "takeOff": "Flyv!",
+  "turnTicket": "Vend billetten",
   "notThat": "Ikke »{text}«. Prøv igen.",
   "hintName": "Det er {name}",
   "map": "Kort",

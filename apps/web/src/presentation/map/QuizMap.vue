@@ -35,7 +35,7 @@ const {
   asked?: string | null;
   /** What a screen reader calls it, where it can say more than “Map”. */
   label?: string | undefined;
-  /** The countries that show their flag though they can be pressed. */
+  /** The countries that show their flag though they aren't found. */
   flagged?: readonly string[];
   /** The countries a new question's map shows, where the game follows a trip; null for all of `bounds`. */
   frame?: readonly string[] | null;
@@ -74,6 +74,7 @@ async function open(): Promise<void> {
       bounds,
       motion,
       frame,
+      traveler,
       palette: readPalette(),
       onTap: (code) => emit('tap', code),
       onState: (told) => (told === 'drawn' ? attempt.drawn() : attempt.failed()),

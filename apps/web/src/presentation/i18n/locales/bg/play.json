@@ -13,6 +13,8 @@
   "typePlaceholder": "Напиши името",
   "answer": "Отговори",
   "next": "Напред",
+  "takeOff": "Полетяхме!",
+  "turnTicket": "Обърни билета",
   "notThat": "Не е „{text}“. Опитай пак.",
   "hintName": "Отговор: {name}",
   "map": "Карта",

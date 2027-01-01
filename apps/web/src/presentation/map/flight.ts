@@ -35,5 +35,7 @@ export function flown({ from, over, to }: Arc, share: number): Arc {
   return { from, over: first, to: between(first, between(over, to, share), share) };
 }
 
-/** How far a flight has come after `share` of its time: it leaves and lands slowly. */
-export const eased = (share: number): number => (1 - Math.cos(Math.PI * Math.min(1, Math.max(0, share)))) / 2;
+/** How much of a flight's speed is at its start: 1 is an even pace. */
+const QUICK = 2.2;
+/** How far a flight has come after `share` of its time: off at once, and a soft landing. */
+export const eased = (share: number): number => 1 - (1 - Math.min(1, Math.max(0, share))) ** QUICK;

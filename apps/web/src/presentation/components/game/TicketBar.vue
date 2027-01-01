@@ -1,0 +1,50 @@
+<script setup lang="ts">
+import type { TripView } from '@flags/domain';
+import { computed } from 'vue';
+import { useI18n } from '../../i18n';
+import type { Words } from '../../wording';
+import FlagImage from './FlagImage.vue';
+
+/**
+ * A trip's ticket, in the question's place (`QuestionBar`): what to do, and under it the flags to fly to, in order. Turned over, a place
+ * is a card's back with its number, and nothing in the page tells which flag it hides; one that was reached shows it. The next place has
+ * a sunshine frame. A press turns the ticket, over or up again.
+ *
+ * It keeps its height as it is turned, so that the map under it stands still. Five flags share the bar of the narrowest phone.
+ */
+const { words, ticket, nudge = false } = defineProps<{ words: Words; ticket: NonNullable<TripView['ticket']>; nudge?: boolean }>();
+const emit = defineEmits<{ say: [] }>();
+const { t } = useI18n();
+/** While every flag is up they are all the same to look at: only on the way is one of them the next. */
+const isNext = (state: string): boolean => state === 'next' && !ticket.isUp;
+const columns = computed(() => ({ gridTemplateColumns: `repeat(${ticket.places.length}, minmax(0, 5rem))` }));
+</script>
+
+<template>
+  <button
+    type="button"
+    class="press-card flex w-full flex-col gap-2 p-3 text-center short:gap-1 short:p-2"
+    :class="{ 'animate-nudge ring-4 ring-hint': nudge }"
+    :aria-label="`${words.heard} ${t('play.turnTicket')}`"
+    data-ticket
+    @click="emit('say')"
+  >
+    <span class="text-question min-h-[1lh] leading-tight font-bold text-balance wrap-anywhere" data-question>{{ words.shown }}</span>
+    <span class="grid justify-center gap-2" :style="columns">
+      <span
+        v-for="({ flag, state }, index) in ticket.places"
+        :key="index"
+        class="h-11 rounded-control border-2 p-0.5"
+        :class="isNext(state) ? 'border-select-ledge bg-select' : 'border-transparent'"
+        :data-place="state"
+      >
+        <span v-if="flag !== null" class="block size-full" :class="{ 'animate-pop': !ticket.isUp }"
+          ><FlagImage :code="flag" :alt="t('play.questionFlag')"
+        /></span>
+        <span v-else class="text-label flex size-full items-center justify-center rounded-control bg-card-back font-extrabold text-on-card-back">{{
+          index + 1
+        }}</span>
+      </span>
+    </span>
+  </button>
+</template>

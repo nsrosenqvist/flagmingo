@@ -17,7 +17,7 @@ export interface GamePorts {
 /** How long a right answer, or two unlike cards, stay before the game goes on by itself. */
 export const PAUSE_MS = 1500;
 /**
- * After a right answer, or as the traveler leaves, how long a tap doesn't go on: a child's finger often comes down twice. It holds the
+ * After a right answer, how long a tap doesn't go on: a child's finger often comes down twice. It holds the
  * player's `next` only: the game going on by itself after its pause doesn't pass through it, whichever is longer.
  */
 export const GO_ON_GUARD_MS = 600;
@@ -75,10 +75,10 @@ export abstract class GameSession<View, Target> {
     if (this.#guard === null) this.goOn();
   }
 
-  /** The player's `next` does nothing for a moment (`GO_ON_GUARD_MS`). */
-  protected holdNext(): void {
+  /** The player's `next` does nothing for a moment. */
+  protected holdNext(guard: number = GO_ON_GUARD_MS): void {
     this.#endGuard();
-    this.#guard = this.#ports.timer.after(GO_ON_GUARD_MS, () => (this.#guard = null));
+    this.#guard = this.#ports.timer.after(guard, () => (this.#guard = null));
   }
 
   /** Back from a pause or gone, a tap is no second tap of the answer. */

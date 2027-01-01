@@ -1,10 +1,12 @@
 <script setup lang="ts">
 import { ArrowLeft, Volume2, VolumeOff } from '@lucide/vue';
 import type { Line } from '@flags/app';
+import type { TripView } from '@flags/domain';
 import { computed, onMounted, ref } from 'vue';
 import QuestionBar from '../components/game/QuestionBar.vue';
 import ReplyToast from '../components/game/ReplyToast.vue';
 import RoundProgress from '../components/game/RoundProgress.vue';
+import TicketBar from '../components/game/TicketBar.vue';
 import IconButton from '../components/ui/IconButton.vue';
 import { useI18n } from '../i18n';
 import { useNavigation } from '../navigation';
@@ -25,12 +27,15 @@ import { useWording } from '../wording';
 const {
   asked = null,
   flag = null,
+  ticket = null,
   progress = null,
   said = [],
   wide = false,
 } = defineProps<{
   asked?: readonly Line[] | null;
   flag?: string | null;
+  /** A trip's ticket, which then is the question bar (`TicketBar`). */
+  ticket?: TripView['ticket'];
   /** `stamps`: the flags of a trip's countries, in place of the filled segments (`RoundProgress`). */
   progress?: { readonly done: number; readonly total: number; readonly stamps?: readonly string[] } | null;
   said?: readonly Line[];
@@ -84,7 +89,8 @@ const width = computed(() => (wide ? '' : 'desk:mx-auto desk:w-full desk:max-w-(
         @click="settings.pressSound()"
       />
       <div v-if="question !== null" class="w-full short:min-w-0 short:flex-1">
-        <QuestionBar :words="question" :flag :nudge="waitsForTap" @say="emit('say')" />
+        <TicketBar v-if="ticket !== null" :words="question" :ticket :nudge="waitsForTap" @say="emit('say')" />
+        <QuestionBar v-else :words="question" :flag :nudge="waitsForTap" @say="emit('say')" />
       </div>
     </header>
     <p class="sr-only" aria-live="polite">{{ announced }}</p>

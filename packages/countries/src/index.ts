@@ -57,6 +57,8 @@ export interface Country {
   readonly twin: CountryCode | null;
   /** Where its flag sits on the map, `[longitude, latitude]`: inside its largest part. */
   readonly center: readonly [number, number];
+  /** Where the eye has the middle of its largest part, and a traveler stands: Chile’s is half way down, its roomy `center` in the desert up north. */
+  readonly middle: readonly [number, number];
   /** The countries it shares a land border with. */
   readonly neighbors: readonly CountryCode[];
   /** The small region a child there calls home (ADR 0003): `nordics` for Sweden, `north-america-big` for the United States. */

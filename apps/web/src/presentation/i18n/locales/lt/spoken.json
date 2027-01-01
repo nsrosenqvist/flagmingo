@@ -35,5 +35,6 @@
   "fly-to": "Čia: {name}!",
   "fly-back": "Atgal: {name}!",
   "fly-home": "Dabar skrendame namo!",
-  "this-is": "Čia yra {name}."
+  "ticket": "Įsimink eilės tvarką!",
+  "next-stop": "Kur dabar skrendame?"
 }

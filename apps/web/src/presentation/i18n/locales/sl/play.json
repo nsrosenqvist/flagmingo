@@ -13,6 +13,8 @@
   "typePlaceholder": "Napiši ime",
   "answer": "Odgovori",
   "next": "Naprej",
+  "takeOff": "Letimo!",
+  "turnTicket": "Obrni vozovnico",
   "notThat": "Ne „{text}“. Poskusi znova.",
   "hintName": "Odgovor: {name}",
   "map": "Zemljevid",

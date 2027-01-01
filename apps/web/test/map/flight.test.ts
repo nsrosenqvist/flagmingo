@@ -32,9 +32,9 @@ describe('a flight’s way', () => {
     expect(flown(arc, 1)).toEqual(arc);
   });
 
-  it('leaves and lands slowly, and stays where it landed', () => {
+  it('is off at once, lands softly, and stays where it landed', () => {
     expect([eased(0), eased(1), eased(2), eased(-1)]).toEqual([0, 1, 1, 0]);
-    expect(eased(0.5)).toBeCloseTo(0.5);
-    expect(eased(0.1)).toBeLessThan(0.1);
+    expect(eased(0.1)).toBeGreaterThan(0.2);
+    expect(1 - eased(0.9)).toBeLessThan(0.02);
   });
 });

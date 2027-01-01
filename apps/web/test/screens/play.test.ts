@@ -1,3 +1,4 @@
+import { TRIP_TIMES } from '@flags/app';
 import type { ShapeCollection } from '@flags/countries';
 import { flushPromises } from '@vue/test-utils';
 import { afterEach, describe, expect, it, vi } from 'vitest';
@@ -585,6 +586,7 @@ describe('learn the flags', () => {
 
 describe('a trip', () => {
   const SETTINGS = { home: 'nordics' };
+  const { flight, landed } = TRIP_TIMES;
   const board = () => FakeBoard.last;
   const looks = (look: string) => [...board().looks].filter(([, its]) => its === look).map(([code]) => code);
   /** The country asked for: its flag is in the bar. */
@@ -594,55 +596,78 @@ describe('a trip', () => {
     await flushPromises();
   };
   const stamps = (game: Game) => game.app.findAll('[data-stamps] img').map((flag) => flag.attributes('src'));
+  const arrive = async (game: Game, code: string) => {
+    await press(code);
+    await game.timer.pass(flight);
+    await game.timer.pass(landed);
+  };
 
   it('flies from home to the one country lit up, stamps its flag, and ends at home with them all', async () => {
     const game = await play('travel/world', SETTINGS);
-    expect(board().options.frame).toEqual(['SE', goal(game)]);
+    expect(board().options.frame!.toSorted()).toEqual(['SE', goal(game)].toSorted());
     // Home is in the middle of the world.
     const [west, , east] = board().options.bounds;
     expect((west + east) / 2).toBeCloseTo(catalog.countryOf('SE').center[0]);
     expect(game.speaker.said).toEqual([`Around the world. ${game.question()}`]);
     expect(looks('lit')).toEqual([goal(game)]);
-    for (let leg = 0; leg < 8; leg++) {
+    for (let stop = 0; stop < 8; stop++) {
       const code = goal(game);
-      if (leg === 2) expect(game.question()).toMatch(/^Fly back to /);
+      if (stop === 2) expect(game.question()).toMatch(/^Fly back to /);
+      if (stop > 0) expect(looks('lit').length).toBeGreaterThanOrEqual(2);
+      // No flag tells of the countries to press.
+      expect(board().setFlagged.mock.lastCall?.[0] ?? []).toEqual([]);
       await press(code);
-      expect(board().setTraveler.mock.lastCall).toEqual([{ at: code, from: expect.any(String), flightMs: 1500 }]);
-      await game.timer.pass(1500);
+      expect(board().setTraveler.mock.lastCall).toEqual([{ at: code, from: expect.any(String), flightMs: flight }]);
+      await game.timer.pass(flight);
       expect(game.question()).toMatch(/^Yes! /);
-      expect(stamps(game)).toContain(catalog.flagUrl(code));
-      await game.timer.pass(1500);
+      expect(stamps(game)).toHaveLength(stop + 1);
+      expect(stamps(game).at(-1)).toBe(catalog.flagUrl(code));
+      await game.timer.pass(landed);
     }
     expect(game.question()).toBe('Now we fly home!');
     expect(game.app.find('[data-flag]').exists()).toBe(false);
-    await game.timer.pass(1500);
+    await game.timer.pass(flight);
     expect(game.app.text()).toContain('Well done!');
     expect(game.app.findAll('li')).toHaveLength(5);
   });
 
-  it('gives neither name nor flag of the lit countries away on medium, and names a detour’s', async () => {
+  it('gives neither name nor flag of the lit countries away on medium, and stays where it is at a wrong one', async () => {
     const game = await play('travel/europe', { ...SETTINGS, level: 'medium' });
     const code = goal(game);
     expect([game.question(), board().options.frame, board().setFlagged.mock.calls]).toEqual(['Where is this country?', null, []]);
     expect(looks('lit').length).toBeGreaterThanOrEqual(4);
-    const names = looks('lit').map(labelOf);
-    for (const name of names) expect(game.app.html()).not.toContain(name);
+    for (const name of looks('lit').map(labelOf)) expect(game.app.html()).not.toContain(name);
     for (const other of looks('lit')) if (other !== code) expect(game.app.html()).not.toContain(catalog.flagUrl(other));
-    const detour = looks('lit').find((other) => other !== code)!;
-    await press(detour);
-    await press(null);
-    expect(game.reply()).toBeNull();
-    await game.timer.pass(600);
-    // A press anywhere on the way lands.
-    await press(null);
-    expect(game.reply()).toMatch(/^This is /);
-    expect(game.speaker.said.at(-1)).toBe(game.reply());
-    expect(game.sounds.played).toEqual([]);
-    expect(game.question()).toBe('Where is this country?');
-    expect(looks('found')).toContain(detour);
-    expect(stamps(game)).toEqual([]);
-    await press(null);
-    expect(goal(game)).toBe(code);
+    const wrong = looks('lit').find((other) => other !== code)!;
+    await press(wrong);
+    expect(game.reply()).toBe(`That’s ${labelOf(wrong)}.`);
+    expect(game.sounds.played).toEqual(['wrong']);
+    expect([looks('wrong'), board().setFlagged.mock.lastCall, looks('found')]).toEqual([[wrong], [[wrong]], ['SE']]);
+    expect(board().setTraveler.mock.lastCall).toEqual([{ at: 'SE', from: null, flightMs: null }]);
+    expect([game.question(), goal(game), stamps(game)]).toEqual(['Where is this country?', code, []]);
+  });
+
+  it('asks back on medium by the name alone', async () => {
+    const game = await play('travel/europe', { ...SETTINGS, level: 'medium' });
+    for (let stop = 0; stop < 3; stop++) await arrive(game, goal(game));
+    expect(game.question()).toMatch(/^Fly back to /);
+    expect(game.app.find('[data-flag]').exists()).toBe(false);
+  });
+
+  it('shows a ticket on hard, turns it over to fly, and tells nothing of what it hides', async () => {
+    const game = await play('travel/europe', { ...SETTINGS, level: 'hard' });
+    const shown = () => game.app.findAll('[data-place] img').map((flag) => flag.attributes('src'));
+    const codes = game.app.findAll('[data-place]').map((place) => game.countryIn(place));
+    expect([game.question(), codes.length, looks('lit')]).toEqual(['Remember the order!', 3, []]);
+    await game.button('Fly!')!.trigger('click');
+    expect([game.question(), shown(), game.sounds.played]).toEqual(['Where do we fly now?', [], ['turn']]);
+    for (const code of codes) expect(game.app.html()).not.toContain(catalog.flagUrl(code));
+    expect(looks('open')).toHaveLength(catalog.regionOf('europe').countries.length - 1);
+    await arrive(game, codes[0]!);
+    expect(shown()).toEqual([catalog.flagUrl(codes[0]!)]);
+    expect(game.app.find('[data-stamps]').exists()).toBe(false);
+    await game.app.get('[data-ticket]').trigger('click');
+    expect(shown()).toHaveLength(3);
   });
 
   it('moves the dot at once where the device asks for less motion', async () => {

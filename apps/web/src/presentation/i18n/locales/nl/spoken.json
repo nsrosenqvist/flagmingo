@@ -35,5 +35,6 @@
   "fly-to": "Naar {name}!",
   "fly-back": "Terug naar {name}!",
   "fly-home": "Nu vliegen we naar huis!",
-  "this-is": "Dit is {name}."
+  "ticket": "Onthoud de volgorde!",
+  "next-stop": "Waar vliegen we nu heen?"
 }

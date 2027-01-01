@@ -1,6 +1,7 @@
-import { definitionOf, type CountryFacts, type Level, type ModeId, type TravelDefinition } from './modes';
+import { growthFrom, grown, type Growth } from './growth';
+import { definitionOf, type CountryFacts, type Level, type MapMotion, type ModeId, type StopKind, type TravelDefinition } from './modes';
 import { frameOf, smallestWorld, toPlane, type MapPoint } from './plane';
-import { askable, asked, areTwins } from './pool';
+import { areTwins, askable, asked } from './pool';
 import { shuffled, type Random } from './random';
 import { FINGER_TARGET_PX } from './touch';
 
@@ -9,17 +10,34 @@ export interface TravelPlace extends CountryFacts {
   readonly center: readonly [number, number];
 }
 
-/** One ask of a trip, drawn when it starts: a country to fly to, and those lit up to choose from, itself among them. */
-interface Leg {
+/** One ask of a trip: a country to fly to. */
+interface Ask {
   readonly code: string;
-  readonly choices: readonly string[];
-  /** Back to a country the trip has been to. */
-  readonly recall: boolean;
+  readonly kind: StopKind;
+  /** The countries lit up with it; while it is ahead, as many as there may be, the first ones taken. Null where every country can be pressed. */
+  readonly others: readonly string[] | null;
+  /** The country whose flag looks the same, where the flag is all there is to go by. */
+  readonly twin: string | null;
+  /** The ticket it is the first stop of: the stops in order. */
+  readonly ticket: readonly string[] | null;
+}
+
+/** A part of the world that fits the map, as a trip around it needs it. */
+interface Region {
+  readonly places: readonly TravelPlace[];
+  /** The new countries the trip will come to, in order. */
+  readonly news: readonly TravelPlace[];
+  /** The longitude in the middle of its map, and how wide the world is drawn on the smallest. */
+  readonly middle: number;
+  readonly world: number;
 }
 
 /** A trip being flown. Plain data: every step answers a new one. Show `viewOfTrip` it, not its fields. */
-export interface Trip {
+export interface Trip extends Growth {
   readonly definition: TravelDefinition;
+  /** Every country of the part of the world it is flown in. */
+  readonly codes: readonly string[];
+  readonly region: Region | null;
   /** Where the trip starts and ends. */
   readonly start: string;
   /** Where the traveler is, or flies from. */
@@ -28,19 +46,26 @@ export interface Trip {
   readonly to: string | null;
   /** Where it came from, while it has just landed. */
   readonly from: string | null;
-  readonly leg: Leg | null;
-  readonly ahead: readonly Leg[];
-  /** The countries flown to for this ask that weren't the one asked for. */
-  readonly detours: readonly string[];
-  readonly stops: readonly { readonly code: string; readonly firstTry: boolean }[];
-  /** Countries that took a detour. */
+  readonly ask: Ask | null;
+  /** What is asked after it: settled as the trip starts, or only whether it is new or back, where that hangs on how the trip goes. */
+  readonly ahead: readonly (Ask | StopKind)[];
+  readonly ticket: { readonly stops: readonly string[]; readonly reached: number } | null;
+  /** The countries pressed for this ask that weren't the one asked for. */
+  readonly wrong: readonly string[];
+  /** The ticket was turned up again for this ask. */
+  readonly looked: boolean;
+  readonly stops: readonly { readonly code: string; readonly kind: StopKind; readonly firstTry: boolean }[];
+  /** Countries another was pressed for. */
   readonly missed: readonly string[];
   readonly total: number;
   readonly stage: TripStage;
 }
 
-/** `asking`: a country is asked for. `flying`: on the way, to a country or home. `landed`: where it was asked to go. `over`: home again. */
-export type TripStage = 'asking' | 'flying' | 'landed' | 'over';
+/**
+ * `ticket`: the ticket is up, to be looked at. `asking`: a country is asked for. `flying`: on the way there, or home. `landed`: there.
+ * `over`: home again.
+ */
+export type TripStage = 'ticket' | 'asking' | 'flying' | 'landed' | 'over';
 
 export interface TripStart {
   readonly level: Level;
@@ -54,81 +79,107 @@ export interface TripStart {
   readonly own: string | null;
   /** How many trips were finished before: each goes further from home (`TravelDefinition.goesFurther`). */
   readonly trips?: number | undefined;
+  /** How many countries to choose from, where they grow: the count an earlier trip came to. */
+  readonly options?: number | undefined;
   readonly random: Random;
   /** Countries missed in earlier games, the latest first. */
   readonly again?: readonly string[] | undefined;
 }
 
-/** What a step came to. `ignored`: nothing there to press, or already on the way. */
-export type TripOutcome =
+/** What a country pressed came to. `ignored`: nothing there to press, or not now. */
+export type PressOutcome =
   | { readonly kind: 'left' }
-  | { readonly kind: 'arrived'; readonly code: string }
-  | { readonly kind: 'detour'; readonly code: string }
-  | { readonly kind: 'home' }
+  | { readonly kind: 'wrong'; readonly code: string }
+  /** The country whose flag looks the same: the player wasn't wrong about the flag. */
+  | { readonly kind: 'twin'; readonly code: string }
   | { readonly kind: 'ignored' };
+
+/** What a landing came to. */
+export type LandingOutcome = { readonly kind: 'arrived'; readonly code: string } | { readonly kind: 'home' } | { readonly kind: 'ignored' };
 
 /** What a screen shows of a trip. The whole of it is derived from the trip: a screen decides nothing. */
 export interface TripView {
   readonly mode: ModeId;
   readonly level: Level;
   readonly stage: TripStage;
+  readonly map: MapMotion;
   /** Where the trip starts, in the middle of a map of the whole world. */
   readonly start: string;
   /** What is asked, until the traveler has landed there and goes on. Null on the way home, and once it is over. */
   readonly question: {
     readonly code: string;
-    readonly recall: boolean;
-    /** The flag is always shown; the name is said and written only where this says so: elsewhere it is the answer, until the landing. */
+    readonly kind: StopKind;
+    /** The name may be said and written, and the flag shown: a clue, or the traveler is there. Elsewhere it is part of the answer. */
     readonly named: boolean;
-    /** The right one is being pointed out: after two detours, until the traveler lands there. */
+    readonly showsFlag: boolean;
+    /** The right one is being pointed out, until the traveler is there. */
     readonly hint: boolean;
   } | null;
-  /** The countries that are more than land: those to press, and those that show their flag. */
-  readonly places: readonly { readonly code: string; readonly isOpen: boolean; readonly showsFlag: boolean }[];
+  /** The ticket, where there is one: its places in order, each with the flag it shows, or null while that is turned over. */
+  readonly ticket: {
+    readonly places: readonly { readonly flag: string | null; readonly state: 'reached' | 'next' | 'ahead' }[];
+    readonly isUp: boolean;
+  } | null;
+  /**
+   * The countries that are more than land. `open` can be pressed, and shows no flag: its flag may be the question. `wrong` was pressed for
+   * this ask; `found` is where the traveler stands, and on the way home every country it came to. These two show their flag.
+   */
+  readonly places: readonly { readonly code: string; readonly state: 'open' | 'wrong' | 'found' }[];
+  /** The countries to press are few, and lit up. Else every country can be pressed, and nothing tells them from each other. */
+  readonly lights: boolean;
   /** The red dot: where it is or is going, and where it came from while it flies and until the next ask. */
   readonly traveler: { readonly at: string; readonly from: string | null; readonly flying: boolean };
   /** The countries the map must show now, or null for all of its part of the world. */
   readonly frame: readonly string[] | null;
-  /** The countries the trip came to, in order: the passport's stamps. Not the detours. */
+  /** Every stop reached, in order, and how many there are. */
   readonly stops: readonly string[];
   readonly total: number;
+  /** The countries it came to, each once. */
+  readonly found: readonly string[];
   /** How many stops were right at the first try, where the level is scored; else null. */
   readonly firstTry: number | null;
 }
 
-const DETOURS_BEFORE_HINT = 2;
-/** The fewest countries to choose from, where the region has them: closer together then than a finger is wide, if they must be. */
+const WRONG_BEFORE_HINT = 2;
+/** With no more countries than these left to choose from, one wrong is enough: the other would only be pressed to be rid of it. */
+const LEFT_BEFORE_HINT = 2;
+/** The fewest countries to choose from around a region, where it has them: closer together then than a finger is wide, if they must be. */
 const LEAST_CHOICES = 4;
-/** The most countries to choose from when a child who can't read is asked back to one. */
-const MOST_RECALLED = 4;
 /** How many of the countries nearest home a first trip may go to, and how many more each finished one adds. */
 const NEAREST = { first: 8, more: 4 } as const;
-/** How many times a trip is drawn to find one whose every recall has choices a finger can tell apart. */
+/** How many times something is drawn by chance to find one whose choices a finger can tell apart. */
 const DRAWS = 40;
 
 export function startTrip(asks: TripStart): Trip {
-  const { level, countries, random } = asks;
+  const { level, countries, options, random } = asks;
   const definition = definitionOf('travel', level);
   if (definition?.play !== 'travel') throw new RangeError(`travel has no trip at ${level}`);
   const start = startOfTrip(asks);
   const others = countries.filter(({ code }) => code !== start.code);
-  const legs = definition.recallAfter === null ? legsInRegion(definition, start, others, asks) : legsFromHome(definition, start, others, asks, random);
-  const [leg, ...ahead] = legs;
-  return {
+  const { ahead, region } = COURSES[definition.course](definition, start, others, asks);
+  const trip: Trip = {
     definition,
+    codes: countries.map(({ code }) => code),
+    region,
     start: start.code,
     at: start.code,
     to: null,
     from: null,
-    leg: leg ?? null,
+    ask: null,
     ahead,
-    detours: [],
+    ticket: null,
+    wrong: [],
+    looked: false,
     stops: [],
     missed: [],
-    total: legs.filter(({ recall }) => !recall).length,
-    stage: leg ? 'asking' : 'over',
+    total: ahead.length,
+    stage: 'over',
+    ...growthFrom(definition.choices ?? NO_CHOICES, options),
   };
+  return ahead.length > 0 ? withNextAsk(trip, random) : trip;
 }
+
+const NO_CHOICES = { start: 0, max: 0 } as const;
 
 /** The player's own country; else one of the home region's best known; else, where the trip is flown elsewhere, one of the best known there. */
 function startOfTrip({ countries, home, own, random }: TripStart): TravelPlace {
@@ -145,6 +196,32 @@ function startOfTrip({ countries, home, own, random }: TripStart): TravelPlace {
   return start;
 }
 
+type Course = (definition: TravelDefinition, start: TravelPlace, others: readonly TravelPlace[], asks: TripStart) => Pick<Trip, 'ahead' | 'region'>;
+
+/** How each kind of trip draws its stops (`TravelDefinition.course`). */
+const COURSES: Readonly<Record<TravelDefinition['course'], Course>> = {
+  outward: (definition, start, others, asks) => ({ ahead: asksOutward(definition, start, others, asks), region: null }),
+  around: (definition, _start, others, asks) => {
+    const region = regionOfTrip(definition, others, asks);
+    return { ahead: kindsFor(definition.asks, region.news.length), region };
+  },
+  tickets: (definition, _start, others, asks) => ({ ahead: asksByTicket(definition, others, asks), region: null }),
+};
+
+/**
+ * The stops a trip can have with `news` new countries: no more new ones, and back only to one at least two stops ago, so that the trip has
+ * been elsewhere since, and to each of them once.
+ */
+function kindsFor(asks: readonly StopKind[], news: number): StopKind[] {
+  const kinds: StopKind[] = [];
+  for (const kind of asks) {
+    const count = (of: StopKind, among: readonly StopKind[]): number => among.filter((other) => other === of).length;
+    const fits = kind === 'new' ? count('new', kinds) < news : count('new', kinds.slice(0, -1)) > count('back', kinds);
+    if (fits) kinds.push(kind);
+  }
+  return kinds;
+}
+
 /** A country's middle on a map turned until the longitude `middle` is in its own middle. */
 function pointOn(middle: number, { center: [longitude, latitude] }: TravelPlace): MapPoint {
   const { x, y } = toPlane(longitude - middle, latitude);
@@ -153,227 +230,364 @@ function pointOn(middle: number, { center: [longitude, latitude] }: TravelPlace)
 
 const apart = (one: MapPoint, other: MapPoint): number => Math.hypot(one.x - other.x, one.y - other.y);
 
-/** A trip in a part of the world that stays on the map: each stop is asked for among others lit up all over it. */
-function legsInRegion(
-  { stops, choices, tiers }: TravelDefinition,
-  start: TravelPlace,
-  others: readonly TravelPlace[],
-  { bounds, random, again = [] }: TripStart,
-): Leg[] {
-  const [west, south, east, north] = bounds;
-  const middle = (west + east) / 2;
-  const [topLeft, bottomRight] = [toPlane(west - middle, north), toPlane(east - middle, south)];
-  const world = smallestWorld({ minX: topLeft.x, minY: topLeft.y, maxX: bottomRight.x, maxY: bottomRight.y });
-  const pixels = (one: TravelPlace, other: TravelPlace): number => apart(pointOn(middle, one), pointOn(middle, other)) * world;
-  const wanted = Math.min(stops, others.length);
-  const pool = askable(others, tiers, wanted, random);
-  const asks = asked(pool, wanted, again, random);
-  return asks.map((answer, index) => {
-    const before = [start, ...asks.slice(0, index)];
-    // Where the traveler stands isn't a choice, and a flag's twin never is: whose flag is whose can't be seen.
-    const rest = others.filter((country) => country !== answer && country !== before.at(-1) && !areTwins(country, answer));
-    const fresh = [...shuffled(pool, random), ...askable(others, [], others.length, random).filter((country) => !pool.includes(country))].filter(
-      (country) => rest.includes(country) && !before.includes(country),
-    );
-    // Where too few are left, as in South America's last stops, those already seen are choices again, without their flags.
-    const inOrder = [...fresh, ...rest.filter((country) => before.includes(country))];
-    return { code: answer.code, choices: shuffled(spread(answer, inOrder, choices, pixels), random).map(({ code }) => code), recall: false };
-  });
+/** How far apart the nearest two of some countries are, `middle` in the map's middle and the world 1 wide. */
+function nearest(middle: number, countries: readonly TravelPlace[]): number {
+  const points = countries.map((country) => pointOn(middle, country));
+  return Math.min(...points.flatMap((one, index) => points.slice(index + 1).map((other) => apart(one, other))));
 }
 
-/** The answer and up to `most - 1` others, each a finger's target from the rest; where too few are, those furthest from the rest. */
-function spread(
-  answer: TravelPlace,
-  others: readonly TravelPlace[],
-  most: number,
-  pixels: (one: TravelPlace, other: TravelPlace) => number,
-): readonly TravelPlace[] {
-  const chosen = [answer];
-  const room = (country: TravelPlace): number => Math.min(...chosen.map((other) => pixels(country, other)));
-  for (const country of others) if (chosen.length < most && room(country) >= FINGER_TARGET_PX) chosen.push(country);
-  while (chosen.length < Math.min(LEAST_CHOICES, others.length + 1)) {
-    const left = others.filter((country) => !chosen.includes(country));
-    chosen.push(left.reduce((best, country) => (room(country) > room(best) ? country : best)));
-  }
-  return chosen;
-}
+// Outward: a child's trip, drawn whole as it starts.
 
-/** A trip for a child who can't read: one country at a time, the next near the last, and now and then back to one of those. */
-function legsFromHome(definition: TravelDefinition, start: TravelPlace, others: readonly TravelPlace[], { trips = 0 }: TripStart, random: Random): Leg[] {
-  let best: { readonly legs: Leg[]; readonly room: number } | null = null;
+/** A trip whose every ask has another country a finger can tell from the right one; else the best of those drawn. */
+function asksOutward(definition: TravelDefinition, start: TravelPlace, others: readonly TravelPlace[], asks: TripStart): Ask[] {
+  let best: { readonly asks: Ask[]; readonly room: number } | null = null;
   for (let draw = 0; draw < DRAWS && (best === null || best.room < FINGER_TARGET_PX); draw++) {
-    const drawn = withRecalls(definition, start, inReach(definition, start, others, trips, random), random);
+    const drawn = drawnOutward(definition, start, others, asks);
     if (best === null || drawn.room > best.room) best = drawn;
   }
-  return best!.legs;
+  return best!.asks;
+}
+
+/** One such trip, and how many pixels apart the nearest two are that its asks can't do without, on the smallest map. */
+function drawnOutward(
+  definition: TravelDefinition,
+  start: TravelPlace,
+  others: readonly TravelPlace[],
+  { trips = 0, random }: TripStart,
+): { asks: Ask[]; room: number } {
+  const { route, reach } = inReach(definition, start, others, trips, random);
+  const unseen = reach.filter((country) => !route.includes(country));
+  const drawn: Ask[] = [];
+  const been = [start];
+  const again: TravelPlace[] = [];
+  let room = Infinity;
+  const add = (kind: StopKind, answer: TravelPlace, others: readonly TravelPlace[]) => {
+    const at = been.find(({ code }) => code === (drawn.at(-1)?.code ?? start.code))!;
+    const chosen = clearOnTheWay(start, at, answer, others, definition.choices!.max - 1);
+    room = Math.min(room, chosen.room);
+    drawn.push({ code: answer.code, kind, others: chosen.others.map(({ code }) => code), twin: null, ticket: null });
+  };
+  for (const kind of kindsFor(definition.asks, route.length)) {
+    const at = drawn.at(-1)?.code ?? start.code;
+    const elsewhere = been.filter(({ code }) => code !== at);
+    if (kind === 'new') {
+      // The others are all countries it has been to, so that the new one can be told by remembering them.
+      const answer = route[been.length - 1]!;
+      add(kind, answer, shuffled(elsewhere, random));
+      been.push(answer);
+    } else {
+      const answer = shuffled(
+        elsewhere.filter((country) => country !== start && !again.includes(country)),
+        random,
+      )[0]!;
+      // One it hasn't been to at the most, or there is too much that is new; and home last, which no one has to remember.
+      const other = shuffled(unseen, random).find((country) => !areTwins(country, answer));
+      const strangers = [...elsewhere.filter((country) => country !== answer && country !== start), ...(other ? [other] : [])];
+      add(kind, answer, [...shuffled(strangers, random), ...elsewhere.filter((country) => country === start)]);
+      again.push(answer);
+    }
+  }
+  return { asks: drawn, room };
 }
 
 /**
- * The stops of a trip from home, each the nearest to the one before: from the countries nearest home, more of them for every trip
- * finished, one at least from among those the last trip didn't reach.
+ * The others to light up beside the answer, in order, on a map that shows them and the traveler: each a finger's target from the rest,
+ * however many of them are taken. Where none is, the one that comes nearest to it.
+ */
+function clearOnTheWay(
+  start: TravelPlace,
+  at: TravelPlace,
+  answer: TravelPlace,
+  others: readonly TravelPlace[],
+  most: number,
+): { readonly others: readonly TravelPlace[]; readonly room: number } {
+  const [middle] = start.center;
+  const roomOf = (countries: readonly TravelPlace[]): number =>
+    nearest(middle, countries) * smallestWorld(frameOf([at, ...countries].map((country) => pointOn(middle, country))));
+  const chosen: TravelPlace[] = [];
+  for (const other of others) if (chosen.length < most && roomOf([answer, ...chosen, other]) >= FINGER_TARGET_PX) chosen.push(other);
+  if (chosen.length === 0 && others.length > 0) chosen.push(others.reduce((best, other) => (roomOf([answer, other]) > roomOf([answer, best]) ? other : best)));
+  return { others: chosen, room: chosen.length > 0 ? roomOf([answer, ...chosen]) : Infinity };
+}
+
+/**
+ * The new stops of a trip from home, each the nearest to the one before: from the countries nearest home (`reach`), more of them for every
+ * trip finished, one at least from among those the last trip didn't reach.
  */
 function inReach(
-  { stops, tiers, goesFurther }: TravelDefinition,
+  { asks, tiers, goesFurther }: TravelDefinition,
   start: TravelPlace,
   others: readonly TravelPlace[],
   trips: number,
   random: Random,
-): readonly TravelPlace[] {
+): { readonly route: readonly TravelPlace[]; readonly reach: readonly TravelPlace[] } {
+  const stops = asks.filter((kind) => kind === 'new').length;
   const point = (country: TravelPlace): MapPoint => pointOn(start.center[0], country);
-  const nearest = (from: TravelPlace, countries: readonly TravelPlace[]): TravelPlace[] =>
+  const nearestTo = (from: TravelPlace, countries: readonly TravelPlace[]): TravelPlace[] =>
     countries.toSorted((one, other) => apart(point(one), point(from)) - apart(point(other), point(from)));
-  const known = nearest(start, askable(others, tiers, stops, random));
-  const reach = Math.max(stops, NEAREST.first + (goesFurther ? NEAREST.more * trips : 0));
-  const further = trips > 0 ? known.slice(reach - NEAREST.more, reach) : [];
+  const known = nearestTo(start, askable(others, tiers, stops, random));
+  const count = Math.max(stops, NEAREST.first + (goesFurther ? NEAREST.more * trips : 0));
+  const reach = known.slice(0, count);
+  const further = trips > 0 ? known.slice(count - NEAREST.more, count) : [];
   const chosen: TravelPlace[] = [];
-  for (const country of [...shuffled(further, random).slice(0, 1), ...shuffled(known.slice(0, reach), random)])
+  for (const country of [...shuffled(further, random).slice(0, 1), ...shuffled(reach, random)])
     if (chosen.length < stops && !chosen.some((other) => other === country || areTwins(other, country))) chosen.push(country);
   const route: TravelPlace[] = [];
   while (route.length < chosen.length)
     route.push(
-      nearest(
+      nearestTo(
         route.at(-1) ?? start,
         chosen.filter((country) => !route.includes(country)),
       )[0]!,
     );
-  return route;
+  return { route, reach };
 }
 
-/** The stops' asks, each alone on the map, and after every `recallAfter` of them, and at the end, one back to an earlier stop. */
-function withRecalls(
-  { recallAfter }: TravelDefinition,
-  start: TravelPlace,
-  route: readonly TravelPlace[],
-  random: Random,
-): { readonly legs: Leg[]; readonly room: number } {
-  const legs: Leg[] = [];
-  const recalled: TravelPlace[] = [];
-  let least = Infinity;
-  route.forEach((stop, index) => {
-    legs.push({ code: stop.code, choices: [stop.code], recall: false });
-    const been = route.slice(0, index + 1);
-    if ((index + 1) % recallAfter! !== 0 && index !== route.length - 1) return;
-    const targets = shuffled(
-      been.filter((country) => country !== stop && !recalled.includes(country)),
-      random,
-    );
-    const recall = bestRecall(start, stop, targets, [start, ...been], random);
-    if (recall === null) return;
-    recalled.push(recall.target);
-    least = Math.min(least, recall.room);
-    legs.push({ code: recall.target.code, choices: shuffled(recall.choices, random).map(({ code }) => code), recall: true });
-  });
-  return { legs, room: least };
-}
+// Around a region: each ask is drawn as it comes, since it hangs on what was missed.
 
-interface Recall {
-  readonly target: TravelPlace;
-  readonly choices: readonly TravelPlace[];
-  /** The nearest two of its choices, in pixels, on the smallest map that shows them and the traveler. */
-  readonly room: number;
-}
-
-/** The first target with another country to choose that a finger can tell from it; else the one whose choices lie furthest apart. */
-function bestRecall(start: TravelPlace, at: TravelPlace, targets: readonly TravelPlace[], been: readonly TravelPlace[], random: Random): Recall | null {
-  const point = (country: TravelPlace): MapPoint => pointOn(start.center[0], country);
-  const roomOf = (choices: readonly TravelPlace[]): number => {
-    const points = choices.map(point);
-    const world = smallestWorld(frameOf([point(at), ...points]));
-    return Math.min(...points.flatMap((one, index) => points.slice(index + 1).map((other) => apart(one, other) * world)));
-  };
-  let best: Recall | null = null;
-  for (const target of targets) {
-    let choices: readonly TravelPlace[] = [target];
-    const others = shuffled(
-      been.filter((country) => country !== target && country !== at),
-      random,
-    );
-    for (const other of others) if (choices.length < MOST_RECALLED && roomOf([...choices, other]) >= FINGER_TARGET_PX) choices = [...choices, other];
-    if (choices.length > 1) return { target, choices, room: roomOf(choices) };
-    for (const other of others) {
-      const room = roomOf([target, other]);
-      if (best === null || room > best.room) best = { target, choices: [target, other], room };
-    }
-  }
-  return best;
-}
-
-/** A country pressed: the traveler leaves for it, whether it is the one asked for or not. */
-export function flyTo(trip: Trip, code: string): { trip: Trip; outcome: TripOutcome } {
-  const isOpen = trip.stage === 'asking' && openIn(trip).includes(code);
-  if (!isOpen) return { trip, outcome: { kind: 'ignored' } };
-  return { trip: { ...trip, stage: 'flying', to: code, from: null }, outcome: { kind: 'left' } };
-}
-
-/** The flight is over: where it was asked to go, at a detour, which the same ask goes on from, or home. */
-export function land(trip: Trip): { trip: Trip; outcome: TripOutcome } {
-  const { leg, to, at, detours, missed, stops } = trip;
-  if (trip.stage !== 'flying' || to === null) return { trip, outcome: { kind: 'ignored' } };
-  const landed = { ...trip, at: to, from: at, to: null };
-  if (leg === null) return { trip: { ...landed, stage: 'over' }, outcome: { kind: 'home' } };
-  if (to !== leg.code) {
-    return {
-      trip: { ...landed, stage: 'asking', detours: [...detours, to], missed: missed.includes(leg.code) ? missed : [...missed, leg.code] },
-      outcome: { kind: 'detour', code: to },
-    };
-  }
-  const firstTry = detours.length === 0;
-  return { trip: { ...landed, stage: 'landed', stops: leg.recall ? stops : [...stops, { code: to, firstTry }] }, outcome: { kind: 'arrived', code: to } };
-}
-
-/** The next ask, or the flight home. Only after a landing where it was asked to go. */
-export function goOnFrom(trip: Trip): Trip {
-  if (trip.stage !== 'landed') return trip;
-  const [leg, ...ahead] = trip.ahead;
-  const on = { ...trip, from: null, detours: [], ahead };
-  return leg ? { ...on, leg, stage: 'asking' } : { ...on, leg: null, stage: 'flying', to: trip.start };
-}
-
-const openIn = ({ leg, detours }: Trip): readonly string[] => leg?.choices.filter((code) => !detours.includes(code)) ?? [];
-
-export function viewOfTrip(trip: Trip): TripView {
-  const { definition, leg, stage, at, to, from, start, detours, stops, total } = trip;
-  const isAnswered = stage === 'landed';
+function regionOfTrip({ asks, tiers }: TravelDefinition, others: readonly TravelPlace[], { bounds, countries, random, again = [] }: TripStart): Region {
+  const [west, south, east, north] = bounds;
+  const middle = (west + east) / 2;
+  const [topLeft, bottomRight] = [toPlane(west - middle, north), toPlane(east - middle, south)];
+  const wanted = Math.min(asks.filter((kind) => kind === 'new').length, others.length);
   return {
-    mode: definition.mode,
-    level: definition.level,
-    stage,
-    start,
-    question: leg && {
-      code: leg.code,
-      recall: leg.recall,
-      named: definition.clues.includes('name') || isAnswered,
-      hint: detours.length >= DETOURS_BEFORE_HINT && !isAnswered,
-    },
-    places: placesOf(trip),
-    traveler: { at: to ?? at, from: to === null ? from : at, flying: stage === 'flying' },
-    frame: frameFor(trip),
-    stops: stops.map(({ code }) => code),
-    total,
-    firstTry: definition.scored ? stops.filter(({ firstTry }) => firstTry).length : null,
+    places: countries,
+    news: asked(askable(others, tiers, wanted, random), wanted, again, random),
+    middle,
+    world: smallestWorld({ minX: topLeft.x, minY: topLeft.y, maxX: bottomRight.x, maxY: bottomRight.y }),
   };
 }
 
 /**
- * The countries the map draws as more than land. Those to press; one asked back to shows its flag, to be matched with the one asked for.
- * Every other the trip has been to keeps its flag, but while it asks back to one: then only those to choose from have one, and the
- * country the traveler stands on, so that what has a flag can be pressed.
+ * A new country or one to go back to, one that was missed first. Those lit up with it are as many it has been to as it hasn't, as far as
+ * there are, so that neither being lit up nor being new to the trip tells which is right.
+ */
+function askAround({ definition, region, stops, missed, at, start }: Trip, kind: StopKind, random: Random): Ask {
+  const { places, news } = region!;
+  const placeOf = (code: string): TravelPlace => places.find((place) => place.code === code)!;
+  const seen = new Set([start, ...stops.map(({ code }) => code)]);
+  const answer = kind === 'new' ? news.find(({ code }) => !seen.has(code))! : placeOf(codeToGoBackTo(stops, missed, random));
+  // Where the traveler stands isn't a choice, and a flag's twin never is: whose flag is whose can't be seen.
+  const rest = places.filter((place) => place !== answer && place.code !== at && !areTwins(place, answer));
+  const been = rest.filter(({ code }) => seen.has(code));
+  const fresh = rest.filter(({ code }) => !seen.has(code));
+  const known = (place: TravelPlace): boolean => definition.tiers.includes(place.tier);
+  const most = definition.choices!.max - 1;
+  let chosen: readonly TravelPlace[] = [];
+  let best = -1;
+  for (let draw = 0; draw < DRAWS; draw++) {
+    const unseen = shuffled(fresh, random);
+    const [unlike, like] = [shuffled(been, random), [...unseen.filter(known), ...unseen.filter((place) => !known(place))]];
+    const drawn = clearInRegion(region!, answer, kind === 'new' ? taken(unlike, like) : taken(like, unlike), most);
+    // As many as fit, and as even as they come.
+    const old = [answer, ...drawn].filter(({ code }) => seen.has(code)).length;
+    const score = drawn.length + 2 * Math.min(old, drawn.length + 1 - old);
+    if (score > best) [chosen, best] = [drawn, score];
+  }
+  return { code: answer.code, kind, others: withLeast(region!, answer, chosen, rest).map(({ code }) => code), twin: null, ticket: null };
+}
+
+/** A new stop at least two stops ago that it hasn't gone back to: one that was missed, if there is one. */
+function codeToGoBackTo(stops: Trip['stops'], missed: readonly string[], random: Random): string {
+  const left = stops.slice(0, -1).filter(({ code }) => stops.every((stop) => stop.code !== code || stop.kind === 'new'));
+  const codes = shuffled(left, random).map(({ code }) => code);
+  return codes.find((code) => missed.includes(code)) ?? codes[0]!;
+}
+
+/** One from the first, one from the second, and so on, then what is left of the longer. */
+function taken<T>(first: readonly T[], second: readonly T[]): T[] {
+  return Array.from({ length: Math.max(first.length, second.length) }, (_, index) => [first[index], second[index]]).flatMap((pair) =>
+    pair.filter((item) => item !== undefined),
+  );
+}
+
+/** The first others that are each a finger's target from the answer and from each other, `most` of them. */
+function clearInRegion({ middle, world }: Region, answer: TravelPlace, others: readonly TravelPlace[], most: number): readonly TravelPlace[] {
+  const chosen: TravelPlace[] = [];
+  const isClear = (country: TravelPlace): boolean =>
+    [answer, ...chosen].every((other) => apart(pointOn(middle, country), pointOn(middle, other)) * world >= FINGER_TARGET_PX);
+  for (const country of others) if (chosen.length < most && isClear(country)) chosen.push(country);
+  return chosen;
+}
+
+/**
+ * As many as `LEAST_CHOICES` with the answer, where too few are clear of each other: those found, or none of them, and then the furthest from
+ * the rest one by one, whichever leaves the nearest two further apart.
+ */
+function withLeast({ middle }: Region, answer: TravelPlace, chosen: readonly TravelPlace[], rest: readonly TravelPlace[]): readonly TravelPlace[] {
+  const most = Math.min(LEAST_CHOICES - 1, rest.length);
+  if (chosen.length >= most) return chosen;
+  const filled = (from: readonly TravelPlace[]): TravelPlace[] => {
+    const all = [...from];
+    const room = (country: TravelPlace): number => Math.min(...[answer, ...all].map((other) => apart(pointOn(middle, country), pointOn(middle, other))));
+    while (all.length < most)
+      all.push(rest.filter((country) => !all.includes(country)).reduce((best, country) => (room(country) > room(best) ? country : best)));
+    return all;
+  };
+  const [kept, anew] = [filled(chosen), filled([])];
+  return nearest(middle, [answer, ...anew]) > nearest(middle, [answer, ...kept]) ? anew : kept;
+}
+
+// By ticket: every country can be pressed, so there is nothing to draw but the stops.
+
+function asksByTicket({ asks, tickets, tiers }: TravelDefinition, others: readonly TravelPlace[], { random, again = [] }: TripStart): Ask[] {
+  const wanted = Math.min(asks.length, others.length);
+  let left = asked(askable(others, tiers, wanted, random), wanted, again, random);
+  const drawn: Ask[] = [];
+  for (const size of tickets!) {
+    const stops: TravelPlace[] = [];
+    // A small region runs out of countries: those of earlier tickets come again, never two stops in a row.
+    const earlier = shuffled(
+      others.filter((country) => !left.includes(country)),
+      random,
+    );
+    for (const country of [...left, ...earlier])
+      if (
+        stops.length < size &&
+        !(stops.length === 0 && country.code === drawn.at(-1)?.code) &&
+        !stops.some((other) => other === country || areTwins(other, country))
+      )
+        stops.push(country);
+    left = left.filter((country) => !stops.includes(country));
+    const codes = stops.map(({ code }) => code);
+    for (const [index, { code, twin }] of stops.entries())
+      drawn.push({
+        code,
+        kind: 'new',
+        others: null,
+        twin: twin ?? null,
+        ticket: index === 0 ? codes : null,
+      });
+  }
+  return drawn;
+}
+
+// Flying it.
+
+/** The next ask, or the flight home. */
+function withNextAsk(trip: Trip, random: Random): Trip {
+  const [planned, ...ahead] = trip.ahead;
+  const on: Trip = { ...trip, from: null, wrong: [], looked: false, ahead };
+  if (planned === undefined) return { ...on, ask: null, stage: 'flying', to: trip.start };
+  const drawn = typeof planned === 'string' ? askAround(trip, planned, random) : planned;
+  const ask = { ...drawn, others: drawn.others && drawn.others.slice(0, trip.optionCount - 1) };
+  return ask.ticket === null ? { ...on, ask, stage: 'asking' } : { ...on, ask, ticket: { stops: ask.ticket, reached: 0 }, stage: 'ticket' };
+}
+
+/** The ticket is turned over, to fly from memory; or up again, for another look. */
+export function turnTicket(trip: Trip): Trip {
+  if (trip.ticket === null || (trip.stage !== 'ticket' && trip.stage !== 'asking')) return trip;
+  return trip.stage === 'ticket' ? { ...trip, stage: 'asking' } : { ...trip, stage: 'ticket', looked: true };
+}
+
+/** A country pressed: the traveler leaves for it, if it is the one asked for. Any other can't be pressed again for this ask. */
+export function flyTo(trip: Trip, code: string): { trip: Trip; outcome: PressOutcome } {
+  const { ask, stage, wrong, missed } = trip;
+  if (ask === null || stage !== 'asking' || !openIn(trip).includes(code)) return { trip, outcome: { kind: 'ignored' } };
+  if (code === ask.code) return { trip: { ...trip, stage: 'flying', to: code, from: null }, outcome: { kind: 'left' } };
+  if (code === ask.twin) return { trip, outcome: { kind: 'twin', code } };
+  return {
+    trip: { ...trip, wrong: [...wrong, code], missed: missed.includes(ask.code) ? missed : [...missed, ask.code] },
+    outcome: { kind: 'wrong', code },
+  };
+}
+
+/** The flight is over: where it was asked to go, or home. */
+export function land(trip: Trip): { trip: Trip; outcome: LandingOutcome } {
+  const { ask, to, at, wrong, looked, stops, ticket, definition } = trip;
+  if (trip.stage !== 'flying' || to === null) return { trip, outcome: { kind: 'ignored' } };
+  const landed = { ...trip, at: to, from: at, to: null };
+  if (ask === null) return { trip: { ...landed, stage: 'over' }, outcome: { kind: 'home' } };
+  const firstTry = wrong.length === 0 && !looked;
+  // Where there was nothing to choose from, the press says nothing of what the child knows.
+  const growth = ask.others?.length === 0 ? trip : grown(trip, firstTry, definition.choices ?? NO_CHOICES);
+  return {
+    trip: {
+      ...landed,
+      optionCount: growth.optionCount,
+      inARow: growth.inARow,
+      stage: 'landed',
+      stops: [...stops, { code: to, kind: ask.kind, firstTry }],
+      ticket: ticket && { ...ticket, reached: ticket.reached + 1 },
+    },
+    outcome: { kind: 'arrived', code: to },
+  };
+}
+
+/** The next ask, or the flight home. Only after a landing. */
+export function goOnFrom(trip: Trip, random: Random): Trip {
+  return trip.stage === 'landed' ? withNextAsk(trip, random) : trip;
+}
+
+/** The countries of this ask, the right one among them: those lit up, or every one but where the traveler stands. */
+function choicesIn({ ask, codes, at }: Trip): readonly string[] {
+  if (ask === null) return [];
+  return (ask.others === null ? codes.filter((code) => code !== at) : [ask.code, ...ask.others]).toSorted();
+}
+
+const openIn = (trip: Trip): readonly string[] => choicesIn(trip).filter((code) => !trip.wrong.includes(code));
+
+export function viewOfTrip(trip: Trip): TripView {
+  const { definition, ask, stage, at, to, from, start, wrong, stops, total } = trip;
+  const isThere = stage === 'landed';
+  const codes = stops.map(({ code }) => code);
+  return {
+    mode: definition.mode,
+    level: definition.level,
+    stage,
+    map: definition.map,
+    start,
+    question: ask && {
+      code: ask.code,
+      kind: ask.kind,
+      named: isThere || definition.clues[ask.kind].includes('name'),
+      showsFlag: isThere || (trip.ticket === null && definition.clues[ask.kind].includes('flag')),
+      hint: !isThere && (wrong.length >= WRONG_BEFORE_HINT || (wrong.length > 0 && openIn(trip).length <= LEFT_BEFORE_HINT)),
+    },
+    ticket: ticketOf(trip),
+    places: placesOf(trip),
+    lights: definition.choices !== null,
+    traveler: { at: to ?? at, from: to === null ? from : at, flying: stage === 'flying' },
+    frame: frameFor(trip),
+    stops: codes,
+    total,
+    found: [...new Set(codes)],
+    firstTry: definition.scored ? stops.filter(({ firstTry }) => firstTry).length : null,
+  };
+}
+
+/** A place fills with its flag as it is reached. The one wanted shows it once another country was pressed for it, and all do while it is up. */
+function ticketOf({ ticket, stage, wrong }: Trip): TripView['ticket'] {
+  if (ticket === null) return null;
+  const isUp = stage === 'ticket';
+  return {
+    isUp,
+    places: ticket.stops.map((code, index) => {
+      const state = index < ticket.reached ? 'reached' : index === ticket.reached ? 'next' : 'ahead';
+      return { flag: isUp || state === 'reached' || (state === 'next' && wrong.length > 0) ? code : null, state };
+    }),
+  };
+}
+
+/**
+ * The countries the map draws as more than land. While one is asked for, no flag tells of those to press, nor which of them the trip has
+ * been to: only where the traveler stands, and what was pressed and wasn't it, show theirs. On the way home it is the whole trip.
  */
 function placesOf(trip: Trip): TripView['places'] {
-  const { leg, stage, at, start, stops, detours } = trip;
-  const isChoosing = leg !== null && stage !== 'landed';
-  const open = isChoosing ? openIn(trip) : [];
-  const isRecall = isChoosing && leg.recall;
-  const been = isRecall ? [at, ...detours] : [start, ...stops.map(({ code }) => code), at, ...detours];
+  const { ask, at, start, stops, wrong, stage } = trip;
+  const found = ask === null ? [...new Set([start, ...stops.map(({ code }) => code)])] : [at];
+  const open = stage === 'landed' ? [] : openIn(trip);
   return [
-    ...open.map((code) => ({ code, isOpen: true, showsFlag: isRecall })),
-    ...[...new Set(been)].filter((code) => !open.includes(code)).map((code) => ({ code, isOpen: false, showsFlag: true })),
+    ...open.map((code) => ({ code, state: 'open' as const })),
+    ...wrong.map((code) => ({ code, state: 'wrong' as const })),
+    ...found.map((code) => ({ code, state: 'found' as const })),
   ];
 }
 
-/** On a trip from home the map follows: the traveler and where it may go. In a part of the world that fits the map, it is all of it. */
-function frameFor({ definition, leg, at, to, start, from }: Trip): readonly string[] | null {
-  if (definition.recallAfter === null) return null;
+/** On a trip outward the map follows: the traveler and where it may go. A part of the world that fits the map is shown whole. */
+function frameFor(trip: Trip): readonly string[] | null {
+  const { definition, ask, at, to, start, from } = trip;
+  if (definition.course !== 'outward') return null;
   // The same countries through an ask, so that the map stands still from the ask to the landing.
-  return leg ? [...new Set([from ?? at, at, ...leg.choices])] : [...new Set([from ?? at, to ?? at, start])];
+  return ask ? [...new Set([from ?? at, at, ...choicesIn(trip)])] : [...new Set([from ?? at, to ?? at, start])];
 }

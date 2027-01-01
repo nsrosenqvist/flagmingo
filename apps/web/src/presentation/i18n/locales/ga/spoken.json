@@ -35,5 +35,6 @@
   "fly-to": "Go: {name}!",
   "fly-back": "Eitil ar ais: {name}!",
   "fly-home": "Anois eitlímid abhaile!",
-  "this-is": "Seo {name}."
+  "ticket": "Cuimhnigh ar an ord!",
+  "next-stop": "Cá n-eitlímid anois?"
 }

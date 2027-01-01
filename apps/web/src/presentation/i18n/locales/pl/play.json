@@ -13,6 +13,8 @@
   "typePlaceholder": "Wpisz nazwę",
   "answer": "Odpowiedz",
   "next": "Dalej",
+  "takeOff": "Lecimy!",
+  "turnTicket": "Odwróć bilet",
   "notThat": "To nie „{text}”. Spróbuj jeszcze raz.",
   "hintName": "To {name}",
   "map": "Mapa",

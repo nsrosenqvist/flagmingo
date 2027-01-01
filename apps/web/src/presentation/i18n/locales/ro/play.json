@@ -13,6 +13,8 @@
   "typePlaceholder": "Scrie numele",
   "answer": "Răspunde",
   "next": "Mai departe",
+  "takeOff": "Zburăm!",
+  "turnTicket": "Întoarce biletul",
   "notThat": "Nu e „{text}”. Mai încearcă.",
   "hintName": "Țara se numește {name}",
   "map": "Hartă",

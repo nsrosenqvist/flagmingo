@@ -13,6 +13,8 @@
   "typePlaceholder": "Écris le nom",
   "answer": "Répondre",
   "next": "Suivant",
+  "takeOff": "On décolle !",
+  "turnTicket": "Retourner le billet",
   "notThat": "Pas « {text} ». Essaie encore.",
   "hintName": "Ce pays s’appelle {name}",
   "map": "Carte",

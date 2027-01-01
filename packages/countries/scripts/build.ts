@@ -5,8 +5,8 @@ import { gzipSync } from 'node:zlib';
 import type { ContinentId, Country, Region } from '../src/index.ts';
 import { CENTERS, CONTINENT_COUNTRIES, FIT, HOMES, LOOKALIKES, NOT_RECTANGLES, SMALL_REGIONS, TIERS, TWINS } from './curated.ts';
 import { buildFlag, sourceFlag } from './flags.ts';
-import { largest, visualCenter } from './geometry.ts';
-import type { Point } from './geometry.ts';
+import { largest, middleOf, visualCenter } from './geometry.ts';
+import type { Point, Polygon } from './geometry.ts';
 import { readLand, toShapes } from './land.ts';
 import type { Land } from './land.ts';
 import { homesOf } from './homes.ts';
@@ -41,8 +41,11 @@ function lookalikesOf(code: string): string[] {
   return [...new Set([...own, ...codes.filter((other) => LOOKALIKES[other]?.includes(code))])];
 }
 
-function centerOf(code: string): [number, number] {
-  const [x, y] = CENTERS[code] ?? visualCenter(largest(polygonsOf(code)));
+const centerOf = (code: string) => placeIn(code, visualCenter);
+
+/** A place in a country's largest part, or the curated one, for the data. */
+function placeIn(code: string, pick: (polygon: Polygon) => Point): [number, number] {
+  const [x, y] = CENTERS[code] ?? pick(largest(polygonsOf(code)));
   const round = (value: number) => Number(value.toFixed(3));
   return [round(x > 180 ? x - 360 : x), round(y)];
 }
@@ -83,6 +86,7 @@ const countries: Country[] = codes.map((code) => {
     lookalikes: lookalikesOf(code),
     twin: TWINS.find((pair) => pair.includes(code))?.find((other) => other !== code) ?? null,
     center: centerOf(code),
+    middle: placeIn(code, middleOf),
     neighbors: neighbors.get(code) ?? [],
     home: homes.get(code)!,
   };

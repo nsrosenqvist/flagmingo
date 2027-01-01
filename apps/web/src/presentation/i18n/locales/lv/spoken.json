@@ -35,5 +35,6 @@
   "fly-to": "Te: {name}!",
   "fly-back": "Atpakaļ: {name}!",
   "fly-home": "Tagad lidojam mājās!",
-  "this-is": "Šī ir {name}."
+  "ticket": "Iegaumē secību!",
+  "next-stop": "Kurp tagad lidosim?"
 }

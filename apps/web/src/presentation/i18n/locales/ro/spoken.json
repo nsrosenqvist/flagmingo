@@ -35,5 +35,6 @@
   "fly-to": "Spre {name}!",
   "fly-back": "Înapoi: {name}!",
   "fly-home": "Acum zburăm acasă!",
-  "this-is": "Aici e {name}."
+  "ticket": "Ține minte ordinea!",
+  "next-stop": "Unde zburăm acum?"
 }

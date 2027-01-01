@@ -3,7 +3,7 @@ import { arcBetween, eased, flown, type Spot } from '../flight';
 
 const SVG = 'http://www.w3.org/2000/svg';
 /** The dot, in pixels, and how much larger it is drawn in the middle of a flight, as if it came nearer. */
-const RADIUS = { dot: 8.5, edge: 11.5, line: 12.5 } as const;
+const RADIUS = { dot: 7, edge: 9.5, line: 10.5 } as const;
 const NEARER = 0.35;
 
 /**
@@ -46,11 +46,14 @@ export class TravelerMark {
     if (this.traveler === null) return;
     const { at, from, flightMs } = this.traveler;
     const time = flightMs === null ? 1 : Math.min(1, (performance.now() - this.tookOff) / flightMs);
-    const way = from === null ? null : flown(arcBetween(this.spotOf(from), this.spotOf(at)), eased(time));
+    const share = eased(time);
+    const way = from === null ? null : flown(arcBetween(this.spotOf(from), this.spotOf(at)), share);
     const { x, y } = way?.to ?? this.spotOf(at);
     const d = way === null ? '' : `M${way.from.x} ${way.from.y}Q${way.over.x} ${way.over.y} ${x} ${y}`;
     for (const line of this.lines) line.setAttribute('d', d);
-    const scale = 1 + NEARER * Math.sin(Math.PI * time);
+    // Once it has landed the line goes, or it would cross the country's flag.
+    this.element.toggleAttribute('data-landed', time === 1);
+    const scale = 1 + NEARER * Math.sin(Math.PI * share);
     for (const { circle, radius } of this.circles) {
       circle.setAttribute('cx', String(x));
       circle.setAttribute('cy', String(y));

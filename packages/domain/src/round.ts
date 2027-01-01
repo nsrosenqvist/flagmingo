@@ -1,3 +1,4 @@
+import { grown, growthFrom, type Growth } from './growth';
 import {
   definitionOf,
   type AnswerKind,
@@ -102,7 +103,7 @@ interface Question extends Planned {
 }
 
 /** A round being played. Plain data: every step answers a new one. Show `viewOf` it, not its fields. */
-export interface Round {
+export interface Round extends Growth {
   readonly definition: QuestionsDefinition;
   readonly region: string;
   readonly question: Question | null;
@@ -111,9 +112,6 @@ export interface Round {
   readonly found: readonly FoundCountry[];
   /** Countries that weren't right at the first try. */
   readonly missed: readonly string[];
-  /** How many options the next question gets, and the questions in a row that went well or didn't since it last changed. */
-  readonly optionCount: number;
-  readonly inARow: { readonly right: number; readonly missed: number };
 }
 
 export interface RoundStart {
@@ -131,10 +129,8 @@ export interface RoundStart {
 }
 
 const WRONG_TRIES_BEFORE_HINT = 2;
-const RIGHT_IN_A_ROW_TO_GROW = 3;
-const MISSED_IN_A_ROW_TO_SHRINK = 2;
-
-const only = (value: number, least: number, most: number) => Math.min(Math.max(Math.trunc(value), least), most);
+/** Where there is nothing to choose from, nothing grows. */
+const NO_OPTIONS = { start: 0, max: 0 } as const;
 
 export function startRound({ mode, level, countries, region, random, options, again = [] }: RoundStart): Round {
   const definition = definitionOf(mode, level);
@@ -147,7 +143,6 @@ export function startRound({ mode, level, countries, region, random, options, ag
     twin: definition.clues.every((clue) => clue === 'flag') ? (country.twin ?? null) : null,
     spot: random(),
   }));
-  const { start, max } = definition.options ?? { start: 0, max: 0 };
   return next({
     definition,
     region,
@@ -156,8 +151,7 @@ export function startRound({ mode, level, countries, region, random, options, ag
     total: ahead.length,
     found: [],
     missed: [],
-    optionCount: only(options ?? start, start, max),
-    inARow: { right: 0, missed: 0 },
+    ...growthFrom(definition.options ?? NO_OPTIONS, options),
   });
 }
 
@@ -240,18 +234,13 @@ const isFirstTry = (question: Question): boolean => question.wrong.length === 0;
 
 function right(round: Round, question: Question): { round: Round; outcome: Outcome } {
   const { code } = question;
-  const { definition, optionCount } = round;
   const firstTry = isFirstTry(question);
-  const inARow = firstTry ? { right: round.inARow.right + 1, missed: 0 } : { right: 0, missed: round.inARow.missed + 1 };
-  const step = inARow.right === RIGHT_IN_A_ROW_TO_GROW ? 1 : inARow.missed === MISSED_IN_A_ROW_TO_SHRINK ? -1 : 0;
-  const { start, max } = definition.options ?? { start: 0, max: 0 };
   return {
     round: {
       ...round,
       question: { ...question, answered: true },
       found: [...round.found, { code, firstTry }],
-      optionCount: only(optionCount + step, start, max),
-      inARow: step ? { right: 0, missed: 0 } : inARow,
+      ...grown(round, firstTry, round.definition.options ?? NO_OPTIONS),
     },
     outcome: { kind: 'right', code, firstTry },
   };

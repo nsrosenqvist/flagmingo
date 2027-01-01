@@ -1,5 +1,6 @@
 export * from './modes';
 export { atHome } from './pool';
+export type { Growth } from './growth';
 export * from './round';
 export * from './pairs';
 export * from './typed';

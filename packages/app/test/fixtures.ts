@@ -22,6 +22,7 @@ const country = (code: string, home: string): Country => ({
   lookalikes: [],
   twin: null,
   center: [0, 0],
+  middle: [0, 0],
   neighbors: [],
   home,
 });

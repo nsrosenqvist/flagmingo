@@ -35,5 +35,6 @@
   "fly-to": "Nyt {name}!",
   "fly-back": "Takaisin: {name}!",
   "fly-home": "Nyt lennetään kotiin!",
-  "this-is": "Tämä on {name}."
+  "ticket": "Muista järjestys!",
+  "next-stop": "Minne lennetään nyt?"
 }

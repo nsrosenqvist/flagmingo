@@ -35,5 +35,6 @@
   "fly-to": "Qui: {name}!",
   "fly-back": "Torna qui: {name}!",
   "fly-home": "Ora voliamo a casa!",
-  "this-is": "Questo paese è {name}."
+  "ticket": "Ricorda l’ordine!",
+  "next-stop": "Dove voliamo adesso?"
 }

@@ -1,8 +1,11 @@
 <script setup lang="ts">
-import { FLIGHT_MS, playTravel, type GameChoice } from '@flags/app';
+import { playTravel, TRIP_TIMES, type GameChoice } from '@flags/app';
+import { PlaneTakeoff } from '@lucide/vue';
 import { computed } from 'vue';
 import FoundFlags from '../../components/game/FoundFlags.vue';
+import UiButton from '../../components/ui/UiButton.vue';
 import { useMedia } from '../../desk';
+import { useI18n } from '../../i18n';
 import { turnedTo } from '../../map/oneWorld';
 import QuizMap from '../../map/QuizMap.vue';
 import { useServices } from '../../services';
@@ -12,11 +15,13 @@ import PlayLayout from '../PlayLayout.vue';
 import { travelBoardOf } from './travelBoard';
 
 /**
- * A trip on the map: a red dot flies to the country pressed. The bar asks where to, with the country's flag; the flags of the countries it
- * came to are stamped where other games show their progress, and the end shows them all.
+ * A trip on the map: a red dot flies to the country asked for. The bar asks where to, by the country's flag, its name or both, and each
+ * stop's flag is stamped where other games show their progress. On hard the bar is a ticket to remember, and turned over it fills with
+ * the flags itself; while it is up, a button on the map, where there is nothing to press yet, turns it over.
  */
 const { choice } = defineProps<{ choice: GameChoice }>();
 const emit = defineEmits<{ again: [] }>();
+const { t } = useI18n();
 const { catalog, deviceRegion } = useServices();
 /** As the game opens: a trip doesn't change halfway. */
 const still = useMedia('(prefers-reduced-motion: reduce)').value;
@@ -24,8 +29,12 @@ const { session, view, said, asked } = useSession((ports) => playTravel({ ...cho
 
 /** A map of the whole world has home in its middle, so that the way there and back never runs off its edge. */
 const bounds = turnedTo(choice.region.bounds, catalog.countryOf(view.value.start).center[0]);
-const board = computed(() => travelBoardOf(view.value, FLIGHT_MS));
-const progress = computed(() => ({ done: view.value.stops.length, total: view.value.total, stamps: view.value.stops }));
+const board = computed(() => travelBoardOf(view.value, TRIP_TIMES.flight));
+const progress = computed(() => {
+  const { stops, total, ticket } = view.value;
+  return { done: stops.length, total, ...(ticket === null ? { stamps: stops } : {}) };
+});
+const flag = computed(() => (view.value.question?.showsFlag ? view.value.question.code : null));
 const score = computed(() => firstTryLine(view.value.firstTry, view.value.total));
 
 /** A press while the traveler flies, or has just landed, goes on: the session knows when it is too soon. */
@@ -36,18 +45,23 @@ function tapMap(code: string | null): void {
 </script>
 
 <template>
-  <PlayLayout v-if="view.stage === 'over'" :said><FoundFlags :codes="view.stops" :score @again="emit('again')" /></PlayLayout>
-  <PlayLayout v-else :asked :flag="view.question?.code ?? null" :said :progress wide @say="session.repeat()">
-    <QuizMap
-      :bounds
-      :states="board.states"
-      :lit="board.lit"
-      :flagged="board.flagged"
-      :traveler="board.traveler"
-      :frame="view.frame"
-      :asked="view.question?.code ?? view.start"
-      motion="returns"
-      @tap="tapMap"
-    />
+  <PlayLayout v-if="view.stage === 'over'" :said><FoundFlags :codes="view.found" :score @again="emit('again')" /></PlayLayout>
+  <PlayLayout v-else :asked :flag :ticket="view.ticket" :said :progress wide @say="session.repeat()">
+    <div class="relative size-full">
+      <QuizMap
+        :bounds
+        :states="board.states"
+        :lit="board.lit"
+        :flagged="board.flagged"
+        :traveler="board.traveler"
+        :frame="view.frame"
+        :asked="view.question?.code ?? view.start"
+        :motion="view.map"
+        @tap="tapMap"
+      />
+      <div v-if="view.ticket?.isUp" class="absolute inset-x-0 bottom-6 flex justify-center short:bottom-4">
+        <UiButton :icon="PlaneTakeoff" @click="session.repeat()">{{ t('play.takeOff') }}</UiButton>
+      </div>
+    </div>
   </PlayLayout>
 </template>

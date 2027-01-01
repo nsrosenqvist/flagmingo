@@ -13,6 +13,8 @@
   "typePlaceholder": "Scríobh an t-ainm",
   "answer": "Freagair",
   "next": "Ar aghaidh",
+  "takeOff": "Ar aghaidh!",
+  "turnTicket": "Iompaigh an ticéad",
   "notThat": "Ní “{text}” é. Bain triail eile as.",
   "hintName": "An freagra: {name}",
   "map": "Léarscáil",

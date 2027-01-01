@@ -35,5 +35,6 @@
   "fly-to": "Sem: {name}!",
   "fly-back": "Späť: {name}!",
   "fly-home": "Teraz letíme domov!",
-  "this-is": "Toto je {name}."
+  "ticket": "Zapamätaj si poradie!",
+  "next-stop": "Kam teraz letíme?"
 }

@@ -13,6 +13,8 @@
   "typePlaceholder": "Write the name",
   "answer": "Answer",
   "next": "Next",
+  "takeOff": "Fly!",
+  "turnTicket": "Turn the ticket over",
   "notThat": "Not “{text}”. Try again.",
   "hintName": "It’s {name}",
   "map": "Map",

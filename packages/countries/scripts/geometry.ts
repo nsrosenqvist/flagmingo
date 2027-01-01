@@ -1,4 +1,4 @@
-/** Plane geometry in degrees, for the build and its tests: rings, areas, what is inside what, and a visual center. */
+/** Plane geometry in degrees, for the build and its tests: rings, areas, what is inside what, a visual center and a middle. */
 
 export type Point = readonly [number, number];
 export type Ring = readonly Point[];
@@ -70,13 +70,7 @@ export function boxOf(points: Iterable<Point>): Box {
 export function visualCenter(polygon: Polygon): Point {
   const [west, south, east, north] = boxOf(polygon[0]!);
   const squeeze = Math.cos((((south + north) / 2) * Math.PI) / 180);
-  const clearance = (point: Point): number => {
-    let nearest = Infinity;
-    for (const ring of polygon) {
-      for (let i = 1; i < ring.length; i++) nearest = Math.min(nearest, segmentDistance(point, ring[i - 1]!, ring[i]!, squeeze));
-    }
-    return inPolygon(point, polygon) ? nearest : -nearest;
-  };
+  const clearance = (point: Point): number => clearanceIn(polygon, point, squeeze);
   const grid = 24;
   let width = east - west;
   let height = north - south;
@@ -95,6 +89,54 @@ export function visualCenter(polygon: Polygon): Point {
     height /= 4;
   }
   return best;
+}
+
+/** How much of the roomiest place's distance to the edges a middle keeps: on the land to the eye, and not on its border. */
+const MIDDLE_ROOM = 0.4;
+
+/**
+ * The point an eye takes for the polygon's middle on the map: its center of gravity as Mercator draws it, or the nearest place with room
+ * around it where that is outside (Croatia's is in Bosnia) or on the edge. The visual center is the roomiest place instead, which in Chile
+ * is the desert up north and in Italy the plain below the Alps.
+ */
+export function middleOf(polygon: Polygon): Point {
+  const drawn = polygon.map((ring) => ring.map(([x, y]): Point => [x, mercator(y)]));
+  const [x, y] = visualCenter(polygon);
+  const room = clearanceIn(drawn, [x, mercator(y)], 1) * MIDDLE_ROOM;
+  const gravity = centerOfGravity(drawn[0]!);
+  const [west, south, east, north] = boxOf(drawn[0]!);
+  const grid = 60;
+  const steps = Array.from({ length: grid + 1 }, (_, i) => i / grid);
+  const candidates = steps.flatMap((across) => steps.map((up): Point => [west + across * (east - west), south + up * (north - south)]));
+  const away = ([px, py]: Point) => Math.hypot(px - gravity[0], py - gravity[1]);
+  const found = [gravity, ...candidates.toSorted((a, b) => away(a) - away(b))].find((point) => clearanceIn(drawn, point, 1) >= room);
+  return found === undefined ? [x, y] : [found[0], latitudeOf(found[1])];
+}
+
+/** A latitude's height on a Mercator map, in degrees at the equator's scale, and back. */
+const mercator = (latitude: number): number => (Math.asinh(Math.tan((latitude * Math.PI) / 180)) * 180) / Math.PI;
+const latitudeOf = (height: number): number => (Math.atan(Math.sinh((height * Math.PI) / 180)) * 180) / Math.PI;
+
+function centerOfGravity(ring: Ring): Point {
+  const [ox, oy] = ring[0]!;
+  let [sum, sumX, sumY] = [0, 0, 0];
+  for (let i = 1; i < ring.length; i++) {
+    const [x1, y1, x2, y2] = [ring[i - 1]![0] - ox, ring[i - 1]![1] - oy, ring[i]![0] - ox, ring[i]![1] - oy];
+    const part = x1 * y2 - x2 * y1;
+    sum += part;
+    sumX += (x1 + x2) * part;
+    sumY += (y1 + y2) * part;
+  }
+  return [ox + sumX / (3 * sum), oy + sumY / (3 * sum)];
+}
+
+/** How far a point inside the polygon is from its edges; outside, the distance is negative. */
+function clearanceIn(polygon: Polygon, point: Point, squeeze: number): number {
+  let nearest = Infinity;
+  for (const ring of polygon) {
+    for (let i = 1; i < ring.length; i++) nearest = Math.min(nearest, segmentDistance(point, ring[i - 1]!, ring[i]!, squeeze));
+  }
+  return inPolygon(point, polygon) ? nearest : -nearest;
 }
 
 function segmentDistance([x, y]: Point, [x1, y1]: Point, [x2, y2]: Point, squeeze: number): number {

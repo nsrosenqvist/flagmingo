@@ -13,6 +13,8 @@
   "typePlaceholder": "Γράψε το όνομα",
   "answer": "Απάντησε",
   "next": "Επόμενο",
+  "takeOff": "Πετάμε!",
+  "turnTicket": "Γύρισε το εισιτήριο",
   "notThat": "Όχι «{text}». Ξαναδοκίμασε.",
   "hintName": "Η απάντηση: {name}",
   "map": "Χάρτης",

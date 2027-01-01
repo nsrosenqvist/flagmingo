@@ -78,7 +78,8 @@ export const WORDINGS: Wordings = {
   'fly-to': ({ code }, namesOf) => t('spoken.fly-to', { name: namesOf(code).name }),
   'fly-back': ({ code }, namesOf) => t('spoken.fly-back', { name: namesOf(code).name }),
   'fly-home': () => t('spoken.fly-home'),
-  'this-is': ({ code }, namesOf) => t('spoken.this-is', { name: namesOf(code).name }),
+  ticket: () => t('spoken.ticket'),
+  'next-stop': () => t('spoken.next-stop'),
 };
 
 /** A line in the game's language: one wording, for the screen and the voice, with the name in the form its medium takes. */

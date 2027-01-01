@@ -1,3 +1,4 @@
+import { TRIP_TIMES } from '@flags/app';
 import { FINGER_TARGET_PX, FRAME_PADDING_PX, frameOf, toPlane, type MapBox } from '@flags/domain';
 import { GPUInitializationError, LngLat, Map as MapLibre, Marker, setWorkerUrl, type GeoJSONSource, type MapOptions } from 'maplibre-gl';
 import 'maplibre-gl/dist/maplibre-gl.css';
@@ -8,7 +9,7 @@ import { middleOf, turned, turnedShapes } from '../oneWorld';
 import type { Palette } from '../palette';
 import { pickCountry } from '../pickCountry';
 import { placesOf, type Place } from '../shapes';
-import { drawnExtent, FLAG_BOX, flagWidth, ZOOM } from '../sizes';
+import { drawnExtent, plantedSide, ZOOM } from '../sizes';
 import { SLIDE, Taps } from '../taps';
 import { keepInFrame, limitsOf, toLatitude, withOpening } from '../viewLimits';
 import { boardLayers, boardStyle, flagPointsAt } from './boardStyle';
@@ -22,12 +23,10 @@ setWorkerUrl(workerUrl);
 const HINT_ROOM = 48;
 /** The closest the map comes to a trip's countries: near enough to press Denmark, far enough to see where it is. */
 const CLOSEST = 4.25;
-/** How long the map takes to the next part of a trip, and how much closer it would have to come to be moved at all. */
-const TRIP_EASE = { duration: 900, zoom: 0.6 } as const;
+/** How much closer the map would have to come to a trip's next countries to be moved at all. */
+const CLOSER = 0.6;
 /** How near the frame's edge a flight may start or end, in pixels. */
 const FLIGHT_ROOM = 24;
-/** How far under a country's flag its traveler stands, in pixels: the flag is seen over it. */
-const UNDER_FLAG = 11;
 const TAPPABLE: ReadonlySet<CountryLook | undefined> = new Set(['open', 'lit', 'hint']);
 
 /** The map itself: MapLibre drawing our shapes and nothing else. It throws `NoWebGL` where the device can't draw one. */
@@ -43,6 +42,8 @@ export class MapLibreBoard implements Board {
   /** The countries the map is to show, where the game follows a trip; null for the whole region. */
   private frame: readonly string[] | null;
   private traveler: TravelerMark | null = null;
+  /** The countries the traveler stands in or has just left: their flags are planted. */
+  private standing: ReadonlySet<string>;
   private palette: Palette;
   /** The longitude in the middle of the map (`oneWorld.ts`). */
   private readonly middle: number;
@@ -63,6 +64,7 @@ export class MapLibreBoard implements Board {
     const { container, title, shapes, bounds, motion, palette } = options;
     this.palette = palette;
     this.frame = options.frame ?? null;
+    this.standing = standingIn(options.traveler ?? null);
     this.middle = middleOf(bounds);
     this.limits = limitsOf(bounds);
     this.reach = this.limits;
@@ -132,7 +134,7 @@ export class MapLibreBoard implements Board {
     void this.showFlags();
   }
 
-  /** The countries that show their flag though they can be pressed. */
+  /** The countries that show their flag though they aren't found. */
   public setFlagged(codes: readonly string[]): void {
     this.flagged = codes;
     if (this.ready) void this.showFlags();
@@ -147,8 +149,10 @@ export class MapLibreBoard implements Board {
       this.traveler = mark;
     }
     this.traveler.show(traveler);
+    this.standing = standingIn(traveler);
+    void this.showFlags();
     if (traveler.flightMs === null || traveler.from === null) return;
-    if (!this.isInFrame(traveler.from, FLIGHT_ROOM) || !this.isInFrame(traveler.at, FLIGHT_ROOM)) this.easeToFrame();
+    if (![traveler.from, traveler.at].every((code) => this.isShown(this.standingAt(code), FLIGHT_ROOM))) this.easeToFrame();
   }
 
   /** What a screen reader calls the map. */
@@ -188,10 +192,11 @@ export class MapLibreBoard implements Board {
 
   private readonly centerOf = (code: string): readonly [number, number] => this.options.countryOf(code).center;
 
-  private readonly turnedCenterOf = (code: string): readonly [number, number] => {
-    const [longitude, latitude] = this.centerOf(code);
+  private readonly turnedCenterOf = (code: string): readonly [number, number] => this.onMap(this.centerOf(code));
+
+  private onMap([longitude, latitude]: readonly [number, number]): [number, number] {
     return [turned(longitude, this.middle), latitude];
-  };
+  }
 
   private begin(): void {
     this.map.addImage('hatch', hatch(this.palette.strong), { pixelRatio: PIXEL_RATIO });
@@ -208,7 +213,7 @@ export class MapLibreBoard implements Board {
     this.frame = frame;
     if (this.options.motion !== 'returns' || !(this.moved || isFramed)) return;
     const closer = (this.camera()?.zoom ?? 0) - this.map.getZoom();
-    if (!this.moved && frame?.every((code) => this.isInFrame(code, HINT_ROOM)) && closer < TRIP_EASE.zoom) return;
+    if (!this.moved && frame?.every((code) => this.isInFrame(code, HINT_ROOM)) && closer < CLOSER) return;
     this.easeToFrame();
   }
 
@@ -216,21 +221,33 @@ export class MapLibreBoard implements Board {
     const camera = this.camera();
     if (camera === undefined) return;
     this.moved = false;
-    this.map.easeTo(this.frame === null ? camera : { ...camera, duration: TRIP_EASE.duration });
+    this.map.easeTo(this.frame === null ? camera : { ...camera, duration: TRIP_TIMES.camera });
   }
 
-  /** Where the traveler stands at a country, in the frame: just under where its flag is or will be. */
-  private readonly standingAt = (code: string): { x: number; y: number } => {
-    const { x, y } = this.map.project([...this.turnedCenterOf(code)]);
-    const place = this.places.find((other) => other.code === code);
-    const width = place === undefined ? 0 : flagWidth(place, this.map.getZoom(), this.places);
-    const height = Math.min((width * FLAG_BOX.height) / FLAG_BOX.width, width / this.options.countryOf(code).flagRatio);
-    return { x, y: y + height / 2 + UNDER_FLAG };
-  };
+  /** Where the traveler stands at a country, in the frame: in its middle. */
+  private readonly standingAt = (code: string): { x: number; y: number } => this.map.project(this.onMap(this.options.countryOf(code).middle));
 
   /** Whether a trip's next country is drawn smaller than a finger where the map goes: a ring then shows a child where to press. */
   private isSmallOnTrip(place: Place): boolean {
-    return this.frame !== null && drawnExtent(place, this.camera()?.zoom ?? this.map.getZoom()) < FINGER_TARGET_PX;
+    return this.frame !== null && drawnExtent(place, this.zoomToBe()) < FINGER_TARGET_PX;
+  }
+
+  /** The zoom the map is at, or on its way to on a trip. */
+  private zoomToBe(): number {
+    return (this.frame === null ? undefined : this.camera()?.zoom) ?? this.map.getZoom();
+  }
+
+  /** Where the flags of the countries the traveler stands in go: not over one that is lit up or pointed out. */
+  private planted(): ReadonlyMap<string, 'over' | 'under'> {
+    const toPress = this.places.filter(({ code }) => ['lit', 'hint'].includes(this.looks.get(code) ?? ''));
+    return new Map(
+      this.places
+        .filter(({ code }) => this.standing.has(code))
+        .map((place) => {
+          const center = toPlane(...this.options.countryOf(place.code).middle);
+          return [place.code, plantedSide({ ...place, center }, this.zoomToBe(), this.places, toPress)];
+        }),
+    );
   }
 
   /** Where the map belongs: on the whole region, or on the trip's countries. */
@@ -298,7 +315,10 @@ export class MapLibreBoard implements Board {
 
   /** Whether a country's middle is in the frame, `room` pixels from its edge at least. */
   private isInFrame(code: string, room: number): boolean {
-    const { x, y } = this.map.project([...this.turnedCenterOf(code)]);
+    return this.isShown(this.map.project([...this.turnedCenterOf(code)]), room);
+  }
+
+  private isShown({ x, y }: { x: number; y: number }, room: number): boolean {
     const { clientWidth, clientHeight } = this.options.container;
     return x >= room && y >= room && x <= clientWidth - room && y <= clientHeight - room;
   }
@@ -311,7 +331,9 @@ export class MapLibreBoard implements Board {
         flagPointsAt(
           this.places.filter((place) => isFound(place) && this.flagsReady.has(place.code)),
           this.places,
-          this.turnedCenterOf,
+          // One that is planted stands where the traveler does.
+          (code) => (this.standing.has(code) ? this.onMap(this.options.countryOf(code).middle) : this.turnedCenterOf(code)),
+          this.planted(),
         ),
       );
     show();
@@ -329,6 +351,8 @@ export class MapLibreBoard implements Board {
     );
   }
 }
+
+const standingIn = (traveler: Traveler | null): ReadonlySet<string> => new Set([traveler?.at, traveler?.from].filter((code) => code != null));
 
 /** A MapLibre map, or `NoWebGL` where the device can't draw one. */
 function mapIn(options: MapOptions): MapLibre {

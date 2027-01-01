@@ -13,7 +13,8 @@ import {
   type PairsOutcome,
   type PairsView,
   type RoundView,
-  type TripOutcome,
+  type LandingOutcome,
+  type PressOutcome,
   type TripView,
 } from '@flags/domain';
 
@@ -55,8 +56,9 @@ export type Line =
   | { readonly kind: 'fly-to'; readonly code: string }
   | { readonly kind: 'fly-back'; readonly code: string }
   | { readonly kind: 'fly-home' }
-  /** The traveler is at another country than the one asked for: which it is. */
-  | { readonly kind: 'this-is'; readonly code: string };
+  /** A ticket that is up, to be remembered; and turned over, its next stop to be flown to. */
+  | { readonly kind: 'ticket' }
+  | { readonly kind: 'next-stop' };
 
 /**
  * Whether each kind of line answers a tap (what was tapped, or what to do first), and so is written for a moment in the top bar as it is
@@ -89,7 +91,8 @@ const IS_REPLY = {
   'fly-to': false,
   'fly-back': false,
   'fly-home': false,
-  'this-is': true,
+  ticket: false,
+  'next-stop': false,
 } as const satisfies Record<Line['kind'], boolean>;
 const isReply = (line: Line): boolean => IS_REPLY[line.kind];
 
@@ -248,8 +251,13 @@ export function cueForAnswer({ question }: RoundView, outcome: Outcome): Cue {
   if (!question || outcome.kind === 'ignored') return cueOf([]);
   if (outcome.kind === 'right') return cueForRight(outcome.code, { nameSaid: question.asksByName });
   if (outcome.kind === 'twin') return cueOf([{ kind: 'twin', code: outcome.code }]);
-  const tried: Line = outcome.code === null ? { kind: 'not-a-country' } : { kind: 'thats', code: outcome.code };
-  return withSound('wrong', question?.hint && question.named ? [tried, { kind: 'here', code: question.code }] : [tried]);
+  return cueForWrong(outcome.code, question);
+}
+
+/** A wrong answer, in any game: its sound, what was tapped or written, and the right one where it is pointed out and may be named. */
+function cueForWrong(code: string | null, { hint, named, code: right }: { readonly hint: boolean; readonly named: boolean; readonly code: string }): Cue {
+  const tried: Line = code === null ? { kind: 'not-a-country' } : { kind: 'thats', code };
+  return withSound('wrong', hint && named ? [tried, { kind: 'here', code: right }] : [tried]);
 }
 
 /**
@@ -315,31 +323,41 @@ export function cueForPaintStep(outcome: PaintOutcome): Cue {
 }
 
 /**
- * What a trip asks now, and at a press on it: the country by its name where the trip says it is `named`, else where the flag's country
- * is; where the traveler is once it has landed there; or that it is on its way home. Nothing once it is over: the session says the end.
+ * What a trip asks now, and at a press on it: to remember its ticket, or where its next stop is; the country by its name where the trip
+ * says it is `named`, else where the flag's country is; where the traveler is once it has landed there; or that it is on its way home.
+ * Nothing once it is over: the session says the end.
  */
-export function linesForTrip({ question, stage }: Pick<TripView, 'question' | 'stage'>): readonly Line[] {
+export function linesForTrip({ question, stage, ticket }: Pick<TripView, 'question' | 'stage' | 'ticket'>): readonly Line[] {
   if (stage === 'over') return [];
   if (!question) return [{ kind: 'fly-home' }];
-  const { code, named, hint, recall } = question;
+  const { code, named, hint, kind } = question;
   if (stage === 'landed') return [{ kind: 'name', code }];
+  if (ticket !== null) return [{ kind: stage === 'ticket' ? 'ticket' : 'next-stop' }];
   if (!named) return [{ kind: 'where' }];
   if (hint) return [{ kind: 'here', code }];
-  return [{ kind: recall ? 'fly-back' : 'fly-to', code }];
+  return [{ kind: kind === 'back' ? 'fly-back' : 'fly-to', code }];
 }
 
 /** What a trip asks now, and at a press on it. */
-export function cueForTrip(view: Pick<TripView, 'question' | 'stage'>): Cue {
+export function cueForTrip(view: Pick<TripView, 'question' | 'stage' | 'ticket'>): Cue {
   return cueOf(linesForTrip(view));
 }
 
+/** As a ticket is turned, over or up again: a card's soft flip, then what to do. */
+export function cueForTicket(view: Pick<TripView, 'question' | 'stage' | 'ticket'>): Cue {
+  return withSound('turn', linesForTrip(view));
+}
+
+/** After a press on a country that the traveler doesn't leave for, as after an answer in a round. Nothing where it leaves: it lands with a cue. */
+export function cueForPress({ question }: Pick<TripView, 'question'>, outcome: PressOutcome): Cue {
+  if (question !== null && outcome.kind === 'wrong') return cueForWrong(outcome.code, question);
+  return cueOf(outcome.kind === 'twin' ? [{ kind: 'twin', code: outcome.code }] : []);
+}
+
 /**
- * As the traveler lands, with the trip as it is then. Where it was asked to go, the right answer's sound and the country's name, also where
- * the ask said it: now the child is there. At a detour, no sound: which country it is, and, for a child who hears the ask and may not read
- * it, the same ask again. At home nothing: the session says the end.
+ * As the traveler lands: the right answer's sound and the country's name, also where the ask said it, for now the child is there. At home
+ * nothing: the session says the end.
  */
-export function cueForLanding(view: TripView, outcome: TripOutcome): Cue {
-  if (outcome.kind === 'arrived') return cueForRight(outcome.code, { nameSaid: false });
-  if (outcome.kind !== 'detour') return cueOf([]);
-  return cueOf([{ kind: 'this-is', code: outcome.code }, ...(view.question?.named ? linesForTrip(view) : [])]);
+export function cueForLanding(outcome: LandingOutcome): Cue {
+  return outcome.kind === 'arrived' ? cueForRight(outcome.code, { nameSaid: false }) : cueOf([]);
 }

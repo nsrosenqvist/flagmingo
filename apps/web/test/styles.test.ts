@@ -69,6 +69,8 @@ describe.each([
     ['line-strong', 'surface'],
     ['line-strong', 'page'],
     ['card-back', 'page'],
+    // A ticket's numbers: large and bold.
+    ['on-card-back', 'card-back'],
     ['right', 'surface'],
     ['right', 'page'],
     ['hint', 'surface'],

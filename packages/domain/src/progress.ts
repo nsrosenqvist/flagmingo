@@ -47,12 +47,15 @@ export function withPaint(progress: Progress, game: PaintGame): Progress {
   return withCountries(progress, game.done, [], []);
 }
 
-/** Adds a trip: a country flown to when it was asked for is found, and one that took a detour is missed. */
-export function withTrip(progress: Progress, { definition, stops, missed, stage }: Trip): Progress {
+/** Adds a trip: a country flown to is found, and one that another was pressed for is missed. */
+export function withTrip(progress: Progress, { definition, stops, missed, stage, optionCount }: Trip): Progress {
   const codes = stops.map(({ code }) => code);
-  const known = stops.filter(({ code, firstTry }) => firstTry && !missed.includes(code)).map(({ code }) => code);
+  // Known where every stop there was right at the first try, whether by its flag, its name or its place on a ticket.
+  const known = codes.filter((code) => stops.every((stop) => stop.code !== code || stop.firstTry) && !missed.includes(code));
   const added = withCountries(progress, codes, missed, known);
-  return definition.goesFurther && stage === 'over' && codes.length > 0 ? { ...added, trips: added.trips + 1 } : added;
+  const { choices, goesFurther, mode } = definition;
+  const grew = choices !== null && choices.max > choices.start && added !== progress ? { ...added, options: { ...added.options, [mode]: optionCount } } : added;
+  return goesFurther && stage === 'over' && codes.length > 0 ? { ...grew, trips: grew.trips + 1 } : grew;
 }
 
 function withCountries(progress: Progress, found: readonly string[], missed: readonly string[], known: readonly string[]): Progress {

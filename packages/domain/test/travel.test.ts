@@ -6,13 +6,13 @@ import {
   NO_PROGRESS,
   startTrip,
   toAskAgain,
+  turnTicket,
   viewOfTrip,
   withTrip,
   type Level,
   type Tier,
   type TravelPlace,
   type Trip,
-  type TripOutcome,
 } from '../src/index';
 import { seeded } from './fixtures';
 
@@ -28,88 +28,117 @@ const WORLD: readonly TravelPlace[] = [-2, -1, 0, 1, 2]
   }));
 const BOUNDS = [-52, -38, 52, 38] as const;
 const HOME = WORLD.slice(0, 3);
+const SEEDS = Array.from({ length: 50 }, (_, seed) => seed);
 const begin = (level: Level, more: Partial<Parameters<typeof startTrip>[0]> = {}): Trip =>
   startTrip({ level, countries: WORLD, bounds: BOUNDS, home: HOME, own: 'AA', random: seeded(1), ...more });
 
-const fly = (trip: Trip, code: string): { trip: Trip; outcome: TripOutcome } => land(flyTo(trip, code).trip);
-const right = (trip: Trip): Trip => fly(trip, trip.leg!.code).trip;
-const wrongOf = (trip: Trip): string[] => trip.leg!.choices.filter((code) => code !== trip.leg!.code);
-const open = (trip: Trip): string[] =>
+const target = (trip: Trip): string => trip.ask!.code;
+const inState = (trip: Trip, state: 'open' | 'wrong' | 'found'): string[] =>
   viewOfTrip(trip)
-    .places.filter(({ isOpen }) => isOpen)
+    .places.filter((place) => place.state === state)
     .map(({ code }) => code);
-/** Every ask of a trip, in order, flown right. */
-function flownThrough(trip: Trip): { asks: NonNullable<Trip['leg']>[]; end: Trip } {
-  const asks: NonNullable<Trip['leg']>[] = [];
+const open = (trip: Trip): string[] => inState(trip, 'open');
+const press = (trip: Trip, code: string): Trip => flyTo(trip, code).trip;
+/** Presses `n` countries that aren't the one asked for. */
+const pressWrong = (trip: Trip, n = 1): Trip => {
   let now = trip;
-  while (now.leg !== null) {
-    asks.push(now.leg);
-    now = goOnFrom(right(now));
+  for (let i = 0; i < n; i++)
+    now = press(
+      now,
+      open(now).find((code) => code !== target(now))!,
+    );
+  return now;
+};
+const asking = (trip: Trip): Trip => (trip.stage === 'ticket' ? turnTicket(trip) : trip);
+const arrive = (trip: Trip): Trip => land(press(asking(trip), target(trip))).trip;
+const goOn = (trip: Trip, random = seeded(7)): Trip => goOnFrom(trip, random);
+/** Every ask of a trip as it is asked, flown right, and the trip on its way home. */
+function flownThrough(trip: Trip, onTheWay: (trip: Trip) => Trip = (ask) => ask): { asks: Trip[]; end: Trip } {
+  const asks: Trip[] = [];
+  const random = seeded(7);
+  let now = trip;
+  while (now.ask !== null) {
+    asks.push(now);
+    now = goOn(arrive(onTheWay(asking(now))), random);
   }
   return { asks, end: now };
 }
+const kinds = (asks: readonly Trip[]): string => asks.map(({ ask }) => (ask!.kind === 'new' ? 'N' : 'b')).join('');
+/** Where the trip had been before each of its asks, home first. */
+const beenBefore = (asks: readonly Trip[], index: number): string[] => ['AA', ...asks.slice(0, index).map(target)];
 
 describe('an easy trip', () => {
-  it('goes to five new countries, each alone to press, and back to an earlier one after every two and at the end', () => {
-    for (let seed = 0; seed < 50; seed++) {
+  it('goes to five new countries, and back to three of them, never to where the dot stands', () => {
+    for (const seed of SEEDS) {
       const { asks, end } = flownThrough(begin('easy', { random: seeded(seed) }));
-      expect(asks.map(({ recall }) => recall)).toEqual([false, false, true, false, false, true, false, true]);
-      const news = asks.filter(({ recall }) => !recall);
-      expect(new Set(['AA', ...news.map(({ code }) => code)]).size).toBe(6);
-      for (const { code, choices } of news) expect(choices).toEqual([code]);
-      expect(end).toMatchObject({ stage: 'flying', at: asks.at(-1)!.code, to: 'AA' });
-      expect(viewOfTrip(end)).toMatchObject({ question: null, traveler: { at: 'AA', flying: true } });
-      expect(viewOfTrip(land(end).trip)).toMatchObject({ stage: 'over', stops: news.map(({ code }) => code), total: 5, firstTry: null });
+      expect(kinds(asks)).toBe('NNbNNbNb');
+      const [news, backs] = ['new', 'back'].map((kind) => asks.filter(({ ask }) => ask!.kind === kind).map(target));
+      expect(new Set(['AA', ...news!]).size).toBe(6);
+      expect(new Set(backs).size).toBe(3);
+      asks.forEach((ask, index) => {
+        if (ask.ask!.kind === 'back') expect(news).toContain(target(ask));
+        expect(target(ask)).not.toBe(ask.at);
+        expect(beenBefore(asks, index).includes(target(ask))).toBe(ask.ask!.kind === 'back');
+      });
+      expect(end).toMatchObject({ stage: 'flying', to: 'AA' });
+      expect(land(end)).toMatchObject({ trip: { stage: 'over' }, outcome: { kind: 'home' } });
     }
   });
 
-  it('asks back only to where the trip has been, never where it stands, and to each once', () => {
-    for (let seed = 0; seed < 50; seed++) {
-      let trip = begin('easy', { random: seeded(seed) });
-      const been = ['AA'];
-      const back: string[] = [];
-      while (trip.leg !== null) {
-        const { code, choices, recall } = trip.leg;
-        if (recall) {
-          expect(choices.length).toBeGreaterThan(1);
-          for (const choice of choices) expect(been).toContain(choice);
-          expect(choices).not.toContain(trip.at);
-          back.push(code);
-        } else been.push(code);
-        trip = goOnFrom(right(trip));
+  it('lights up the first country alone, then a new one only with countries it has been to, so that it can be worked out', () => {
+    for (const options of [2, 3, 4]) {
+      for (const seed of SEEDS) {
+        const { asks } = flownThrough(begin('easy', { random: seeded(seed), options }));
+        expect(open(asks[0]!)).toEqual([target(asks[0]!)]);
+        asks.slice(1).forEach((ask, index) => {
+          const unseen = open(ask).filter((code) => !beenBefore(asks, index + 1).includes(code) && code !== target(ask));
+          expect(open(ask).length).toBeGreaterThanOrEqual(2);
+          expect(open(ask).length).toBeLessThanOrEqual(ask.optionCount);
+          expect(open(ask)).not.toContain(ask.at);
+          // Going back, one at the most is new to the trip.
+          expect(unseen.length).toBeLessThanOrEqual(ask.ask!.kind === 'new' ? 0 : 1);
+        });
       }
-      expect(new Set(back).size).toBe(3);
     }
   });
 
-  it('shows the flags of those to choose from when it asks back, and no other’s that can’t be pressed but where it stands', () => {
-    let trip = begin('easy');
-    while (!trip.leg!.recall) trip = goOnFrom(right(trip));
-    const { places } = viewOfTrip(trip);
-    expect(places.every(({ showsFlag }) => showsFlag)).toBe(true);
-    expect(places.filter(({ isOpen }) => !isOpen).map(({ code }) => code)).toEqual([trip.at]);
-    expect(viewOfTrip(begin('easy')).places).toEqual([
-      { code: trip.stops[0]!.code, isOpen: true, showsFlag: false },
-      { code: 'AA', isOpen: false, showsFlag: true },
-    ]);
+  it('asks back beside a country it has been to or one new to it, before home', () => {
+    for (const seed of SEEDS) {
+      const { asks } = flownThrough(
+        begin('easy', { random: seeded(seed), countries: WORLD.map(({ center: [x, y], ...place }) => ({ ...place, center: [3 * x, 2 * y] as const })) }),
+      );
+      for (const ask of asks) if (ask.ask!.kind === 'back' && open(ask).length === 2) expect(open(ask)).not.toContain('AA');
+    }
   });
 
-  it('names where to fly, and shows the map where the traveler and the choices are, still until it has landed', () => {
-    const trip = begin('easy');
-    const { code } = trip.leg!;
-    expect(viewOfTrip(trip)).toMatchObject({ question: { code, named: true, recall: false }, frame: ['AA', code], start: 'AA' });
-    expect(viewOfTrip(flyTo(trip, code).trip).frame).toEqual(['AA', code]);
-    expect(viewOfTrip(right(trip)).frame).toEqual(['AA', code]);
-    expect(viewOfTrip(flownThrough(trip).end).frame).toContain('AA');
+  it('asks by name and flag, and shows no flag of the countries to press', () => {
+    const { asks } = flownThrough(begin('easy'));
+    for (const ask of asks) {
+      expect(viewOfTrip(ask)).toMatchObject({ question: { named: true, showsFlag: true }, lights: true, ticket: null });
+      expect(inState(ask, 'found')).toEqual([ask.at]);
+    }
+  });
+
+  it('grows with the child as the other easy games do, the first country not counted, and remembers it', () => {
+    const { asks, end } = flownThrough(begin('easy'));
+    expect(asks.map(({ optionCount }) => optionCount)).toEqual([2, 2, 2, 2, 3, 3, 3, 4]);
+    expect(withTrip(NO_PROGRESS, land(end).trip).options).toEqual({ travel: 4 });
+    const missed = flownThrough(begin('easy', { options: 4 }), (ask) => (open(ask).length > 1 ? pressWrong(ask) : ask));
+    expect(missed.asks.map(({ optionCount }) => optionCount)).toEqual([4, 4, 4, 3, 3, 2, 2, 2]);
+  });
+
+  it('shows the map where the traveler and the choices are, still until it has landed', () => {
+    const second = goOn(arrive(begin('easy')));
+    expect(new Set(viewOfTrip(second).frame)).toEqual(new Set([second.at, ...open(second)]));
+    const landed = arrive(second);
+    expect(new Set(viewOfTrip(landed).frame)).toEqual(new Set(viewOfTrip(second).frame));
   });
 
   it('goes further from home with every trip finished, one stop at least where the last could not go', () => {
     const order = WORLD.filter(({ tier }) => tier === 1).map(({ code }) => code);
-    const furthest = (trips: number, seed: number) => {
-      const { asks } = flownThrough(begin('easy', { trips, random: seeded(seed) }));
-      return Math.max(...asks.map(({ code }) => order.indexOf(code)));
-    };
-    for (let seed = 0; seed < 30; seed++) {
+    const furthest = (trips: number, seed: number) =>
+      Math.max(...flownThrough(begin('easy', { trips, random: seeded(seed) })).asks.map((ask) => order.indexOf(target(ask))));
+    for (const seed of SEEDS) {
       expect(furthest(0, seed)).toBeLessThan(14);
       expect(furthest(3, seed)).toBeGreaterThan(11);
       // All the world by now: any of it will do.
@@ -118,174 +147,268 @@ describe('an easy trip', () => {
   });
 
   it('asks about the best known alone', () => {
-    const tiers = new Map(WORLD.map(({ code, tier }) => [code, tier]));
-    for (let seed = 0; seed < 20; seed++) for (const { code } of flownThrough(begin('easy', { random: seeded(seed) })).asks) expect(tiers.get(code)).toBe(1);
+    for (const seed of SEEDS)
+      for (const ask of flownThrough(begin('easy', { random: seeded(seed) })).asks) expect(WORLD.find(({ code }) => code === target(ask))!.tier).toBe(1);
   });
 });
 
 describe('where a trip starts', () => {
   it('is the player’s own country, where the device tells one of their home region', () => {
-    expect(begin('easy', { own: 'AB' }).start).toBe('AB');
+    expect(begin('easy', { own: 'AC' })).toMatchObject({ start: 'AC', at: 'AC' });
   });
 
   it('is one of the home region’s best known otherwise', () => {
-    const home = [{ ...WORLD[0]!, tier: 3 as Tier }, { ...WORLD[1]!, tier: 2 as Tier }, WORLD[2]!];
-    for (const own of [null, 'AZ', 'XX']) for (let seed = 0; seed < 10; seed++) expect(begin('easy', { own, home, random: seeded(seed) }).start).toBe('AC');
+    const home = [{ ...WORLD[3]!, tier: 2 as Tier }, WORLD[4]!];
+    for (const own of [null, 'AZ']) expect(begin('easy', { own, home }).start).toBe('AE');
   });
 
   it('is one of the best known there, in a part of the world that isn’t the player’s', () => {
-    const countries = WORLD.slice(10);
-    const { start } = begin('medium', { countries });
-    expect(countries.find(({ code }) => code === start)!.tier).toBe(1);
-    expect(() => begin('medium', { countries: [] })).toThrow(RangeError);
+    const away = WORLD.slice(10, 20);
+    const { start } = begin('medium', { countries: away });
+    expect(away.find(({ code }) => code === start)!.tier).toBe(1);
+    expect(() => begin('medium', { countries: [] })).toThrow('a trip needs a country to start from');
   });
 
   it('is over at once where there is nowhere to go', () => {
-    expect(viewOfTrip(begin('medium', { countries: [WORLD[0]!] }))).toMatchObject({ stage: 'over', stops: [], total: 0 });
+    expect(viewOfTrip(begin('medium', { countries: WORLD.slice(0, 1) }))).toMatchObject({ stage: 'over', question: null, total: 0, firstTry: 0 });
   });
 });
 
 describe('a medium trip', () => {
-  it('goes to ten countries, each once and among four to six lit up, never where the traveler stands', () => {
-    for (let seed = 0; seed < 50; seed++) {
-      const { asks } = flownThrough(begin('medium', { random: seeded(seed) }));
-      expect(asks).toHaveLength(10);
-      expect(new Set(['AA', ...asks.map(({ code }) => code)]).size).toBe(11);
-      let at = 'AA';
-      for (const { code, choices, recall } of asks) {
-        expect(recall).toBe(false);
-        expect(choices).toContain(code);
-        expect(choices).not.toContain(at);
-        expect(choices.length).toBeGreaterThanOrEqual(4);
-        expect(choices.length).toBeLessThanOrEqual(6);
-        at = code;
-      }
+  const asksOf = (seed: number, more = {}) => flownThrough(begin('medium', { random: seeded(seed), ...more })).asks;
+
+  it('goes to six new countries by their flag alone, and back to four by their name alone', () => {
+    for (const seed of SEEDS) {
+      const asks = asksOf(seed);
+      expect(kinds(asks)).toBe('NNNbNbNbNb');
+      asks.forEach((ask, index) => {
+        const isBack = ask.ask!.kind === 'back';
+        expect(viewOfTrip(ask).question).toMatchObject({ named: isBack, showsFlag: !isBack });
+        // Back no sooner than two stops after it came there, and once.
+        if (isBack) expect(asks.slice(0, index - 1).filter((other) => target(other) === target(ask))).toHaveLength(1);
+      });
+      expect(viewOfTrip(arrive(asks[3]!)).question).toMatchObject({ named: true, showsFlag: true });
     }
   });
 
-  it('lights up countries it has been to, without their flags, where no others are left', () => {
-    let trip = begin('medium', { countries: WORLD.slice(0, 12) });
-    while (trip.ahead.length > 0) trip = goOnFrom(right(trip));
-    const been = ['AA', ...trip.stops.map(({ code }) => code)];
-    const again = viewOfTrip(trip).places.filter(({ code, isOpen }) => isOpen && been.includes(code));
-    expect(again.length).toBeGreaterThan(0);
-    expect(again.every(({ showsFlag }) => !showsFlag)).toBe(true);
+  it('goes back first to those that were missed', () => {
+    for (const seed of SEEDS) {
+      let asked = 0;
+      const { asks } = flownThrough(begin('medium', { random: seeded(seed) }), (ask) => (asked++ === 1 ? pressWrong(ask) : ask));
+      expect(target(asks[3]!)).toBe(target(asks[1]!));
+    }
+  });
+
+  it('lights up four to six, those it has been to and those it hasn’t, which tells nothing', () => {
+    const seenIn: number[] = [];
+    for (const seed of SEEDS) {
+      asksOf(seed).forEach((ask, index, asks) => {
+        const choices = open(ask);
+        expect(choices.length).toBeGreaterThanOrEqual(4);
+        expect(choices.length).toBeLessThanOrEqual(6);
+        expect(choices).not.toContain(ask.at);
+        const seen = choices.filter((code) => beenBefore(asks, index).includes(code));
+        expect(choices.length - seen.length).toBeGreaterThanOrEqual(2);
+        if (index >= 3) seenIn.push(seen.length);
+      });
+    }
+    // One at least, and nearly always more: seldom has the map no room for a second.
+    expect(Math.min(...seenIn)).toBeGreaterThanOrEqual(1);
+    expect(seenIn.filter((count) => count >= 2).length / seenIn.length).toBeGreaterThan(0.95);
+  });
+
+  it('shows all of its part of the world', () => {
+    expect(viewOfTrip(begin('medium')).frame).toBeNull();
   });
 
   it('never lights up a country whose flag looks the same as the one asked for', () => {
-    const twin = WORLD.map((country, index) => ({ ...country, twin: WORLD[index % 2 === 0 ? index + 1 : index - 1]?.code ?? null }));
-    const twinOf = new Map(twin.map((country) => [country.code, country.twin]));
-    for (let seed = 0; seed < 30; seed++)
-      for (const { code, choices } of flownThrough(begin('medium', { countries: twin, random: seeded(seed) })).asks)
-        expect(choices).not.toContain(twinOf.get(code));
-  });
-
-  it('tells neither the name nor a flag of those to choose from before the landing', () => {
-    const trip = begin('medium');
-    const away = flyTo(trip, trip.leg!.code).trip;
-    for (const now of [trip, away]) {
-      const view = viewOfTrip(now);
-      expect(view.question).toMatchObject({ named: false, hint: false });
-      expect(view.places.filter(({ isOpen }) => isOpen).some(({ showsFlag }) => showsFlag)).toBe(false);
-      expect(view.frame).toBeNull();
-    }
-    expect(viewOfTrip(right(trip)).question!.named).toBe(true);
+    const twins = WORLD.slice(0, 6).map((country, index) => ({ ...country, twin: index === 1 ? 'AC' : null }));
+    for (const seed of SEEDS)
+      for (const ask of asksOf(seed, { countries: twins }))
+        if (['AB', 'AC'].includes(target(ask))) expect(open(ask).filter((code) => 'AB AC'.includes(code))).toHaveLength(1);
   });
 
   it('asks again about countries missed in earlier games', () => {
-    const { asks } = flownThrough(begin('medium', { again: ['AK', 'AM'] }));
-    expect(asks.map(({ code }) => code)).toEqual(expect.arrayContaining(['AK', 'AM']));
+    expect(asksOf(1, { again: ['AZ', 'AY'] }).map(target)).toEqual(expect.arrayContaining(['AZ', 'AY']));
+  });
+
+  it('is shorter in a small part of the world', () => {
+    expect(kinds(asksOf(1, { countries: WORLD.slice(0, 4) }))).toBe('NNNbbb');
   });
 });
 
-describe('countries that lie closer than a finger is wide', () => {
-  const point = (code: string) => CROWD.find((country) => country.code === code)!.center;
-  const apart = (one: string, other: string) => Math.hypot(point(one)[0] - point(other)[0], point(one)[1] - point(other)[1]);
-  /** The made-up world in a thirtieth of its size, on a map just as large. */
-  const CROWD = WORLD.map((country) => ({ ...country, center: [country.center[0] / 30, country.center[1] / 30] as const }));
-  const crowded = { countries: CROWD, home: CROWD.slice(0, 1) };
-
-  it('are four to choose from on medium, as far apart as they come', () => {
-    const { code, choices } = begin('medium', crowded).leg!;
-    expect(choices).toHaveLength(4);
-    const nearest = Math.min(...choices.filter((other) => other !== code).map((other) => apart(code, other)));
-    expect(nearest).toBeGreaterThan(0.5);
-  });
-
-  it('are two to choose from when an easy trip asks back', () => {
-    const near = WORLD.map((country) => ({ ...country, center: [country.center[0] / 100, country.center[1] / 100] as const }));
-    const { asks } = flownThrough(begin('easy', { countries: near, home: near.slice(0, 1) }));
-    for (const { code, choices, recall } of asks) if (recall) expect([choices.length, choices.includes(code)]).toEqual([2, true]);
-  });
-});
-
-describe('a detour', () => {
-  it('flies there, says where it is, and goes on with the same ask from there', () => {
-    const trip = begin('medium');
-    const [wrong] = wrongOf(trip);
-    const left = flyTo(trip, wrong!);
-    expect(left.outcome).toEqual({ kind: 'left' });
-    expect(viewOfTrip(left.trip)).toMatchObject({ stage: 'flying', traveler: { from: 'AA', at: wrong, flying: true } });
-    const { trip: there, outcome } = land(left.trip);
-    expect(outcome).toEqual({ kind: 'detour', code: wrong });
-    expect(viewOfTrip(there)).toMatchObject({
-      stage: 'asking',
-      question: { code: trip.leg!.code },
-      traveler: { from: 'AA', at: wrong, flying: false },
-      stops: [],
-    });
-    expect(open(there)).not.toContain(wrong);
-    expect(viewOfTrip(there).places).toContainEqual({ code: wrong, isOpen: false, showsFlag: true });
-    expect(flyTo(there, wrong!).outcome).toEqual({ kind: 'ignored' });
-    // Found in the end, and not at the first try; the detour's flag goes with the next ask.
-    const found = right(there);
-    expect(viewOfTrip(found)).toMatchObject({ stops: [trip.leg!.code], firstTry: 0 });
-    expect(viewOfTrip(goOnFrom(found)).places).not.toContainEqual({ code: wrong, isOpen: false, showsFlag: true });
-  });
-
-  it('points the right one out after two', () => {
-    let trip = begin('medium');
-    for (const [index, code] of wrongOf(trip).slice(0, 2).entries()) {
-      expect(viewOfTrip(trip).question!.hint).toBe(false);
-      trip = fly(trip, code).trip;
-      expect(viewOfTrip(trip).question!.hint).toBe(index === 1);
+describe('a hard trip', () => {
+  it('is three tickets, of three, four and five flags, no two of them the same', () => {
+    for (const seed of SEEDS) {
+      const { asks, end } = flownThrough(begin('hard', { random: seeded(seed) }));
+      expect(new Set(asks.map(target)).size).toBe(12);
+      const shown = asks.filter(({ stage }) => stage === 'ticket').map((ask) => viewOfTrip(ask).ticket!);
+      expect(shown.map(({ places }) => places.length)).toEqual([3, 4, 5]);
+      expect(shown.flatMap(({ places }) => places.map(({ flag }) => flag))).toEqual(asks.map(target));
+      expect(viewOfTrip(end)).toMatchObject({ total: 12, firstTry: 12 });
     }
-    expect(viewOfTrip(right(trip)).question!.hint).toBe(false);
+  });
+
+  it('waits for the player to turn the ticket over, and hides the flags then', () => {
+    const up = begin('hard');
+    expect(viewOfTrip(up)).toMatchObject({ stage: 'ticket', ticket: { isUp: true }, question: { named: false, showsFlag: false } });
+    expect(flyTo(up, target(up)).outcome).toEqual({ kind: 'ignored' });
+    expect(viewOfTrip(turnTicket(up)).ticket).toEqual({
+      isUp: false,
+      places: [
+        { flag: null, state: 'next' },
+        { flag: null, state: 'ahead' },
+        { flag: null, state: 'ahead' },
+      ],
+    });
+  });
+
+  it('lights up nothing: every country but where the dot stands can be pressed', () => {
+    const trip = turnTicket(begin('hard'));
+    expect(viewOfTrip(trip).lights).toBe(false);
+    expect(open(trip)).toEqual(WORLD.map(({ code }) => code).filter((code) => code !== 'AA'));
+  });
+
+  it('fills a place as it is reached, and shows the flag wanted again once another country was pressed', () => {
+    const trip = turnTicket(begin('hard'));
+    const [first, second] = trip.ticket!.stops;
+    expect(viewOfTrip(pressWrong(trip)).ticket!.places[0]).toEqual({ flag: first, state: 'next' });
+    expect(viewOfTrip(press(trip, first!)).ticket!.places[0]).toEqual({ flag: null, state: 'next' });
+    const landed = arrive(trip);
+    expect(viewOfTrip(landed).ticket!.places.slice(0, 2)).toEqual([
+      { flag: first, state: 'reached' },
+      { flag: null, state: 'next' },
+    ]);
+    expect(target(goOn(landed))).toBe(second);
+  });
+
+  it('turns the ticket up for another look, which costs the first try of that stop alone, and is no miss', () => {
+    const looked = turnTicket(turnTicket(begin('hard')));
+    expect(viewOfTrip(looked)).toMatchObject({ stage: 'ticket', ticket: { isUp: true } });
+    const landed = arrive(looked);
+    expect(landed.stops).toEqual([{ code: landed.at, kind: 'new', firstTry: false }]);
+    expect(withTrip(NO_PROGRESS, landed).countries[landed.at]).toEqual({ found: 1, missed: null });
+    expect(arrive(goOn(landed)).stops[1]!.firstTry).toBe(true);
+    expect(turnTicket(landed)).toBe(landed);
+  });
+
+  it('takes a country with the same flag for no mistake', () => {
+    const twins = WORLD.map((country) => ({ ...country, twin: country.code === 'AB' ? 'AC' : country.code === 'AC' ? 'AB' : null }));
+    for (const seed of SEEDS) {
+      const { asks } = flownThrough(begin('hard', { countries: twins, random: seeded(seed) }));
+      for (const ask of asks) if (ask.stage === 'ticket') expect(ask.ticket!.stops.filter((code) => 'AB AC'.includes(code)).length).toBeLessThan(2);
+      const asked = asks.find((ask) => target(ask) === 'AB');
+      if (!asked) continue;
+      const { trip, outcome } = flyTo(asking(asked), 'AC');
+      expect([outcome, trip.wrong]).toEqual([{ kind: 'twin', code: 'AC' }, []]);
+    }
+  });
+
+  it('has the countries of a small part of the world come again on a later ticket, never twice in a row or on one', () => {
+    for (const seed of SEEDS) {
+      const { asks } = flownThrough(begin('hard', { countries: WORLD.slice(0, 7), random: seeded(seed) }));
+      expect(asks).toHaveLength(12);
+      for (const ask of asks) {
+        expect(target(ask)).not.toBe(ask.at);
+        expect(new Set(ask.ticket!.stops).size).toBe(ask.ticket!.stops.length);
+      }
+    }
+  });
+});
+
+describe('a wrong country', () => {
+  it('is not flown to, shows its flag while that ask lasts, and can’t be pressed again for it', () => {
+    for (const level of ['medium', 'hard'] as const) {
+      const trip = asking(begin(level));
+      const wrong = open(trip).find((code) => code !== target(trip))!;
+      const { trip: after, outcome } = flyTo(trip, wrong);
+      expect(outcome).toEqual({ kind: 'wrong', code: wrong });
+      expect(viewOfTrip(after)).toMatchObject({
+        stage: 'asking',
+        traveler: { at: 'AA', from: null, flying: false },
+        question: { code: target(trip), hint: false },
+      });
+      expect([open(after).includes(wrong), inState(after, 'wrong')]).toEqual([false, [wrong]]);
+      expect(flyTo(after, wrong).outcome).toEqual({ kind: 'ignored' });
+      const next = goOn(arrive(after));
+      expect([inState(next, 'wrong'), next.stops[0]!.firstTry]).toEqual([[], false]);
+    }
+  });
+
+  it('points the right one out after two, or after one where no more than two are left', () => {
+    const hintsIn = (trip: Trip): boolean[] => [0, 1, 2].map((n) => viewOfTrip(pressWrong(trip, n)).question!.hint);
+    expect(hintsIn(begin('medium'))).toEqual([false, false, true]);
+    expect(hintsIn(asking(begin('hard')))).toEqual([false, false, true]);
+    const { asks } = flownThrough(begin('easy', { options: 4 }));
+    const last = asks.at(-1)!;
+    expect(open(last)).toHaveLength(4);
+    expect(hintsIn(last)).toEqual([false, false, true]);
+    const pair = goOn(arrive(begin('easy')));
+    expect(viewOfTrip(pressWrong(pair)).question!.hint).toBe(true);
+    expect(viewOfTrip(arrive(pressWrong(pair))).question!.hint).toBe(false);
   });
 });
 
 describe('a step that isn’t there to take', () => {
   it('changes nothing', () => {
     const trip = begin('easy');
-    expect(flyTo(trip, 'AA')).toEqual({ trip, outcome: { kind: 'ignored' } });
+    expect(flyTo(trip, 'ZZ')).toEqual({ trip, outcome: { kind: 'ignored' } });
+    expect(flyTo(trip, trip.at)).toEqual({ trip, outcome: { kind: 'ignored' } });
     expect(land(trip)).toEqual({ trip, outcome: { kind: 'ignored' } });
-    expect(goOnFrom(trip)).toBe(trip);
-    const away = flyTo(trip, trip.leg!.code).trip;
-    expect(flyTo(away, trip.leg!.code)).toEqual({ trip: away, outcome: { kind: 'ignored' } });
-    expect(goOnFrom(away)).toBe(away);
+    expect(goOn(trip)).toBe(trip);
+    expect(turnTicket(trip)).toBe(trip);
+    const flying = press(trip, target(trip));
+    expect(flyTo(flying, target(trip))).toEqual({ trip: flying, outcome: { kind: 'ignored' } });
+    expect(viewOfTrip(flying)).toMatchObject({ stage: 'flying', traveler: { at: target(trip), from: 'AA', flying: true } });
+  });
+});
+
+describe('countries that lie closer than a finger is wide', () => {
+  /** The made-up world in a hundredth of its size. */
+  const CROWD = WORLD.map((country) => ({ ...country, center: [country.center[0] / 100, country.center[1] / 100] as const }));
+  const crowded = { countries: CROWD, home: CROWD.slice(0, 1) };
+  const apart = (one: string, other: string) => {
+    const [a, b] = [one, other].map((code) => CROWD.find((country) => country.code === code)!.center);
+    return Math.hypot(a![0] - b![0], a![1] - b![1]);
+  };
+
+  it('are four to choose from on medium, as far apart as they come', () => {
+    const trip = begin('medium', crowded);
+    expect(open(trip)).toHaveLength(4);
+    for (const other of open(trip)) if (other !== target(trip)) expect(apart(target(trip), other)).toBeGreaterThan(0.15);
   });
 
-  it('is a trip at a level that has none', () => {
-    expect(() => begin('hard')).toThrow('travel has no trip at hard');
+  it('are two on easy', () => {
+    const { asks } = flownThrough(begin('easy', crowded));
+    for (const ask of asks.slice(1)) expect(open(ask)).toHaveLength(2);
   });
 });
 
 describe('what is kept of a trip', () => {
-  it('is where it came to, and what took a detour, to ask about again', () => {
-    let trip = begin('medium');
-    const first = trip.leg!.code;
-    trip = goOnFrom(right(fly(trip, wrongOf(trip)[0]!).trip));
-    const second = trip.leg!.code;
-    const progress = withTrip(NO_PROGRESS, right(trip));
-    expect(progress).toEqual({ rounds: 1, options: {}, trips: 0, countries: { [first]: { found: 1, missed: 1 }, [second]: { found: 1, missed: null } } });
-    expect(toAskAgain(progress)).toEqual([first]);
+  it('is where it came to, each once, and what another was pressed for, to ask about again', () => {
+    const missed = arrive(pressWrong(begin('medium')));
+    const both = arrive(goOn(missed));
+    const progress = withTrip(NO_PROGRESS, both);
+    expect(Object.values(progress.countries)).toEqual([
+      { found: 1, missed: 1 },
+      { found: 1, missed: null },
+    ]);
+    expect([toAskAgain(progress), progress.options]).toEqual([[missed.at], {}]);
+    expect(viewOfTrip(both)).toMatchObject({ firstTry: 1, stops: both.stops.map(({ code }) => code) });
   });
 
   it('counts an easy trip flown home, once, and no other', () => {
-    const home = (level: Level) => land(flownThrough(begin(level)).end).trip;
-    expect(withTrip(NO_PROGRESS, home('easy')).trips).toBe(1);
-    expect(withTrip(NO_PROGRESS, flownThrough(begin('easy')).end).trips).toBe(0);
-    expect(withTrip(NO_PROGRESS, home('medium')).trips).toBe(0);
-    expect(withTrip(NO_PROGRESS, begin('easy'))).toBe(NO_PROGRESS);
+    const { end } = flownThrough(begin('easy'));
+    expect(withTrip(NO_PROGRESS, end).trips).toBe(0);
+    expect(withTrip(NO_PROGRESS, land(end).trip).trips).toBe(1);
+    expect(withTrip(NO_PROGRESS, land(flownThrough(begin('medium')).end).trip).trips).toBe(0);
+    expect(withTrip(NO_PROGRESS, begin('easy'))).toEqual(NO_PROGRESS);
+  });
+
+  it('shows the whole trip on the way home, and each country once at the end', () => {
+    const { asks, end } = flownThrough(begin('medium'));
+    expect(new Set(inState(end, 'found'))).toEqual(new Set(['AA', ...asks.map(target)]));
+    const view = viewOfTrip(land(end).trip);
+    expect([view.stops.length, view.found.length]).toEqual([10, 6]);
   });
 });

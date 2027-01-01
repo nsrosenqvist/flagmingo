@@ -4,7 +4,17 @@ import { describe, expect, it } from 'vitest';
 import { packagedCatalog as catalog } from '../../src/infrastructure/countries/packagedCatalog';
 import { middleOf } from '../../src/presentation/map/oneWorld';
 import { placesOf, type Place } from '../../src/presentation/map/shapes';
-import { canBeSeen, drawnExtent, FLAG_BOX, flagWidth, ringOpacity, SMALLEST_FLAG, worldSize } from '../../src/presentation/map/sizes';
+import {
+  canBeSeen,
+  drawnExtent,
+  FLAG_BOX,
+  flagWidth,
+  plantedSide,
+  plantedWidth,
+  ringOpacity,
+  SMALLEST_FLAG,
+  worldSize,
+} from '../../src/presentation/map/sizes';
 
 const { countryOf, loadShapes } = catalog;
 
@@ -140,5 +150,24 @@ describe('the ring round a lit country', () => {
   it('goes by how far the country reaches as drawn', () => {
     expect(drawnExtent({ width: 1 / 512, height: 0 }, 0)).toBeCloseTo(1);
     expect(drawnExtent({ width: 0, height: 1 / 512 }, 3)).toBeCloseTo(8);
+  });
+});
+
+describe('a flag planted where a traveler stands', () => {
+  const at = (x: number, y: number) => ({ code: `${x}${y}`, center: { x, y }, width: 0.02, height: 0.02, landSide: 0.02 });
+  const here = at(0.5, 0.5);
+  /** A pixel, at zoom 2. */
+  const PIXEL = 1 / worldSize(2);
+
+  it('is wide enough to tell, however small its country', () => {
+    expect(plantedWidth({ ...here, landSide: 0 }, 2, [])).toBe(30);
+    expect(plantedWidth(here, 8, [])).toBe(FLAG_BOX.width);
+  });
+
+  it('stands over the dot, and under it where it would cover a country to press', () => {
+    const side = (...others: ReturnType<typeof at>[]) => plantedSide(here, 2, [], others);
+    expect(side()).toBe('over');
+    const [north, south, west] = [at(0.5, 0.5 - 20 * PIXEL), at(0.5, 0.5 + 20 * PIXEL), at(0.5 - 60 * PIXEL, 0.5 - 20 * PIXEL)];
+    expect([side(north), side(south), side(west), side(north, south)]).toEqual(['under', 'over', 'over', 'over']);
   });
 });

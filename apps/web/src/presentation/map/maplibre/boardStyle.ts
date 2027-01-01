@@ -1,8 +1,8 @@
 import type { ShapeCollection } from '@flags/countries';
-import type { ExpressionSpecification, GeoJSONSourceSpecification, LayerSpecification, StyleSpecification } from 'maplibre-gl';
+import type { ExpressionSpecification, GeoJSONSourceSpecification, LayerSpecification, StyleSpecification, SymbolLayerSpecification } from 'maplibre-gl';
 import type { Palette } from '../palette';
 import type { Place } from '../shapes';
-import { FLAG_BOX, flagWidth, ringOpacity, ZOOM } from '../sizes';
+import { FLAG_BOX, flagWidth, PLANTED_FOOT, plantedWidth, ringOpacity, ZOOM } from '../sizes';
 
 type GeoJsonData = Extract<GeoJSONSourceSpecification['data'], { type: 'FeatureCollection' }>;
 export type CenterOf = (code: string) => readonly [longitude: number, latitude: number];
@@ -32,6 +32,20 @@ const fillOf = (p: Palette): ExpressionSpecification => byLook({ open: p.open, h
 
 /** A lit country's ring, where the country is too small to see: computed for each place at each zoom (`ringPointsAt`). */
 const ringShown = byZoom((zoom) => ['*', ['get', `ring${zoom}`], byLook({ lit: 1 }, 0)]);
+
+/** A flag on the map, sized for its country at each zoom (`flagPointsAt`). */
+const FLAGS = {
+  type: 'symbol',
+  source: 'flags',
+  layout: {
+    'icon-image': ['get', 'code'],
+    'icon-size': byZoom((zoom) => ['get', `flag${zoom}`]),
+    // Every found country keeps its flag, the smaller country's on top where two overlap. MapLibre would otherwise hide
+    // one of two flags that don't touch: it sizes their collision boxes a whole zoom level larger than they're drawn.
+    'icon-allow-overlap': true,
+    'symbol-sort-key': ['-', 0, ['get', 'landSide']],
+  },
+} as const satisfies Omit<SymbolLayerSpecification, 'id'>;
 
 /** The layers, bottom up. Nothing here needs a font or a request. */
 export function boardLayers(p: Palette): LayerSpecification[] {
@@ -91,19 +105,15 @@ export function boardLayers(p: Palette): LayerSpecification[] {
         'circle-stroke-opacity': ringShown,
       },
     },
-    {
-      id: 'flags',
-      type: 'symbol',
-      source: 'flags',
-      layout: {
-        'icon-image': ['get', 'code'],
-        'icon-size': byZoom((zoom) => ['get', `flag${zoom}`]),
-        // Every found country keeps its flag, the smaller country's on top where two overlap. MapLibre would otherwise hide
-        // one of two flags that don't touch: it sizes their collision boxes a whole zoom level larger than they're drawn.
-        'icon-allow-overlap': true,
-        'symbol-sort-key': ['-', 0, ['get', 'landSide']],
-      },
-    },
+    { id: 'flags', filter: ['==', ['get', 'planted'], ''], ...FLAGS },
+    // The flag of the country a traveler stands in, clear of the dot in its middle.
+    ...(['over', 'under'] as const).map((side) => ({
+      id: `flags-${side}`,
+      filter: ['==', ['get', 'planted'], side] satisfies ExpressionSpecification,
+      ...FLAGS,
+      layout: { ...FLAGS.layout, 'icon-anchor': side === 'over' ? ('bottom' as const) : ('top' as const) },
+      paint: { 'icon-translate': [0, side === 'over' ? -PLANTED_FOOT : PLANTED_FOOT] satisfies [number, number] },
+    })),
   ];
 }
 
@@ -117,15 +127,24 @@ export const ringPointsAt = (places: readonly Place[], centerOf: CenterOf): GeoJ
   })),
 });
 
-/** The found countries as points, with their flags' sizes at each zoom, kept clear of every other country's middle (`flagWidth`). */
-export const flagPointsAt = (found: readonly Place[], places: readonly Place[], centerOf: CenterOf): GeoJsonData => ({
+/**
+ * The found countries as points, with their flags' sizes at each zoom, kept clear of every other country's middle (`flagWidth`); those the
+ * traveler stands in, `planted`, as they stand over or under its dot.
+ */
+export const flagPointsAt = (
+  found: readonly Place[],
+  places: readonly Place[],
+  centerOf: CenterOf,
+  planted: ReadonlyMap<string, 'over' | 'under'> = new Map(),
+): GeoJsonData => ({
   type: 'FeatureCollection',
   features: found.map((place) => ({
     type: 'Feature',
     properties: {
       code: place.code,
       landSide: place.landSide,
-      ...Object.fromEntries(ZOOMS.map((zoom) => [`flag${zoom}`, flagWidth(place, zoom, places) / FLAG_BOX.width])),
+      planted: planted.get(place.code) ?? '',
+      ...Object.fromEntries(ZOOMS.map((zoom) => [`flag${zoom}`, (planted.has(place.code) ? plantedWidth : flagWidth)(place, zoom, places) / FLAG_BOX.width])),
     },
     geometry: { type: 'Point', coordinates: [...centerOf(place.code)] },
   })),

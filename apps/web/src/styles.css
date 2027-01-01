@@ -46,6 +46,7 @@
   --flag-edge: #475670;
   /* A card that lies face down, and what dims the screen behind a sheet. */
   --card-back: #5b3cc4;
+  --on-card-back: #ffffff;
   --card-trim: #c9b8ff;
   --scrim: rgb(12 30 60 / 0.5);
   /* A game's picture on its home card lies on its own tint (screens/modeTints.ts), drawn in `on-tint`; a hand or a brush in it is filled
@@ -107,6 +108,7 @@
     --flag-line: #8b9bad;
     --flag-edge: #8b9bad;
     --card-back: #8e6cef;
+    --on-card-back: #ffffff;
     --card-trim: #d9ccff;
     --scrim: rgb(0 0 0 / 0.6);
     --on-tint: #0b1530;
@@ -164,6 +166,7 @@
   --color-flag-line: var(--flag-line);
   --color-flag-edge: var(--flag-edge);
   --color-card-back: var(--card-back);
+  --color-on-card-back: var(--on-card-back);
   --color-card-trim: var(--card-trim);
   --color-scrim: var(--scrim);
   --color-on-tint: var(--on-tint);
@@ -620,10 +623,14 @@
     stroke: var(--map-traveler);
     stroke-width: 2.5px;
     stroke-linecap: round;
+    transition: opacity 200ms ease-out;
   }
   .map-trail-edge {
     stroke: var(--map-traveler-edge);
     stroke-width: 5px;
+  }
+  .map-traveler[data-landed] :is(.map-trail, .map-trail-edge) {
+    opacity: 0;
   }
   .map-traveler-dot {
     fill: var(--map-traveler);

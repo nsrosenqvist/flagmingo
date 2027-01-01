@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { HOMES, SMALL_REGIONS, TIERS } from '../scripts/curated.ts';
-import { boxOf, inPolygon, inShape, largest, unwrapRing, visualCenter } from '../scripts/geometry.ts';
+import { boxOf, inPolygon, inShape, largest, middleOf, unwrapRing, visualCenter } from '../scripts/geometry.ts';
 import type { Polygon } from '../scripts/geometry.ts';
 import { homesOf } from '../scripts/homes.ts';
 import { buildNames, checkCurated, curatedOf, hasSyllable, readableBreaks, storedNames } from '../scripts/names.ts';
@@ -151,6 +151,45 @@ describe('geometry', () => {
     expect(inPolygon(center, ringShaped)).toBe(true);
     expect(Math.max(...center)).toBeGreaterThan(7);
     expect(boxOf(ringShaped[0]!)).toEqual([0, 0, 10, 10]);
+  });
+
+  it('has the middle where the land balances, or nearest to it on the land and off its edge', () => {
+    // A head with a long handle: the roomy center is in the head, the middle on the way down.
+    const paddle: Polygon = [
+      [
+        [0, 0],
+        [2, 0],
+        [2, 20],
+        [4, 20],
+        [4, 24],
+        [-2, 24],
+        [-2, 20],
+        [0, 20],
+        [0, 0],
+      ],
+    ];
+    expect(visualCenter(paddle)[1]).toBeGreaterThan(20);
+    expect(middleOf(paddle)[0]).toBeCloseTo(1);
+    expect(middleOf(paddle)[1]).toBeGreaterThan(12);
+    expect(middleOf(paddle)[1]).toBeLessThan(18);
+    // A horseshoe balances in the bay.
+    const horseshoe: Polygon = [
+      [
+        [0, 0],
+        [10, 0],
+        [10, 2],
+        [2, 2],
+        [2, 8],
+        [10, 8],
+        [10, 10],
+        [0, 10],
+        [0, 0],
+      ],
+    ];
+    const [x, y] = middleOf(horseshoe);
+    expect(inPolygon([x, y], horseshoe)).toBe(true);
+    expect(x).toBeLessThan(2);
+    expect(Math.abs(y - 5)).toBeLessThan(1);
   });
 });
 
