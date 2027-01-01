@@ -9,7 +9,7 @@ import {
   type OptionRule,
   type QuestionsDefinition,
 } from './modes';
-import { areTwins, askable, clashingLast, lookAlike } from './pool';
+import { areTwins, askable, asked, lookAlike, NO_GAMES_YET, type EarlierGames } from './pool';
 import { shuffled, type Random } from './random';
 import { countriesNamed, foldName, type AcceptedNames } from './typed';
 
@@ -126,8 +126,8 @@ export interface RoundStart {
   readonly random: Random;
   /** How many options to start with, where they grow: the count an earlier round came to. */
   readonly options?: number | undefined;
-  /** Countries missed in earlier rounds, the latest first: they get up to a third of the questions. */
-  readonly again?: readonly string[] | undefined;
+  /** What was missed and met before: the questions are drawn by it. A first game's without it. */
+  readonly earlier?: EarlierGames | undefined;
 }
 
 const WRONG_TRIES_BEFORE_HINT = 2;
@@ -136,12 +136,12 @@ const MISSED_IN_A_ROW_TO_SHRINK = 2;
 
 const only = (value: number, least: number, most: number) => Math.min(Math.max(Math.trunc(value), least), most);
 
-export function startRound({ mode, level, countries, region, random, options, again = [] }: RoundStart): Round {
+export function startRound({ mode, level, countries, region, random, options, earlier = NO_GAMES_YET }: RoundStart): Round {
   const definition = definitionOf(mode, level);
   if (definition?.play !== 'questions') throw new RangeError(`${mode} has no round of questions at ${level}`);
   const wanted = definition.questions === 'all' ? countries.length : Math.min(definition.questions, countries.length);
-  const pool = askable(countries, definition.tiers, wanted, random);
-  const ahead = asked(pool, wanted, again, random).map((country) => ({
+  const pool = askable(countries, definition.tiers, wanted, earlier, random);
+  const ahead = asked(pool, wanted, earlier, random).map((country) => ({
     code: country.code,
     others: wrongOptions(country, definition, pool, countries, random),
     twin: definition.clues.every((clue) => clue === 'flag') ? (country.twin ?? null) : null,
@@ -159,17 +159,6 @@ export function startRound({ mode, level, countries, region, random, options, ag
     optionCount: only(options ?? start, start, max),
     inARow: { right: 0, missed: 0 },
   });
-}
-
-/**
- * The round's countries, each of them once: up to a third that were missed before, the rest by chance, in any order. Two whose flags
- * can't be told apart would read as the same one twice: they share a round only where there are too few others, or it asks about all.
- */
-function asked(pool: readonly CountryFacts[], wanted: number, again: readonly string[], random: Random): CountryFacts[] {
-  const missedBefore = [...new Set(again)].flatMap((code) => pool.find((country) => country.code === code) ?? []);
-  const missed = clashingLast(missedBefore, areTwins).slice(0, Math.max(1, Math.floor(wanted / 3)));
-  const others = pool.filter((country) => !missed.includes(country));
-  return shuffled(clashingLast([...missed, ...others], areTwins).slice(0, wanted), random);
 }
 
 /** The answer's lookalikes among the others, in its own order: the likest first. */
@@ -206,9 +195,10 @@ function wrongOptions(
   if (kind === 'map') return countries.filter((country) => country !== answer).map((country) => country.code);
   if (!options) return [];
   // A twin is never set against the answer: whose flag is whose can't be seen.
-  const others = [...shuffled(pool, random), ...askable(countries, [], countries.length, random).filter((country) => !pool.includes(country))].filter(
-    (country) => country !== answer && !areTwins(country, answer),
-  );
+  const others = [
+    ...shuffled(pool, random),
+    ...askable(countries, [], countries.length, NO_GAMES_YET, random).filter((country) => !pool.includes(country)),
+  ].filter((country) => country !== answer && !areTwins(country, answer));
   const inOrder = IN_ORDER[options.flags](others, answer);
   return shuffled(inOrder.slice(0, options.max - 1), random).map((country) => country.code);
 }

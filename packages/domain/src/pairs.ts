@@ -1,5 +1,5 @@
 import { definitionOf, type CardFace, type CountryFacts, type Level } from './modes';
-import { askable, clashingLast, lookAlike } from './pool';
+import { askable, asked, lookAlike, NO_GAMES_YET, type EarlierGames } from './pool';
 import { shuffled, type Random } from './random';
 
 /** The game of pairs: cards face down, two turned at a time. */
@@ -56,18 +56,22 @@ export function startPairs({
   level,
   countries,
   tooLongForACard,
+  earlier = NO_GAMES_YET,
   random,
 }: {
   level: Level;
   countries: readonly CountryFacts[];
   tooLongForACard: readonly string[];
+  /** What was met before: the pairs are drawn by it. A first game's without it. */
+  earlier?: EarlierGames;
   random: Random;
 }): PairsGame {
   const definition = definitionOf('pairs', level);
   if (definition?.play !== 'pairs') throw new RangeError(`no pairs at ${level}`);
-  const pool = askable(dealtInPairs(level, countries, tooLongForACard), definition.tiers, definition.pairs, random);
+  const pool = askable(dealtInPairs(level, countries, tooLongForACard), definition.tiers, definition.pairs, earlier, random);
   // Two flags that look alike would be a pair that isn't one: they share a game only where there are no others.
-  const chosen = clashingLast(pool, lookAlike).slice(0, definition.pairs);
+  // A miss is of a question, which turning cards doesn't ask: none comes back here.
+  const chosen = asked(pool, definition.pairs, { ...earlier, missed: [] }, random, lookAlike);
   const cards = chosen.flatMap(({ code }) => definition.faces.map((face) => ({ code, face })));
   return { level, cards: shuffled(cards, random), up: [], matched: [], turns: 0, scored: definition.scored, over: cards.length === 0 };
 }

@@ -16,7 +16,7 @@ import {
   type Point,
 } from './flagDesign';
 import { definitionOf, type CountryFacts, type Level, type PaintDefinition } from './modes';
-import { askable } from './pool';
+import { askable, asked, NO_GAMES_YET, type EarlierGames } from './pool';
 import { shuffled, type Random } from './random';
 
 /** Coloring in flags: a color is picked, then a part of the flag tapped. A part takes only its own color. */
@@ -150,11 +150,14 @@ export function startPaint({
   level,
   countries,
   designs,
+  earlier = NO_GAMES_YET,
   random,
 }: {
   level: Level;
   countries: readonly CountryFacts[];
   designs: readonly FlagDesign[];
+  /** What was met before: the flags are drawn by it. A first game's without it. */
+  earlier?: EarlierGames;
   random: Random;
 }): PaintGame {
   const definition = paintDefinition(level);
@@ -163,9 +166,11 @@ export function startPaint({
     countries.filter((country) => designOf.has(country.code)),
     definition.tiers,
     definition.flags,
+    earlier,
     random,
   );
-  const flags = pool.slice(0, definition.flags).map((country): PaintFlag => {
+  // A miss is of a question, which coloring doesn't ask: none comes back here.
+  const flags = asked(pool, definition.flags, { ...earlier, missed: [] }, random).map((country): PaintFlag => {
     const design = designOf.get(country.code)!;
     return { design, palette: paletteFor(definition, design, random), layouts: definition.chooseLayout ? layoutsFor(design, random) : [] };
   });

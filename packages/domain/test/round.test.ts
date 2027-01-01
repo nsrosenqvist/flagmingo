@@ -10,13 +10,14 @@ import {
   startRound,
   viewOf,
   type CountryFacts,
+  type EarlierGames,
   type Level,
   type ModeId,
   type Round,
 } from '../src/index';
 import { codesOf, countries, seeded } from './fixtures';
 
-const start = (mode: ModeId, level: Level, count = 60, seed = 1, more: { options?: number; again?: readonly string[] } = {}) =>
+const start = (mode: ModeId, level: Level, count = 60, seed = 1, more: { options?: number; earlier?: EarlierGames } = {}) =>
   startRound({ mode, level, countries: countries(count), region: 'world', random: seeded(seed), ...more });
 
 const asked = (round: Round) => viewOf(round).question!;
@@ -356,13 +357,13 @@ describe('which countries', () => {
 
   it('asks again about some that were missed before, up to a third of the round', () => {
     const missed = ['AA', 'AD', 'AG', 'AJ', 'AM', 'AP'];
-    let round = start('find-flag', 'medium', 60, 3, { again: ['ZZ', ...missed] });
+    let round = start('find-flag', 'medium', 60, 3, { earlier: { missed: ['ZZ', ...missed], met: {} } });
     const codes: string[] = [];
     for (; !viewOf(round).over; round = next(right(round))) codes.push(asked(round).code);
     expect(codes).toEqual(expect.arrayContaining(['AA', 'AD', 'AG']));
     expect(codes).toHaveLength(10);
     // A country only hard asks about isn't asked on easy for having been missed there.
-    round = start('find-flag', 'easy', 60, 3, { again: ['AC'] });
+    round = start('find-flag', 'easy', 60, 3, { earlier: { missed: ['AC'], met: {} } });
     for (; !viewOf(round).over; round = next(right(round))) expect(asked(round).code).not.toBe('AC');
   });
 

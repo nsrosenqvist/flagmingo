@@ -112,7 +112,7 @@ export type ModeDefinition = QuestionsDefinition | PairsDefinition | ExploreDefi
 type Rules<D extends ModeDefinition> = Omit<D, 'mode' | 'level' | 'tiers' | 'scored'> & { readonly tiers?: readonly Tier[] };
 type AnyRules = Rules<QuestionsDefinition> | Rules<PairsDefinition> | Rules<ExploreDefinition> | Rules<PaintDefinition>;
 
-const EVERY_TIER: readonly Tier[] = [1, 2, 3];
+export const EVERY_TIER: readonly Tier[] = [1, 2, 3];
 
 /** What a level asks in every mode, unless the mode says otherwise. */
 const PER_LEVEL: Readonly<Record<Level, { readonly tiers: readonly Tier[]; readonly scored: boolean }>> = {

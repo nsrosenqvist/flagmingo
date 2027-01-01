@@ -1,11 +1,12 @@
 import type { ModeId } from './modes';
 import type { PaintGame } from './paint';
 import type { PairsGame } from './pairs';
+import type { EarlierGames } from './pool';
 import type { Round } from './round';
 
 /** What a player has found. Rounds are counted, never dated: nothing here says when, or how often, a child plays. */
 export interface Progress {
-  /** Rounds that something happened in: the clock `missed` is told by. */
+  /** Rounds that something happened in: the clock `missed` and `met` are told by. */
   readonly rounds: number;
   readonly countries: Readonly<Record<string, CountryProgress>>;
   /** How many options each mode that grows had come to. */
@@ -17,6 +18,11 @@ export interface CountryProgress {
   readonly found: number;
   /** The round it was last missed in, until it is right at the first try in a later one; null then, or if it never was. */
   readonly missed: number | null;
+  /**
+   * The round that last chose it, where it was found or missed; null if none has. Whatever the mode: its flag was seen and its name heard.
+   * A round that asks about all of its region chooses nothing: it leaves this as it was, or one game of it would put every country level.
+   */
+  readonly met: number | null;
 }
 
 export const NO_PROGRESS: Progress = { rounds: 0, countries: {}, options: {} };
@@ -29,6 +35,7 @@ export function withRound(progress: Progress, round: Round): Progress {
     found.map((country) => country.code),
     missed,
     found.filter((country) => country.firstTry).map((country) => country.code),
+    definition.questions !== 'all',
   );
   const grows = definition.options !== null && definition.options.max > definition.options.start;
   return grows && added !== progress ? { ...added, options: { ...added.options, [definition.mode]: round.optionCount } } : added;
@@ -44,16 +51,18 @@ export function withPaint(progress: Progress, game: PaintGame): Progress {
   return withCountries(progress, game.done, [], []);
 }
 
-function withCountries(progress: Progress, found: readonly string[], missed: readonly string[], known: readonly string[]): Progress {
+/** Adds a round's countries. `chosen`: the round drew them from those it could have asked about, so they are met. */
+function withCountries(progress: Progress, found: readonly string[], missed: readonly string[], known: readonly string[], chosen = true): Progress {
   const touched = new Set([...found, ...missed]);
   if (touched.size === 0) return progress;
   const rounds = progress.rounds + 1;
   const countries = { ...progress.countries };
   for (const code of touched) {
-    const before = countries[code] ?? { found: 0, missed: null };
+    const before = countries[code] ?? { found: 0, missed: null, met: null };
     countries[code] = {
       found: before.found + (found.includes(code) ? 1 : 0),
       missed: missed.includes(code) ? rounds : known.includes(code) ? null : before.missed,
+      met: chosen ? rounds : before.met,
     };
   }
   return { ...progress, rounds, countries };
@@ -64,8 +73,12 @@ export function collected(progress: Progress): readonly string[] {
   return Object.entries(progress.countries).flatMap(([code, country]) => (country.found > 0 ? [code] : []));
 }
 
-/** Countries to ask about again, the latest missed first: what `startRound` takes as `again`. Empty on a first play. */
-export function toAskAgain(progress: Progress): readonly string[] {
-  const missed = Object.entries(progress.countries).flatMap(([code, country]) => (country.missed === null ? [] : [{ code, round: country.missed }]));
-  return missed.sort((a, b) => b.round - a.round).map((country) => country.code);
+/** What a new game's countries are drawn by: what every game that draws some is started with. */
+export function earlierGames({ countries }: Progress): EarlierGames {
+  const all = Object.entries(countries);
+  const missed = all.flatMap(([code, country]) => (country.missed === null ? [] : [{ code, round: country.missed }]));
+  return {
+    missed: missed.sort((a, b) => b.round - a.round).map(({ code }) => code),
+    met: Object.fromEntries(all.flatMap(([code, { met }]) => (met === null ? [] : [[code, met]]))),
+  };
 }
