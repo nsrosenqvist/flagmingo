@@ -6,6 +6,7 @@ import {
   land,
   NO_GAMES_YET,
   NO_PROGRESS,
+  questionsAhead,
   startTrip,
   toPlane,
   turnTicket,
@@ -432,6 +433,29 @@ describe('a wrong country', () => {
     const pair = goOn(arrive(begin('easy')));
     expect(viewOfTrip(pressWrong(pair)).question!.hint).toBe(true);
     expect(viewOfTrip(arrive(pressWrong(pair))).question!.hint).toBe(false);
+  });
+});
+
+describe('the questions ahead', () => {
+  it('are all that a trip comes to show, from its start: open, pointed out and landed', () => {
+    for (const level of ['easy', 'medium', 'hard'] as const) {
+      const trip = begin(level);
+      const ahead = questionsAhead(trip).map(({ stage, question }) => JSON.stringify([stage, question]));
+      const shown: string[] = [];
+      const note = (now: Trip): Trip => {
+        const { stage, question } = viewOfTrip(now);
+        shown.push(JSON.stringify([stage, question]));
+        return now;
+      };
+      const random = seeded(3);
+      for (let now = trip; now.ask !== null; now = goOn(note(arrive(pointed(now))), random)) note(now);
+      function pointed(now: Trip): Trip {
+        const open = note(asking(now));
+        return viewOfTrip(open).places.filter(({ state }) => state === 'open').length > 2 ? note(pressWrong(open, 2)) : open;
+      }
+      expect(shown.filter((question) => !ahead.includes(question))).toEqual([]);
+      expect(questionsAhead(flownThrough(trip).end)).toEqual([]);
+    }
   });
 });
 

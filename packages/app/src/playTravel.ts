@@ -3,6 +3,7 @@ import {
   flyTo,
   goOnFrom,
   land,
+  questionsAhead,
   startTrip,
   turnTicket,
   viewOfTrip,
@@ -23,6 +24,12 @@ export interface TravelChoice extends GameChoice {
   readonly own: string | null;
   /** Whether the traveler flies over the map. Not where the device asks for less motion: it is there at once. */
   readonly flies: boolean;
+}
+
+/** What the question bar may come to hold (`TravelSession.askedAhead`). */
+export interface AskedAhead {
+  readonly lines: readonly Line[];
+  readonly hasFlag: boolean;
 }
 
 /** Starts a trip: a mode whose definition's `play` is `travel`. A country on the map is tapped by its code. */
@@ -68,6 +75,17 @@ export class TravelSession extends GameSession<TripView, string> {
   get asked(): readonly Line[] {
     const { stage } = this.#view;
     return stage === 'landed' || stage === 'over' ? this.said : linesForTrip(this.#view);
+  }
+
+  /**
+   * All that the question bar may come to hold on this trip, and whether a flag stands beside it: a screen keeps room for the longest, so
+   * that the map under it stands still. They name the countries ahead, which are answers: for measuring only, never to be shown or said.
+   */
+  get askedAhead(): readonly AskedAhead[] {
+    return questionsAhead(this.#trip).map((ahead) => ({
+      lines: ahead.stage === 'landed' ? cueForLanding({ kind: 'arrived', code: ahead.question.code }).shown : linesForTrip(ahead),
+      hasFlag: ahead.question.showsFlag,
+    }));
   }
 
   protected press(code: string): void {

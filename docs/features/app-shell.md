@@ -146,7 +146,9 @@ The screens, the settings, the voice, the pieces games are drawn with, and the m
   doesn't wait.
 - **The question bar** holds the speaker, the question and, where it is a clue, the flag, centered in it, and nothing else. The question
   has room for two lines on every screen, so the bar is as high for a short question as for a long one, and the board under it doesn't
-  move from one question to the next. Every language's questions are worded to fit it as English's do on a 360 px phone: a short name in
+  move from one question to the next. A trip may ask longer ones ("Flieg zurück: Niederlande!" takes four lines on a 320 px phone), and turns its
+  ticket over in words of other lengths: its bar is as high from the start as the highest this trip can show takes, in the language and at the
+  width it has (`steadyHeight.ts`), and a trip whose words are short keeps the lower bar. Every language's questions are worded to fit it as English's do on a 360 px phone: a short name in
   two lines, a long one in no more lines than English's longest. It is never cut short: a long country name breaks at a syllable ("Centralafri-kanska"), as on
   the pairs cards, and is said and read to a screen reader whole; a word wider than its room even so breaks inside the bar. At a large system font, where the bar is cramped for its own text (`--container-cramped` in styles.css, which no phone upright is at the
   normal font; a small phone held sideways is), the speaker, a finger's size, and the flag take the top row and the question the whole width

@@ -28,6 +28,7 @@ const { catalog, deviceRegion } = useServices();
 const still = useMedia('(prefers-reduced-motion: reduce)').value;
 const { session, view, said, asked } = useSession((ports) => playTravel({ ...choice, own: deviceRegion, flies: !still }, ports));
 
+const ahead = session.askedAhead;
 /** A map of the whole world has the start in its middle, so that an easy trip, which stays near it, never runs off its edge. */
 const bounds = turnedTo(choice.region.bounds, catalog.countryOf(view.value.start).center[0]);
 const board = computed(() => travelBoardOf(view.value, TRIP_TIMES.flight));
@@ -46,7 +47,7 @@ function tapMap(code: string | null): void {
 
 <template>
   <PlayLayout v-if="view.stage === 'over'" :said><FoundFlags :codes="view.found" :score @again="emit('again')" /></PlayLayout>
-  <PlayLayout v-else :asked :flag :ticket="view.ticket" :said :progress wide @say="session.repeat()">
+  <PlayLayout v-else :asked :flag :ticket="view.ticket" :ahead :said :progress wide @say="session.repeat()">
     <div class="relative size-full">
       <QuizMap
         :bounds

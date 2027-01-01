@@ -103,6 +103,17 @@ export type PressOutcome =
 /** What a landing came to. */
 export type LandingOutcome = { readonly kind: 'arrived'; readonly code: string } | { readonly kind: 'ignored' };
 
+/** A country asked for, as a screen may tell of it. */
+interface Question {
+  readonly code: string;
+  readonly kind: StopKind;
+  /** The name may be said and written, and the flag shown: a clue, or the traveler is there. Elsewhere it is part of the answer. */
+  readonly named: boolean;
+  readonly showsFlag: boolean;
+  /** The right one is being pointed out, until the traveler is there. */
+  readonly hint: boolean;
+}
+
 /** What a screen shows of a trip. The whole of it is derived from the trip: a screen decides nothing. */
 export interface TripView {
   readonly mode: ModeId;
@@ -112,15 +123,7 @@ export interface TripView {
   /** Where the trip starts, in the middle of a map of the whole world. */
   readonly start: string;
   /** What is asked, until the traveler has landed there and goes on. Null once it is over. */
-  readonly question: {
-    readonly code: string;
-    readonly kind: StopKind;
-    /** The name may be said and written, and the flag shown: a clue, or the traveler is there. Elsewhere it is part of the answer. */
-    readonly named: boolean;
-    readonly showsFlag: boolean;
-    /** The right one is being pointed out, until the traveler is there. */
-    readonly hint: boolean;
-  } | null;
+  readonly question: Question | null;
   /** The ticket, where there is one: its places in order, each with the flag it shows, or null while that is turned over. */
   readonly ticket: {
     readonly places: readonly { readonly flag: string | null; readonly state: 'reached' | 'next' | 'ahead' }[];
@@ -563,6 +566,29 @@ const openIn = (trip: Trip): readonly string[] => choicesIn(trip).filter((code) 
 const isPointedOut = (trip: Trip): boolean =>
   trip.stage !== 'landed' && (trip.wrong.length >= WRONG_BEFORE_HINT || (trip.wrong.length > 0 && openIn(trip).length <= LEFT_BEFORE_HINT));
 
+/** What is asked, as a screen may tell of it. */
+function questionOf({ definition, ticket }: Trip, { code, kind }: Pick<Ask, 'code' | 'kind'>, isThere: boolean, hint: boolean): Question {
+  const clues = definition.clues[kind];
+  return { code, kind, named: isThere || clues.includes('name'), showsFlag: isThere || (ticket === null && clues.includes('flag')), hint };
+}
+
+/**
+ * Every question the trip may come to show from here on, open, pointed out and landed: what a screen needs room for. They are the answers
+ * ahead, so none may be told of before its time. Where the stops to come hang on how it goes, more than it will show.
+ */
+export function questionsAhead(trip: Trip): readonly (Pick<TripView, 'stage' | 'ticket'> & { readonly question: Question })[] {
+  const planned = [trip.ask, ...trip.ahead].filter((ask) => ask !== null);
+  const drawn = planned.filter((ask) => typeof ask !== 'string');
+  const kinds = new Set(planned.filter((ask) => typeof ask === 'string'));
+  const asks = [...drawn, ...[...kinds].flatMap((kind) => (trip.region?.news ?? []).map(({ code }) => ({ code, kind })))];
+  const ticket = ticketOf(trip);
+  return asks.flatMap((ask) => [
+    ...(ticket === null ? [] : [{ stage: 'ticket' as const, ticket, question: questionOf(trip, ask, false, false) }]),
+    ...[false, true].map((hint) => ({ stage: 'asking' as const, ticket, question: questionOf(trip, ask, false, hint) })),
+    { stage: 'landed' as const, ticket, question: questionOf(trip, ask, true, false) },
+  ]);
+}
+
 export function viewOfTrip(trip: Trip): TripView {
   const { definition, ask, stage, at, to, from, start, stops, total } = trip;
   const isThere = stage === 'landed';
@@ -573,13 +599,7 @@ export function viewOfTrip(trip: Trip): TripView {
     stage,
     map: definition.map,
     start,
-    question: ask && {
-      code: ask.code,
-      kind: ask.kind,
-      named: isThere || definition.clues[ask.kind].includes('name'),
-      showsFlag: isThere || (trip.ticket === null && definition.clues[ask.kind].includes('flag')),
-      hint: isPointedOut(trip),
-    },
+    question: ask && questionOf(trip, ask, isThere, isPointedOut(trip)),
     ticket: ticketOf(trip),
     places: placesOf(trip),
     lights: definition.choices !== null,

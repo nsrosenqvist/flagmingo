@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { ArrowLeft, Volume2, VolumeOff } from '@lucide/vue';
-import type { Line } from '@flags/app';
+import type { AskedAhead, Line } from '@flags/app';
 import type { TripView } from '@flags/domain';
 import { computed, onMounted, ref } from 'vue';
 import QuestionBar from '../components/game/QuestionBar.vue';
@@ -31,6 +31,7 @@ const {
   progress = null,
   said = [],
   wide = false,
+  ahead = [],
 } = defineProps<{
   asked?: readonly Line[] | null;
   flag?: string | null;
@@ -39,10 +40,12 @@ const {
   progress?: { readonly done: number; readonly total: number } | null;
   said?: readonly Line[];
   wide?: boolean;
+  /** All the bar may come to hold, where its height is to stay as it is (`QuestionBar`'s `among`). */
+  ahead?: readonly AskedAhead[];
 }>();
 const emit = defineEmits<{ say: [] }>();
 const { t } = useI18n();
-const { heardLines, wordsOf } = useWording();
+const { heardLines, shownLines, wordsOf } = useWording();
 const navigation = useNavigation();
 const settings = useSettingsStore();
 const { isHeard, waitsForTap } = useVoice();
@@ -54,6 +57,7 @@ const announced = computed(() => (isOpen.value && !isHeard.value ? heardLines(sa
 const reply = useReply(() => said);
 /** The question bar's words, as it shows them and as the voice says them. */
 const question = computed(() => (asked === null ? null : wordsOf(asked)));
+const among = computed(() => ahead.map(({ lines, hasFlag }) => ({ shown: shownLines(lines), hasFlag })));
 /**
  * The progress's place, which is the reply's too: in the bar's row, between the way out and the buttons, the whole row high. Over the
  * keyboard, where the bar is the question alone, the progress hides and the place is a line just under the bar, over the board's
@@ -88,8 +92,8 @@ const width = computed(() => (wide ? '' : 'desk:mx-auto desk:w-full desk:max-w-(
         @click="settings.pressSound()"
       />
       <div v-if="question !== null" class="w-full short:min-w-0 short:flex-1">
-        <TicketBar v-if="ticket !== null" :words="question" :ticket @say="emit('say')" />
-        <QuestionBar v-else :words="question" :flag :nudge="waitsForTap" @say="emit('say')" />
+        <TicketBar v-if="ticket !== null" :words="question" :ticket :among @say="emit('say')" />
+        <QuestionBar v-else :words="question" :flag :among :nudge="waitsForTap" @say="emit('say')" />
       </div>
     </header>
     <p class="sr-only" aria-live="polite">{{ announced }}</p>

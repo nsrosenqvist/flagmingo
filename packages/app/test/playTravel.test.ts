@@ -167,6 +167,27 @@ describe('a trip being flown', () => {
     expect(outside.voice.take()).toEqual([{ kind: 'name', code }]);
   });
 
+  it('tells from its start all that the bar may come to hold, and whether with a flag', () => {
+    for (const level of ['easy', 'medium', 'hard'] as const) {
+      const game = play(level);
+      const { session, outside } = game;
+      const ahead = session.askedAhead.map((one) => JSON.stringify(one));
+      const held = () => JSON.stringify({ lines: session.asked, hasFlag: session.view.question!.showsFlag });
+      while (session.view.stage !== 'over') {
+        expect(ahead).toContain(held());
+        if (session.view.stage === 'ticket') {
+          session.repeat();
+          outside.timer.pass(DOUBLE_TAP_MS);
+          expect(ahead).toContain(held());
+        }
+        session.tap(asked(session));
+        outside.timer.pass(TRIP_TIMES.flight);
+        expect(ahead).toContain(held());
+        outside.timer.pass(TRIP_TIMES.landed);
+      }
+    }
+  });
+
   it('asks back by name on medium', () => {
     const game = play('medium');
     for (let stops = 0; stops < 3; stops++) flyThere(game);
