@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { PAUSE_MS, playPairs, readProgress, type PairsSession } from '../src/index';
+import { DOUBLE_TAP_MS, PAUSE_MS, playPairs, readProgress, type PairsSession } from '../src/index';
 import { COUNTRIES, EUROPE, HOME, MemoryCatalog, ports, region } from './fixtures';
 
 const play = (level: 'easy' | 'medium' | 'hard', where = EUROPE, outside = ports()) => ({
@@ -65,7 +65,9 @@ describe('pairs being played', () => {
     session.tap(first);
     session.tap(other);
     session.next();
-    expect([up(session), outside.timer.waiting]).toEqual([0, 0]);
+    expect(up(session)).toBe(0);
+    outside.timer.pass(DOUBLE_TAP_MS);
+    expect(outside.timer.waiting).toBe(0);
     // A third card turned in the pause: the pause doesn't turn it back.
     session.tap(first);
     session.tap(other);

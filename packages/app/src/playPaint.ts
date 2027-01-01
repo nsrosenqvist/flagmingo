@@ -64,8 +64,7 @@ export class PaintSession extends GameSession<PaintView, PaintTarget> {
     return linesForPaint(this.#view);
   }
 
-  tap(target: PaintTarget): void {
-    if (this.left) return;
+  protected press(target: PaintTarget): void {
     const { game, outcome } = this.#step(target);
     if (outcome.kind === 'ignored') return;
     this.#show(game);

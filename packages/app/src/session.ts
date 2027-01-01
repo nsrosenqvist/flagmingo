@@ -21,6 +21,11 @@ export const PAUSE_MS = 1500;
  * player's `next` only: the game going on by itself after its pause doesn't pass through it, whichever is longer.
  */
 export const GO_ON_GUARD_MS = 600;
+/**
+ * After a press that brought something new under the finger, how long a tap there does nothing: it is the second of a double tap, and was
+ * meant for what was there before. It is short, for a child who answers fast.
+ */
+export const DOUBLE_TAP_MS = 350;
 
 /** A game being played: what a screen shows, what a player does, and nothing to decide between them. */
 export abstract class GameSession<View, Target> {
@@ -31,6 +36,8 @@ export abstract class GameSession<View, Target> {
   #wait = PAUSE_MS;
   /** Ends the moment in which a tap doesn't go on (`holdNext`); null outside it. */
   #guard: (() => void) | null = null;
+  /** Ends the moment in which a tap is no answer (`holdTap`); null outside it. */
+  #tapGuard: (() => void) | null = null;
   #cue: Cue = cueOf([]);
   #left = false;
   #resting = false;
@@ -61,8 +68,13 @@ export abstract class GameSession<View, Target> {
     return () => this.#listeners.delete(listener);
   }
 
-  /** An option, a country on the map, or a card. One that is inactive does nothing. */
-  abstract tap(target: Target): void;
+  /** An option, a country on the map, or a card. One that is inactive does nothing, nor does a tap in the first moment after `next`. */
+  tap(target: Target): void {
+    if (!this.#left && this.#tapGuard === null) this.press(target);
+  }
+
+  /** What a tap comes to. */
+  protected abstract press(target: Target): void;
 
   /** A press on the question: says it again. */
   abstract repeat(): void;
@@ -72,19 +84,30 @@ export abstract class GameSession<View, Target> {
    * after an answer where the game holds it (`holdNext`): a double tap is one answer.
    */
   next(): void {
-    if (this.#guard === null) this.goOn();
+    if (this.#guard !== null) return;
+    const before = this.view;
+    this.goOn();
+    if (this.view !== before) this.holdTap();
+  }
+
+  /** A tap is no answer for a moment: what it would meet has just come under the finger. */
+  protected holdTap(): void {
+    this.#tapGuard?.();
+    this.#tapGuard = this.#ports.timer.after(DOUBLE_TAP_MS, () => (this.#tapGuard = null));
   }
 
   /** The player's `next` does nothing for a moment. */
   protected holdNext(guard: number = GO_ON_GUARD_MS): void {
-    this.#endGuard();
+    this.#guard?.();
     this.#guard = this.#ports.timer.after(guard, () => (this.#guard = null));
   }
 
   /** Back from a pause or gone, a tap is no second tap of the answer. */
-  #endGuard(): void {
+  #endGuards(): void {
     this.#guard?.();
     this.#guard = null;
+    this.#tapGuard?.();
+    this.#tapGuard = null;
   }
 
   /** Goes on: at the pause's end, or at the player's `next`. Nothing while the player has something to answer. */
@@ -95,7 +118,7 @@ export abstract class GameSession<View, Target> {
     if (this.#left) return;
     this.#resting = this.#cancel !== null;
     this.stopWaiting();
-    this.#endGuard();
+    this.#endGuards();
     this.#ports.voice.stop();
     this.keep();
   }
@@ -113,7 +136,7 @@ export abstract class GameSession<View, Target> {
     this.#left = true;
     this.keep();
     this.stopWaiting();
-    this.#endGuard();
+    this.#endGuards();
     this.#ports.voice.stop();
     this.#listeners.clear();
   }

@@ -1,4 +1,4 @@
-import { TRIP_TIMES } from '@flags/app';
+import { DOUBLE_TAP_MS, TRIP_TIMES } from '@flags/app';
 import type { ShapeCollection } from '@flags/countries';
 import { flushPromises } from '@vue/test-utils';
 import { afterEach, describe, expect, it, onTestFinished, vi } from 'vitest';
@@ -92,6 +92,7 @@ describe('a question with flags', () => {
     await game.button('Next')!.trigger('click');
     expect(game.question()).toMatch(/^Can you find/);
     expect(game.button('Next')).toBeUndefined();
+    await game.timer.pass(DOUBLE_TAP_MS);
     await answer();
     await game.timer.pass(1500);
     expect(game.question()).toMatch(/^Can you find/);
@@ -664,6 +665,7 @@ describe('a trip', () => {
     for (const code of codes) expect(game.app.html()).not.toContain(catalog.flagUrl(code));
     // All alike, where it starts too: only the dot tells of it.
     expect([looks('open').length, looks('found')]).toEqual([catalog.regionOf('europe').countries.length, []]);
+    await game.timer.pass(DOUBLE_TAP_MS);
     await arrive(game, codes[0]!);
     expect(shown()).toEqual([catalog.flagUrl(codes[0]!)]);
     expect(filled(game)).toBe(1);

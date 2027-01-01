@@ -63,8 +63,8 @@ export class RoundSession extends GameSession<RoundView, string> {
     return this.#view.question !== null && this.#view.answered === null ? linesForQuestion(this.#view) : this.said;
   }
 
-  tap(code: string): void {
-    if (!this.left) this.#answered(answer(this.#round, code));
+  protected press(code: string): void {
+    this.#answered(answer(this.#round, code));
   }
 
   /** A written answer, when the player is done writing it. */

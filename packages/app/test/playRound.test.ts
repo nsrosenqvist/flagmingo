@@ -1,6 +1,17 @@
 import { describe, expect, it } from 'vitest';
 import { definitionOf, LEVELS, modesFor, type Level, type ModeId } from '@flags/domain';
-import { GO_ON_GUARD_MS, linesForOpening, PAUSE_MS, playRound, readProgress, type Line, type RoundSession, type Sound, type Timer } from '../src/index';
+import {
+  DOUBLE_TAP_MS,
+  GO_ON_GUARD_MS,
+  linesForOpening,
+  PAUSE_MS,
+  playRound,
+  readProgress,
+  type Line,
+  type RoundSession,
+  type Sound,
+  type Timer,
+} from '../src/index';
 import { COUNTRIES, EUROPE, HOME, MemoryCatalog, nameOf, ports, region, seeded } from './fixtures';
 
 const play = (mode: ModeId, level: Level, where = EUROPE, outside = ports()) => ({
@@ -55,6 +66,7 @@ describe('a round being played', () => {
     outside.timer.pass(GO_ON_GUARD_MS);
     session.next();
     const { code } = asked(session);
+    outside.timer.pass(DOUBLE_TAP_MS);
     expect(outside.timer.waiting).toBe(0);
     outside.timer.pass(PAUSE_MS * 2);
     expect(asked(session).code).toBe(code);
@@ -82,7 +94,27 @@ describe('a round being played', () => {
     expect(session.view.answered?.code).toBe(code);
     outside.timer.pass(1);
     session.next();
-    expect([session.view.answered, asked(session).code === code, outside.timer.waiting]).toEqual([null, false, 0]);
+    expect([session.view.answered, asked(session).code === code]).toEqual([null, false]);
+  });
+
+  it('takes the second tap of a double one that goes on for no answer, and a tap after that at once', () => {
+    const { session, outside } = play('map-find', 'easy');
+    tapRight(session);
+    outside.timer.pass(GO_ON_GUARD_MS);
+    session.next();
+    outside.voice.take();
+    outside.timer.pass(DOUBLE_TAP_MS - 1);
+    tapWrong(session);
+    expect([outside.voice.take(), asked(session).options.some(({ state }) => state === 'wrong')]).toEqual([[], false]);
+    outside.timer.pass(1);
+    tapWrong(session);
+    expect(outside.voice.take()[0]).toBe('wrong');
+    // The game going on by itself holds no tap: nobody tapped.
+    tapRight(session);
+    outside.timer.pass(PAUSE_MS);
+    outside.voice.take();
+    tapWrong(session);
+    expect(outside.voice.take()[0]).toBe('wrong');
   });
 
   it('goes on at a tap after the guard, and at once after the app was away', () => {
@@ -91,13 +123,14 @@ describe('a round being played', () => {
     outside.timer.pass(GO_ON_GUARD_MS);
     session.next();
     expect(session.view.answered).toBeNull();
+    outside.timer.pass(DOUBLE_TAP_MS);
     const { code } = asked(session);
     tapRight(session);
     session.pause();
     session.resume();
     expect(outside.timer.waiting).toBe(1);
     session.next();
-    expect([session.view.answered, asked(session).code === code, outside.timer.waiting]).toEqual([null, false, 0]);
+    expect([session.view.answered, asked(session).code === code]).toEqual([null, false]);
   });
 
   it('goes on by itself after the pause, guard or no guard: the guard holds back the player’s tap only', () => {

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { playTravel, readProgress, TRIP_TIMES, writeProgress, type TravelChoice, type TravelSession } from '../src/index';
+import { DOUBLE_TAP_MS, playTravel, readProgress, TRIP_TIMES, writeProgress, type TravelChoice, type TravelSession } from '../src/index';
 import { NO_PROGRESS } from '@flags/domain';
 import { COUNTRIES, EUROPE, HOME, MemoryCatalog, ports } from './fixtures';
 
@@ -67,7 +67,33 @@ describe('a trip being flown', () => {
     session.next();
     expect(session.view.stage).toBe('asking');
     session.next();
+    expect(session.view.stage).toBe('asking');
+    outside.timer.pass(TRIP_TIMES.flight);
     expect([session.view.stage, outside.timer.waiting]).toEqual(['asking', 0]);
+  });
+
+  it('takes the second tap of a double one that goes on for no answer, nor one on the button that turns the ticket, and a later one at once', () => {
+    for (const level of ['medium', 'hard'] as const) {
+      const game = play(level);
+      const { session, outside } = game;
+      if (level === 'hard') session.repeat();
+      else {
+        flyThere(game);
+        session.tap(asked(session));
+        outside.timer.pass(TRIP_TIMES.flight);
+        outside.timer.pass(TRIP_TIMES.doubleTap);
+        session.next();
+      }
+      expect(session.view.stage).toBe('asking');
+      outside.voice.take();
+      const other = wrong(session);
+      outside.timer.pass(DOUBLE_TAP_MS - 1);
+      session.tap(other);
+      expect([outside.voice.take(), session.view.places.some(({ state }) => state === 'wrong')]).toEqual([[], false]);
+      outside.timer.pass(1);
+      session.tap(other);
+      expect(outside.voice.take()[0]).toBe('wrong');
+    }
   });
 
   it('is there at once where the device asks for less motion', () => {
@@ -159,6 +185,7 @@ describe('a trip being flown', () => {
     session.repeat();
     expect([outside.voice.take(), session.view.ticket!.isUp]).toEqual([['turn', { kind: 'ticket' }], true]);
     session.repeat();
+    outside.timer.pass(DOUBLE_TAP_MS);
     session.tap(asked(session));
     outside.timer.pass(TRIP_TIMES.flight);
     outside.voice.take();

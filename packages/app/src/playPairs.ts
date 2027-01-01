@@ -42,8 +42,7 @@ export class PairsSession extends GameSession<PairsView, number> {
     return this.said.length > 0 ? this.said : [{ kind: 'game', mode: 'pairs' }];
   }
 
-  tap(cardIndex: number): void {
-    if (this.left) return;
+  protected press(cardIndex: number): void {
     const { game, outcome } = turn(this.#game, cardIndex);
     if (outcome.kind === 'ignored') return;
     this.stopWaiting();

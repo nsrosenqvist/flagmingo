@@ -70,8 +70,7 @@ export class TravelSession extends GameSession<TripView, string> {
     return stage === 'landed' || stage === 'over' ? this.said : linesForTrip(this.#view);
   }
 
-  tap(code: string): void {
-    if (this.left) return;
+  protected press(code: string): void {
     const { trip, outcome } = flyTo(this.#trip, code);
     if (outcome.kind === 'ignored') return;
     this.#show(trip);
@@ -87,6 +86,8 @@ export class TravelSession extends GameSession<TripView, string> {
     if (turned !== this.#trip) {
       this.#show(turned);
       this.say(cueForTicket(this.#view));
+      // The button that turns it lies on the map, and is gone: a finger that comes down twice would press a country.
+      this.holdTap();
     } else if (this.#view.stage === 'over') this.sayAgain();
     else this.say(cueForTrip(this.#view));
     this.changed();
