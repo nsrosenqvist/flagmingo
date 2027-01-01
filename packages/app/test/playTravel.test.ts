@@ -21,9 +21,11 @@ const CENTERS: Readonly<Record<string, readonly [number, number]>> = {
 const catalog = new MemoryCatalog({ countries: COUNTRIES.map((country) => ({ ...country, center: CENTERS[country.code]! })) });
 const REGION = { ...EUROPE, bounds: [-24, 34, 32, 71] } as const;
 
+const MAP = { width: 320, height: 440 };
+
 const play = (level: 'easy' | 'medium' | 'hard', more: Partial<TravelChoice> = {}, outside = ports(1, catalog)) => ({
   outside,
-  session: playTravel({ level, region: REGION, home: HOME, firstRound: false, own: 'SE', flies: true, ...more }, outside),
+  session: playTravel({ level, region: REGION, home: HOME, firstRound: false, own: 'SE', flies: true, map: MAP, ...more }, outside),
 });
 const asked = (session: TravelSession): string => session.view.question!.code;
 const wrong = (session: TravelSession): string => session.view.places.find(({ code, state }) => state === 'open' && code !== asked(session))!.code;
@@ -35,6 +37,17 @@ function flyThere({ session, outside }: ReturnType<typeof play>): void {
 }
 
 describe('a trip being flown', () => {
+  it('keeps the countries lit up where the map changes its size, and lights fewer on a small one from the next ask', () => {
+    const lit = ({ session }: ReturnType<typeof play>) => session.view.places.filter(({ state }) => state === 'open').length;
+    const [still, turned] = [play('medium'), play('medium')];
+    expect(lit(turned)).toBe(6);
+    turned.session.onMap({ width: 500, height: 150 });
+    expect(lit(turned)).toBe(6);
+    flyThere(turned);
+    flyThere(still);
+    expect(lit(turned)).toBeLessThan(lit(still));
+  });
+
   it('asks for a country, flies there, says its name on landing, and asks for the next', () => {
     const { session, outside } = play('easy');
     const code = asked(session);

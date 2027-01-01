@@ -11,6 +11,8 @@ export const ZOOM = { min: -2, max: 8 } as const;
 
 /** The world's width in pixels at a zoom, as MapLibre draws it. */
 export const worldSize = (zoom: number): number => 512 * 2 ** zoom;
+/** The zoom the world is that wide at. */
+export const zoomOf = (width: number): number => Math.log2(width / 512);
 
 /** How far a country's main land reaches at a zoom, in pixels: the longer side of the box round it. */
 export const drawnExtent = ({ width, height }: Pick<Place, 'width' | 'height'>, zoom: number): number => Math.max(width, height) * worldSize(zoom);

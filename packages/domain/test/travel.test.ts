@@ -4,6 +4,7 @@ import {
   flyTo,
   goOnFrom,
   land,
+  onMap,
   NO_GAMES_YET,
   NO_PROGRESS,
   questionsAhead,
@@ -33,9 +34,12 @@ const BOUNDS = [-52, -38, 52, 38] as const;
 const HOME = WORLD.slice(0, 3);
 /** How many of the countries nearest its start a first easy trip may go to. */
 const NEAREST = 8;
+/** The smallest phone's map, and that of one held sideways. */
+const UPRIGHT = { width: 320, height: 440 };
+const SIDEWAYS = { width: 692, height: 190 };
 const SEEDS = Array.from({ length: 50 }, (_, seed) => seed);
 const begin = (level: Level, more: Partial<Parameters<typeof startTrip>[0]> = {}): Trip =>
-  startTrip({ level, countries: WORLD, bounds: BOUNDS, home: HOME, own: 'AA', random: seeded(1), ...more });
+  startTrip({ level, countries: WORLD, bounds: BOUNDS, home: HOME, own: 'AA', map: UPRIGHT, random: seeded(1), ...more });
 
 const target = (trip: Trip): string => trip.ask!.code;
 const inState = (trip: Trip, state: 'open' | 'wrong' | 'found' | 'start'): string[] =>
@@ -491,6 +495,33 @@ describe('countries that lie closer than a finger is wide', () => {
   it('are two on easy', () => {
     const { asks } = flownThrough(begin('easy', crowded));
     for (const ask of asks.slice(1)) expect(open(ask)).toHaveLength(2);
+  });
+});
+
+describe('a phone that is turned', () => {
+  const near = WORLD.map((country) => ({ ...country, center: [country.center[0] / 2, country.center[1] / 2] as const }));
+  /** How many are lit up at each ask, the map `turned` as the third one is on the screen. */
+  const litUp = (level: Level, turned: typeof UPRIGHT | null): number[] => {
+    let trip = begin(level, { countries: near, home: near.slice(0, 1), options: 4 });
+    const counts: number[] = [];
+    while (trip.ask !== null) {
+      if (counts.length === 3 && turned !== null) {
+        const before = open(trip);
+        trip = onMap(trip, turned);
+        expect(open(trip)).toEqual(before);
+      }
+      counts.push(open(trip).length);
+      trip = goOn(arrive(trip));
+    }
+    return counts;
+  };
+
+  it.each(['easy', 'medium'] as const)('keeps the countries lit up on %s, and has the next lie a finger apart on the map as it is then', (level) => {
+    const [upright, turned] = [litUp(level, null), litUp(level, SIDEWAYS)];
+    expect(turned.slice(0, 4)).toEqual(upright.slice(0, 4));
+    const sum = (counts: number[]) => counts.slice(4).reduce((all, count) => all + count, 0);
+    expect(sum(turned)).toBeLessThan(sum(upright));
+    expect(Math.min(...turned.slice(4))).toBeGreaterThanOrEqual(level === 'easy' ? 2 : 4);
   });
 });
 

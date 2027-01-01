@@ -3,11 +3,13 @@ import {
   flyTo,
   goOnFrom,
   land,
+  onMap,
   questionsAhead,
   startTrip,
   turnTicket,
   viewOfTrip,
   withTrip,
+  type MapSize,
   type Progress,
   type Random,
   type Trip,
@@ -24,6 +26,8 @@ export interface TravelChoice extends GameChoice {
   readonly own: string | null;
   /** Whether the traveler flies over the map. Not where the device asks for less motion: it is there at once. */
   readonly flies: boolean;
+  /** The size of the map it is flown on, as it starts (`TravelSession.onMap`). */
+  readonly map: MapSize;
 }
 
 /** What the question bar may come to hold (`TravelSession.askedAhead`). */
@@ -44,7 +48,7 @@ export class TravelSession extends GameSession<TripView, string> {
   #view: TripView;
 
   constructor(choice: TravelChoice, ports: GamePorts) {
-    const { level, region, home, own, flies } = choice;
+    const { level, region, home, own, flies, map } = choice;
     const { catalog, random, store } = ports;
     super(ports);
     this.#flies = flies;
@@ -56,6 +60,7 @@ export class TravelSession extends GameSession<TripView, string> {
       bounds: region.bounds,
       home: catalog.countries.filter(({ code }) => home.countries.includes(code)),
       own,
+      map,
       trips: progress.trips,
       options: progress.options.travel,
       random,
@@ -86,6 +91,11 @@ export class TravelSession extends GameSession<TripView, string> {
       lines: ahead.stage === 'landed' ? cueForLanding({ kind: 'arrived', code: ahead.question.code }).shown : linesForTrip(ahead),
       hasFlag: ahead.question.showsFlag,
     }));
+  }
+
+  /** The map has another size, as where a phone is turned: the next asks are chosen for it. The countries of this one stay as they are. */
+  onMap(map: MapSize): void {
+    this.#trip = onMap(this.#trip, map);
   }
 
   protected press(code: string): void {

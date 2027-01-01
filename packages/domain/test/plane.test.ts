@@ -1,5 +1,5 @@
-import { expect, it } from 'vitest';
-import { frameOf, nearestTwo, smallestWorld, toPlane } from '../src/index';
+import { describe, expect, it } from 'vitest';
+import { fitOn, frameOf, nearestTwo, toPlane } from '../src/index';
 
 it('puts the world on a plane one wide, the equator in its middle', () => {
   expect(toPlane(0, 0)).toEqual({ x: 0.5, y: 0.5 });
@@ -23,9 +23,28 @@ it('frames countries with room round each, the same round one alone', () => {
   expect(two.maxY).toBeCloseTo(0.5 + room);
 });
 
-it('says how large the world is on the smallest map that shows a frame, by its tighter side', () => {
-  expect(smallestWorld({ minX: 0, minY: 0, maxX: 1, maxY: 0.1 })).toBe(296);
-  expect(smallestWorld({ minX: 0, minY: 0, maxX: 0.1, maxY: 1 })).toBe(416);
+describe('a map that shows a box', () => {
+  const map = { width: 324, height: 424 };
+  const at = (x: number, y: number) => ({ x, y });
+
+  it('has all of it as close as its tighter side lets it, in its middle', () => {
+    expect(fitOn(map, { minX: 0, minY: 0, maxX: 1, maxY: 0.1 }, [])).toEqual({ center: { x: 0.5, y: expect.closeTo(0.05) }, world: 300 });
+    expect(fitOn(map, { minX: 0, minY: 0, maxX: 0.1, maxY: 1 }, [])).toEqual({ center: { x: expect.closeTo(0.05), y: 0.5 }, world: 400 });
+  });
+
+  it('has room for the ring round a country near its edge, and takes it from that edge alone', () => {
+    const box = { minX: 0, minY: 0, maxX: 1, maxY: 0.1 };
+    expect(fitOn(map, box, [at(0.5, 0.05)]).world).toBe(300);
+    const { center, world } = fitOn(map, box, [at(0.5, 0.05), at(1, 0.05)]);
+    expect(world).toBe(324 - 12 - 36);
+    // The far edge is where it was.
+    expect((0 - center.x) * world + 324 / 2).toBeCloseTo(12);
+    expect((1 - center.x) * world + 324 / 2).toBeCloseTo(324 - 36);
+  });
+
+  it('shows what it can where there is no room for the rings', () => {
+    expect(fitOn({ width: 60, height: 60 }, { minX: 0, minY: 0, maxX: 1, maxY: 1 }, [at(0, 0), at(1, 1)]).world).toBe(15);
+  });
 });
 
 it('tells how far apart the nearest two of some places are', () => {

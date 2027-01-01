@@ -137,7 +137,8 @@ Why it is as it is: ADR 0002, *Around the world*. The rules are in `packages/dom
   back. The first country has the map to itself, ringed where it is drawn small. Pressed without a choice, it is met and collected, but
   clears no miss and doesn't count as found on easy; so it is none that the next ones wait for to join, nor one missed before, where there is another. A later new one is lit up beside ones the
   trip has been to; one to go back to, beside others it has been to and at most one it hasn't. Two are lit up at first, then 3 and 4 by the other
-  easy games' rule. Never the one where the dot stands. They are at least 56 pixels apart on the smallest phone (320 by 440 for the map).
+  easy games' rule. Never the one where the dot stands. They are at least 56 pixels apart on the map as large as it is,
+  so a low one, on a phone held sideways, lights up fewer now and then: two at the least.
 - **Further each time:** easy's countries are those every easy game has, which grow as the child finds them (*A round of questions*); of those a trip goes
   to the 8 nearest the start, 4 more for each easy trip flown to its last stop, and always as far as one that the next wait for to join. One of
   those is always among its stops, so a trip has something new until all the world is found: about 90 trips, if nothing else is played.
@@ -145,7 +146,8 @@ Why it is as it is: ADR 0002, *Around the world*. The rules are in `packages/dom
   hard's as well, before one comes back to a country.
 - **Medium** is flown on a continent, ten stops or as many as it has: three new, then back and new by turns. One is gone back to once, two
   stops after it was first reached at the soonest, a missed one first. Of the 4–6 lit up half are visited and half new, as far as there are.
-  They are 56 pixels apart, except in North America, where they are at least 36.
+  They are 56 pixels apart on the map as large as it is, except in North America, where they are at least 36. On a phone held sideways they are
+  mostly 5 or 6, and 4 on the lowest, where those may be nearer. A phone turned mid-trip, on easy too, keeps the countries of the ask it is at; the next are chosen for the map as it then is.
 - **Hard** has three tickets of 3 flags each, on the world or a continent, nine different countries where it has them. The ticket is where the question is
   elsewhere. Its flags are up until "Fly!" is pressed; then they turn over, to numbers, the next one framed. Each place shows its
   flag again as it is reached. Every country can be pressed and none is lit up. No flag ahead shows by itself: the next place shows its

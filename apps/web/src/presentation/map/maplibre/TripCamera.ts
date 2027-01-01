@@ -1,11 +1,11 @@
 import { TRIP_TIMES } from '@flags/app';
-import { FINGER_TARGET_PX, FRAME_PADDING_PX, frameOf, nearestTwo, toPlane, type MapPoint } from '@flags/domain';
-import { LngLat, type Map as MapLibre } from 'maplibre-gl';
+import { FINGER_TARGET_PX, fitOn, frameOf, nearestTwo, toPlane, type MapPoint } from '@flags/domain';
+import type { Map as MapLibre } from 'maplibre-gl';
 import { eased } from '../flight';
 import { viewBetween, viewWith, wayBetween, type Seen, type View } from '../flightView';
 import { plantedReach, type Side } from '../planted';
 import type { Place } from '../shapes';
-import { worldSize } from '../sizes';
+import { worldSize, zoomOf } from '../sizes';
 import { toLatitude, type Leeway } from '../viewLimits';
 import { WIDEST } from './TravelerMark';
 
@@ -20,7 +20,7 @@ export const cameraOf = ({ center, zoom }: View): { center: [number, number]; zo
 
 /** What a trip's camera asks the board. Places are on the turned map's plane. */
 interface TripMap {
-  readonly map: Pick<MapLibre, 'getCenter' | 'getZoom' | 'cameraForBounds' | 'jumpTo' | 'stop' | 'redraw'>;
+  readonly map: Pick<MapLibre, 'getCenter' | 'getZoom' | 'jumpTo' | 'stop' | 'redraw'>;
   readonly leeway: Leeway;
   readonly places: readonly Place[];
   /** A country's center, where it is pressed; and its middle, where the traveler stands. */
@@ -86,18 +86,14 @@ export class TripCamera {
   /** Where the question has the map: on the trip's countries; undefined where it is on the whole region. */
   public camera(): { center: [number, number]; zoom: number } | undefined {
     if (this.frame === null) return undefined;
-    const { minX, minY, maxX, maxY } = frameOf(this.frame.map(this.on.centerOf));
-    const [west, east] = [minX * 360 - 180, maxX * 360 - 180];
-    const camera = this.on.map.cameraForBounds([west, toLatitude(maxY), east, toLatitude(minY)], { padding: FRAME_PADDING_PX, maxZoom: CLOSEST });
-    if (camera?.zoom === undefined) return undefined;
-    const { lng, lat } = LngLat.convert(camera.center!);
-    return cameraOf(this.withTraveler(this.frame, { center: toPlane(lng, lat), zoom: camera.zoom }));
+    const toPress = this.frame.filter((code) => code !== this.at).map(this.on.centerOf);
+    const { center, world } = fitOn(this.on.leeway.size(), frameOf(this.frame.map(this.on.centerOf)), toPress);
+    return cameraOf(this.withTraveler(toPress, { center, zoom: Math.min(CLOSEST, zoomOf(world)) }));
   }
 
   /** That view with the traveler and its flag, where it has one, on it too, unless the countries to press would be too near each other. */
-  private withTraveler(frame: readonly string[], view: View): View {
+  private withTraveler(toPress: readonly MapPoint[], view: View): View {
     const after = this.at === null ? view : this.viewOn([this.travelerAt(this.at)], view);
-    const toPress = frame.filter((code) => code !== this.at).map(this.on.centerOf);
     return nearestTwo(toPress) * worldSize(after.zoom) < FINGER_TARGET_PX ? view : after;
   }
 

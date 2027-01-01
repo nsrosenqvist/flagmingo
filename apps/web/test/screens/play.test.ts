@@ -657,6 +657,16 @@ describe('a trip', () => {
     expect([game.question(), goal(game), filled(game)]).toEqual(['Fly to this country!', code, 0]);
   });
 
+  it('lights up fewer countries on a low map, as on a phone held sideways, where more would be too near each other', async () => {
+    await play('travel/europe', { ...SETTINGS, level: 'medium' });
+    expect(looks('lit')).toHaveLength(6);
+    vi.spyOn(HTMLElement.prototype, 'getBoundingClientRect').mockReturnValue(new DOMRect(0, 0, 700, 198));
+    await play('travel/europe', { ...SETTINGS, level: 'medium' });
+    expect(looks('lit').length).toBeLessThan(6);
+    // Any country of the region may be pointed out: there is room for the ring round each.
+    expect(board().options.ringed).toEqual(catalog.regionOf('europe').countries);
+  });
+
   it('asks back on medium by the name alone', async () => {
     const game = await play('travel/europe', { ...SETTINGS, level: 'medium' });
     for (let stop = 0; stop < 3; stop++) await arrive(game, goal(game));

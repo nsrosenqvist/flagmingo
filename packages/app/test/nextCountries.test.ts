@@ -36,7 +36,7 @@ describe('a game’s countries are those not met yet', () => {
   it.each(['medium', 'hard'] as const)('on a trip, %s', (level) => {
     const fresh = ['AT', 'DE', 'ES', 'FR', 'IT'];
     const outside = metAllBut(fresh);
-    const session = playTravel({ ...choice, level, own: null, flies: false }, outside);
+    const session = playTravel({ ...choice, level, own: null, flies: false, map: { width: 320, height: 440 } }, outside);
     if (level === 'hard') session.repeat();
     const start = session.view.start;
     for (let taps = 0; session.view.stage !== 'over'; taps++) {

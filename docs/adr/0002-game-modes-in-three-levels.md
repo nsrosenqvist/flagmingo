@@ -182,11 +182,14 @@ Chosen in the build:
   again, goes there while there is another.
 - **The right one is pointed out after two wrong,** as elsewhere, but after one where only two countries are left: pressing the other to be rid of it
   teaches nothing. Where the flag is the question, the ring comes without the name.
-- Countries to choose from are a finger's target apart on the smallest phone (320 by 440 for the map). North America hasn't four such:
+- Countries to choose from are a finger's target apart on the player's own map, whose size the trip is told as it starts (`fitOn` in `plane.ts` says how near a map
+  of that size shows them). On a phone held upright that changes next to nothing; held sideways the map is some 190 to 235 pixels high, and they were 40 apart, so
+  one fewer is lit up there now and then. A phone turned mid-trip keeps the ask it is at, which has been said and may have been half answered, and the next are
+  chosen for the map as it then is. North America hasn't four such:
   only Canada and Mexico are clear of Cuba, Jamaica and Haiti. There they are as far apart as they come, 36 pixels at least.
 - No two flags that can't be told apart are on one ticket, and on hard pressing the twin of the one wanted does nothing. Medium never lights one up.
 - The next country, drawn smaller than a finger's target, gets the beating ring of one pointed out where it is the only one lit up.
-- The flag goes under the dot where it would hide a country to press.
+- The flag goes under the dot where it would hide more of a country to press. The flag of one just pressed by mistake is never under another.
 - As easy asks for the next country its map also holds the dot and its flag, except where the countries to press would come closer than a
   finger: then those go first, and the flight brings the dot into view.
 - Lit neighbors have a thin border between them, in every mode, or several would look like one.

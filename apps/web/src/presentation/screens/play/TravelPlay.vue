@@ -1,68 +1,23 @@
 <script setup lang="ts">
-import { playTravel, TRIP_TIMES, type GameChoice } from '@flags/app';
-import { PlaneTakeoff } from '@lucide/vue';
-import { computed } from 'vue';
-import FoundFlags from '../../components/game/FoundFlags.vue';
-import { useReadyFlags } from '../../components/game/readyFlags';
-import UiButton from '../../components/ui/UiButton.vue';
-import { useMedia } from '../../desk';
-import { useI18n } from '../../i18n';
-import { turnedTo } from '../../map/oneWorld';
-import QuizMap from '../../map/QuizMap.vue';
-import { useServices } from '../../services';
-import { useSession } from '../../session';
-import { firstTryLine } from '../../wording';
+import type { GameChoice } from '@flags/app';
+import type { MapSize } from '@flags/domain';
+import { onMounted, shallowRef, useTemplateRef } from 'vue';
+import { mapIn } from '../../map/mapRoom';
 import PlayLayout from '../PlayLayout.vue';
-import { travelBoardOf } from './travelBoard';
+import TripPlay from './TripPlay.vue';
 
 /**
- * A trip on the map: a red dot flies to the country asked for. The bar asks where to, by the country's flag, its name or both. On
- * hard the bar is a ticket to remember, and turned over it fills with the flags again as they are reached; while it is up, a button on
- * the map, where there is nothing to press yet, turns it over.
+ * A trip on the map. Which countries are lit up together hangs on how large the map is, so that each can be pressed with a finger: its
+ * room is measured first, in the layout it will have, before anything is on the screen.
  */
 const { choice } = defineProps<{ choice: GameChoice }>();
 const emit = defineEmits<{ again: [] }>();
-const { t } = useI18n();
-const { catalog, deviceRegion } = useServices();
-/** As the game opens: a trip doesn't change halfway. */
-const still = useMedia('(prefers-reduced-motion: reduce)').value;
-const { session, view, said, asked } = useSession((ports) => playTravel({ ...choice, own: deviceRegion, flies: !still }, ports));
-
-const ahead = session.askedAhead;
-/** A map of the whole world has the start in its middle, so that an easy trip, which stays near it, never runs off its edge. */
-const bounds = turnedTo(choice.region.bounds, catalog.countryOf(view.value.start).center[0]);
-const board = computed(() => travelBoardOf(view.value, TRIP_TIMES.flight));
-const progress = computed(() => ({ done: view.value.stops.length, total: view.value.total }));
-const flag = computed(() => (view.value.question?.showsFlag ? view.value.question.code : null));
-/** The bar shows the country's flag as the traveler lands, also where the question had none; a ticket turned up shows all of its own. */
-useReadyFlags(() => [view.value.question?.code, ...(view.value.ticket?.places ?? []).map((place) => place.flag)].filter((code) => code != null));
-const score = computed(() => firstTryLine(view.value.firstTry, view.value.total));
-
-/** A press while the traveler flies, or has just landed, goes on: the session knows when it is too soon. */
-function tapMap(code: string | null): void {
-  if (view.value.stage !== 'asking') session.next();
-  else if (code !== null) session.tap(code);
-}
+const map = shallowRef<MapSize | null>(null);
+const room = useTemplateRef<HTMLElement>('room');
+onMounted(() => (map.value = mapIn(room.value!.getBoundingClientRect())));
 </script>
 
 <template>
-  <PlayLayout v-if="view.stage === 'over'" :said><FoundFlags :codes="view.found" :score @again="emit('again')" /></PlayLayout>
-  <PlayLayout v-else :asked :flag :ticket="view.ticket" :ahead :said :progress wide @say="session.repeat()">
-    <div class="relative size-full">
-      <QuizMap
-        :bounds
-        :states="board.states"
-        :lit="board.lit"
-        :flagged="board.flagged"
-        :traveler="board.traveler"
-        :frame="view.frame"
-        :asked="view.question?.code"
-        :motion="view.map"
-        @tap="tapMap"
-      />
-      <div v-if="view.ticket?.isUp" class="absolute inset-x-0 bottom-6 flex justify-center short:bottom-4">
-        <UiButton :icon="PlaneTakeoff" @click="session.repeat()">{{ t('play.takeOff') }}</UiButton>
-      </div>
-    </div>
-  </PlayLayout>
+  <PlayLayout v-if="map === null" :asked="[]" wide><div ref="room" class="size-full" /></PlayLayout>
+  <TripPlay v-else :choice :map @again="emit('again')" />
 </template>

@@ -1,4 +1,4 @@
-import type { MapMotion } from '@flags/domain';
+import { fitOn, frameOf, toPlane, type MapMotion } from '@flags/domain';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { packagedCatalog as catalog } from '../../src/infrastructure/countries/packagedCatalog';
 
@@ -17,7 +17,6 @@ const { FakeMap, FakeMarker, FakeLngLat, GPUInitializationError, flagPicture } =
     public readonly listeners = new Map<string, ((event: object) => void)[]>();
     public shown: { features: { properties: { code: string } }[] } = { features: [] };
     /** The region, when the map opens: at zoom 2.5. */
-    public readonly cameraForBounds = vi.fn((bounds: number[]) => ({ center: [(bounds[0]! + bounds[2]!) / 2, (bounds[1]! + bounds[3]!) / 2], zoom: 2.5 }));
     public readonly jumpTo = vi.fn();
     public readonly remove = vi.fn();
     public readonly updateImage = vi.fn();
@@ -97,6 +96,7 @@ vi.mock('../../src/presentation/map/maplibre/pictures', () => ({ PIXEL_RATIO: 2,
 
 const { MapLibreBoard } = await import('../../src/presentation/map/maplibre/MapLibreBoard');
 const { SLIDE } = await import('../../src/presentation/map/taps');
+const { worldSize, zoomOf } = await import('../../src/presentation/map/sizes');
 const { NoWebGL } = await import('../../src/presentation/map/board');
 
 const PALETTE = { sea: '#111', scenery: '#222', open: '#333', lit: '#444', 'lit-line': '#4a4', found: '#555', wrong: '#666', border: '#777', strong: '#888' };
@@ -107,6 +107,8 @@ const EUROPE = [-25, 34, 45, 71.5] as const;
 const OCEANIA = [112, -48, 210, 16] as const;
 /** A longitude on a map with these bounds: their middle is 0. */
 const onMap = ([west, , east]: readonly [number, number, number, number], longitude: number) => longitude - (west + east) / 2;
+/** What a map of Europe opens on in the made-up frame: as near as its 400 px of height let it be. */
+const WHOLE = { center: [expect.closeTo(0), expect.closeTo(57.2, 1)], zoom: expect.closeTo(1.963) };
 const boards: InstanceType<typeof MapLibreBoard>[] = [];
 const boardOf = (motion: MapMotion = 'still', bounds: readonly [number, number, number, number] = EUROPE, frame: readonly string[] | null = null) => {
   const container = Object.defineProperties(document.createElement('div'), { clientWidth: { value: 1000 }, clientHeight: { value: 400 } });
@@ -156,37 +158,34 @@ describe('the map', () => {
     expect(renderWorldCopies).toBe(false);
     expect(transformConstrain({ lng: 170, lat: 50 }, 3).center.lng).toBeLessThan(170);
     expect(transformConstrain({ lng: 10, lat: 50 }, 5)).toMatchObject({ center: { lng: expect.closeTo(10) }, zoom: 5 });
-    expect([transformConstrain({ lng: 0, lat: 0 }, 1).zoom, transformConstrain({ lng: 0, lat: 0 }, 20).zoom]).toEqual([2.5, 8]);
+    expect([transformConstrain({ lng: 0, lat: 0 }, 1).zoom, transformConstrain({ lng: 0, lat: 0 }, 20).zoom]).toEqual([WHOLE.zoom, 8]);
   });
 
   it('opens on the region, and fits it again when the screen turns, keeping the player’s zoom once they have moved', () => {
     const { map } = boardOf('free');
-    const region = { center: [0, 52.75], zoom: 2.5 };
-    expect(map.cameraForBounds).toHaveBeenCalledWith([-35, 34, 35, 71.5], expect.anything());
-    expect(map.jumpTo).toHaveBeenLastCalledWith(region);
+    expect(map.jumpTo).toHaveBeenLastCalledWith(WHOLE);
     map.fire('movestart');
     map.fire('resize');
-    expect(map.jumpTo).toHaveBeenLastCalledWith(region);
+    expect(map.jumpTo).toHaveBeenLastCalledWith(WHOLE);
     map.fire('movestart', { originalEvent: {} });
     map.zoom = 5;
     map.fire('resize');
     expect(map.jumpTo).toHaveBeenLastCalledWith({ zoom: 5 });
     map.zoom = 1;
     map.fire('resize');
-    expect(map.jumpTo).toHaveBeenLastCalledWith({ zoom: 2.5 });
+    expect(map.jumpTo).toHaveBeenLastCalledWith({ zoom: WHOLE.zoom });
   });
 
   it('goes back to the region at a new question where it returns, once the player has moved, and stays put where it is free', () => {
-    const region = { center: [0, 52.75], zoom: 2.5 };
     const returning = boardOf('returns');
     returning.board.ask();
     expect(returning.map.easeTo).not.toHaveBeenCalled();
     returning.map.fire('movestart', { originalEvent: {} });
     returning.board.ask();
-    expect(returning.map.easeTo).toHaveBeenCalledExactlyOnceWith(region, expect.anything());
+    expect(returning.map.easeTo).toHaveBeenCalledExactlyOnceWith(WHOLE, expect.anything());
     returning.map.zoom = 5;
     returning.map.fire('resize');
-    expect(returning.map.jumpTo).toHaveBeenLastCalledWith(region);
+    expect(returning.map.jumpTo).toHaveBeenLastCalledWith(WHOLE);
     const free = boardOf('free');
     free.map.fire('movestart', { originalEvent: {} });
     free.board.ask();
@@ -195,8 +194,9 @@ describe('the map', () => {
 
   it('may be panned over all it opened on, wider than the region on a wide screen', () => {
     const { transformConstrain } = boardOf('free').map.options;
-    expect(transformConstrain({ lng: 25, lat: 52.75 }, 3.5).center.lng).toBeCloseTo(25);
-    expect(transformConstrain({ lng: 60, lat: 52.75 }, 3.5).center.lng).toBeLessThan(35);
+    // It opened on 180 degrees, and the region is 70.
+    expect(transformConstrain({ lng: 55, lat: 52.75 }, 3.5).center.lng).toBeCloseTo(55);
+    expect(transformConstrain({ lng: 80, lat: 52.75 }, 3.5).center.lng).toBeLessThan(60);
   });
 
   it('pans only once a finger has slid further than a tap may, and takes no double tap for a zoom', () => {
@@ -444,6 +444,25 @@ describe('the looks', () => {
   });
 });
 
+describe('a country near the edge that may be pointed out', () => {
+  const opened = (ringed: readonly string[]) => {
+    const container = Object.defineProperties(document.createElement('div'), { clientWidth: { value: 692 }, clientHeight: { value: 190 } });
+    const palette = PALETTE;
+    boards.push(new MapLibreBoard({ container, title: 'Map', shapes, countryOf, flagUrl, bounds: EUROPE, ringed, motion: 'free', palette, onTap, onState }));
+    const { center, zoom } = FakeMap.last.jumpTo.mock.lastCall![0] as { center: [number, number]; zoom: number };
+    /** How far a country's middle is from the map's foot, in pixels. */
+    const overFoot = (code: string) => 95 - (toPlane(0, countryOf(code).center[1]).y - toPlane(...center).y) * worldSize(zoom);
+    return { zoom, overFoot };
+  };
+
+  it('has room for its ring, as Cyprus’s on the low map of a phone held sideways', () => {
+    expect(opened([]).overFoot('CY')).toBeLessThan(25);
+    const { zoom, overFoot } = opened(['SE', 'CY']);
+    expect(overFoot('CY')).toBeCloseTo(36);
+    expect(opened([]).zoom - zoom).toBeLessThan(0.2);
+  });
+});
+
 describe('a trip', () => {
   const WORLD = [-170, -56, 190, 78] as const;
   /** A trip from Sweden to Norway, both in the frame of the made-up map. */
@@ -465,19 +484,17 @@ describe('a trip', () => {
 
   it('opens on its countries, and no further in than shows where they are', () => {
     const { map } = begin();
-    const [bounds, options] = map.cameraForBounds.mock.lastCall! as unknown as [number[], { maxZoom: number }];
+    const { center, zoom } = map.jumpTo.mock.lastCall![0] as { center: [number, number]; zoom: number };
     for (const code of ['SE', 'NO']) {
-      const longitude = onMap(WORLD, countryOf(code).center[0]);
-      expect(longitude).toBeGreaterThan(bounds[0]!);
-      expect(longitude).toBeLessThan(bounds[2]!);
-      expect(countryOf(code).center[1]).toBeGreaterThan(bounds[1]!);
-      expect(countryOf(code).center[1]).toBeLessThan(bounds[3]!);
+      const pixels = ((onMap(WORLD, countryOf(code).center[0]) - center[0]) / 360) * worldSize(zoom);
+      expect(Math.abs(pixels)).toBeLessThan(500 - 36);
     }
-    expect(options.maxZoom).toBeLessThan(5);
+    expect(zoom).toBeLessThan(5);
   });
 
   it('stands still for a new ask whose countries are in view, and near enough, and moves for one whose aren’t', () => {
     const { board, map } = begin();
+    map.zoom = 4;
     board.ask(['SE', 'DK']);
     expect(map.easeTo).not.toHaveBeenCalled();
     board.ask(['SE', 'JP']);
@@ -485,11 +502,11 @@ describe('a trip', () => {
     map.zoom = 1;
     board.ask(['SE', 'DK']);
     expect(map.easeTo).toHaveBeenCalledTimes(2);
-    map.zoom = 3;
+    map.zoom = 4;
     map.fire('movestart', { originalEvent: {} });
     board.ask(['SE', 'DK']);
     expect(map.easeTo).toHaveBeenCalledTimes(3);
-    expect(map.easeTo).toHaveBeenLastCalledWith({ center: expect.anything(), zoom: 2.5, duration: expect.any(Number) }, expect.anything());
+    expect(map.easeTo).toHaveBeenLastCalledWith({ center: expect.anything(), zoom: expect.closeTo(2.96), duration: expect.any(Number) }, expect.anything());
   });
 
   it('leaves the map to the ask where the country lit up is out of view, and rings one drawn smaller than a finger', () => {
@@ -685,7 +702,9 @@ describe('a trip', () => {
     const { board, map } = begin();
     // Norway's middle is far north of where its flag sits in other games.
     map.zoom = 1;
-    map.cameraForBounds.mockReturnValue({ center: [onMap(WORLD, 10), 60], zoom: 4 } as never);
+    const onPlane = (code: string) => toPlane(onMap(WORLD, countryOf(code).center[0]), countryOf(code).center[1]);
+    /** As near as the countries alone let the map be. */
+    const nearFor = (...codes: string[]) => zoomOf(fitOn({ width: 1000, height: 400 }, frameOf(['NO', ...codes].map(onPlane)), codes.map(onPlane)).world);
     board.setTraveler({ at: 'NO', from: null, flightMs: null });
     const zoomFor = (frame: readonly string[]): number => {
       board.ask(frame);
@@ -693,9 +712,9 @@ describe('a trip', () => {
     };
     // Where a trip starts there is only the dot; where it has landed, its flag too.
     const dotAlone = zoomFor(['NO', 'DE', 'IT']);
-    expect(dotAlone).toBeLessThan(4);
+    expect(dotAlone).toBeLessThan(nearFor('DE', 'IT'));
     board.setLooks(new Map([['NO', 'found']]));
     expect(zoomFor(['NO', 'DE', 'IT'])).toBeLessThan(dotAlone);
-    expect(zoomFor(['NO', 'BE', 'LU'])).toBe(4);
+    expect(zoomFor(['NO', 'BE', 'LU'])).toBeCloseTo(nearFor('BE', 'LU'));
   });
 });

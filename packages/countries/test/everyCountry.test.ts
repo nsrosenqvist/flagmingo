@@ -306,6 +306,7 @@ describe('trips one after another', () => {
       bounds: regionOf(region).bounds,
       home: COUNTRIES.filter(({ code }) => regionOf('nordics').countries.includes(code)),
       own: 'SE',
+      map: { width: 320, height: 440 },
       trips: before.trips,
       options: before.options.travel,
       earlier: earlierGames(before),

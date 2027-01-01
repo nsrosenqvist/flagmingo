@@ -1,28 +1,29 @@
 import { TRIP_TIMES } from '@flags/app';
-import { FINGER_TARGET_PX, FRAME_PADDING_PX, toPlane, type MapPoint } from '@flags/domain';
+import { FINGER_TARGET_PX, fitOn, RING_ROOM_PX, toPlane, type MapPoint } from '@flags/domain';
 import { GPUInitializationError, LngLat, Map as MapLibre, Marker, setWorkerUrl, type EaseToOptions, type GeoJSONSource, type MapOptions } from 'maplibre-gl';
 import 'maplibre-gl/dist/maplibre-gl.css';
 import workerUrl from 'maplibre-gl/dist/maplibre-gl-worker.mjs?worker&url';
 import { NoWebGL, type Board, type BoardOptions, type BoardState, type Traveler } from '../board';
+import type { View } from '../flightView';
 import type { CountryLook } from '../looks';
 import { middleOf, turned, turnedShapes } from '../oneWorld';
 import type { Palette } from '../palette';
 import { pickCountry } from '../pickCountry';
 import { clearSide, plantedSide, type Flagged, type Side } from '../planted';
 import { placesOf, type Place } from '../shapes';
-import { drawnExtent, ZOOM } from '../sizes';
+import { drawnExtent, ZOOM, zoomOf } from '../sizes';
 import { SLIDE, Taps } from '../taps';
-import { Leeway } from '../viewLimits';
+import { boxOf, Leeway } from '../viewLimits';
 import { boardLayers, boardStyle, flagPointsAt } from './boardStyle';
 import { flagPicture, hatch, PIXEL_RATIO } from './pictures';
 import { TravelerMark } from './TravelerMark';
-import { TripCamera } from './TripCamera';
+import { cameraOf, TripCamera } from './TripCamera';
 
 // Our own copy, same origin: the site's policy allows no blob worker.
 setWorkerUrl(workerUrl);
 
-/** How near the frame's edge a country pointed out may be, in pixels, before the map moves to it: its ring is 32 around it. */
-const HINT_ROOM = 48;
+/** How near the frame's edge a trip's next countries may be, in pixels, for the map to stand still. */
+const ASK_ROOM = 48;
 /** How much closer the map would have to come to a trip's next countries to be moved at all. */
 const CLOSER = 0.6;
 const TAPPABLE: ReadonlySet<CountryLook | undefined> = new Set(['open', 'lit', 'hint']);
@@ -246,7 +247,7 @@ export class MapLibreBoard implements Board {
     this.trip.frame = frame;
     if (this.options.motion !== 'returns' || !(this.moved || this.trip.followed || isFramed)) return;
     const closer = (this.camera()?.zoom ?? 0) - this.map.getZoom();
-    if (!this.moved && frame?.every((code) => this.isInFrame(code, HINT_ROOM)) && closer < CLOSER) return;
+    if (!this.moved && frame?.every((code) => this.isInFrame(code, ASK_ROOM)) && closer < CLOSER) return;
     this.easeToFrame();
   }
 
@@ -303,24 +304,26 @@ export class MapLibreBoard implements Board {
 
   /** Where the map belongs: on the whole region, or on the trip's countries. */
   private camera() {
-    return this.trip.frame === null ? this.regionCamera() : this.trip.camera();
+    const region = this.trip.frame === null ? this.regionView() : undefined;
+    return region === undefined ? this.trip.camera() : cameraOf(region);
   }
 
-  /** Where the whole region fills the frame. */
-  private regionCamera() {
-    const [west, south, east, north] = this.options.bounds;
-    const camera = this.map.cameraForBounds([west - this.middle, south, east - this.middle, north], { padding: FRAME_PADDING_PX });
-    return camera?.zoom === undefined ? undefined : camera;
+  /** Where the whole region fills the frame, with room for the rings a trip may show; undefined while the map has no size. */
+  private regionView(): View | undefined {
+    const size = this.leeway.size();
+    if (size.width === 0 || size.height === 0) return undefined;
+    const ringed = (this.options.ringed ?? []).map((code) => toPlane(...this.turnedCenterOf(code)));
+    const { center, world } = fitOn(size, boxOf(this.options.bounds), ringed);
+    return { center, zoom: zoomOf(world) };
   }
 
   /** Opens on the whole region, and lets the player zoom out that far and no further: there is nothing to find out there. */
   private fit(): void {
-    const camera = this.regionCamera();
-    if (camera?.zoom === undefined) return;
-    const { lng, lat } = LngLat.convert(camera.center!);
-    this.leeway.open({ center: toPlane(lng, lat), zoom: camera.zoom });
+    const region = this.regionView();
+    if (region === undefined) return;
+    this.leeway.open(region);
     if (this.trip.followed) this.leeway.letTo(this.trip.view());
-    this.map.jumpTo(this.moved || this.trip.followed ? { zoom: this.leeway.zoomFor(this.map.getZoom()) } : (this.camera() ?? camera));
+    this.map.jumpTo(this.moved || this.trip.followed ? { zoom: this.leeway.zoomFor(this.map.getZoom()) } : (this.trip.camera() ?? cameraOf(region)));
   }
 
   /** Pointer events, and not the browser's click: a finger may slide further than a click allows (`taps.ts`). */
@@ -363,12 +366,15 @@ export class MapLibreBoard implements Board {
     this.options.onTap(pickCountry(toPlane(lng + this.middle, lat), this.map.getZoom(), this.places, isTappable));
   }
 
-  /** The player may have zoomed in elsewhere: moves there if it isn't in the frame, and leaves their zoom as it is. */
+  /**
+   * The player may have zoomed in elsewhere: moves there if it isn't in the frame with the ring round it, and leaves their zoom as it is. A
+   * pixel less than that room will do: where the map opens it is just as much (`fitOn`).
+   */
   private bringIntoView(code: string | undefined): void {
     const isNew = code !== this.lookedAt;
     this.lookedAt = code;
     if (code === undefined || !isNew || this.options.motion === 'still') return;
-    if (!this.isInFrame(code, HINT_ROOM)) this.go({ center: [...this.turnedCenterOf(code)] });
+    if (!this.isInFrame(code, RING_ROOM_PX - 1)) this.go({ center: [...this.turnedCenterOf(code)] });
   }
 
   /** Whether a country's middle is in the frame, `room` pixels from its edge at least. */

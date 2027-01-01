@@ -1,4 +1,5 @@
 import { toPlane, type MapBox, type MapPoint } from '@flags/domain';
+import type { Bounds } from './board';
 import type { View } from './flightView';
 import { middleOf } from './oneWorld';
 import { worldSize, ZOOM } from './sizes';
@@ -9,12 +10,18 @@ export const toLatitude = (y: number): number => (Math.atan(Math.sinh(Math.PI * 
 /** How far past the region the player may pan, as a share of its longer side. */
 const MARGIN = 0.1;
 
-/** Where the player may look, on the turned map's plane: the region `[west, south, east, north]` and a little round it, in the world. */
-export function limitsOf(bounds: readonly [number, number, number, number]): MapBox {
+/** A region `[west, south, east, north]` on the turned map's plane. */
+export function boxOf(bounds: Bounds): MapBox {
   const middle = middleOf(bounds);
   const [west, south, east, north] = bounds;
   const { x: minX, y: minY } = toPlane(west - middle, north);
   const { x: maxX, y: maxY } = toPlane(east - middle, south);
+  return { minX, minY, maxX, maxY };
+}
+
+/** Where the player may look: a region and a little round it, in the world. */
+export function limitsOf(bounds: Bounds): MapBox {
+  const { minX, minY, maxX, maxY } = boxOf(bounds);
   const margin = MARGIN * Math.max(maxX - minX, maxY - minY);
   return { minX: Math.max(0, minX - margin), minY: Math.max(0, minY - margin), maxX: Math.min(1, maxX + margin), maxY: Math.min(1, maxY + margin) };
 }
@@ -69,7 +76,7 @@ export class Leeway {
   private furthest: number = ZOOM.min;
 
   public constructor(
-    bounds: readonly [number, number, number, number],
+    bounds: Bounds,
     public readonly size: () => { readonly width: number; readonly height: number },
   ) {
     this.limits = limitsOf(bounds);

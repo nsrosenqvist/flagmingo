@@ -197,6 +197,7 @@ The screens, the settings, the voice, the pieces games are drawn with, and the m
   Italy). A country to press shows no flag. The flag of the country just pressed by mistake lies on top of the others, and stands over or under
   its country's middle where the dot and its flag would hide it there (Albania's, for a traveler in Kosovo).
   A flight that would leave the map's frame, its flags and its arc too, zooms the map out with it, just enough to hold it all.
+  The map keeps 36 px to its edge round every country that may be pointed out, so that none's ring is cut off (Cyprus's on a phone held sideways).
 - **A found country's flag** sits on the piece of land holding the country's middle and is sized by that land's area, so neighbors of a
   size get flags of a size: Norway's long coast and Svalbard don't make its flag larger than Sweden's. It is 60 % of that land's side,
   never narrower than 18 px nor wider than 60, and narrower where it would come within 8 px of the middle of another country drawn
