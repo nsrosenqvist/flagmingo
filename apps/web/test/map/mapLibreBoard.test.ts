@@ -60,6 +60,8 @@ const { FakeMap, FakeMarker, FakeLngLat, GPUInitializationError, flagPicture } =
     public getCanvasContainer = () => this.surface;
     public readonly canvas = document.createElement('canvas');
     public getCanvas = () => this.canvas;
+    public moving = false;
+    public isMoving = () => this.moving;
   }
   class FakeMarker {
     public static last: FakeMarker;
@@ -275,6 +277,21 @@ describe('the map', () => {
     board.setLooks(new Map(outside));
     expect(map.easeTo).toHaveBeenCalledOnce();
     expect(map.easeTo).toHaveBeenCalledWith({ center: [expect.closeTo(onMap(EUROPE, countryOf('JP').center[0])), countryOf('JP').center[1]] });
+  });
+
+  it('goes on to it where the map’s own size changes on the way, and is moved nowhere by that otherwise', () => {
+    const { board, map } = boardOf('free');
+    map.fire('style.load');
+    map.fire('movestart', { originalEvent: {} });
+    board.setLooks(new Map([['JP', 'hint']]));
+    map.moving = true;
+    map.fire('resize');
+    expect(map.easeTo).toHaveBeenCalledTimes(2);
+    expect(map.easeTo.mock.calls[1]).toEqual(map.easeTo.mock.calls[0]);
+    // There, or the player has gone on elsewhere.
+    map.moving = false;
+    map.fire('resize');
+    expect(map.easeTo).toHaveBeenCalledTimes(2);
   });
 
   it('keeps from MapLibre the mouse press a browser makes up after a finger’s tap, which would stop the map, and no mouse’s own', () => {

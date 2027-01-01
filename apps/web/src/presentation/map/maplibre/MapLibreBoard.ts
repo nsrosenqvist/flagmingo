@@ -98,7 +98,12 @@ export class MapLibreBoard implements Board {
       if (event.originalEvent !== undefined) this.moved = true;
     });
     // A turned phone or a resized window: the region fills it again, or the player's zoom stays where they moved, down to the new least.
-    this.map.on('resize', () => this.fit());
+    this.map.on('resize', () => {
+      const wasMoving = this.map.isMoving();
+      this.fit();
+      // The words over the map may take another line just as it sets out to the country pointed out. Fitting it stops it: it goes on.
+      if (wasMoving) this.lookAgain();
+    });
   }
 
   public setLooks(looks: ReadonlyMap<string, CountryLook>): void {
@@ -146,6 +151,13 @@ export class MapLibreBoard implements Board {
     if (this.told !== null) return;
     this.told = state;
     this.options.onState(state);
+  }
+
+  /** Goes on to what the player is to look at, where the map was stopped on its way there. */
+  private lookAgain(): void {
+    const code = this.lookedAt;
+    this.lookedAt = undefined;
+    this.bringIntoView(code);
   }
 
   private readonly centerOf = (code: string): readonly [number, number] => this.options.countryOf(code).center;
