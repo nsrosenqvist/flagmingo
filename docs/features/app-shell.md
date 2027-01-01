@@ -187,7 +187,7 @@ The screens, the settings, the voice, the pieces games are drawn with, and the m
   pointed out has a ring that beats. Land nobody asks about is a duller sand and doesn't respond. Where the map shows the question beside options to
   tap, it stripes the country of a wrong option, and the country lit up gets its flag once it is answered.
   Lit neighbors have a thin border between them.
-- **A trip's map** (*Around the world*, a preview) has the traveler over all of this: a red dot with a white edge, in both themes, and while it
+- **A trip's map** (*Around the world*) has the traveler over all of this: a red dot with a white edge, in both themes, and while it
   flies a thin line along its arc, which fades as it lands. It stands in the middle of the country's main land (`middle` in the country data:
   where the land balances, or the nearest place to it with land around). The country's flag is planted over it, its foot clear of the dot and
   at least 30 px wide, or under it where it would hide a country to press. A country to press shows no flag.

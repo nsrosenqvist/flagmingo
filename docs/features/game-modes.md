@@ -18,7 +18,7 @@ and questions, which countries and regions suit it. Screens, sessions and rules 
 | Pairs (`pairs`) | 3 pairs of flags | 6 pairs of flags | 9 pairs: a flag and its country's name (never one too long for a card in the language shown: Saint Vincent and the Grenadines in English) |
 | Learn the flags (`explore`) | Taps a flag, hears its name; nothing is asked | the same | the same |
 | Color the flag (`paint`) | Colors 5 flags of up to 3 parts, the real flag beside it to copy; the colors are the flag's and 2 others | 10 flags of up to 5 parts, from memory, all 7 colors | The same, after picking the flag's shape among 3 |
-| Around the world (`travel`; a preview awaiting the owner, in no release) | Hears a name and sees its flag, flies a red dot there among 2–4 lit up (the first alone): 5 new countries, and back to 3 of them | Sees a flag, flies to its country among 4–6 lit up on a continent: 6 new ones, and back to 4 by name alone | Looks at a ticket of flags, turns it over and flies it in order from memory: three tickets of 3 flags; the world or a continent |
+| Around the world (`travel`) | Hears a name and sees its flag, flies a red dot there among 2–4 lit up (the first alone): 5 new countries, and back to 3 of them | Sees a flag, flies to its country among 4–6 lit up on a continent: 6 new ones, and back to 4 by name alone | Looks at a ticket of flags, turns it over and flies it in order from memory: three tickets of 3 flags; the world or a continent |
 
 ## A round of questions
 
@@ -50,7 +50,8 @@ and questions, which countries and regions suit it. Screens, sessions and rules 
 - **A flag's twin isn't wrong.** Where the flag is all there is to go by (hard), Chad for Romania's flag spends no try and has no sound: the voice says that its
   flag looks the same, and the question stays open.
 - **A right answer** stays on the screen for a second and a half, then the next question comes by itself, or at a tap anywhere on the board. A
-  tap in the first 0.6 seconds does nothing, so a double tap is one answer.
+  tap in the first 0.6 seconds does nothing, so a double tap is one answer. Where a tap goes on, a second one within
+  0.35 seconds (`DOUBLE_TAP_MS`) is no answer to the question that has just come. The same holds in every game.
 - **A country comes once a game,** in every mode and at every level. One that was missed is asked about again in a later game (*What is kept*),
   not in this one. Two whose flags the eye can't tell apart (Romania and Chad) don't share a game of 5 or 10 questions either, unless the
   region has too few others: the one missed before goes first, then the one whose turn it is. `map-find` asks about both.
@@ -113,7 +114,7 @@ and questions, which countries and regions suit it. Screens, sessions and rules 
 
 ## Around the world
 
-A preview that awaits the owner's word (ADR 0002, *Around the world*). The rules are in `packages/domain/src/travel.ts`.
+Why it is as it is: ADR 0002, *Around the world*. The rules are in `packages/domain/src/travel.ts`.
 
 - **The start** is the player's own country, where the device tells one of the home region; else one of the home region's best known.
   A trip on a continent the home region isn't in starts at one of the best known there. Until the first landing only the dot is there: the
@@ -133,7 +134,8 @@ A preview that awaits the owner's word (ADR 0002, *Around the world*). The rules
   after one, where no more than two are left. The stop isn't right at the first try, and the country comes again in a later game.
   On hard a twin of the flag wanted (Monaco for Indonesia) does nothing; medium never lights one up.
 - **Easy** is flown on the whole world, its start in the middle, with no choice of place: eight stops, new, new, back, new, new, back, new,
-  back. The first country has the map to itself, ringed where it is drawn small. A later new one is lit up beside ones the
+  back. The first country has the map to itself, ringed where it is drawn small. Pressed without a choice, it is met and collected, but
+  clears no miss and doesn't count as found on easy; so it is none that the next ones wait for to join, nor one missed before, where there is another. A later new one is lit up beside ones the
   trip has been to; one to go back to, beside others it has been to and at most one it hasn't. Two are lit up at first, then 3 and 4 by the other
   easy games' rule. Never the one where the dot stands. They are at least 56 pixels apart on the smallest phone (320 by 440 for the map).
 - **Further each time:** easy's countries are those every easy game has, which grow as the child finds them (*A round of questions*); of those a trip goes

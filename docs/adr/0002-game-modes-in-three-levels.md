@@ -31,7 +31,7 @@ A **level** is the player's choice on the home screen, kept on the device, and c
 | `pairs` | Cards face down | 3 pairs of flags | 6 pairs of flags | 9 pairs, a flag and its country's name |
 | `explore` | Nothing | Tap a flag, hear its name | the same | the same |
 | `paint` | A country's flag, blank | Color 5 simple flags, the real one beside it; its colors and 2 others | Color 10 from memory, all colors | First pick the flag's shape among 3, then color |
-| `travel` (a preview, *Around the world*) | Where to fly next. Easy: name and flag. Medium: the flag of a new country, the name of one to go back to. Hard: a ticket of three flags, turned over | Fly to one of 2–4 lit up: 5 new ones, and back to 3 of them | One of 4–6 lit up on a continent: 6 new ones, and back to 4 | Fly three tickets of 3 flags in order, from memory; nothing is lit up |
+| `travel` (*Around the world*) | Where to fly next. Easy: name and flag. Medium: the flag of a new country, the name of one to go back to. Hard: a ticket of three flags, turned over | Fly to one of 2–4 lit up: 5 new ones, and back to 3 of them | One of 4–6 lit up on a continent: 6 new ones, and back to 4 | Fly three tickets of 3 flags in order, from memory; nothing is lit up |
 
 A mode is a definition per level (what is asked, how it is answered, how many options, which countries), run by one shared round. A level
 a mode doesn't have is simply not offered.
@@ -113,11 +113,10 @@ like it first. Never its twin, in any mode.
 Options beside a map wait for it to be drawn: what they ask about is on it. A map that can't be drawn keeps them off and says so, with
 another try where the download failed, as in a game on the map. A written answer doesn't wait.
 
-## Around the world (a preview, 2027-01-01)
+## Around the world (2027-01-01)
 
-Status: **built to be tried, awaiting the owner.** They have played it three times, and this is the fourth version. Whether it is fun is for them to
-say after playing it with a child, in an Android build of its own. Until then it is in no release. What they may well change is under
-*Chosen in the build*.
+Status: accepted by the owner, 2027-01-01, after playing four versions of it in Android builds of its own. It is a game like the others. What
+they may still change is under *Chosen in the build*.
 
 A trip round the world: a dot flies from country to country. It is the first game with a place on the map for the
 player, so each ask has a "from here", and it asks back to where the child has just been.
@@ -156,7 +155,7 @@ player, so each ask has a "from here", and it asks back to where the child has j
   new ones join as the child finds those there are. The two could hold each other up, a country that the next wait for lying further off than a
   trip goes. So a trip always reaches the nearest such one, and has one among its stops.
 
-What the owner said of the first three versions, and what was dropped for it:
+What the owner said of the versions they played, and what was dropped for it:
 
 | They said | It had been | Why it went |
 | --- | --- | --- |
@@ -178,7 +177,9 @@ What the owner said of the first three versions, and what was dropped for it:
 Chosen in the build:
 
 - Easy has no choice of place and is flown on the whole world, its start in the middle of the map, so that no flight crosses its edge.
-- An easy trip's new stops follow each other by nearness, so that the dot wanders outward rather than to and fro.
+- An easy trip's new stops follow each other by nearness, so that the dot wanders outward rather than to and fro. Only the first may be further
+  off: it is pressed without a choice and so says nothing of what the child knows, so no country that others wait for, nor one to ask about
+  again, goes there while there is another.
 - **The right one is pointed out after two wrong,** as elsewhere, but after one where only two countries are left: pressing the other to be rid of it
   teaches nothing. Where the flag is the question, the ring comes without the name.
 - Countries to choose from are a finger's target apart on the smallest phone (320 by 440 for the map). North America hasn't four such:
