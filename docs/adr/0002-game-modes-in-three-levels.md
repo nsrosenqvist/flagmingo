@@ -169,7 +169,7 @@ another try where the download failed, as in a game on the map. A written answer
   sounds off nothing says "yes" or "well done" to a child who can't read, so the voice says them (`heardOf`), after a name that is new: what
   comes last may be cut off by the next question.
 - **2027-01-01, by the owner:** a button with words on it is read aloud when it is held, or right-clicked with a mouse, and a game's tile also
-  says in one sentence how it is played. Turned down: a help dialog, a "?" in the header, and hints on the screen, which a child who can't
+  says in a short sentence or two how it is played. Turned down: a help dialog, a "?" in the header, and hints on the screen, which a child who can't
   read can't use. Nothing shows that it can be done, so nothing may need it. Silent without a voice on the device itself: what a
   child holds is never sent to an online voice.
 - **2027-01-01, in the build:** one listener for the page (`useReadAloud`) and a mark on each control (`v-readable`), not a handler in each, so

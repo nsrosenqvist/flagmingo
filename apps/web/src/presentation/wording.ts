@@ -43,7 +43,7 @@ const namesFor =
   };
 
 /**
- * How each game is played, in one sentence a level, null where the game doesn't have the level; levels played alike share one. Every game
+ * How each game is played on each level, in a short sentence or two, null where the game doesn't have the level; levels played alike share them. Every game
  * is here: a new one doesn't typecheck until its levels are.
  */
 export const HOW_TO_PLAY: Readonly<Record<ModeId, Readonly<Record<Level, MessageKey | null>>>> = {

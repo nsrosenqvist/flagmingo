@@ -109,8 +109,8 @@ With the voice off, the lines are only shown, and the sounds still play. With th
   flag is asked for: "Which flag does Finland have?".
 - **As a game opens** on easy: its name, then the question. Where the place is picked after the game, the game is named as it is
   picked and the place as the game opens. Either way the game is named once. Playing again starts with the question.
-- **A game's tile, held** (`app-shell.md`, *Read aloud*), says the game's name and one sentence on how it is played, on every level:
-  "Find the flag. You hear a country, and you tap its flag." Levels played alike share the sentence (`HOW_TO_PLAY` in
+- **A game's tile, held** (`app-shell.md`, *Read aloud*), says the game's name and a short sentence or two on how it is played, on every level:
+  "Find the flag. Listen for the country, and tap its flag." Levels played alike share the words (`HOW_TO_PLAY` in
   `presentation/wording.ts`, where a game without one doesn't compile).
 - **A right answer:** one soft steel drum note, and the screen says "Yes!" and the name. The voice says the name where the question didn't:
   where a flag or a place was asked about, or the name was written.

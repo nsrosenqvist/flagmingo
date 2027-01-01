@@ -86,7 +86,7 @@ The screens, the settings, the voice, the pieces games are drawn with, and the m
 ## Read aloud
 
 - **A button with words on it is read when it is held**, for a child who can't read it yet: a finger for half a second (or the phone's own
-  long press, where that is set shorter), a mouse's right click. A game says its name and then, in one sentence, how it is played on the
+  long press, where that is set shorter), a mouse's right click. A game says its name and then, in a short sentence or two, how it is played on the
   level picked (`game-modes.md`, *What is said*). Everything else says the words on it: the levels, the parts of the world, the
   countries offered as answers, the question, the flags with names, a round end's buttons, and the settings' buttons and choices. Not
   a flag to choose, a country on the map, a blank shape or a card in pairs: what they are is the answer. Nor the languages, which are

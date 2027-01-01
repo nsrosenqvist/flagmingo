@@ -40,7 +40,7 @@ describe('a finger held on a game', () => {
     const app = open();
     const tile = control(app, 'Find the flag');
     await hold(app, tile);
-    expect(app.device.speaker.said).toEqual(['Find the flag. You hear a country, and you tap its flag.']);
+    expect(app.device.speaker.said).toEqual(['Find the flag. Listen for the country, and tap its flag.']);
     expect(reading()).toEqual(['Find the flag']);
     await lift(tile);
     expect(app.device.navigation.route.value).toEqual({ name: 'home' });
@@ -52,7 +52,7 @@ describe('a finger held on a game', () => {
   it('tells how it is played on the level of the moment', async () => {
     const app = open('', { level: 'hard' });
     await hold(app, control(app, 'Find the flag'));
-    expect(app.device.speaker.said).toEqual(['Find the flag. You hear a country, and you find its flag among some that look alike.']);
+    expect(app.device.speaker.said).toEqual(['Find the flag. Listen for the country, and find its flag. Some look alike!']);
   });
 
   it('opens it at a tap, as ever, and at the next tap after a hold', async () => {

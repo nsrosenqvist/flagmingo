@@ -70,7 +70,7 @@ describe('every kind of line', () => {
     const words = Object.fromEntries(Object.values(EVERY_KIND).map((line) => [line.kind, heardLines([line])]));
     expect(words).toEqual({
       game: 'Find the flag.',
-      'how-to-play': 'You hear a country, and you tap its flag.',
+      'how-to-play': 'Listen for the country, and tap its flag.',
       place: 'The Nordics.',
       find: 'Can you find the Netherlands?',
       'which-country': 'Which country is this?',
@@ -139,12 +139,12 @@ describe('how a game is played', () => {
     for (const { mode, level, exists } of PLAYED) expect(HOW_TO_PLAY[mode][level] !== null, `${mode} on ${level}`).toBe(exists);
   });
 
-  it.each(catalog.locales)('in %s, is one short sentence after the game’s name, with no mark in it that ends one', async (locale) => {
+  it.each(catalog.locales)('in %s, is a short sentence or two after the game’s name, each closed by its mark', async (locale) => {
     await setLocale(locale, catalog);
     for (const { mode, level, exists } of PLAYED) {
       if (!exists) continue;
       const words = heardLines([{ kind: 'how-to-play', mode, level }]);
-      expect(words, `${mode} on ${level}`).toMatch(/^\p{Lu}[^.!?;]+\.$/u);
+      expect(words, `${mode} on ${level}`).toMatch(/^\p{Lu}[^.!?;]+[.!]( \p{Lu}[^.!?;]+[.!])?$/u);
       expect(words.length, words).toBeLessThanOrEqual(90);
     }
   });

@@ -19,7 +19,7 @@ import {
 export type Line =
   /** What is being opened: a game by its name, or the place it is about. */
   | { readonly kind: 'game'; readonly mode: ModeId }
-  /** How a game is played on a level, in one sentence, for a child who asks before picking it. */
+  /** How a game is played on a level, in a short sentence or two, for a child who asks before picking it. */
   | { readonly kind: 'how-to-play'; readonly mode: ModeId; readonly level: Level }
   | { readonly kind: 'place'; readonly region: string }
   | { readonly kind: 'find'; readonly code: string }
