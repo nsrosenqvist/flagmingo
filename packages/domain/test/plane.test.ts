@@ -1,5 +1,5 @@
 import { expect, it } from 'vitest';
-import { frameOf, smallestWorld, toPlane } from '../src/index';
+import { frameOf, nearestTwo, smallestWorld, toPlane } from '../src/index';
 
 it('puts the world on a plane one wide, the equator in its middle', () => {
   expect(toPlane(0, 0)).toEqual({ x: 0.5, y: 0.5 });
@@ -26,4 +26,15 @@ it('frames countries with room round each, the same round one alone', () => {
 it('says how large the world is on the smallest map that shows a frame, by its tighter side', () => {
   expect(smallestWorld({ minX: 0, minY: 0, maxX: 1, maxY: 0.1 })).toBe(296);
   expect(smallestWorld({ minX: 0, minY: 0, maxX: 0.1, maxY: 1 })).toBe(416);
+});
+
+it('tells how far apart the nearest two of some places are', () => {
+  expect(
+    nearestTwo([
+      { x: 0, y: 0 },
+      { x: 0.3, y: 0.4 },
+      { x: 0.3, y: 0.5 },
+    ]),
+  ).toBeCloseTo(0.1);
+  expect(nearestTwo([{ x: 0, y: 0 }])).toBe(Infinity);
 });

@@ -131,7 +131,7 @@ player, so each ask has a "from here", and it asks back to where the child has j
 - **The whole flight is in view,** on every level and however the player has zoomed: where it leaves, its arc, where it lands and the flag
   that stands there. Where it isn't, the map zooms out with the flight, no more than it takes, and is there before the dot. Where it is, the
   map stands still, and it never zooms in. Afterwards easy and medium go to where the next question needs them; hard, where the map is the
-  player's own, stays as the flight left it (`apps/web/src/presentation/map/flightView.ts`).
+  player's own, stays as the flight left it (`apps/web/src/presentation/map/flightView.ts`; the camera is `maplibre/TripCamera.ts`).
 - **Landing teaches.** The country shows its flag and is named. Progress is the row of filled circles that every game has.
 - **It ends at the last stop.** After its landing comes the end, with the trip's flags. There is no way home, and no word of one: the player's
   own country, where the device tells it, is only the first place the dot stands. It is never asked for, so nothing marks it: until the first

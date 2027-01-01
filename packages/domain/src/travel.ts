@@ -1,6 +1,7 @@
 import { growthFrom, grown, type Growth } from './growth';
+import { isPointedOut } from './hint';
 import { definitionOf, type CountryFacts, type Level, type MapMotion, type ModeId, type StopKind, type TravelDefinition } from './modes';
-import { frameOf, smallestWorld, toPlane, type MapPoint } from './plane';
+import { apart, frameOf, nearestTwo, smallestWorld, toPlane, type MapPoint } from './plane';
 import { areTwins, askable, asked, awaited, NO_GAMES_YET, type EarlierGames } from './pool';
 import { shuffled, type Random } from './random';
 import { FINGER_TARGET_PX } from './touch';
@@ -150,9 +151,6 @@ export interface TripView {
   readonly firstTry: number | null;
 }
 
-const WRONG_BEFORE_HINT = 2;
-/** With no more countries than these left to choose from, one wrong is enough: the other would only be pressed to be rid of it. */
-const LEFT_BEFORE_HINT = 2;
 /** The fewest countries to choose from around a region, where it has them: closer together then than a finger is wide, if they must be. */
 const LEAST_CHOICES = 4;
 /** How many of the countries nearest the start a first trip may go to, and how many more each finished one adds. */
@@ -238,13 +236,8 @@ function pointOn(middle: number, { center: [longitude, latitude] }: TravelPlace)
   return { x: x - Math.floor(x), y };
 }
 
-const apart = (one: MapPoint, other: MapPoint): number => Math.hypot(one.x - other.x, one.y - other.y);
-
 /** How far apart the nearest two of some countries are, `middle` in the map's middle and the world 1 wide. */
-function nearest(middle: number, countries: readonly TravelPlace[]): number {
-  const points = countries.map((country) => pointOn(middle, country));
-  return Math.min(...points.flatMap((one, index) => points.slice(index + 1).map((other) => apart(one, other))));
-}
+const nearest = (middle: number, countries: readonly TravelPlace[]): number => nearestTwo(countries.map((country) => pointOn(middle, country)));
 
 // Outward: a child's trip, drawn whole as it starts.
 
@@ -563,8 +556,7 @@ function choicesIn({ ask, codes, at }: Trip): readonly string[] {
 const openIn = (trip: Trip): readonly string[] => choicesIn(trip).filter((code) => !trip.wrong.includes(code));
 
 /** The answer is given: the right country is pointed out on the map, and its flag on a ticket, from enough wrong ones until the traveler is there. */
-const isPointedOut = (trip: Trip): boolean =>
-  trip.stage !== 'landed' && (trip.wrong.length >= WRONG_BEFORE_HINT || (trip.wrong.length > 0 && openIn(trip).length <= LEFT_BEFORE_HINT));
+const isGiven = (trip: Trip): boolean => trip.stage !== 'landed' && isPointedOut(trip.wrong.length, openIn(trip).length);
 
 /** What is asked, as a screen may tell of it. */
 function questionOf({ definition, ticket }: Trip, { code, kind }: Pick<Ask, 'code' | 'kind'>, isThere: boolean, hint: boolean): Question {
@@ -599,7 +591,7 @@ export function viewOfTrip(trip: Trip): TripView {
     stage,
     map: definition.map,
     start,
-    question: ask && questionOf(trip, ask, isThere, isPointedOut(trip)),
+    question: ask && questionOf(trip, ask, isThere, isGiven(trip)),
     ticket: ticketOf(trip),
     places: placesOf(trip),
     lights: definition.choices !== null,
@@ -617,7 +609,7 @@ function ticketOf(trip: Trip): TripView['ticket'] {
   const { ticket, stage } = trip;
   if (ticket === null) return null;
   const isUp = stage === 'ticket';
-  const given = isPointedOut(trip);
+  const given = isGiven(trip);
   return {
     isUp,
     places: ticket.stops.map((code, index) => {

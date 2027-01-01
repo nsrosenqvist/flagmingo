@@ -18,6 +18,13 @@ export function toPlane(longitude: number, latitude: number): MapPoint {
   return { x: (longitude + 180) / 360, y: (1 - Math.asinh(Math.tan(lat)) / Math.PI) / 2 };
 }
 
+/** How far apart two places are. */
+export const apart = (one: MapPoint, other: MapPoint): number => Math.hypot(one.x - other.x, one.y - other.y);
+
+/** How far apart the nearest two of some places are; `Infinity` where there are no two. */
+export const nearestTwo = (places: readonly MapPoint[]): number =>
+  Math.min(...places.flatMap((one, index) => places.slice(index + 1).map((other) => apart(one, other))));
+
 /** The room a trip's frame leaves round each country's middle, as a share of the world's width: 8 degrees, most of a country and its coast. */
 const FRAME_ROOM = 8 / 360;
 

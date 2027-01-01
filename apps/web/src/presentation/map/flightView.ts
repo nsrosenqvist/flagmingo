@@ -50,10 +50,6 @@ function boxOf(seen: readonly Seen[], zoom: number): MapBox {
   };
 }
 
-/** How near the nearest two of some places are, the world 1 wide. */
-export const nearestOf = (places: readonly MapPoint[]): number =>
-  Math.min(...places.flatMap((one, index) => places.slice(index + 1).map((other) => Math.hypot(one.x - other.x, one.y - other.y))));
-
 /** The dot's way, as something that must be seen: its arc hangs on the zoom, for it is drawn in pixels. `radius` is the dot at its largest. */
 export function wayBetween(from: MapPoint, to: MapPoint, radius: number): Seen {
   return {
