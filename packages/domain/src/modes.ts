@@ -113,7 +113,7 @@ export type StopKind = 'new' | 'back';
 export interface TravelDefinition extends Definition {
   readonly play: 'travel';
   /**
-   * How its stops are drawn. `outward`: near home, each close to the last, and the map follows them. `around`: anywhere in the part of
+   * How its stops are drawn. `outward`: near its start, each close to the last, and the map follows them. `around`: anywhere in the part of
    * the world it is flown in, all of it on the map. `tickets`: as `around`, several at a time, to be flown in their order from memory.
    */
   readonly course: 'outward' | 'around' | 'tickets';
@@ -126,7 +126,7 @@ export interface TravelDefinition extends Definition {
   /** How many countries are lit up to choose from, fewer where no more fit. Null where every country can be pressed, and none is lit. */
   readonly choices: { readonly start: number; readonly max: number } | null;
   readonly map: MapMotion;
-  /** Each trip finished lets the next go further from home. */
+  /** Each trip finished lets the next go further from its start. */
   readonly goesFurther: boolean;
 }
 

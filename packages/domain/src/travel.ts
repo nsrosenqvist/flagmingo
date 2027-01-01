@@ -38,7 +38,7 @@ export interface Trip extends Growth {
   /** Every country of the part of the world it is flown in. */
   readonly codes: readonly string[];
   readonly region: Region | null;
-  /** Where the trip starts and ends. */
+  /** Where the trip starts. */
   readonly start: string;
   /** Where the traveler is, or flies from. */
   readonly at: string;
@@ -62,8 +62,8 @@ export interface Trip extends Growth {
 }
 
 /**
- * `ticket`: the ticket is up, to be looked at. `asking`: a country is asked for. `flying`: on the way there, or home. `landed`: there.
- * `over`: home again.
+ * `ticket`: the ticket is up, to be looked at. `asking`: a country is asked for. `flying`: on the way there. `landed`: there.
+ * `over`: it has been to them all.
  */
 export type TripStage = 'ticket' | 'asking' | 'flying' | 'landed' | 'over';
 
@@ -77,7 +77,7 @@ export interface TripStart {
   readonly home: readonly TravelPlace[];
   /** The player's own country, where the device tells it. */
   readonly own: string | null;
-  /** How many trips were finished before: each goes further from home (`TravelDefinition.goesFurther`). */
+  /** How many trips were finished before: each goes further from its start (`TravelDefinition.goesFurther`). */
   readonly trips?: number | undefined;
   /** How many countries to choose from, where they grow: the count an earlier trip came to. */
   readonly options?: number | undefined;
@@ -95,7 +95,7 @@ export type PressOutcome =
   | { readonly kind: 'ignored' };
 
 /** What a landing came to. */
-export type LandingOutcome = { readonly kind: 'arrived'; readonly code: string } | { readonly kind: 'home' } | { readonly kind: 'ignored' };
+export type LandingOutcome = { readonly kind: 'arrived'; readonly code: string } | { readonly kind: 'ignored' };
 
 /** What a screen shows of a trip. The whole of it is derived from the trip: a screen decides nothing. */
 export interface TripView {
@@ -105,7 +105,7 @@ export interface TripView {
   readonly map: MapMotion;
   /** Where the trip starts, in the middle of a map of the whole world. */
   readonly start: string;
-  /** What is asked, until the traveler has landed there and goes on. Null on the way home, and once it is over. */
+  /** What is asked, until the traveler has landed there and goes on. Null once it is over. */
   readonly question: {
     readonly code: string;
     readonly kind: StopKind;
@@ -122,7 +122,7 @@ export interface TripView {
   } | null;
   /**
    * The countries that are more than land. `open` can be pressed, and shows no flag: its flag may be the question. `wrong` was pressed for
-   * this ask; `found` is where the traveler stands, and on the way home every country it came to. These two show their flag.
+   * this ask; `found` is where the traveler stands. These two show their flag.
    */
   readonly places: readonly { readonly code: string; readonly state: 'open' | 'wrong' | 'found' }[];
   /** The countries to press are few, and lit up. Else every country can be pressed, and nothing tells them from each other. */
@@ -145,7 +145,7 @@ const WRONG_BEFORE_HINT = 2;
 const LEFT_BEFORE_HINT = 2;
 /** The fewest countries to choose from around a region, where it has them: closer together then than a finger is wide, if they must be. */
 const LEAST_CHOICES = 4;
-/** How many of the countries nearest home a first trip may go to, and how many more each finished one adds. */
+/** How many of the countries nearest the start a first trip may go to, and how many more each finished one adds. */
 const NEAREST = { first: 8, more: 4 } as const;
 /** How many times something is drawn by chance to find one whose choices a finger can tell apart. */
 const DRAWS = 40;
@@ -280,7 +280,7 @@ function drawnOutward(
         elsewhere.filter((country) => country !== start && !again.includes(country)),
         random,
       )[0]!;
-      // One it hasn't been to at the most, or there is too much that is new; and home last, which no one has to remember.
+      // One it hasn't been to at the most, or there is too much that is new; and the start last, which was never asked for.
       const other = shuffled(unseen, random).find((country) => !areTwins(country, answer));
       const strangers = [...elsewhere.filter((country) => country !== answer && country !== start), ...(other ? [other] : [])];
       add(kind, answer, [...shuffled(strangers, random), ...elsewhere.filter((country) => country === start)]);
@@ -311,7 +311,7 @@ function clearOnTheWay(
 }
 
 /**
- * The new stops of a trip from home, each the nearest to the one before: from the countries nearest home (`reach`), more of them for every
+ * The new stops of an easy trip, each the nearest to the one before: from the countries nearest its start (`reach`), more of them for every
  * trip finished, one at least from among those the last trip didn't reach.
  */
 function inReach(
@@ -464,11 +464,11 @@ function asksByTicket({ asks, tickets, tiers }: TravelDefinition, others: readon
 
 // Flying it.
 
-/** The next ask, or the flight home. */
+/** The next ask, or the end. */
 function withNextAsk(trip: Trip, random: Random): Trip {
   const [planned, ...ahead] = trip.ahead;
   const on: Trip = { ...trip, from: null, wrong: [], looked: false, ahead };
-  if (planned === undefined) return { ...on, ask: null, stage: 'flying', to: trip.start };
+  if (planned === undefined) return { ...on, ask: null, stage: 'over' };
   const drawn = typeof planned === 'string' ? askAround(trip, planned, random) : planned;
   const ask = { ...drawn, others: drawn.others && drawn.others.slice(0, trip.optionCount - 1) };
   return ask.ticket === null ? { ...on, ask, stage: 'asking' } : { ...on, ask, ticket: { stops: ask.ticket, reached: 0 }, stage: 'ticket' };
@@ -492,18 +492,19 @@ export function flyTo(trip: Trip, code: string): { trip: Trip; outcome: PressOut
   };
 }
 
-/** The flight is over: where it was asked to go, or home. */
+/** The flight is over: the traveler is where it was asked to go. */
 export function land(trip: Trip): { trip: Trip; outcome: LandingOutcome } {
   const { ask, to, at, wrong, looked, stops, ticket, definition } = trip;
-  if (trip.stage !== 'flying' || to === null) return { trip, outcome: { kind: 'ignored' } };
-  const landed = { ...trip, at: to, from: at, to: null };
-  if (ask === null) return { trip: { ...landed, stage: 'over' }, outcome: { kind: 'home' } };
+  if (trip.stage !== 'flying' || to === null || ask === null) return { trip, outcome: { kind: 'ignored' } };
   const firstTry = wrong.length === 0 && !looked;
   // Where there was nothing to choose from, the press says nothing of what the child knows.
   const growth = ask.others?.length === 0 ? trip : grown(trip, firstTry, definition.choices ?? NO_CHOICES);
   return {
     trip: {
-      ...landed,
+      ...trip,
+      at: to,
+      from: at,
+      to: null,
       optionCount: growth.optionCount,
       inARow: growth.inARow,
       stage: 'landed',
@@ -514,7 +515,7 @@ export function land(trip: Trip): { trip: Trip; outcome: LandingOutcome } {
   };
 }
 
-/** The next ask, or the flight home. Only after a landing. */
+/** The next ask, or the end. Only after a landing. */
 export function goOnFrom(trip: Trip, random: Random): Trip {
   return trip.stage === 'landed' ? withNextAsk(trip, random) : trip;
 }
@@ -571,23 +572,22 @@ function ticketOf({ ticket, stage, wrong }: Trip): TripView['ticket'] {
 
 /**
  * The countries the map draws as more than land. While one is asked for, no flag tells of those to press, nor which of them the trip has
- * been to: only where the traveler stands, and what was pressed and wasn't it, show theirs. On the way home it is the whole trip.
+ * been to: only where the traveler stands, and what was pressed and wasn't it, show theirs.
  */
 function placesOf(trip: Trip): TripView['places'] {
-  const { ask, at, start, stops, wrong, stage } = trip;
-  const found = ask === null ? [...new Set([start, ...stops.map(({ code }) => code)])] : [at];
+  const { at, wrong, stage } = trip;
   const open = stage === 'landed' ? [] : openIn(trip);
   return [
     ...open.map((code) => ({ code, state: 'open' as const })),
     ...wrong.map((code) => ({ code, state: 'wrong' as const })),
-    ...found.map((code) => ({ code, state: 'found' as const })),
+    { code: at, state: 'found' as const },
   ];
 }
 
 /** On a trip outward the map follows: the traveler and where it may go. A part of the world that fits the map is shown whole. */
 function frameFor(trip: Trip): readonly string[] | null {
-  const { definition, ask, at, to, start, from } = trip;
+  const { definition, at, from } = trip;
   if (definition.course !== 'outward') return null;
   // The same countries through an ask, so that the map stands still from the ask to the landing.
-  return ask ? [...new Set([from ?? at, at, ...choicesIn(trip)])] : [...new Set([from ?? at, to ?? at, start])];
+  return [...new Set([from ?? at, at, ...choicesIn(trip)])];
 }

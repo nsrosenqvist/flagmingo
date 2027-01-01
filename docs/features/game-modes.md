@@ -106,21 +106,22 @@ A preview that awaits the owner's word (ADR 0002, *Around the world*). The rules
   A trip on a continent the home region isn't in starts at one of the best known there.
 - **A flight** takes a second, whatever the distance, on an arc with a thin line behind it. A press on the map lands it, but not
   within 0.35 seconds of the press that started it. With reduced motion the dot moves at once.
-- **A landing** shows the country's flag and name for 1.2 seconds, or until a press. On easy and medium the flag is stamped in the passport's
-  rows at the top, a country gone back to once more. These times are in `packages/app/src/tripTimes.ts`.
+  All of it is in view: where the start, the arc, the landing or a flag at either end would be outside the map, or at its very edge, the map
+  zooms out with the flight, just enough, and is there before the dot lands. Else it stands still. It never zooms in.
+- **A landing** shows the country's flag and name for 1.2 seconds, or until a press. It fills a circle of the progress row. These times are in `packages/app/src/tripTimes.ts`.
 - **The map** on easy shows where the traveler is and every country to press. It moves there in 0.6 seconds while the next one is asked
   for, and not at all where they are in view already, and large enough. Medium's shows its continent. On hard the player's pan and zoom
-  stay. It doesn't move while the dot flies, unless the player has panned the flight out of view.
+  stay from one question to the next, or where a flight has zoomed out to.
 - **While a country is asked for** no flag is on any that can be pressed, and one the trip has been to looks like the rest. Flags are on the
   one where the dot stands and on those pressed wrong, until the next ask.
 - **A wrong country** isn't flown to. It is named, shows its flag and stops responding for that ask. After two the right one is pointed out;
   after one, where no more than two are left. The stop isn't right at the first try, and the country comes again in a later game.
   On hard a twin of the flag wanted (Monaco for Indonesia) does nothing; medium never lights one up.
-- **Easy** is flown on the whole world, home in its middle, with no choice of place: eight stops, new, new, back, new, new, back, new,
+- **Easy** is flown on the whole world, its start in the middle, with no choice of place: eight stops, new, new, back, new, new, back, new,
   back. The first country has the map to itself, ringed where it is drawn small. A later new one is lit up beside ones the
   trip has been to; one to go back to, beside others it has been to and at most one it hasn't. Two are lit up at first, then 3 and 4 by the other
   easy games' rule. Never the one where the dot stands. They are at least 56 pixels apart on the smallest phone (320 by 440 for the map).
-- **Further each time:** easy's stops come from the 8 best-known countries nearest home, and 4 more for each easy trip finished; at least one is
+- **Further each time:** easy's stops come from the 8 best-known countries nearest the start, and 4 more for each easy trip flown to its last stop; at least one is
   among the newest 4.
 - **Medium** is flown on a continent, ten stops or as many as it has: three new, then back and new by turns. One is gone back to once, two
   stops after it was first reached at the soonest, a missed one first. Of the 4–6 lit up half are visited and half new, as far as there are.
@@ -130,7 +131,7 @@ A preview that awaits the owner's word (ADR 0002, *Around the world*). The rules
   flag again as it is reached. Every country can be pressed and none is lit up. After a wrong one the place shows the flag it wants. A press
   on the ticket turns it up and over again: the stop being flown isn't right at the first try then, the rest can be. No ticket
   has twins.
-- **The end** comes with the flight home, and shows the flags of the trip. Medium and hard also say how many were right at the first try.
+- **The end** comes after the landing at the last stop, and shows the flags of the trip. Medium and hard also say how many were right at the first try.
 
 ## What is said
 
@@ -158,7 +159,7 @@ With the voice off, the lines are only shown, and the sounds still play. With th
   on the bar says the last line again, with its sound. While nothing has been said, the bar shows the game's spoken sentence ("Find the pairs."), and a
   press says it.
 
-- **On a trip** easy says "Fly to Iceland!", "Fly back to Iceland!" and "Now we fly home!", with the country's flag beside the first two.
+- **On a trip** easy says "Fly to Iceland!" and "Fly back to Iceland!", with the country's flag beside it.
   Medium asks "Where is this country?" of a flag and says "Fly back to Iceland!" with none. Hard says "Remember the order!" while the
   ticket is up and "Where do we fly now?" once it is turned, with the sound of a card. A landing has the right answer's note and the
   country's name, on every level: now the child is there. A wrong country sounds and is named as in every game.
@@ -169,7 +170,7 @@ On the device only (`settings.v1` and `progress.v1`), and nothing in it says whe
 
 - **Settings:** language (the device's, or one of the EU's 24), voice, sound effects, level, part of the world. A device in any other language gets English.
 - **Progress:** how many rounds each country was found in, whether it was missed since it was last right at the first try, and how many
-  options each easy mode had come to, and how many easy trips were flown home. A round left half-way counts as far as it came, a trip as far
+  options each easy mode had come to, and how many easy trips were flown to their last stop. A round left half-way counts as far as it came, a trip as far
   as its stops.
 - **Missed countries come again in a later game:** up to a third of a round's questions are countries missed in earlier
   rounds, the latest first. The first play has none.

@@ -52,7 +52,7 @@ const pressWrong = (trip: Trip, n = 1): Trip => {
 const asking = (trip: Trip): Trip => (trip.stage === 'ticket' ? turnTicket(trip) : trip);
 const arrive = (trip: Trip): Trip => land(press(asking(trip), target(trip))).trip;
 const goOn = (trip: Trip, random = seeded(7)): Trip => goOnFrom(trip, random);
-/** Every ask of a trip as it is asked, flown right, and the trip on its way home. */
+/** Every ask of a trip as it is asked, flown right, and the trip at its end. */
 function flownThrough(trip: Trip, onTheWay: (trip: Trip) => Trip = (ask) => ask): { asks: Trip[]; end: Trip } {
   const asks: Trip[] = [];
   const random = seeded(7);
@@ -64,7 +64,7 @@ function flownThrough(trip: Trip, onTheWay: (trip: Trip) => Trip = (ask) => ask)
   return { asks, end: now };
 }
 const kinds = (asks: readonly Trip[]): string => asks.map(({ ask }) => (ask!.kind === 'new' ? 'N' : 'b')).join('');
-/** Where the trip had been before each of its asks, home first. */
+/** Where the trip had been before each of its asks, its start first. */
 const beenBefore = (asks: readonly Trip[], index: number): string[] => ['AA', ...asks.slice(0, index).map(target)];
 
 describe('an easy trip', () => {
@@ -80,8 +80,9 @@ describe('an easy trip', () => {
         expect(target(ask)).not.toBe(ask.at);
         expect(beenBefore(asks, index).includes(target(ask))).toBe(ask.ask!.kind === 'back');
       });
-      expect(end).toMatchObject({ stage: 'flying', to: 'AA' });
-      expect(land(end)).toMatchObject({ trip: { stage: 'over' }, outcome: { kind: 'home' } });
+      // It ends where it came to last, and flies nowhere from there.
+      expect(end).toMatchObject({ stage: 'over', at: target(asks.at(-1)!), to: null });
+      expect(land(end)).toEqual({ trip: end, outcome: { kind: 'ignored' } });
     }
   });
 
@@ -102,7 +103,7 @@ describe('an easy trip', () => {
     }
   });
 
-  it('asks back beside a country it has been to or one new to it, before home', () => {
+  it('asks back beside a country it has been to or one new to it, before its start', () => {
     for (const seed of SEEDS) {
       const { asks } = flownThrough(
         begin('easy', { random: seeded(seed), countries: WORLD.map(({ center: [x, y], ...place }) => ({ ...place, center: [3 * x, 2 * y] as const })) }),
@@ -122,7 +123,7 @@ describe('an easy trip', () => {
   it('grows with the child as the other easy games do, the first country not counted, and remembers it', () => {
     const { asks, end } = flownThrough(begin('easy'));
     expect(asks.map(({ optionCount }) => optionCount)).toEqual([2, 2, 2, 2, 3, 3, 3, 4]);
-    expect(withTrip(NO_PROGRESS, land(end).trip).options).toEqual({ travel: 4 });
+    expect(withTrip(NO_PROGRESS, end).options).toEqual({ travel: 4 });
     const missed = flownThrough(begin('easy', { options: 4 }), (ask) => (open(ask).length > 1 ? pressWrong(ask) : ask));
     expect(missed.asks.map(({ optionCount }) => optionCount)).toEqual([4, 4, 4, 3, 3, 2, 2, 2]);
   });
@@ -134,7 +135,7 @@ describe('an easy trip', () => {
     expect(new Set(viewOfTrip(landed).frame)).toEqual(new Set(viewOfTrip(second).frame));
   });
 
-  it('goes further from home with every trip finished, one stop at least where the last could not go', () => {
+  it('goes further from its start with every trip finished, one stop at least where the last could not go', () => {
     const order = WORLD.filter(({ tier }) => tier === 1).map(({ code }) => code);
     const furthest = (trips: number, seed: number) =>
       Math.max(...flownThrough(begin('easy', { trips, random: seeded(seed) })).asks.map((ask) => order.indexOf(target(ask))));
@@ -397,18 +398,17 @@ describe('what is kept of a trip', () => {
     expect(viewOfTrip(both)).toMatchObject({ firstTry: 1, stops: both.stops.map(({ code }) => code) });
   });
 
-  it('counts an easy trip flown home, once, and no other', () => {
-    const { end } = flownThrough(begin('easy'));
-    expect(withTrip(NO_PROGRESS, end).trips).toBe(0);
-    expect(withTrip(NO_PROGRESS, land(end).trip).trips).toBe(1);
-    expect(withTrip(NO_PROGRESS, land(flownThrough(begin('medium')).end).trip).trips).toBe(0);
+  it('counts an easy trip flown to its last stop, also where the player leaves right there, and no other', () => {
+    const { asks, end } = flownThrough(begin('easy'));
+    expect(withTrip(NO_PROGRESS, asks.at(-1)!).trips).toBe(0);
+    expect(withTrip(NO_PROGRESS, arrive(asks.at(-1)!)).trips).toBe(1);
+    expect(withTrip(NO_PROGRESS, end).trips).toBe(1);
+    expect(withTrip(NO_PROGRESS, flownThrough(begin('medium')).end).trips).toBe(0);
     expect(withTrip(NO_PROGRESS, begin('easy'))).toEqual(NO_PROGRESS);
   });
 
-  it('shows the whole trip on the way home, and each country once at the end', () => {
-    const { asks, end } = flownThrough(begin('medium'));
-    expect(new Set(inState(end, 'found'))).toEqual(new Set(['AA', ...asks.map(target)]));
-    const view = viewOfTrip(land(end).trip);
+  it('is each country once at the end', () => {
+    const view = viewOfTrip(flownThrough(begin('medium')).end);
     expect([view.stops.length, view.found.length]).toEqual([10, 6]);
   });
 });

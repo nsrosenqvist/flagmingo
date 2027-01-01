@@ -24,7 +24,10 @@ const { FakeMap, FakeMarker, FakeLngLat, GPUInitializationError, flagPicture } =
     public readonly touchZoomRotate = { disableRotation: vi.fn() };
     public readonly keyboard = { disableRotation: vi.fn() };
     public readonly easeTo = vi.fn();
+    public readonly stop = vi.fn();
+    public readonly redraw = vi.fn();
     public zoom = 3;
+    public center = { lng: 0, lat: 52 };
     public constructor(
       public readonly options: {
         interactive: boolean;
@@ -46,6 +49,7 @@ const { FakeMap, FakeMarker, FakeLngLat, GPUInitializationError, flagPicture } =
       for (const listener of this.listeners.get(type) ?? []) listener(event);
     }
     public getZoom = () => this.zoom;
+    public getCenter = () => this.center;
     public addImage = (id: string) => void this.images.add(id);
     public setFeatureState = ({ source, id }: { source: string; id: string }, state: { look: string }) => void this.states.set(`${source} ${id}`, state.look);
     public setPaintProperty = (layer: string, name: string, value: unknown) => void this.paint.set(`${layer} ${name}`, value);
@@ -123,8 +127,8 @@ const boardOf = (motion: MapMotion = 'still', bounds: readonly [number, number, 
 const flagsShown = (map: InstanceType<typeof FakeMap>) => map.shown.features.map((feature) => feature.properties.code);
 /** Where a place on the map is on the page (`FakeMap.unproject`). */
 const onPage = (lng: number, lat: number) => ({ clientX: 100 + 500 + 10 * lng, clientY: 200 + 200 - 10 * (lat - 20) });
-const pointer = (type: string, id: number, { clientX, clientY }: { clientX: number; clientY: number }) =>
-  new PointerEvent(type, { pointerId: id, clientX, clientY, button: 0, bubbles: true });
+const pointer = (type: string, id: number, { clientX, clientY }: { clientX: number; clientY: number }, pointerType = 'mouse') =>
+  new PointerEvent(type, { pointerId: id, clientX, clientY, button: 0, bubbles: true, pointerType });
 /** A finger down at a place on the map and up `slide` pixels to the right of it. */
 const tap = (map: InstanceType<typeof FakeMap>, lng: number, lat: number, slide = 0) => {
   const at = onPage(lng, lat);
@@ -522,10 +526,100 @@ describe('a trip', () => {
     expect(vi.getTimerCount()).toBe(0);
   });
 
-  it('brings both ends of a flight into view where the player has looked elsewhere', () => {
+  describe('whose flight goes out of view', () => {
+    /** Close in on Denmark, as the player has it: Norway's middle is north of the frame. */
+    const closeIn = (motion: MapMotion = 'returns') => {
+      vi.useFakeTimers();
+      const game = boardOf(motion, WORLD, motion === 'free' ? null : ['DK', 'NO']);
+      game.map.fire('style.load');
+      const { map, board } = game;
+      map.jumpTo.mockImplementation(({ center, zoom }: { center?: [number, number]; zoom: number }) => {
+        map.zoom = zoom;
+        if (center !== undefined) map.center = { lng: center[0], lat: center[1] };
+      });
+      map.zoom = 5;
+      map.center = { lng: onMap(WORLD, 10), lat: 56 };
+      board.setTraveler({ at: 'DK', from: null, flightMs: null });
+      map.jumpTo.mockClear();
+      return game;
+    };
+
+    it('zooms out with it and is there before it lands, drawn with the dot, and stays there', () => {
+      const { board, map } = closeIn();
+      board.setTraveler({ at: 'NO', from: 'DK', flightMs: 1000 });
+      vi.advanceTimersByTime(300);
+      const halfWay = map.zoom;
+      expect(halfWay).toBeLessThan(5);
+      vi.advanceTimersByTime(330);
+      const there = map.zoom;
+      expect(there).toBeLessThan(halfWay);
+      const moves = map.jumpTo.mock.calls.length;
+      expect(map.redraw).toHaveBeenCalledTimes(moves);
+      vi.advanceTimersByTime(500);
+      board.setTraveler({ at: 'NO', from: 'DK', flightMs: null });
+      expect([map.jumpTo.mock.calls.length, map.easeTo.mock.calls.length]).toEqual([moves, 0]);
+      // The question's line may change the map's height by a hair as it lands.
+      map.fire('resize');
+      expect(map.zoom).toBe(there);
+    });
+
+    it('is there at once where the flight is cut short, or there is none', () => {
+      const flying = closeIn();
+      flying.board.setTraveler({ at: 'NO', from: 'DK', flightMs: 1000 });
+      vi.advanceTimersByTime(100);
+      flying.board.setTraveler({ at: 'NO', from: 'DK', flightMs: null });
+      const there = flying.map.zoom;
+      const still = closeIn();
+      still.board.setTraveler({ at: 'NO', from: 'DK', flightMs: null });
+      expect(still.map.jumpTo).toHaveBeenCalledOnce();
+      expect(still.map.zoom).toBeCloseTo(there);
+      expect(there).toBeLessThan(5);
+    });
+
+    it('leaves the map to the player’s fingers', () => {
+      const { board, map } = closeIn();
+      board.setTraveler({ at: 'NO', from: 'DK', flightMs: 1000 });
+      vi.advanceTimersByTime(100);
+      map.fire('movestart', { originalEvent: {} });
+      map.jumpTo.mockClear();
+      vi.advanceTimersByTime(1000);
+      expect(map.jumpTo).not.toHaveBeenCalled();
+    });
+
+    it('goes back to the region for the next question where it returns, and stays where it is free', () => {
+      for (const [motion, moves] of [
+        ['returns', 1],
+        ['free', 0],
+      ] as const) {
+        const { board, map } = closeIn(motion);
+        board.setTraveler({ at: 'NO', from: 'DK', flightMs: null });
+        board.ask();
+        expect(map.easeTo, motion).toHaveBeenCalledTimes(moves);
+      }
+    });
+  });
+
+  it('has the traveler on the map it goes to, unless that would bring the countries to press too near each other', () => {
     const { board, map } = begin();
-    map.project = () => ({ x: -50, y: 200 });
-    board.setTraveler({ at: 'NO', from: 'SE', flightMs: 1000 });
+    // Norway's middle is far north of where its flag sits in other games.
+    map.zoom = 1;
+    map.cameraForBounds.mockReturnValue({ center: [onMap(WORLD, 10), 50], zoom: 4 } as never);
+    board.setTraveler({ at: 'NO', from: null, flightMs: null });
+    board.ask(['NO', 'DE', 'IT']);
+    expect(map.easeTo.mock.lastCall![0].zoom).toBeLessThan(4);
+    board.ask(['NO', 'BE', 'LU']);
+    expect(map.easeTo.mock.lastCall![0].zoom).toBe(4);
+  });
+
+  it('moves for a finger’s tap only once the finger has left: MapLibre stops the map as it does', () => {
+    vi.useFakeTimers();
+    const { board, map } = begin();
+    onTap.mockImplementationOnce(() => board.ask(['SE', 'JP']));
+    const at = onPage(onMap(WORLD, 15), 60);
+    map.surface.dispatchEvent(pointer('pointerdown', 1, at, 'touch'));
+    window.dispatchEvent(pointer('pointerup', 1, at, 'touch'));
+    expect(map.easeTo).not.toHaveBeenCalled();
+    vi.advanceTimersByTime(20);
     expect(map.easeTo).toHaveBeenCalledOnce();
   });
 });

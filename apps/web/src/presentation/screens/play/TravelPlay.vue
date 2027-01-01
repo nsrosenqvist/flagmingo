@@ -15,9 +15,9 @@ import PlayLayout from '../PlayLayout.vue';
 import { travelBoardOf } from './travelBoard';
 
 /**
- * A trip on the map: a red dot flies to the country asked for. The bar asks where to, by the country's flag, its name or both, and each
- * stop's flag is stamped where other games show their progress. On hard the bar is a ticket to remember, and turned over it fills with
- * the flags itself; while it is up, a button on the map, where there is nothing to press yet, turns it over.
+ * A trip on the map: a red dot flies to the country asked for. The bar asks where to, by the country's flag, its name or both. On
+ * hard the bar is a ticket to remember, and turned over it fills with the flags again as they are reached; while it is up, a button on
+ * the map, where there is nothing to press yet, turns it over.
  */
 const { choice } = defineProps<{ choice: GameChoice }>();
 const emit = defineEmits<{ again: [] }>();
@@ -27,13 +27,10 @@ const { catalog, deviceRegion } = useServices();
 const still = useMedia('(prefers-reduced-motion: reduce)').value;
 const { session, view, said, asked } = useSession((ports) => playTravel({ ...choice, own: deviceRegion, flies: !still }, ports));
 
-/** A map of the whole world has home in its middle, so that the way there and back never runs off its edge. */
+/** A map of the whole world has the start in its middle, so that an easy trip, which stays near it, never runs off its edge. */
 const bounds = turnedTo(choice.region.bounds, catalog.countryOf(view.value.start).center[0]);
 const board = computed(() => travelBoardOf(view.value, TRIP_TIMES.flight));
-const progress = computed(() => {
-  const { stops, total, ticket } = view.value;
-  return { done: stops.length, total, ...(ticket === null ? { stamps: stops } : {}) };
-});
+const progress = computed(() => ({ done: view.value.stops.length, total: view.value.total }));
 const flag = computed(() => (view.value.question?.showsFlag ? view.value.question.code : null));
 const score = computed(() => firstTryLine(view.value.firstTry, view.value.total));
 
@@ -55,7 +52,7 @@ function tapMap(code: string | null): void {
         :flagged="board.flagged"
         :traveler="board.traveler"
         :frame="view.frame"
-        :asked="view.question?.code ?? view.start"
+        :asked="view.question?.code"
         :motion="view.map"
         @tap="tapMap"
       />

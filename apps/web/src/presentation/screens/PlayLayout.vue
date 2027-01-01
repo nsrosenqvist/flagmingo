@@ -36,8 +36,7 @@ const {
   flag?: string | null;
   /** A trip's ticket, which then is the question bar (`TicketBar`). */
   ticket?: TripView['ticket'];
-  /** `stamps`: the flags of a trip's countries, in place of the filled segments (`RoundProgress`). */
-  progress?: { readonly done: number; readonly total: number; readonly stamps?: readonly string[] } | null;
+  progress?: { readonly done: number; readonly total: number } | null;
   said?: readonly Line[];
   wide?: boolean;
 }>();
@@ -77,7 +76,7 @@ const width = computed(() => (wide ? '' : 'desk:mx-auto desk:w-full desk:max-w-(
     <header class="relative flex shrink-0 flex-wrap items-center gap-3 px-4 py-3 short:flex-nowrap short:py-2" :class="width">
       <IconButton class="typing:hidden" :icon="ArrowLeft" :label="t('common.back')" @click="navigation.back()" />
       <div :class="[PROGRESS_PLACE, { 'short:max-w-40': question !== null }]">
-        <RoundProgress v-if="progress !== null" class="max-w-md typing:hidden" :done="progress.done" :total="progress.total" :stamps="progress.stamps" />
+        <RoundProgress v-if="progress !== null" class="max-w-md typing:hidden" :done="progress.done" :total="progress.total" />
         <ReplyToast :reply :class="REPLY_PLACE" />
       </div>
       <div v-if="$slots.controls" class="short:order-2"><slot name="controls" /></div>

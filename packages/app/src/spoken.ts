@@ -52,10 +52,9 @@ export type Line =
   | { readonly kind: 'part-is'; readonly color: Paint }
   | { readonly kind: 'pick-color' }
   | { readonly kind: 'painted'; readonly code: string }
-  /** A trip: a new country to fly to, one it has been to, and home. */
+  /** A trip: a new country to fly to, and one it has been to. */
   | { readonly kind: 'fly-to'; readonly code: string }
   | { readonly kind: 'fly-back'; readonly code: string }
-  | { readonly kind: 'fly-home' }
   /** A ticket that is up, to be remembered; and turned over, its next stop to be flown to. */
   | { readonly kind: 'ticket' }
   | { readonly kind: 'next-stop' };
@@ -90,7 +89,6 @@ const IS_REPLY = {
   painted: false,
   'fly-to': false,
   'fly-back': false,
-  'fly-home': false,
   ticket: false,
   'next-stop': false,
 } as const satisfies Record<Line['kind'], boolean>;
@@ -324,12 +322,11 @@ export function cueForPaintStep(outcome: PaintOutcome): Cue {
 
 /**
  * What a trip asks now, and at a press on it: to remember its ticket, or where its next stop is; the country by its name where the trip
- * says it is `named`, else where the flag's country is; where the traveler is once it has landed there; or that it is on its way home.
+ * says it is `named`, else where the flag's country is; where the traveler is once it has landed there.
  * Nothing once it is over: the session says the end.
  */
 export function linesForTrip({ question, stage, ticket }: Pick<TripView, 'question' | 'stage' | 'ticket'>): readonly Line[] {
-  if (stage === 'over') return [];
-  if (!question) return [{ kind: 'fly-home' }];
+  if (stage === 'over' || question === null) return [];
   const { code, named, hint, kind } = question;
   if (stage === 'landed') return [{ kind: 'name', code }];
   if (ticket !== null) return [{ kind: stage === 'ticket' ? 'ticket' : 'next-stop' }];
@@ -354,10 +351,7 @@ export function cueForPress({ question }: Pick<TripView, 'question'>, outcome: P
   return cueOf(outcome.kind === 'twin' ? [{ kind: 'twin', code: outcome.code }] : []);
 }
 
-/**
- * As the traveler lands: the right answer's sound and the country's name, also where the ask said it, for now the child is there. At home
- * nothing: the session says the end.
- */
+/** As the traveler lands: the right answer's sound and the country's name, also where the ask said it, for now the child is there. */
 export function cueForLanding(outcome: LandingOutcome): Cue {
   return outcome.kind === 'arrived' ? cueForRight(outcome.code, { nameSaid: false }) : cueOf([]);
 }

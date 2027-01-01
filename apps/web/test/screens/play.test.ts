@@ -595,17 +595,18 @@ describe('a trip', () => {
     board().options.onTap(code);
     await flushPromises();
   };
-  const stamps = (game: Game) => game.app.findAll('[data-stamps] img').map((flag) => flag.attributes('src'));
+  /** How many places of the progress row are filled, as in every game. */
+  const filled = (game: Game) => game.app.findAll('header [role=img] .bg-select').length;
   const arrive = async (game: Game, code: string) => {
     await press(code);
     await game.timer.pass(flight);
     await game.timer.pass(landed);
   };
 
-  it('flies from home to the one country lit up, stamps its flag, and ends at home with them all', async () => {
+  it('flies from the player’s own country to the one lit up, fills the progress row, and ends at the last with them all', async () => {
     const game = await play('travel/world', SETTINGS);
     expect(board().options.frame!.toSorted()).toEqual(['SE', goal(game)].toSorted());
-    // Home is in the middle of the world.
+    // The start is in the middle of the world.
     const [west, , east] = board().options.bounds;
     expect((west + east) / 2).toBeCloseTo(catalog.countryOf('SE').center[0]);
     expect(game.speaker.said).toEqual([`Around the world. ${game.question()}`]);
@@ -620,13 +621,10 @@ describe('a trip', () => {
       expect(board().setTraveler.mock.lastCall).toEqual([{ at: code, from: expect.any(String), flightMs: flight }]);
       await game.timer.pass(flight);
       expect(game.question()).toMatch(/^Yes! /);
-      expect(stamps(game)).toHaveLength(stop + 1);
-      expect(stamps(game).at(-1)).toBe(catalog.flagUrl(code));
+      expect(filled(game)).toBe(stop + 1);
+      expect(looks('found')).toEqual([code]);
       await game.timer.pass(landed);
     }
-    expect(game.question()).toBe('Now we fly home!');
-    expect(game.app.find('[data-flag]').exists()).toBe(false);
-    await game.timer.pass(flight);
     expect(game.app.text()).toContain('Well done!');
     expect(game.app.findAll('li')).toHaveLength(5);
   });
@@ -644,7 +642,7 @@ describe('a trip', () => {
     expect(game.sounds.played).toEqual(['wrong']);
     expect([looks('wrong'), board().setFlagged.mock.lastCall, looks('found')]).toEqual([[wrong], [[wrong]], ['SE']]);
     expect(board().setTraveler.mock.lastCall).toEqual([{ at: 'SE', from: null, flightMs: null }]);
-    expect([game.question(), goal(game), stamps(game)]).toEqual(['Where is this country?', code, []]);
+    expect([game.question(), goal(game), filled(game)]).toEqual(['Where is this country?', code, 0]);
   });
 
   it('asks back on medium by the name alone', async () => {
@@ -665,7 +663,7 @@ describe('a trip', () => {
     expect(looks('open')).toHaveLength(catalog.regionOf('europe').countries.length - 1);
     await arrive(game, codes[0]!);
     expect(shown()).toEqual([catalog.flagUrl(codes[0]!)]);
-    expect(game.app.find('[data-stamps]').exists()).toBe(false);
+    expect(filled(game)).toBe(1);
     await game.app.get('[data-ticket]').trigger('click');
     expect(shown()).toHaveLength(3);
   });

@@ -385,17 +385,6 @@ it('progress fills a segment for each question answered', () => {
   expect(progress.findAll('span').map((segment) => segment.classes().includes('bg-select'))).toEqual([true, true, false, false, false]);
 });
 
-it('a trip’s progress is a passport’s places, each stamped with the flag of a country it came to', () => {
-  const progress = mountInApp(RoundProgress, { props: { done: 2, total: 5, stamps: ['SE', 'NO'] } });
-  expect(progress.attributes('aria-label')).toBe('2 of 5 done');
-  expect(progress.findAllComponents(FlagImage).map((flag) => flag.props('code'))).toEqual(['SE', 'NO']);
-  expect(progress.element.children).toHaveLength(5);
-  expect(progress.attributes('style')).toContain('repeat(5,');
-  expect(mountInApp(RoundProgress, { props: { done: 0, total: 8, stamps: [] } }).attributes('style')).toContain('repeat(4,');
-  // Named nowhere: the line over them asks, and says, which country it is.
-  expect(progress.findAll('img').map((image) => image.attributes('alt'))).toEqual(['', '']);
-});
-
 describe('a trip’s ticket', () => {
   const words = sameWords('Where do we fly now?');
   const places = (flags: readonly (string | null)[]) =>

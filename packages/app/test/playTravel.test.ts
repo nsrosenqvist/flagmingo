@@ -83,19 +83,22 @@ describe('a trip being flown', () => {
     expect(session.view.stage).toBe('over');
   });
 
-  it('asks back to where it has been after two new countries, flies home after the last, and ends', () => {
+  it('asks back to where it has been after two new countries, and ends once it has landed at the last', () => {
     const game = play('easy');
     const { session, outside } = game;
     flyThere(game);
     flyThere(game);
     expect(session.asked).toEqual([{ kind: 'fly-back', code: session.view.stops[0] }]);
-    for (let stops = 2; stops < 8; stops++) flyThere(game);
-    expect(session.view).toMatchObject({ stage: 'flying', traveler: { at: 'SE' } });
-    expect(session.asked).toEqual([{ kind: 'fly-home' }]);
-    outside.voice.take();
-    session.repeat();
-    expect(outside.voice.take()).toEqual([{ kind: 'fly-home' }]);
+    for (let stops = 2; stops < 7; stops++) flyThere(game);
+    const last = asked(session);
+    session.tap(last);
     outside.timer.pass(TRIP_TIMES.flight);
+    outside.voice.take();
+    // The last country has the time on the ground that every other had.
+    outside.timer.pass(TRIP_TIMES.landed - 1);
+    expect(session.view).toMatchObject({ stage: 'landed', traveler: { at: last } });
+    expect([session.asked, outside.voice.take()]).toEqual([[{ kind: 'right', code: last }], []]);
+    outside.timer.pass(1);
     expect(session.view).toMatchObject({ stage: 'over', firstTry: null });
     expect(outside.voice.take()).toEqual(['end', { kind: 'play-again' }]);
     session.repeat();
@@ -219,7 +222,6 @@ describe('a trip being flown', () => {
     session.tap(wrong(session));
     const first = asked(session);
     while (session.view.question !== null) flyThere(game);
-    outside.timer.pass(TRIP_TIMES.flight);
     expect(session.view).toMatchObject({ stage: 'over', total: 10, firstTry: 9 });
     const { countries, trips } = readProgress(outside.store);
     expect([countries[first], trips]).toEqual([{ found: 1, missed: 1 }, 0]);

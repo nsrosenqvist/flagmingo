@@ -92,7 +92,7 @@ export class TravelSession extends GameSession<TripView, string> {
     this.changed();
   }
 
-  /** On the way, at the landing; once landed, at the next ask, or on the way home. */
+  /** On the way, at the landing; once landed, at the next ask, or at the end. */
   protected goOn(): void {
     const { stage } = this.#view;
     if (this.left || (stage !== 'flying' && stage !== 'landed')) return;
@@ -112,7 +112,6 @@ export class TravelSession extends GameSession<TripView, string> {
   #land(): void {
     const { trip, outcome } = land(this.#trip);
     this.#show(trip);
-    if (outcome.kind === 'home') return this.finish(this.#view.level);
     this.goOnSoon(TRIP_TIMES.landed);
     this.holdNext(TRIP_TIMES.doubleTap);
     this.say(cueForLanding(outcome));
@@ -120,8 +119,8 @@ export class TravelSession extends GameSession<TripView, string> {
 
   #goOn(): void {
     this.#show(goOnFrom(this.#trip, this.#random));
-    this.say(cueForTrip(this.#view));
-    if (this.#view.stage === 'flying') this.#takeOff();
+    if (this.#view.stage === 'over') this.finish(this.#view.level);
+    else this.say(cueForTrip(this.#view));
   }
 
   #show(trip: Trip): void {

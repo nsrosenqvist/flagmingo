@@ -68,6 +68,12 @@ export const plantedWidth = (...place: Parameters<typeof flagWidth>): number => 
 /** How far a planted flag's foot is from its country's middle, in pixels: clear of the traveler, who stands there. */
 export const PLANTED_FOOT = 11.5;
 
+/** How far a planted flag, `ratio` times as wide as high, is drawn from its country's middle, in pixels: to a side, and over or under it. */
+export function plantedReach(ratio: number, ...place: Parameters<typeof flagWidth>): { readonly side: number; readonly far: number } {
+  const width = plantedWidth(...place) * Math.min(1, TALLEST * ratio);
+  return { side: width / 2, far: PLANTED_FOOT + width / ratio };
+}
+
 /**
  * Where a planted flag goes: over the traveler, or under it where it would else cover the middle of one of `others`, countries to press
  * (Denmark's, for a traveler in Germany). Over it where both would.

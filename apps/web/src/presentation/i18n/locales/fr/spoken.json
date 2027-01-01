@@ -34,7 +34,6 @@
   "painted": "Oui ! Voici le drapeau : {owner}.",
   "fly-to": "Ici : {name} !",
   "fly-back": "Retourne ici : {name} !",
-  "fly-home": "Maintenant, on rentre à la maison !",
   "ticket": "Retiens l’ordre !",
   "next-stop": "Où va-t-on maintenant ?"
 }

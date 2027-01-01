@@ -115,11 +115,11 @@ another try where the download failed, as in a game on the map. A written answer
 
 ## Around the world (a preview, 2027-01-01)
 
-Status: **built to be tried, awaiting the owner.** They have played it once, and this is the second version. Whether it is fun is for them to
+Status: **built to be tried, awaiting the owner.** They have played it twice, and this is the third version. Whether it is fun is for them to
 say after playing it with a child, in an Android build of its own. Until then it is in no release. What they may well change is under
 *Chosen in the build*.
 
-A trip round the world: a dot flies from country to country, and back home at the end. It is the first game with a place on the map for the
+A trip round the world: a dot flies from country to country. It is the first game with a place on the map for the
 player, so each ask has a "from here", and it asks back to where the child has just been.
 
 - **It flies, always, and never goes border by border.** This list once had a journey through bordering countries in mind. The owner had
@@ -129,8 +129,13 @@ player, so each ask has a "from here", and it asks back to where the child has j
 - **A flight takes a second, whatever the distance,** quick off and soft to land, on an arc with a thin line behind it that ends in the dot's
   middle. The next ask comes 1.2 seconds after the landing, when the name has been heard; a press goes on at once. With the device's reduced
   motion the dot just moves. All the times are in `packages/app/src/tripTimes.ts`.
-- **Landing teaches.** The country shows its flag and is named. On easy and medium its flag is stamped in a small passport where other games
-  show their progress. The end shows the trip's flags.
+- **The whole flight is in view,** on every level and however the player has zoomed: where it leaves, its arc, where it lands and the flag
+  that stands there. Where it isn't, the map zooms out with the flight, no more than it takes, and is there before the dot. Where it is, the
+  map stands still, and it never zooms in. Afterwards easy and medium go to where the next question needs them; hard, where the map is the
+  player's own, stays as the flight left it (`apps/web/src/presentation/map/flightView.ts`).
+- **Landing teaches.** The country shows its flag and is named. Progress is the row of filled circles that every game has.
+- **It ends at the last stop.** After its landing comes the end, with the trip's flags. There is no way home, and no word of one: the player's
+  own country, where the device tells it, is only the first place the dot stands.
 - **A wrong country is never flown to,** on any level. It is what it is in Find on the map: named, with the same sound, its flag shown,
   and it fades and doesn't respond again for that ask. The dot stays where it is, and nothing turns green but where it lands.
 - **No flag on the map answers the question.** A country that can be pressed shows none, and looks the same whether the trip has been there
@@ -145,10 +150,10 @@ player, so each ask has a "from here", and it asks back to where the child has j
   trip is flown from memory, with every country there to press and none lit up. The next tickets have four flags and five. After a wrong
   country the flag wanted shows again in the ticket; a press on the question turns the whole ticket up for another look. Neither is a loss:
   the stop just doesn't count as right at the first try.
-- **Trips go further as more are finished:** the first stays among the 8 well-known countries nearest home, and each easy trip flown home
-  adds the next 4. At least one stop is then from the newest. For this only the number of finished trips is kept.
+- **Trips go further as more are finished:** the first stays among the 8 well-known countries nearest its start, and each easy trip flown to its last
+  stop adds the next 4. At least one stop is then from the newest. For this only the number of finished trips is kept.
 
-What the owner said of the first version, and what was dropped for it:
+What the owner said of the first two versions, and what was dropped for it:
 
 | They said | It had been | Why it went |
 | --- | --- | --- |
@@ -158,19 +163,23 @@ What the owner said of the first version, and what was dropped for it:
 | Medium never goes back anywhere, and so never teaches as easy does | Ten flags, no country twice | – |
 | No hard? | Left for later | Built |
 | The flights are a bit slow | 1.5 seconds, then 1.5 more on the ground | 3 seconds from a press to the next ask are now 2.2 |
+| Flying from central Europe to Norway, you don't see where it lands | The map held the spots where flags sit in every mode, and the dot lands in a country's middle: Norway's is far north of its flag's. And a move asked for by a finger's tap was stopped as the finger left | The flight itself is now what must be in view, and the map moves with it |
+| Only this game has flags in its progress bar. Why? | A passport, stamped with each country's flag | It was a picture of the trip, but told nothing the end doesn't, and one game's progress looked unlike all others' |
+| The flight back home distracts, goes too fast, and home is confusing | After the last stop the dot flew home, the whole trip's flags on the map, with "Now we fly home!" | It asked nothing and taught nothing. A child's home is where they live, not a dot's first place |
 
 Chosen in the build:
 
-- Easy has no choice of place and is flown on the whole world, home in the middle of the map, so that no way there or back crosses its edge.
+- Easy has no choice of place and is flown on the whole world, its start in the middle of the map, so that no flight crosses its edge.
 - An easy trip's new stops follow each other by nearness, so that the dot wanders outward rather than to and fro.
 - **The right one is pointed out after two wrong,** as elsewhere, but after one where only two countries are left: pressing the other to be rid of it
   teaches nothing. Where the flag is the question, the ring comes without the name.
 - Countries to choose from are a finger's target apart on the smallest phone (320 by 440 for the map). North America hasn't four such:
   only Canada and Mexico are clear of Cuba, Jamaica and Haiti. There they are as far apart as they come, 36 pixels at least.
 - No two flags that can't be told apart are on one ticket, and on hard pressing the twin of the one wanted does nothing. Medium never lights one up.
-- On hard the progress is the plain row of the other games: twelve flags would be a second ticket, and give away the one being flown.
 - The next country, drawn smaller than a finger's target, gets the beating ring of one pointed out where it is the only one lit up.
 - The flag goes under the dot where it would hide a country to press.
+- As easy asks for the next country its map also holds the dot and its flag, except where the countries to press would come closer than a
+  finger: then those go first, and the flight brings the dot into view.
 - Lit neighbors have a thin border between them, in every mode, or several would look like one.
 - A double tap doesn't land a flight: the second press within 0.35 seconds does nothing. After an answer elsewhere it is 0.6, which would be
   more than half of this flight.
