@@ -74,5 +74,9 @@
   "fly-back": "Nazaj: {name}!",
   "fly-to-flag": "Poleti v to državo!",
   "ticket": "Zapomni si vrstni red!",
-  "next-stop": "Kam letimo zdaj?"
+  "next-stop": "Kam letimo zdaj?",
+  "heard": {
+    "fly-to": "Zdaj poleti: {name}!",
+    "fly-back": "Poleti nazaj: {name}!"
+  }
 }

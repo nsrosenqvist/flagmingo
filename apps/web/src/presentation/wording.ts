@@ -2,7 +2,7 @@ import type { Line } from '@flags/app';
 import type { CountryName } from '@flags/countries';
 import type { LayoutKind, Level, ModeId, Paint } from '@flags/domain';
 import { useGameData, type CountryNames } from './gameData';
-import { currentLocale, t, type MessageKey } from './i18n';
+import { currentLocale, t, tHeard, type MessageKey } from './i18n';
 
 const upperFirst = (text: string): string => text.charAt(0).toLocaleUpperCase(currentLocale()) + text.slice(1);
 
@@ -19,7 +19,8 @@ export const asLabel = (text: string): string => upperFirst(text);
 
 /**
  * Who words are for. The eye reads a long name broken at a syllable, its soft hyphens shown as a hyphen at a line's end ("Centralafri-
- * kanska"); the ear, the voice's and a screen reader's, gets the name whole: a soft hyphen is not a letter to it.
+ * kanska"); the ear, the voice's and a screen reader's, gets the name whole: a soft hyphen is not a letter to it. The ear may also get a
+ * fuller line, where a language's words are too wide for the bar (`tHeard`).
  */
 type Medium = 'eye' | 'ear';
 
@@ -31,6 +32,9 @@ export const forTheEar = (text: string): string => text.replaceAll(SOFT_HYPHEN, 
 
 /** A country's name in the game's language, in all its forms (`CountryNames.nameOf`). */
 type NameOf = (code: string) => CountryName;
+
+/** The words of a spoken line that a language may word fuller for the ear. */
+type Say = typeof tHeard;
 
 /** A country's name in a line, in the form its medium takes: as said of the country (`name`), and as its owner (`owner`, "the Netherlands’"). */
 type NamesOf = (code: string) => { readonly name: string; readonly owner: string };
@@ -64,7 +68,7 @@ type LineOf<K extends Line['kind']> = Extract<Line, { readonly kind: K }>;
  * How each kind of line is worded: its message, the values that message takes, and where a name opens the sentence, its capital. Every
  * kind is here: a new one doesn't typecheck until it is worded.
  */
-export type Wordings = { readonly [K in Line['kind']]: (line: LineOf<K>, namesOf: NamesOf) => string };
+export type Wordings = { readonly [K in Line['kind']]: (line: LineOf<K>, namesOf: NamesOf, say: Say) => string };
 
 export const WORDINGS: Wordings = {
   game: ({ mode }) => t(`spoken.games.${mode}`),
@@ -95,18 +99,18 @@ export const WORDINGS: Wordings = {
   'part-is': ({ color }) => t('spoken.part-is', { color: colorName(color) }),
   'pick-color': () => t('spoken.pick-color'),
   painted: ({ code }, namesOf) => t('spoken.painted', { owner: namesOf(code).owner }),
-  'fly-to': ({ code }, namesOf) => t('spoken.fly-to', { name: namesOf(code).name }),
-  'fly-back': ({ code }, namesOf) => t('spoken.fly-back', { name: namesOf(code).name }),
+  'fly-to': ({ code }, namesOf, say) => say('spoken.fly-to', { name: namesOf(code).name }),
+  'fly-back': ({ code }, namesOf, say) => say('spoken.fly-back', { name: namesOf(code).name }),
   'fly-to-flag': () => t('spoken.fly-to-flag'),
   ticket: () => t('spoken.ticket'),
   'next-stop': () => t('spoken.next-stop'),
 };
 
-/** A line in the game's language: one wording, for the screen and the voice, with the name in the form its medium takes. */
-function wordLine(line: Line, namesOf: NamesOf): string {
+/** A line in the game's language: one wording, for the screen and the voice, with the name and the words in the form its medium takes. */
+function wordLine(line: Line, namesOf: NamesOf, say: Say): string {
   // The table is keyed by kind, so the entry found takes this very line; TypeScript can't follow the key to the line's type.
-  const word = WORDINGS[line.kind] as (line: Line, namesOf: NamesOf) => string;
-  return word(line, namesOf);
+  const word = WORDINGS[line.kind] as (line: Line, namesOf: NamesOf, say: Say) => string;
+  return word(line, namesOf, say);
 }
 
 /** Words that are both written and read out, as the question bar's are: each in the form its medium takes. */
@@ -120,7 +124,8 @@ export function wordingOf(names: Pick<CountryNames, 'nameOf'>) {
   const nameOf: NameOf = (code) => names.nameOf(code, currentLocale());
   const wordFor = (medium: Medium) => {
     const namesOf = namesFor(nameOf, medium);
-    return (lines: readonly Line[]): string => lines.map((line) => wordLine(line, namesOf)).join(' ');
+    const say: Say = medium === 'eye' ? t : tHeard;
+    return (lines: readonly Line[]): string => lines.map((line) => wordLine(line, namesOf, say)).join(' ');
   };
   /** A country's name on a label or a button. */
   const countryLabel = (code: string): string => nameOf(code).label;
@@ -128,7 +133,7 @@ export function wordingOf(names: Pick<CountryNames, 'nameOf'>) {
   const hyphenatedLabel = (code: string): string => nameOf(code).hyphenated;
   /** Lines as the screen writes them, a long name breakable at a syllable: “That’s Norway. Here is Sweden.” */
   const shownLines = wordFor('eye');
-  /** Lines as the voice says them and a screen reader reads them: the same words, every name whole. */
+  /** Lines as the voice says them and a screen reader reads them: every name whole, and a line the bar had to cut short in full. */
   const heardLines = wordFor('ear');
   return {
     countryLabel,

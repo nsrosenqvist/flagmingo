@@ -52,7 +52,7 @@ const isOpen = ref(false);
 onMounted(() => (isOpen.value = true));
 const announced = computed(() => (isOpen.value && !isHeard.value ? heardLines(said) : ''));
 const reply = useReply(() => said);
-/** The question bar's words: the same as the voice's. */
+/** The question bar's words, as it shows them and as the voice says them. */
 const question = computed(() => (asked === null ? null : wordsOf(asked)));
 /**
  * The progress's place, which is the reply's too: in the bar's row, between the way out and the buttons, the whole row high. Over the

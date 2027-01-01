@@ -74,5 +74,8 @@
   "fly-back": "Lennä taas: {name}!",
   "fly-to-flag": "Lennä tähän maahan!",
   "ticket": "Muista järjestys!",
-  "next-stop": "Minne lennetään nyt?"
+  "next-stop": "Minne lennetään nyt?",
+  "heard": {
+    "fly-to": "Lennä nyt: {name}!"
+  }
 }

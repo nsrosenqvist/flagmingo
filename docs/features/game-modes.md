@@ -185,6 +185,9 @@ With the voice off, the lines are only shown, and the sounds still play. With th
   Medium says "Fly to this country!" beside a flag and "Fly back to Iceland!" with none. Hard says "Remember the order!" while the
   ticket is up and "Where do we fly now?" once it is turned, with the sound of a card. A landing has the right answer's note and the
   country's name, on every level: now the child is there. A wrong country sounds and is named as in every game.
+  What the bar shows and what the voice and a screen reader say may differ here: Swedish shows "Till Island!" and says "Flyg till Island!". In
+  16 languages the words for flying would give many questions a third line beside the flag, and the bar would grow and move the map. The shorter
+  line is shown, and the full one is heard: when the question opens, is pressed, or is held (`heard` in the language's `spoken.json`).
 
 ## What is kept
 

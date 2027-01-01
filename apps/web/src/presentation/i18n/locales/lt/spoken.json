@@ -74,5 +74,8 @@
   "fly-back": "Skrisk vėl: {name}!",
   "fly-to-flag": "Skrisk į šią šalį!",
   "ticket": "Įsimink eilės tvarką!",
-  "next-stop": "Kur dabar skrendame?"
+  "next-stop": "Kur dabar skrendame?",
+  "heard": {
+    "fly-to": "Skrisk čia: {name}!"
+  }
 }

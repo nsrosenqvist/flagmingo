@@ -37,6 +37,16 @@ export function t(key: MessageKey, params: Readonly<Record<string, string | numb
   return count === undefined ? translate(key, params) : translate(key, params, count);
 }
 
+/**
+ * A spoken line as it is heard: the language's own words for the ear (`spoken.heard`), where the bar had no room for them and shows
+ * fewer, else what is shown.
+ */
+export function tHeard(key: `spoken.${string}` & MessageKey, params: Readonly<Record<string, string | number>> = {}): string {
+  const heard = key.replace('spoken.', 'spoken.heard.');
+  // Asked of the language itself: one without the line says what it shows, never the source's.
+  return t(i18n.global.te(heard, currentLocale()) ? (heard as MessageKey) : key, params);
+}
+
 /** vue-i18n's composer, as components use it, with keys the compiler checks. */
 export const useI18n = (): { readonly t: typeof t } => ({ t });
 

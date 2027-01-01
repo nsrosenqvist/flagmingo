@@ -74,5 +74,9 @@
   "fly-back": "Vissza: {name}!",
   "fly-to-flag": "Repülj ebbe az országba!",
   "ticket": "Jegyezd meg a sorrendet!",
-  "next-stop": "Hová repülünk most?"
+  "next-stop": "Hová repülünk most?",
+  "heard": {
+    "fly-to": "Repülj ide: {name}!",
+    "fly-back": "Repülj vissza ide: {name}!"
+  }
 }

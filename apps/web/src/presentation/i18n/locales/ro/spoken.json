@@ -74,5 +74,9 @@
   "fly-back": "Înapoi: {name}!",
   "fly-to-flag": "Zboară spre țara asta!",
   "ticket": "Ține minte ordinea!",
-  "next-stop": "Unde zburăm acum?"
+  "next-stop": "Unde zburăm acum?",
+  "heard": {
+    "fly-to": "Zboară spre {name}!",
+    "fly-back": "Zboară înapoi spre {name}!"
+  }
 }

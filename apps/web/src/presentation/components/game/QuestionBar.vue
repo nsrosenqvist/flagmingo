@@ -12,7 +12,7 @@ import FlagImage from './FlagImage.vue';
  * live region. A press says the question again, and so does a hold.
  *
  * The question is written with a long country name breakable at a syllable (`words.shown`, "Centralafri-kanska") and read out whole
- * (`words.heard`). Where the bar is cramped for its own text (`@max-cramped`, styles.css: a large system font): the
+ * (`words.heard`), where a language may say more than the bar has room for. Where the bar is cramped for its own text (`@max-cramped`, styles.css: a large system font): the
  * speaker, and the flag where there is one, take the top row and the question the whole width under them, its other words broken where
  * the language hyphenates them, and the bar grows for its lines. A word wider than its room even so breaks anywhere: every letter stays
  * in the bar, none is cut off or hidden under the flag.

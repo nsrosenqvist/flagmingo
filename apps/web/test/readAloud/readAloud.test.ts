@@ -1,3 +1,4 @@
+import { TRIP_TIMES } from '@flags/app';
 import { enableAutoUnmount, flushPromises } from '@vue/test-utils';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import App from '../../src/App.vue';
@@ -232,6 +233,34 @@ describe('in a game', () => {
     await flushPromises();
     await hold(app, app.get('button[aria-label$="Say it again"]').element);
     expect(app.device.speaker.said).toEqual(['Which country is this?', 'Which country is this?']);
+  });
+
+  it.each([
+    ['easy', 'world', 0, 'Till ', 'Flyg till '],
+    ['easy', 'world', 2, 'Tillbaka till ', 'Flyg tillbaka till '],
+    ['medium', 'europe', 3, 'Tillbaka till ', 'Flyg tillbaka till '],
+  ] as const)('says a trip’s question in full on %s in %s after %i stops, where the bar shows “%s…”', async (level, region, stops, shown, heard) => {
+    const app = open(`#/play/travel/${region}`, { language: 'sv', level, home: 'nordics' });
+    await flushPromises();
+    for (let stop = 0; stop < stops; stop++) {
+      const code = catalog.countries.find((country) => app.get('[data-flag]').html().includes(catalog.flagUrl(country.code)))!.code;
+      FakeBoard.last.options.onTap(code);
+      await app.device.timer.pass(TRIP_TIMES.flight);
+      await app.device.timer.pass(TRIP_TIMES.landed);
+    }
+    const bar = app.get('button:has([data-question])');
+    const name = app.get('[data-question]').text().replaceAll('\u00AD', '').slice(shown.length, -1);
+    expect(app.get('[data-question]').text().replaceAll('\u00AD', '')).toBe(`${shown}${name}!`);
+    const line = `${heard}${name}!`;
+    const { said } = app.device.speaker;
+    // As it opens, to a screen reader, as it is pressed, and as it is held.
+    expect(said.at(-1)!.endsWith(line)).toBe(true);
+    expect(bar.attributes('aria-label')!.startsWith(`${line} `)).toBe(true);
+    await bar.trigger('click');
+    expect(said.at(-1)).toBe(line);
+    const before = said.length;
+    await hold(app, bar.element);
+    expect(said.slice(before)).toEqual([line]);
   });
 
   it('says nothing of a flag to choose, whose name is the answer', async () => {

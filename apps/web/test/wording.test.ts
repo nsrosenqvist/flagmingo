@@ -210,6 +210,15 @@ describe('a long name', () => {
     expect([shown.includes(SHY), heard.includes(SHY), forTheEar(shown)]).toEqual([true, false, heard]);
   });
 
+  it('is asked for in few words where the bar has no room, and said in full', () => {
+    const wordsIn = (locale: 'sv' | 'nl' | 'cs', kind: 'fly-to' | 'fly-back') => (setLocale(locale, catalog), wordsOf([{ kind, code: 'IS' }]));
+    expect(wordsIn('sv', 'fly-to')).toEqual({ shown: 'Till Island!', heard: 'Flyg till Island!' });
+    expect(wordsIn('sv', 'fly-back')).toEqual({ shown: 'Tillbaka till Island!', heard: 'Flyg tillbaka till Island!' });
+    expect(wordsIn('nl', 'fly-to')).toEqual({ shown: `Naar IJsland!`, heard: 'Vlieg naar IJsland!' });
+    // No words of its own for the ear: it says what it shows, not English.
+    expect(wordsIn('cs', 'fly-to')).toEqual({ shown: 'Leť: Island!', heard: 'Leť: Island!' });
+  });
+
   it('leaves words without a country’s name as they are, to the eye and the ear', () => {
     expect(wordsOf([{ kind: 'which-country' }])).toEqual({ shown: 'Which country is this?', heard: 'Which country is this?' });
   });

@@ -74,5 +74,8 @@
   "fly-back": "Vlieg terug: {name}!",
   "fly-to-flag": "Vlieg naar dit land!",
   "ticket": "Onthoud de volgorde!",
-  "next-stop": "Waar vliegen we nu heen?"
+  "next-stop": "Waar vliegen we nu heen?",
+  "heard": {
+    "fly-to": "Vlieg naar {name}!"
+  }
 }

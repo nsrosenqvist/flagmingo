@@ -74,5 +74,8 @@
   "fly-back": "Eitil ar ais: {name}!",
   "fly-to-flag": "Eitil go dtí an tír seo!",
   "ticket": "Cuimhnigh ar an ord!",
-  "next-stop": "Cá n-eitlímid anois?"
+  "next-stop": "Cá n-eitlímid anois?",
+  "heard": {
+    "fly-to": "Eitil go dtí {name}!"
+  }
 }

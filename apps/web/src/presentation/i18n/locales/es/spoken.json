@@ -74,5 +74,9 @@
   "fly-back": "Vuelve a {name}.",
   "fly-to-flag": "Vuela a este país.",
   "ticket": "¡Recuerda el orden!",
-  "next-stop": "¿Adónde volamos ahora?"
+  "next-stop": "¿Adónde volamos ahora?",
+  "heard": {
+    "fly-to": "Vuela a {name}.",
+    "fly-back": "Vuela de vuelta a {name}."
+  }
 }
