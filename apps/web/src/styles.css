@@ -226,6 +226,8 @@
    * it falls (`--fall`) and how far it turns (`--spin`, whole turns). With reduced motion there is no confetti (Confetti.vue).
    */
   --animate-confetti-burst: confetti-burst 2400ms both;
+  /* A part just colored: from its swatch's shade (`--swatch`, PaintBoard.vue) to the flag's own, which it is filled with. */
+  --animate-blend: blend 400ms ease-out;
   --animate-nudge: nudge 1.4s ease-in-out infinite;
   --animate-beat: beat 1.2s ease-in-out infinite;
   --animate-spin: spin 1s linear infinite;
@@ -236,6 +238,11 @@
   @keyframes pop {
     40% {
       transform: scale(1.06);
+    }
+  }
+  @keyframes blend {
+    from {
+      fill: var(--swatch);
     }
   }
   @keyframes hop {

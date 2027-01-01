@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import type { PartView } from '@flags/domain';
+import type { PartView, Swatch } from '@flags/domain';
 import { computed, useId, useTemplateRef } from 'vue';
 import { useI18n } from '../../i18n';
 import { asLabel, colorName } from '../../wording';
@@ -14,7 +14,12 @@ import StateBadge from './StateBadge.vue';
  * it, which reads on any color in either theme. A finished flag loses its outlines. A blank part's name is a number: its color is the
  * answer. It lies flat on the sky, the paper to paint on (the model beside it is the piece), with an edge in `flag-edge` round it.
  */
-const { size, parts, finished = false } = defineProps<{ size: readonly [number, number]; parts: readonly PartView[]; finished?: boolean }>();
+const {
+  size,
+  parts,
+  palette,
+  finished = false,
+} = defineProps<{ size: readonly [number, number]; parts: readonly PartView[]; palette: readonly Swatch[]; finished?: boolean }>();
 const emit = defineEmits<{ point: [x: number, y: number, unitsPerPx: number]; part: [index: number] }>();
 const { t } = useI18n();
 const blank = useId();
@@ -27,6 +32,9 @@ const slips = computed(() =>
     state === 'slip' ? [{ index, left: `${(anchor.x / size[0]) * 100}%`, top: `${(anchor.y / size[1]) * 100}%` }] : [],
   ),
 );
+
+/** A colored part blends from its swatch's shade to the flag's own (`--animate-blend`). */
+const swatchOf = ({ color }: PartView) => (color === null ? undefined : { '--swatch': palette.find((swatch) => swatch.color === color)?.shade });
 
 function labelOf({ state, color }: PartView, index: number): string {
   const n = index + 1;
@@ -69,6 +77,8 @@ function tap(event: MouseEvent): void {
           tabindex="0"
           :aria-label="labelOf(part, index)"
           :fill="part.shade ?? `url(#${blank})`"
+          :class="{ 'animate-blend': part.color !== null }"
+          :style="swatchOf(part)"
           :stroke-width="finished ? 0 : 2"
           vector-effect="non-scaling-stroke"
           stroke-linejoin="round"

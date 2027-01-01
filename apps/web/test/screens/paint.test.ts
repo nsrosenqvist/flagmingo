@@ -1,4 +1,4 @@
-import { colorsOf, PAINTS, type Paint } from '@flags/domain';
+import { colorsOf, PAINT_SHADES, PAINTS, type Paint } from '@flags/domain';
 import { flushPromises } from '@vue/test-utils';
 import { describe, expect, it } from 'vitest';
 import App from '../../src/App.vue';
@@ -86,6 +86,30 @@ describe('coloring in a flag', () => {
     const { shades } = paintableOf(game.asked())!;
     const html = game.app.get('[data-paint-board]').html();
     for (const shade of Object.values(shades)) expect(html).not.toContain(shade);
+  });
+
+  it('fills a part with the flag’s own shade as it is shown or colored, from its swatch’s, and keeps the swatches', async () => {
+    const game = await play('medium');
+    const { shades } = paintableOf(game.asked())!;
+    const own = colorsOf(paintableOf(game.asked())!);
+    const swatches = () => game.swatches().map((swatch) => swatch.element.style.backgroundColor);
+    const before = swatches();
+    const look = () => {
+      const part = game.parts()[0]!;
+      return [part.attributes('data-state'), part.attributes('fill'), part.element.getAttribute('style'), part.classes('animate-blend')];
+    };
+    const shown = [shades[own[0]!], `--swatch: ${PAINT_SHADES[own[0]!]};`, true];
+    const blank = look();
+    expect(blank).toEqual(['blank', expect.stringMatching(/^url\(#/), null, false]);
+    await game.pick(PAINTS.find((color) => color !== own[0])!);
+    await game.parts()[0]!.trigger('click');
+    expect(look()).toEqual(['slip', ...shown]);
+    await game.timer.pass(1500);
+    expect(look().filter(Boolean)).toEqual(blank.filter(Boolean));
+    await game.pick(own[0]!);
+    await game.parts()[0]!.trigger('click');
+    expect(look()).toEqual(['painted', ...shown]);
+    expect(swatches()).toEqual(before);
   });
 
   it('takes a part by its key', async () => {

@@ -31,7 +31,10 @@ const score = computed(() => firstTryLine(view.value.firstTry, view.value.flags)
     <div v-if="view.stage === 'layout'" class="mx-auto h-full max-w-5xl">
       <PaintLayouts :layouts="view.layouts" :size="view.size" @choose="session.tap({ kind: 'layout', index: $event })" />
     </div>
-    <div v-else class="mx-auto grid h-full max-w-6xl grid-cols-1 grid-rows-[minmax(0,1fr)_auto] gap-4 short:grid-cols-[minmax(0,1fr)_8.5rem] short:grid-rows-1">
+    <div
+      v-else
+      class="mx-auto grid h-full max-w-6xl grid-cols-1 grid-rows-[minmax(0,1fr)_auto] gap-4 short:grid-cols-[minmax(0,1fr)_12.5rem] short:grid-rows-1"
+    >
       <div class="@container-size min-h-0 min-w-0">
         <div class="paint-flags flex size-full gap-4">
           <div v-if="view.model && view.code" class="paint-model min-h-0 min-w-0 p-1" data-model>
@@ -41,6 +44,7 @@ const score = computed(() => firstTryLine(view.value.firstTry, view.value.flags)
             <PaintBoard
               :size="view.size"
               :parts="view.parts"
+              :palette="view.palette"
               :finished="view.stage === 'done'"
               @point="(x, y, unitsPerPx) => session.tap({ kind: 'point', x, y, unitsPerPx })"
               @part="session.tap({ kind: 'part', index: $event })"

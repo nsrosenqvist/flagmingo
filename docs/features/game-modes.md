@@ -84,14 +84,16 @@ and questions, which countries and regions suit it. Screens, sessions and rules 
   as a wide one. Elsewhere a tap goes to the part under the finger. A flag whose parts a finger can't reach this way on the smallest
   board isn't in the game: on a phone held upright, 360 px wide, the board is 320 by 200 pixels (`SMALLEST_BOARD` in
   `packages/domain/src/flagDesign.ts`), and a change to the screen's layout that draws it smaller changes that too.
-- **The colors** are painted in the swatch's shade while the flag is being colored; when it is finished, it pops and shows the flag's
-  own shades.
+- **The colors** to pick from on medium and hard are the same 7 swatches for every flag, as a flag's own shade there would tell the
+  answer. A part shows the flag's own shade as soon as it is colored, and for the moment it is shown after a slip: Luxembourg's blue
+  turns light on the flag, blending from the swatch's shade in under half a second (at once where the device asks for less motion).
+  A finished flag pops.
 - **Easy** shows the real flag beside the outline. **Hard** first shows the flag's shape among 3 blank outlines (stripes across, stripes
   up and down, a cross, a circle), each in the flag's proportions, laid out as flags to choose from are; a wrong one is named by its
   shape and stops responding, the right one is cheered with the right answer's notes for a moment before the coloring starts.
 - **A finished flag** is named, and the next comes after a second and a half. The end shows the flags colored; medium and hard also say
   how many were colored with nothing wrong.
-- **On a phone held sideways** the colors stand beside the flag.
+- **On a phone held sideways** the colors stand beside the flag, three to a row.
 
 ## What is said
 
