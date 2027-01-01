@@ -67,8 +67,9 @@ const BUILD = {
   'assets/index-a1.js': 'start();',
   'robots.txt': 'User-agent: *\nAllow: /\n',
   'sitemap.xml': '<?xml version="1.0" encoding="UTF-8"?>\n<urlset/>\n',
-  'og.png': 'PNG',
+  'og.jpg': 'JPEG',
   _headers: HEADERS,
+  _redirects: '/og.png /og.jpg 301\n',
 };
 
 describe('where a release may go', () => {
@@ -564,14 +565,14 @@ describe('the build', () => {
 
   it('fails on a file over the limit', () => {
     write({ ...BUILD, 'assets/big.bin': 'x'.repeat(3 * 1024 * 1024) });
-    expect(buildProblems(folder, filesOf(folder), { files: 9, fileBytes: 2 * 1024 * 1024 })).toEqual([
+    expect(buildProblems(folder, filesOf(folder), { files: 10, fileBytes: 2 * 1024 * 1024 })).toEqual([
       'assets/big.bin is 3.00 MB: the free plan takes 2.00 MB a file',
     ]);
   });
 
   it('fails on too many files, and on one that is missing', () => {
     write(BUILD);
-    expect(buildProblems(folder, filesOf(folder), { files: 4, fileBytes: 1e6 })).toEqual(['8 files: the free plan takes 4']);
+    expect(buildProblems(folder, filesOf(folder), { files: 4, fileBytes: 1e6 })).toEqual(['9 files: the free plan takes 4']);
     rmSync(join(folder, 'sw.js'));
     expect(buildProblems(folder)).toEqual(['the build has no sw.js']);
     rmSync(join(folder, 'robots.txt'));
@@ -705,7 +706,7 @@ describe('the smoke check', () => {
     html: 'text/html; charset=utf-8',
     txt: 'text/plain; charset=utf-8',
     xml: 'application/xml',
-    png: 'image/png',
+    jpg: 'image/jpeg',
   };
   let server: Server | undefined;
   afterEach(() => new Promise((done) => (server === undefined ? done(undefined) : server.close(done))));
@@ -719,6 +720,12 @@ describe('the smoke check', () => {
       if (NO_SUCH_FILES.includes(path)) {
         response.statusCode = 404;
         response.setHeader('Cache-Control', 'no-store');
+        change(path, response);
+        return void response.end();
+      }
+      if (path === '/og.png') {
+        response.statusCode = 301;
+        response.setHeader('Location', '/og.jpg');
         change(path, response);
         return void response.end();
       }
@@ -769,9 +776,24 @@ describe('the smoke check', () => {
     ['an error', '/manifest.webmanifest', (response: ServerResponse) => void (response.statusCode = 403), '/manifest.webmanifest: answers 403, not 200'],
     [
       'the link preview as another type',
-      '/og.png',
+      '/og.jpg',
       (response: ServerResponse) => response.setHeader('Content-Type', 'image/webp'),
-      '/og.png: has the type image/webp',
+      '/og.jpg: has the type image/webp',
+    ],
+    [
+      'the link preview’s old address leading to the page',
+      '/og.png',
+      (response: ServerResponse) => response.setHeader('Location', '/'),
+      '/og.png: answers 301 to /, not 301 to /og.jpg',
+    ],
+    [
+      'the link preview’s old address missing',
+      '/og.png',
+      (response: ServerResponse) => {
+        response.statusCode = 404;
+        response.removeHeader('Location');
+      },
+      '/og.png: answers 404 to nowhere, not 301 to /og.jpg',
     ],
     ['no sitemap', '/sitemap.xml', (response: ServerResponse) => void (response.statusCode = 404), '/sitemap.xml: answers 404, not 200'],
   ])('finds %s', async (_, at, change, problem) => {
@@ -797,7 +819,7 @@ describe('the smoke check', () => {
     await new Promise((done) => server!.close(done));
     server = undefined;
     const silent = await smokeProblems(origin, folder);
-    expect(silent).toHaveLength(9 + NO_SUCH_FILES.length);
+    expect(silent).toHaveLength(10 + NO_SUCH_FILES.length);
     expect(silent[0]).toMatch(/^\/: no answer \(/);
   });
 });

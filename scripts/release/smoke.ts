@@ -12,6 +12,7 @@ import { request as httpRequest } from 'node:http';
 import { request as httpsRequest } from 'node:https';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { OLD_IMAGE_PATH, SITE } from '../../apps/web/vite.site.ts';
 import { headerRules, headersFor } from '../../apps/web/vite.siteHeaders.ts';
 
 export interface Answer {
@@ -105,7 +106,7 @@ export async function smokeProblems(origin: string, dist: string, send: Ask = as
     // What a search engine and a shared link read (apps/web/vite.site.ts). Cloudflare can write rules of its own into robots.txt (README.md).
     { path: '/robots.txt', kind: 'file', bytes: read('robots.txt'), type: /^text\/plain\b/ },
     { path: '/sitemap.xml', kind: 'file', bytes: read('sitemap.xml'), type: /^(?:application|text)\/xml\b/ },
-    { path: '/og.png', kind: 'file', bytes: read('og.png'), type: /^image\/png\b/ },
+    { path: SITE.image.path, kind: 'file', bytes: read(SITE.image.path.slice(1)), type: /^image\/jpeg\b/ },
     { path: '/api/v1/health', kind: 'file', type: /^application\/json\b/ },
   ];
   const found = await Promise.all(
@@ -124,7 +125,17 @@ export async function smokeProblems(origin: string, dist: string, send: Ask = as
     }),
   );
   const missing = await Promise.all(NO_SUCH_FILES.map((path) => missingFileProblems(origin, path, send)));
-  return [...found, ...missing].flat();
+  return [...found, ...missing, await oldImageProblems(origin, send)].flat();
+}
+
+/** The link preview's old address, which shared posts name, leads to the picture (apps/web/public/_redirects). */
+async function oldImageProblems(origin: string, send: Ask): Promise<string[]> {
+  const answer = await send(new URL(OLD_IMAGE_PATH, origin).href, 'file').catch(() => undefined);
+  if (answer === undefined) return [`${OLD_IMAGE_PATH}: no answer`];
+  const location = answer.headers.get('location');
+  const leadsTo = location === undefined ? undefined : new URL(location, origin).href;
+  if (answer.status === 301 && leadsTo === new URL(SITE.image.path, origin).href) return [];
+  return [`${OLD_IMAGE_PATH}: answers ${answer.status} to ${location ?? 'nowhere'}, not 301 to ${SITE.image.path}`];
 }
 
 async function missingFileProblems(origin: string, path: string, send: Ask): Promise<string[]> {

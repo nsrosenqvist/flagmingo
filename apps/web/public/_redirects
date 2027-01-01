@@ -1,0 +1,3 @@
+# Cloudflare answers these itself, before it looks for a file, without running the Worker. Never a place outside the site.
+# The link preview was a PNG until 2027: posts and caches still name it.
+/og.png /og.jpg 301

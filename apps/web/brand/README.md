@@ -38,18 +38,22 @@ The pictures here, and everything made from them, are not under the repository's
 
 ## The site's link preview
 
-`./link-preview.sh` makes `public/og.png`, the picture a shared link to the site shows (`vite.site.ts` names it in the page; what else a
+`./link-preview.sh` makes `public/og.jpg`, the picture a shared link to the site shows (`vite.site.ts` names it in the page; what else a
 link and a search engine see is in `docs/features/app-shell.md`). Run it after a change to the art, the name or the tagline, look at the
-picture whole and at 300 px wide, and commit it. It builds the game as it ships, draws the picture on its page with Play's stage
-(`play/stage.ts`, `play/linkPreview.ts`, through `play/linkPreview.config.ts`), and serves that build on port 5185 (`STORE_PORT`), so it
-never runs beside `store.sh`; both start Playwright the same way (`playwright.sh`). It needs ImageMagick 7 and Playwright's Chromium.
+picture whole and at 500 and 300 px wide (the sky's gradient shows no bands), and commit it. It builds the game as it ships, draws the
+picture on its page with Play's stage (`play/stage.ts`, `play/linkPreview.ts`, through `play/linkPreview.config.ts`), and serves that
+build on port 5185 (`STORE_PORT`), so it never runs beside `store.sh`; both start Playwright the same way (`playwright.sh`). It needs
+ImageMagick 7 and Playwright's Chromium.
 
 The picture is 1200 × 630, the size link previews take: the bird on its globe in the middle, "Flagmingo" over it in the app's black face
-and ink as wide as the middle square, the site's tagline (`SITE.tagline` in `vite.site.ts`) under it, and six flags on white pieces at
-their true proportions at the sides. Some apps cut a preview to its middle square: the name, the line and the bird stand inside it, and
-the run fails if the name, the line or the bird's wings and flag would reach past it. The bird is placed as in the feature graphic
-(`birdIn` in `play/stage.ts`). It is written as a full-color PNG, under 300 KB (a palette of 256 colors dithers the art's shading);
-`test/site.test.ts` checks its size and bytes. The service worker and the Android app keep no copy of it.
+and ink as wide as the middle square, the site's tagline (`SITE.tagline` in `vite.site.ts`) under it, on a summer sky that shines white
+from behind the globe and deepens to the brand's in the top corners. At the sides are six flags at their true proportions, each raised in
+its own shape as the app shows a flag alone (`.flag-piece` in `styles.css`): its dark edge parts a flag's white from the sky. Some apps
+cut a preview to its middle square: the name, the line and the bird stand inside it, and the run fails if the name, the line or the bird's
+wings and flag would reach past it, or if a flag comes near it, the picture's edge or another flag. The bird is placed as in the feature
+graphic (`birdIn` in `play/stage.ts`). It is written as a JPEG at quality 92 with its colors at full resolution, under 300 KB (the
+gradient makes a PNG of 450 KB and more); `test/site.test.ts` checks its size and bytes. The service worker and the Android app keep no
+copy of it. Its address was `/og.png` before, which shared posts still name: `public/_redirects` has Cloudflare send that on to `/og.jpg`.
 
 ## Google Play's images
 
