@@ -43,7 +43,7 @@ export function withRound(progress: Progress, round: Round): Progress {
     found.map((country) => country.code),
     missed,
     found.filter((country) => country.firstTry).map((country) => country.code),
-    { chosen: definition.questions !== 'all', onEasy: definition.joins !== null },
+    { chosen: definition.questions !== 'all', onEasy: definition.joins === null ? [] : found.map((country) => country.code) },
   );
   const grows = definition.options !== null && definition.options.max > definition.options.start;
   return grows && added !== progress ? { ...added, options: { ...added.options, [definition.mode]: round.optionCount } } : added;
@@ -59,27 +59,32 @@ export function withPaint(progress: Progress, game: PaintGame): Progress {
   return withCountries(progress, game.done, [], []);
 }
 
-/** Adds a trip: a country flown to is found, and one that another was pressed for is missed. */
+/**
+ * Adds a trip: a country flown to is found, and one that another was pressed for is missed. Where it was the only one to press, coming there
+ * is no answer: it clears no miss, and isn't found on easy.
+ */
 export function withTrip(progress: Progress, { definition, stops, missed, total, optionCount }: Trip): Progress {
   const codes = stops.map(({ code }) => code);
-  // Known where every stop there was right at the first try, whether by its flag, its name or its place on a ticket.
-  const known = codes.filter((code) => stops.every((stop) => stop.code !== code || stop.firstTry) && !missed.includes(code));
-  const added = withCountries(progress, codes, missed, known, { onEasy: definition.joins !== null });
+  const answers = stops.filter(({ hadChoice }) => hadChoice);
+  const answered = answers.map(({ code }) => code);
+  // Known where every answer was right at the first try, whether by its flag, its name or its place on a ticket.
+  const known = answered.filter((code) => answers.every((stop) => stop.code !== code || stop.firstTry) && !missed.includes(code));
+  const added = withCountries(progress, codes, missed, known, { onEasy: definition.joins === null ? [] : answered });
   const { choices, goesFurther, mode } = definition;
   const grew = choices !== null && choices.max > choices.start && added !== progress ? { ...added, options: { ...added.options, [mode]: optionCount } } : added;
   return goesFurther && codes.length > 0 && codes.length === total ? { ...grew, trips: grew.trips + 1 } : grew;
 }
 
 /**
- * Adds a round's countries. `chosen`: the round drew them from those it could have asked about, so they are met. `onEasy`: those found
- * answered an easy question.
+ * Adds a round's countries. `chosen`: the round drew them from those it could have asked about, so they are met. `onEasy`: those that were
+ * found as the answer to an easy question.
  */
 function withCountries(
   progress: Progress,
   found: readonly string[],
   missed: readonly string[],
   known: readonly string[],
-  { chosen = true, onEasy = false }: { readonly chosen?: boolean; readonly onEasy?: boolean } = {},
+  { chosen = true, onEasy = [] }: { readonly chosen?: boolean; readonly onEasy?: readonly string[] } = {},
 ): Progress {
   const touched = new Set([...found, ...missed]);
   if (touched.size === 0) return progress;
@@ -91,7 +96,7 @@ function withCountries(
       found: before.found + (found.includes(code) ? 1 : 0),
       missed: missed.includes(code) ? rounds : known.includes(code) ? null : before.missed,
       met: chosen ? rounds : before.met,
-      foundOnEasy: before.foundOnEasy || (onEasy && found.includes(code)),
+      foundOnEasy: before.foundOnEasy || onEasy.includes(code),
     };
   }
   return { ...progress, rounds, countries };

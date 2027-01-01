@@ -54,7 +54,13 @@ export interface Trip extends Growth {
   readonly wrong: readonly string[];
   /** The ticket was turned up again for this ask. */
   readonly looked: boolean;
-  readonly stops: readonly { readonly code: string; readonly kind: StopKind; readonly firstTry: boolean }[];
+  readonly stops: readonly {
+    readonly code: string;
+    readonly kind: StopKind;
+    readonly firstTry: boolean;
+    /** There was another country to press: only then does coming there say something of what the child knows. */
+    readonly hadChoice: boolean;
+  }[];
   /** Countries another was pressed for. */
   readonly missed: readonly string[];
   readonly total: number;
@@ -338,7 +344,10 @@ function reachOf(definition: TravelDefinition, start: TravelPlace, others: reado
   return { countries, awaited: countries.filter((country) => waitedFor.includes(country)) };
 }
 
-/** The new stops of an easy trip, drawn as any game's (`asked`), one that others wait for among them; each the nearest to the one before. */
+/**
+ * The new stops of an easy trip, drawn as any game's (`asked`), one that others wait for among them; each the nearest to the one before. The
+ * first is pressed without a choice, which counts for nothing: so it is one that no others wait for and that wasn't missed, where there is one.
+ */
 function routeIn({ countries, awaited: waitedFor }: Reach, definition: TravelDefinition, start: TravelPlace, asks: TripStart): readonly TravelPlace[] {
   const { earlier = NO_GAMES_YET, random } = asks;
   // Mixed: among those equally due, `asked` takes the first.
@@ -348,12 +357,16 @@ function routeIn({ countries, awaited: waitedFor }: Reach, definition: TravelDef
     random,
   );
   const chosen = [...sure, ...asked(rest, newStopsOf(definition) - sure.length, earlier, random)];
-  const route: TravelPlace[] = [];
+  const isFree = (country: TravelPlace): boolean => !waitedFor.includes(country);
+  const first = [chosen.filter((country) => isFree(country) && !earlier.missed.includes(country.code)), chosen.filter(isFree), chosen].find(
+    (countries) => countries.length > 0,
+  );
+  const route = byNearness(start, start, first ?? []).slice(0, 1);
   while (route.length < chosen.length)
     route.push(
       byNearness(
         start,
-        route.at(-1) ?? start,
+        route.at(-1)!,
         chosen.filter((country) => !route.includes(country)),
       )[0]!,
     );
@@ -515,8 +528,8 @@ export function land(trip: Trip): { trip: Trip; outcome: LandingOutcome } {
   const { ask, to, at, wrong, looked, stops, ticket, definition } = trip;
   if (trip.stage !== 'flying' || to === null || ask === null) return { trip, outcome: { kind: 'ignored' } };
   const firstTry = wrong.length === 0 && !looked;
-  // Where there was nothing to choose from, the press says nothing of what the child knows.
-  const growth = ask.others?.length === 0 ? trip : grown(trip, firstTry, definition.choices ?? NO_CHOICES);
+  const hadChoice = ask.others?.length !== 0;
+  const growth = hadChoice ? grown(trip, firstTry, definition.choices ?? NO_CHOICES) : trip;
   return {
     trip: {
       ...trip,
@@ -526,7 +539,7 @@ export function land(trip: Trip): { trip: Trip; outcome: LandingOutcome } {
       optionCount: growth.optionCount,
       inARow: growth.inARow,
       stage: 'landed',
-      stops: [...stops, { code: to, kind: ask.kind, firstTry }],
+      stops: [...stops, { code: to, kind: ask.kind, firstTry, hadChoice }],
       ticket: ticket && { ...ticket, reached: ticket.reached + 1 },
     },
     outcome: { kind: 'arrived', code: to },

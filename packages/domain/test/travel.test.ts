@@ -186,6 +186,24 @@ describe('an easy trip', () => {
     }
   });
 
+  it('starts with a country nothing hangs on, where there is one: pressed without a choice, it would show nothing of what the child knows', () => {
+    const first = WORLD.filter(({ code, tier }) => code !== 'AA' && tier === 1).map(({ code }) => code);
+    const earlier = { missed: [], met: {}, found: first, foundOnEasy: [] };
+    // The next to join, and the nearest to the start, which a trip would else go to first.
+    const joining = WORLD.filter(({ tier }) => tier === 2)
+      .slice(0, 2)
+      .map(({ code }) => code);
+    const near = first[0]!;
+    for (const seed of SEEDS) {
+      const waiting = flownThrough(begin('easy', { earlier, random: seeded(seed) })).asks.map(target);
+      expect(waiting.some((code) => joining.includes(code))).toBe(true);
+      expect(joining).not.toContain(waiting[0]);
+      const missed = flownThrough(begin('easy', { earlier: { ...earlier, missed: [near] }, random: seeded(seed) })).asks.map(target);
+      expect(missed).toContain(near);
+      expect(missed[0]).not.toBe(near);
+    }
+  });
+
   it('asks about the best known alone', () => {
     for (const seed of SEEDS)
       for (const ask of flownThrough(begin('easy', { random: seeded(seed) })).asks) expect(WORLD.find(({ code }) => code === target(ask))!.tier).toBe(1);
@@ -343,7 +361,7 @@ describe('a hard trip', () => {
     const looked = turnTicket(turnTicket(begin('hard')));
     expect(viewOfTrip(looked)).toMatchObject({ stage: 'ticket', ticket: { isUp: true } });
     const landed = arrive(looked);
-    expect(landed.stops).toEqual([{ code: landed.at, kind: 'new', firstTry: false }]);
+    expect(landed.stops).toEqual([{ code: landed.at, kind: 'new', firstTry: false, hadChoice: true }]);
     expect(withTrip(NO_PROGRESS, landed).countries[landed.at]).toEqual({ found: 1, missed: null, met: 1, foundOnEasy: false });
     expect(arrive(goOn(landed)).stops[1]!.firstTry).toBe(true);
     expect(turnTicket(landed)).toBe(landed);
@@ -463,8 +481,19 @@ describe('what is kept of a trip', () => {
     ]);
     expect([earlierGames(progress).missed, progress.options]).toEqual([[missed.at], {}]);
     // An easy one says that the child found them.
-    expect(earlierGames(withTrip(NO_PROGRESS, arrive(begin('easy')))).foundOnEasy).toHaveLength(1);
+    expect(earlierGames(withTrip(NO_PROGRESS, arrive(goOn(arrive(begin('easy')))))).foundOnEasy).toHaveLength(1);
     expect(viewOfTrip(both)).toMatchObject({ firstTry: 1, stops: both.stops.map(({ code }) => code) });
+  });
+
+  it('takes a country that was the only one to press for met and collected, and for no more, until the trip goes back to it', () => {
+    for (const seed of SEEDS) {
+      const { asks } = flownThrough(begin('easy', { random: seeded(seed) }));
+      const code = target(asks[0]!);
+      const before = { ...NO_PROGRESS, rounds: 3, countries: { [code]: { found: 1, missed: 2, met: 2, foundOnEasy: false } } };
+      expect(withTrip(before, arrive(asks[0]!)).countries[code]).toEqual({ found: 2, missed: 2, met: 4, foundOnEasy: false });
+      const back = asks.find((ask) => ask.ask!.kind === 'back' && target(ask) === code);
+      if (back) expect(withTrip(before, arrive(back)).countries[code]).toEqual({ found: 2, missed: null, met: 4, foundOnEasy: true });
+    }
   });
 
   it('counts an easy trip flown to its last stop, also where the player leaves right there, and no other', () => {
