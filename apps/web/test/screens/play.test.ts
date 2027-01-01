@@ -634,7 +634,7 @@ describe('a trip', () => {
   it('gives neither name nor flag of the lit countries away on medium, and stays where it is at a wrong one', async () => {
     const game = await play('travel/europe', { ...SETTINGS, level: 'medium' });
     const code = goal(game);
-    expect([game.question(), board().options.frame, board().setFlagged.mock.calls]).toEqual(['Where is this country?', null, []]);
+    expect([game.question(), board().options.frame, board().setFlagged.mock.calls]).toEqual(['Fly to this country!', null, []]);
     expect(looks('lit').length).toBeGreaterThanOrEqual(4);
     for (const name of looks('lit').map(labelOf)) expect(game.app.html()).not.toContain(name);
     for (const other of looks('lit')) if (other !== code) expect(game.app.html()).not.toContain(catalog.flagUrl(other));
@@ -644,7 +644,7 @@ describe('a trip', () => {
     expect(game.sounds.played).toEqual(['wrong']);
     expect([looks('wrong'), board().setFlagged.mock.lastCall, looks('found')]).toEqual([[wrong], [[wrong]], []]);
     expect(board().setTraveler.mock.lastCall).toEqual([{ at: 'SE', from: null, flightMs: null }]);
-    expect([game.question(), goal(game), filled(game)]).toEqual(['Where is this country?', code, 0]);
+    expect([game.question(), goal(game), filled(game)]).toEqual(['Fly to this country!', code, 0]);
   });
 
   it('asks back on medium by the name alone', async () => {

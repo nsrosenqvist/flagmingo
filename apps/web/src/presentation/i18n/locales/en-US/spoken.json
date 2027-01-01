@@ -72,6 +72,7 @@
   "painted": "Yes! That’s {owner} flag.",
   "fly-to": "Fly to {name}!",
   "fly-back": "Fly back to {name}!",
+  "fly-to-flag": "Fly to this country!",
   "ticket": "Remember the order!",
   "next-stop": "Where do we fly now?"
 }

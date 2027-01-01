@@ -71,7 +71,8 @@
   "pick-color": "Primeiro escolhe uma cor.",
   "painted": "Sim! Esta é a bandeira: {owner}.",
   "fly-to": "Voa: {name}!",
-  "fly-back": "Volta atrás: {name}!",
+  "fly-back": "Voa de volta: {name}!",
+  "fly-to-flag": "Voa para este país!",
   "ticket": "Decora a ordem!",
   "next-stop": "Para onde voamos agora?"
 }

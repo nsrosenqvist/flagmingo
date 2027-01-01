@@ -70,8 +70,9 @@
   "part-is": "Ten kawałek jest {color}.",
   "pick-color": "Najpierw wybierz kolor.",
   "painted": "Tak! To flaga: {owner}.",
-  "fly-to": "Teraz {name}!",
-  "fly-back": "Wróć tu: {name}!",
+  "fly-to": "Leć: {name}!",
+  "fly-back": "Leć znów: {name}!",
+  "fly-to-flag": "Leć do tego kraju!",
   "ticket": "Zapamiętaj kolejność!",
   "next-stop": "Dokąd teraz lecimy?"
 }

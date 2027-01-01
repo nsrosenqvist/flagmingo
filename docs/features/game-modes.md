@@ -181,7 +181,7 @@ With the voice off, the lines are only shown, and the sounds still play. With th
   press says it.
 
 - **On a trip** easy says "Fly to Iceland!" and "Fly back to Iceland!", with the country's flag beside it.
-  Medium asks "Where is this country?" of a flag and says "Fly back to Iceland!" with none. Hard says "Remember the order!" while the
+  Medium says "Fly to this country!" beside a flag and "Fly back to Iceland!" with none. Hard says "Remember the order!" while the
   ticket is up and "Where do we fly now?" once it is turned, with the sound of a card. A landing has the right answer's note and the
   country's name, on every level: now the child is there. A wrong country sounds and is named as in every game.
 

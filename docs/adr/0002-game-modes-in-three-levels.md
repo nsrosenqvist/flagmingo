@@ -145,7 +145,7 @@ player, so each ask has a "from here", and it asks back to where the child has j
   After it, each new one is lit up beside others the trip has been to, so a child who remembers those finds it without knowing it
   beforehand. Three times of eight the trip asks back: "Fly back to Iceland!". The countries to choose from are 2 at first, and grow to 3
   and 4 as in the other easy games.
-- **Medium** shows a new country's flag, and asks back by the name alone: "Fly back to Serbia!". Going back is thus a question of its own,
+- **Medium** shows a new country's flag, "Fly to this country!", and asks back by the name alone: "Fly back to Serbia!". Going back is thus a question of its own,
   on what the landing taught. It comes two stops later at the soonest, for a missed country first. Those lit up are both visited and new, half and half.
 - **Hard is the ticket:** three flags in order, to look at for as long as the child likes, three times over. A press on "Fly!" turns them over, and the
   trip is flown from memory, with every country there to press and none lit up. No flag ahead shows by itself, or there would be
@@ -173,6 +173,7 @@ What the owner said of the first three versions, and what was dropped for it:
 | Hard is too hard: five in a row can't be remembered | Tickets of 3, 4 and 5 flags | Three tickets of three |
 | The next flag flashes by, though it was to be remembered | One wrong press showed the flag wanted. And on the ground after such a stop the next place passed for the wanted one, and showed its flag for 1.2 seconds | A mistake in the code, and a clue that came too soon. The flag now shows by the same rule as the ring on the map |
 | The frame round the ticket's numbers is uneven | A dark line and a yellow fill round a card, with the same corners inside as outside | One band, as wide at the corners as along the sides |
+| "Where is this country?" on medium feels off when one is traveling | The words of Find on the map, for a country shown by its flag alone | Every line of a trip now speaks of flying, or of going there: where a language's word for flying would make the question a line longer beside the flag, its line stays short ("Till Island!") |
 
 Chosen in the build:
 

@@ -71,7 +71,8 @@
   "pick-color": "Kies eerst een kleur.",
   "painted": "Ja! Dit is de vlag: {owner}.",
   "fly-to": "Naar {name}!",
-  "fly-back": "Terug naar {name}!",
+  "fly-back": "Vlieg terug: {name}!",
+  "fly-to-flag": "Vlieg naar dit land!",
   "ticket": "Onthoud de volgorde!",
   "next-stop": "Waar vliegen we nu heen?"
 }

@@ -71,7 +71,8 @@
   "pick-color": "Wähl zuerst eine Farbe.",
   "painted": "Ja! Das ist die Flagge: {owner}.",
   "fly-to": "Jetzt {name}!",
-  "fly-back": "Zurück: {name}!",
+  "fly-back": "Flieg zurück: {name}!",
+  "fly-to-flag": "Flieg in dieses Land!",
   "ticket": "Merk dir die Reihenfolge!",
   "next-stop": "Wohin fliegen wir jetzt?"
 }

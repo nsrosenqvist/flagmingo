@@ -57,6 +57,8 @@ export type Line =
   /** A trip: a new country to fly to, and one it has been to. */
   | { readonly kind: 'fly-to'; readonly code: string }
   | { readonly kind: 'fly-back'; readonly code: string }
+  /** And one to fly to by the flag beside the words, whose name is kept. */
+  | { readonly kind: 'fly-to-flag' }
   /** A ticket that is up, to be remembered; and turned over, its next stop to be flown to. */
   | { readonly kind: 'ticket' }
   | { readonly kind: 'next-stop' };
@@ -92,6 +94,7 @@ const IS_REPLY = {
   painted: false,
   'fly-to': false,
   'fly-back': false,
+  'fly-to-flag': false,
   ticket: false,
   'next-stop': false,
 } as const satisfies Record<Line['kind'], boolean>;
@@ -333,7 +336,7 @@ export function cueForPaintStep(outcome: PaintOutcome): Cue {
 
 /**
  * What a trip asks now, and at a press on it: to remember its ticket, or where its next stop is; the country by its name where the trip
- * says it is `named`, else where the flag's country is; where the traveler is once it has landed there.
+ * says it is `named`, else to fly to the flag's; where the traveler is once it has landed there.
  * Nothing once it is over: the session says the end.
  */
 export function linesForTrip({ question, stage, ticket }: Pick<TripView, 'question' | 'stage' | 'ticket'>): readonly Line[] {
@@ -341,7 +344,7 @@ export function linesForTrip({ question, stage, ticket }: Pick<TripView, 'questi
   const { code, named, hint, kind } = question;
   if (stage === 'landed') return [{ kind: 'name', code }];
   if (ticket !== null) return [{ kind: stage === 'ticket' ? 'ticket' : 'next-stop' }];
-  if (!named) return [{ kind: 'where' }];
+  if (!named) return [{ kind: 'fly-to-flag' }];
   if (hint) return [{ kind: 'here', code }];
   return [{ kind: kind === 'back' ? 'fly-back' : 'fly-to', code }];
 }

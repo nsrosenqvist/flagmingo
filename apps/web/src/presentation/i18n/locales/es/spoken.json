@@ -72,6 +72,7 @@
   "painted": "¡Sí! Esta es la bandera: {owner}.",
   "fly-to": "Ve a {name}.",
   "fly-back": "Vuelve a {name}.",
+  "fly-to-flag": "Vuela a este país.",
   "ticket": "¡Recuerda el orden!",
   "next-stop": "¿Adónde volamos ahora?"
 }

@@ -70,8 +70,9 @@
   "part-is": "Šis gabals ir {color}.",
   "pick-color": "Vispirms izvēlies krāsu.",
   "painted": "Jā! Tas ir karogs: {owner}.",
-  "fly-to": "Te: {name}!",
-  "fly-back": "Atpakaļ: {name}!",
+  "fly-to": "Lido: {name}!",
+  "fly-back": "Lido atkal: {name}!",
+  "fly-to-flag": "Lido uz šo valsti!",
   "ticket": "Iegaumē secību!",
   "next-stop": "Kurp tagad lidosim?"
 }

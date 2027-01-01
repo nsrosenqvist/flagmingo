@@ -70,8 +70,9 @@
   "part-is": "Il-kulur ta’ din il-parti hu {color}.",
   "pick-color": "L-ewwel agħżel kulur.",
   "painted": "Iva! Din hi l-bandiera: {owner}.",
-  "fly-to": "Issa {name}!",
+  "fly-to": "Tir: {name}!",
   "fly-back": "Tir lura lejn: {name}!",
+  "fly-to-flag": "Tir lejn dan il-pajjiż!",
   "ticket": "Ftakar l-ordni!",
   "next-stop": "Fejn intiru issa?"
 }

@@ -106,6 +106,11 @@ describe('a question', () => {
     for (const [sentence, width] of Object.entries(questionType.sentences)) expect(Math.abs(questionWidth(sentence) / width - 1), sentence).toBeLessThan(0.01);
   });
 
+  it.each(LOCALES)('%s asks for the flag beside it in two lines at the most', async (locale) => {
+    await setLocale(locale, catalog);
+    for (const kind of ['where', 'fly-to-flag'] as const) expect(questionLines(shownLines([{ kind }]), BESIDE_A_FLAG), kind).toBeLessThanOrEqual(2);
+  });
+
   // The bar keeps two lines' room, so that the board under it stands still; a longer question grows it. English sets the budget: a
   // short name fits in two lines, the longest takes no more lines than English's longest, and no more questions take a third line than
   // in English, unless the language's own words are no wider than English's, and its names are what is long.

@@ -70,8 +70,9 @@
   "part-is": "Ovdje ide {color}.",
   "pick-color": "Prvo odaberi boju.",
   "painted": "Da! To je zastava: {owner}.",
-  "fly-to": "Sada {name}!",
-  "fly-back": "Natrag: {name}!",
+  "fly-to": "Leti: {name}!",
+  "fly-back": "Leti opet: {name}!",
+  "fly-to-flag": "Odleti u ovu zemlju!",
   "ticket": "Zapamti redoslijed!",
   "next-stop": "Kamo sada letimo?"
 }

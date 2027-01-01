@@ -70,8 +70,9 @@
   "part-is": "Ici, c’est {color}.",
   "pick-color": "Choisis d’abord une couleur.",
   "painted": "Oui ! Voici le drapeau : {owner}.",
-  "fly-to": "Ici : {name} !",
+  "fly-to": "Vole : {name} !",
   "fly-back": "Retourne ici : {name} !",
+  "fly-to-flag": "Vole vers ce pays !",
   "ticket": "Retiens l’ordre !",
   "next-stop": "Où va-t-on maintenant ?"
 }

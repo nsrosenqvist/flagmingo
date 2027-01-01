@@ -97,6 +97,7 @@ export const WORDINGS: Wordings = {
   painted: ({ code }, namesOf) => t('spoken.painted', { owner: namesOf(code).owner }),
   'fly-to': ({ code }, namesOf) => t('spoken.fly-to', { name: namesOf(code).name }),
   'fly-back': ({ code }, namesOf) => t('spoken.fly-back', { name: namesOf(code).name }),
+  'fly-to-flag': () => t('spoken.fly-to-flag'),
   ticket: () => t('spoken.ticket'),
   'next-stop': () => t('spoken.next-stop'),
 };

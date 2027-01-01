@@ -72,6 +72,7 @@
   "painted": "Ja! Det är {owner} flagga.",
   "fly-to": "Till {name}!",
   "fly-back": "Tillbaka till {name}!",
+  "fly-to-flag": "Flyg till det här landet!",
   "ticket": "Kom ihåg ordningen!",
   "next-stop": "Vart flyger vi nu?"
 }

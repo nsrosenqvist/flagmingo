@@ -71,7 +71,8 @@
   "pick-color": "Valitse ensin väri.",
   "painted": "Kyllä! Tämä on lippu: {owner}.",
   "fly-to": "Nyt {name}!",
-  "fly-back": "Takaisin: {name}!",
+  "fly-back": "Lennä taas: {name}!",
+  "fly-to-flag": "Lennä tähän maahan!",
   "ticket": "Muista järjestys!",
   "next-stop": "Minne lennetään nyt?"
 }

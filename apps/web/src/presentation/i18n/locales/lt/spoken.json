@@ -71,7 +71,8 @@
   "pick-color": "Pirma pasirink spalvą.",
   "painted": "Taip! Tai vėliava: {owner}.",
   "fly-to": "Čia: {name}!",
-  "fly-back": "Atgal: {name}!",
+  "fly-back": "Skrisk vėl: {name}!",
+  "fly-to-flag": "Skrisk į šią šalį!",
   "ticket": "Įsimink eilės tvarką!",
   "next-stop": "Kur dabar skrendame?"
 }

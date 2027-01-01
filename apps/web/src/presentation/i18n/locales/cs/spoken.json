@@ -70,8 +70,9 @@
   "part-is": "Tenhle kousek je {color}.",
   "pick-color": "Nejdřív vyber barvu.",
   "painted": "Ano! To je vlajka: {owner}.",
-  "fly-to": "Sem: {name}!",
-  "fly-back": "Zpátky: {name}!",
+  "fly-to": "Leť: {name}!",
+  "fly-back": "Leť zpět: {name}!",
+  "fly-to-flag": "Leť do téhle země!",
   "ticket": "Zapamatuj si pořadí!",
   "next-stop": "Kam teď letíme?"
 }

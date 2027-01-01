@@ -72,6 +72,7 @@
   "painted": "Ja! To je zastava: {owner}.",
   "fly-to": "Zdaj {name}!",
   "fly-back": "Nazaj: {name}!",
+  "fly-to-flag": "Poleti v to državo!",
   "ticket": "Zapomni si vrstni red!",
   "next-stop": "Kam letimo zdaj?"
 }

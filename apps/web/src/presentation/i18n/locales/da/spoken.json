@@ -71,7 +71,8 @@
   "pick-color": "Vælg en farve først.",
   "painted": "Ja! Det er flaget: {owner}.",
   "fly-to": "Til {name}!",
-  "fly-back": "Tilbage til {name}!",
+  "fly-back": "Flyv tilbage til {name}!",
+  "fly-to-flag": "Flyv til det her land!",
   "ticket": "Husk rækkefølgen!",
   "next-stop": "Hvor flyver vi hen nu?"
 }

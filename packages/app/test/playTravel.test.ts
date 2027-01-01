@@ -124,16 +124,16 @@ describe('a trip being flown', () => {
   it('never says the name of a new country on medium before the landing, pointed out or not', () => {
     const { session, outside } = play('medium');
     const code = asked(session);
-    expect(outside.voice.take()).toEqual([{ kind: 'where' }]);
+    expect(outside.voice.take()).toEqual([{ kind: 'fly-to-flag' }]);
     for (let tries = 0; tries < 2; tries++) {
       const pressed = wrong(session);
       session.tap(pressed);
       expect(outside.voice.take()).toEqual(['wrong', { kind: 'thats', code: pressed }]);
-      expect(session.asked).toEqual([{ kind: 'where' }]);
+      expect(session.asked).toEqual([{ kind: 'fly-to-flag' }]);
     }
     expect(session.view.question!.hint).toBe(true);
     session.repeat();
-    expect(outside.voice.take()).toEqual([{ kind: 'where' }]);
+    expect(outside.voice.take()).toEqual([{ kind: 'fly-to-flag' }]);
     session.tap(code);
     outside.timer.pass(TRIP_TIMES.flight);
     expect(outside.voice.take()).toEqual(['right', { kind: 'name', code }]);
