@@ -102,8 +102,7 @@ export interface PartView {
   /** `blank`: not colored yet. `slip`: given another color than its own, and showing its own for a moment. */
   readonly state: 'blank' | 'painted' | 'slip';
   /**
-   * The color it shows, and in what shade: null while blank. While the flag is being colored it is the swatch's shade, the color
-   * picked; once it is finished, the flag's own.
+   * The color it shows, and the flag's own shade of it, which may be another than its swatch's: null while blank.
    */
   readonly color: Paint | null;
   readonly shade: string | null;
@@ -301,9 +300,6 @@ export function viewOfPaint(game: PaintGame): PaintView {
   const { design, palette } = flag;
   const colors = colorsOf(design);
   const anchors = anchorsOf(design);
-  // The color picked looks as its swatch does until the flag is finished: then the flag shows its own shades.
-  const shade = (color: Paint) =>
-    game.stage === 'done' ? shadeOf(design, color) : (palette.find((swatch) => swatch.color === color)?.shade ?? shadeOf(design, color));
   return {
     ...base,
     over: false,
@@ -315,10 +311,10 @@ export function viewOfPaint(game: PaintGame): PaintView {
     parts: (game.stage === 'layout' ? [] : shapesOf(design)).map((shape, index): PartView => {
       const anchor = anchors[index]!;
       const painted = game.painted[index];
-      if (painted) return { shape, anchor, state: 'painted', color: painted, shade: shade(painted) };
+      if (painted) return { shape, anchor, state: 'painted', color: painted, shade: shadeOf(design, painted) };
       const own = colors[index]!;
       return game.slip === index
-        ? { shape, anchor, state: 'slip', color: own, shade: shade(own) }
+        ? { shape, anchor, state: 'slip', color: own, shade: shadeOf(design, own) }
         : { shape, anchor, state: 'blank', color: null, shade: null };
     }),
     layouts:

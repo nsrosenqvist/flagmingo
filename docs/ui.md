@@ -28,7 +28,7 @@ Screens in `presentation/screens/`, pieces in `presentation/components/`.
 | A choice of one of many, each option in a language of its own | `SettingsScreen` (the language) | `SelectChoice`: the device's own list (a native `<select>`) on a white piece, labelled above, each option in its own `lang` |
 | Settings, or a page to read | `SettingsScreen`, `SourcesScreen` | `screen screen-narrow`, `SegmentedChoice`, `SelectChoice`, `UiButton` |
 | A game | `play/QuestionsPlay`, `play/PairsPlay`, `play/ExplorePlay` or `play/PaintPlay` in `PlayLayout` | `QuestionBar`, `RoundProgress`, and one board: `FlagChoices`, `NameChoices`, `TypedAnswer`, `PairsBoard`, `FlagGallery`, `QuizMap`, `PaintBoard` |
-| Something drawn by the player | `play/PaintPlay` | `PaintBoard` (blank parts hatched by `BlankPattern`), `PaintPalette` of round 56 px swatches, `PaintLayouts` to choose a shape |
+| Something drawn by the player | `play/PaintPlay` | `PaintBoard` (blank parts hatched by `BlankPattern` in `hatch`, strong enough in dark mode to tell them from a part painted navy), `PaintPalette` of round 56 px swatches, `PaintLayouts` to choose a shape |
 | A round's end | `play/QuestionsPlay` | `FoundFlags`, with a primary and a quiet `UiButton` for what to do next |
 | Something over a screen | `play/ExplorePlay` | `Sheet` |
 

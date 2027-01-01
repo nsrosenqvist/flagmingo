@@ -4,6 +4,7 @@ import { FINGER_TARGET_PX } from '@flags/domain';
 import { describe, expect, it, vi } from 'vitest';
 import { effectScope } from 'vue';
 import capacitor from '../capacitor.config.ts';
+import { packagedCatalog } from '../src/infrastructure/countries/packagedCatalog';
 import { ROOMY, useMedia } from '../src/presentation/desk';
 
 const root = join(import.meta.dirname, '../src');
@@ -98,6 +99,24 @@ it.each([
 ] as const)('the %s map draws %s against %s at %s:1 or more', (scheme, mark, background, least) => {
   const colors = scheme === 'light' ? light! : dark!;
   expect(contrast(colors.get(mark)!, colors.get(background)!)).toBeGreaterThanOrEqual(least);
+});
+
+// A part painted navy is as dark as a blank part's paper on the night sky: the lines on the blank one tell the two apart.
+it('hatches a blank part in dark mode so that it shows on its paper and beside every flag’s shade near it', () => {
+  const [paper, hatch] = [dark!.get('surface')!, dark!.get('hatch')!];
+  const near = packagedCatalog.paintable.flatMap(({ shades }) => Object.values(shades)).filter((shade) => contrast(shade, paper) < 1.5);
+  // France's, Romania's, Thailand's and Finland's blues among them.
+  expect(near).toEqual(expect.arrayContaining(['#002395', '#002b7f', '#2d2a4a', '#003580']));
+  for (const color of [paper, '#000000', ...near]) expect(contrast(hatch, color), color).toBeGreaterThanOrEqual(3);
+  expect(readFileSync(join(root, 'presentation/components/game/BlankPattern.vue'), 'utf8')).toMatch(/class="fill-surface"[^]*class="stroke-hatch"/);
+});
+
+it.each([
+  ['light', light!],
+  ['dark', dark!],
+])('outlines the shapes to choose from well clear of their hatch in %s', (_scheme, colors) => {
+  expect(contrast(colors.get('hatch-edge')!, colors.get('hatch')!)).toBeGreaterThanOrEqual(2.5);
+  expect(readFileSync(join(root, 'presentation/components/game/PaintLayouts.vue'), 'utf8')).toContain('class="stroke-hatch-edge"');
 });
 
 it.each(components)('%s takes its colors from the roles', (file) => {
