@@ -20,6 +20,10 @@
   /* A thin edge round a piece: none on the sky, whose white pieces show by themselves; the line's on the night sky, where they don't. */
   --piece-edge: transparent;
   --line-strong: #34557f;
+  /* The lines on a part of a flag not colored yet (BlankPattern.vue), which tell it from a part painted white, or navy on the night sky;
+     and a blank shape's outline over them, where the shape is the answer (PaintLayouts.vue). */
+  --hatch: #cde0ec;
+  --hatch-edge: #34557f;
   --ink: #17305a;
   --muted: #213c66;
   /* What is chosen (a level, a paint, the round so far) and the question's speaker: sunshine yellow, on its own ledge. */
@@ -84,6 +88,8 @@
     --line: #2f4a7a;
     --piece-edge: var(--line);
     --line-strong: #8ea3c8;
+    --hatch: #7f95bf;
+    --hatch-edge: #f2f6ff;
     --ink: #f2f6ff;
     --muted: #b8c6e0;
     --select: #ffc93c;
@@ -139,6 +145,8 @@
   --color-fill: var(--fill);
   --color-line: var(--line);
   --color-line-strong: var(--line-strong);
+  --color-hatch: var(--hatch);
+  --color-hatch-edge: var(--hatch-edge);
   --color-ink: var(--ink);
   --color-muted: var(--muted);
   --color-select: var(--select);
@@ -234,6 +242,8 @@
    * it falls (`--fall`) and how far it turns (`--spin`, whole turns). With reduced motion there is no confetti (Confetti.vue).
    */
   --animate-confetti-burst: confetti-burst 2400ms both;
+  /* A part just colored: from its swatch's shade (`--swatch`, PaintBoard.vue) to the flag's own, which it is filled with. */
+  --animate-blend: blend 400ms ease-out;
   --animate-nudge: nudge 1.4s ease-in-out infinite;
   --animate-beat: beat 1.2s ease-in-out infinite;
   --animate-spin: spin 1s linear infinite;
@@ -244,6 +254,11 @@
   @keyframes pop {
     40% {
       transform: scale(1.06);
+    }
+  }
+  @keyframes blend {
+    from {
+      fill: var(--swatch);
     }
   }
   @keyframes hop {

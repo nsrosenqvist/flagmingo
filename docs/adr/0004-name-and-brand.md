@@ -27,7 +27,7 @@ that works in every language and is free as a domain, and bought **flagmingo.app
     (the head and cap alone, as anything more is a smudge at 16 px);
   - the Android splash screen: the whole standing bird on the launcher icon's sky, inside the circle Android shows a splash icon through
     (the launcher icon there lost a wing and a foot to that circle, unseen on one sky);
-  - the store's graphics and the site's link preview (`apps/web/public/og.png`): the launch art, the standing bird with its flag on a
+  - the store's graphics and the site's link preview (`apps/web/public/og.jpg`): the launch art, the standing bird with its flag on a
     globe (`apps/web/brand/source/launch.png`), never inside the app;
   - beside the name on the home screen, standing;
   - at a round's end, jumping, with one hop under a second, and motionless where the device asks for less motion; it stays there with
@@ -72,7 +72,7 @@ The owner took the launch screen out after trying it on their phone.
 - **The first frame is the page's color, light or dark**: the WebView is set to `@color/page` (`MainActivity.kt`), the window behind it
   too, so the splash gives way to the page the app is drawn on, never to white or to the other theme's color.
 - **The launch art stays**, its master (`apps/web/brand/source/launch.png`) made by `build.sh` as before, for the store's graphics and
-  the site's link preview (`og.png`, which the owner has seen), never inside the app: neither the app nor the offline copy holds `og.png`.
+  the site's link preview (`og.jpg`, which the owner has seen), never inside the app: neither the app nor the offline copy holds `og.jpg`.
 
 Why: on a phone the start was quick, so the launch screen came and went at once and looked like a fault, even held for half a second;
 and it came straight after Android's splash, which already shows the bird on the same sky. Two splashes in a row said the same thing

@@ -123,24 +123,45 @@ describe('coloring in flags', () => {
     expect(viewOfPaint(game)).toMatchObject({ brush: other, nudges: 0 });
     const slip = paintPart(game, 0);
     expect(slip.outcome).toEqual({ kind: 'slip', color: first });
-    // In the palette's shade while the flag is being colored.
-    expect(viewOfPaint(slip.game).parts[0]).toMatchObject({ state: 'slip', color: first, shade: PAINT_SHADES[first!] });
+    expect(viewOfPaint(slip.game).parts[0]).toMatchObject({ state: 'slip', color: first });
     game = settlePaint(slip.game);
     expect(viewOfPaint(game).parts[0]).toMatchObject({ state: 'blank', color: null, shade: null });
     expect(settlePaint(game)).toBe(game);
     ({ game } = pickColor(game, first!));
     const painted = paintPart(game, 0);
     expect(painted.outcome).toEqual({ kind: 'painted', color: first });
-    expect(viewOfPaint(painted.game).parts[0]).toMatchObject({ state: 'painted', color: first, shade: PAINT_SHADES[first!] });
+    expect(viewOfPaint(painted.game).parts[0]).toMatchObject({ state: 'painted', color: first });
     expect(paintPart(painted.game, 0).outcome).toEqual({ kind: 'ignored' });
     expect(paintPart(painted.game, 99).outcome).toEqual({ kind: 'ignored' });
   });
 
-  it('shows the flag in its own shades once it is finished', () => {
-    const game = paintRight(start('medium'));
-    const { design } = game.flags[0]!;
-    viewOfPaint(game).parts.forEach((part, index) => expect(part.shade).toBe(design.shades[colorsOf(design)[index]!]));
-  });
+  it.each(['easy', 'medium', 'hard'] as const)(
+    'shows each part in the flag’s own shade at once on %s, on a slip and painted, and leaves the palette as it is',
+    (level) => {
+      // A blue far from the palette's.
+      const luxembourg: FlagDesign = {
+        code: 'LU',
+        size: [1000, 600],
+        shades: { red: '#ed2939', white: '#ffffff', blue: '#00a1de' },
+        layout: { kind: 'horizontal', stripes: (['red', 'white', 'blue'] as const).map((color) => ({ color, size: 200 })) },
+      };
+      let game = startPaint({ level, countries: [{ code: 'LU', tier: 1, lookalikes: [] }], designs: [luxembourg], random: seeded(1) });
+      if (level === 'hard') game = chooseRight(game);
+      const { palette } = viewOfPaint(game);
+      const shades = (each: PaintGame) => viewOfPaint(each).parts.map(({ shade }) => shade);
+      const slip = paintPart(pickColor(game, 'red').game, 2).game;
+      expect(shades(slip)).toEqual([null, null, '#00a1de']);
+      expect(viewOfPaint(slip).palette).toEqual(palette);
+      game = paintPart(pickColor(settlePaint(slip), 'blue').game, 2).game;
+      expect(viewOfPaint(game).stage).toBe('paint');
+      expect(shades(game)).toEqual([null, null, '#00a1de']);
+      expect(viewOfPaint(game).palette).toEqual(palette);
+      game = paintRight(game);
+      expect(viewOfPaint(game).stage).toBe('done');
+      expect(shades(game)).toEqual(['#ed2939', '#ffffff', '#00a1de']);
+      expect(viewOfPaint(game).palette).toEqual(palette);
+    },
+  );
 
   it('gives a tap near a part not yet colored in the color picked to that part', () => {
     const norway = startPaint({ level: 'medium', countries: [{ code: 'NO', tier: 1, lookalikes: [] }], designs: [NO], random: seeded(1) });

@@ -21,7 +21,9 @@ The status rows are the coordinator's, written as batches merge. Builders say in
 | Large text: the question bar stacks and breaks long names at syllables; the typed field ends in an ellipsis | Done |
 | Home region: the player picks their part of the world; its countries are easy and come first in lists (ADR 0003) | Done |
 | Installable web app that plays offline: a service worker keeps the build; an update waits until no game is open | Done |
-| More modes: neighbors, capitals, a clock by choice | Later |
+| Color the flag: a part takes the flag's own shade as it is colored; on a phone held sideways the colors stand three to a row | Done |
+| Around the world: a dot flies from country to country, showing each before asking about it (easy and medium; hard, a trip flown from memory, after them) | In preview: the owner plays it in a test app first; not on the site |
+| More modes: a clock by choice | Later |
 | Brand: the Flagmingo name, id app.flagmingo, flamingo icons, splash and mascot (ADR 0004) | Done |
 | License: the code is MIT, the name, mascot and icon are reserved (`BRAND.md`) | Done |
 | The Kotlin unit tests and the Android permission check in CI and in the batch merge | Done |
@@ -33,11 +35,14 @@ The status rows are the coordinator's, written as batches merge. Builders say in
 | Releases from GitHub: one press runs e2e, puts the site live and makes a GitHub release with the signed APK (ADR 0008) | Done: the first run went through on 2026-12-25, with app version 102 |
 | New launcher icon: the laughing flamingo before a globe with a map pin; the web icons and a themed icon with it (ADR 0004) | Done |
 | A flag shown alone, not to press, stands without a card; flags to press keep theirs | Done |
-| Link preview and search data: og.png, meta tags, JSON-LD, robots.txt and sitemap.xml on the site, none of them in the app | Done |
+| Link preview and search data: og.jpg (the older /og.png leads to it), meta tags, JSON-LD, robots.txt and sitemap.xml on the site, none of them in the app | Done |
 | The Google Play images, made by `apps/web/brand/store.sh` | Done, in all 24 languages; native speakers still to check the captions, and nothing uploaded |
 | A public repo | Done: https://github.com/nsrosenqvist/flagmingo, since 2026-12-25 |
 | Gamepad and arrow keys: first a try of a controller on the owner's Steam Machine, then menus and card games, then the map (easy: from country to country; else a crosshair) | Later |
+| A row of buttons at the screen's foot while a gamepad is used, with each maker's own button pictures | Later, after the owner has tried the gamepad |
+| Reading aloud: hold, right click or a gamepad's left button on a tile or a name says it, with one sentence on how a game is played | Later |
 | A Linux app for the TV: the web build in Electron as an AppImage, full screen and offline, with recorded speech where the system has no voice | Later |
+| A second game, for ages 6 to 10: capitals and facts about them, on the same foundation, chosen from the site's start | Later, after the Linux app |
 
 ## Architecture backlog
 

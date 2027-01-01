@@ -9,7 +9,7 @@ const API = '/api/';
 /** The page's own path, among the build's files. */
 const PAGE = '/';
 
-/** An address that names a file, `/og.png`, `/robots.txt`: one the build doesn't keep is the site's to answer. `/index.html` is the page. */
+/** An address that names a file, `/og.jpg`, `/robots.txt`: one the build doesn't keep is the site's to answer. `/index.html` is the page. */
 const NAMES_A_FILE = /\.(?!html$)\w+$/;
 
 interface ExtendableEvent {

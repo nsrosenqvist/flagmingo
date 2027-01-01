@@ -76,7 +76,8 @@ and questions, which countries and regions suit it. Screens, sessions and rules 
 - **A round** is flags from the whole world, 5 on easy and 10 on medium and hard, the best-known countries first, the player's home region's among them. There is no choice of
   where: the home screen goes straight to the game. The flags are those of `packages/countries/src/paintable.ts`: stripes, a Nordic
   cross or a disc, with no emblem a child would have to draw.
-- **The flag** is an outline at its true proportions, its parts hatched while blank, so a blank part never looks white.
+- **The flag** is an outline at its true proportions, its parts hatched while blank, so a blank part never looks
+  white, or navy in dark mode, where the lines are stronger.
 - **A color is picked**, then a part tapped. The voice names each color as it is picked, on every level. A part takes only its own
   color, with the right answer's notes. Another color shows the part's own for a second and a half, with the pointing badge on it (it reads on any color, in
   either theme), and the voice says "This part is red."; then it is blank again. Nothing is lost, and a part colored meanwhile stays. A
@@ -85,14 +86,17 @@ and questions, which countries and regions suit it. Screens, sessions and rules 
   as a wide one. Elsewhere a tap goes to the part under the finger. A flag whose parts a finger can't reach this way on the smallest
   board isn't in the game: on a phone held upright, 360 px wide, the board is 320 by 200 pixels (`SMALLEST_BOARD` in
   `packages/domain/src/flagDesign.ts`), and a change to the screen's layout that draws it smaller changes that too.
-- **The colors** are painted in the swatch's shade while the flag is being colored; when it is finished, it pops and shows the flag's
-  own shades.
+- **The colors** to pick from on easy are the flag's, in its own shades, and two others. On medium and hard they are the same 7 swatches
+  for every flag, as a flag's own shade there would tell the answer. A part shows the flag's own shade as soon as it is colored, and for
+  the moment it is shown after a slip: Luxembourg's blue turns light on the flag, blending from the swatch's shade in under half a second
+  (at once where the device asks for less motion). A finished flag pops.
 - **Easy** shows the real flag beside the outline. **Hard** first shows the flag's shape among 3 blank outlines (stripes across, stripes
   up and down, a cross, a circle), each in the flag's proportions, laid out as flags to choose from are; a wrong one is named by its
   shape and stops responding, the right one is cheered with the right answer's notes for a moment before the coloring starts.
 - **A finished flag** is named, and the next comes after a second and a half. The end shows the flags colored; medium and hard also say
   how many were colored with nothing wrong.
-- **On a phone held sideways** the colors stand beside the flag.
+- **On a phone held sideways** the colors stand beside the flag, three to a row; on easy, where they are fewer and two flags need the
+  width, two to a row.
 
 ## Around the world
 

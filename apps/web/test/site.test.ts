@@ -4,7 +4,7 @@ import { join } from 'node:path';
 import type { HtmlTagDescriptor } from 'vite';
 import { describe, expect, it, vi } from 'vitest';
 import { packagedCatalog } from '../src/infrastructure/countries/packagedCatalog';
-import { jsonLd, ONLINE_ONLY, ORIGIN, robotsTxt, site, siteTags, SITE, sitemapXml, structuredData } from '../vite.site.ts';
+import { jsonLd, OLD_IMAGE_PATH, ONLINE_ONLY, ORIGIN, robotsTxt, site, siteTags, SITE, sitemapXml, structuredData } from '../vite.site.ts';
 
 const HOME = `${ORIGIN}/`;
 const read = (path: string) => readFileSync(join(import.meta.dirname, '..', path));
@@ -28,6 +28,15 @@ function entries(value: unknown): [string, unknown][] {
 // The app's own list, as the game wires it: the build reads the package's by path, and the two must agree.
 const LOCALES = packagedCatalog.locales;
 
+/** A JPEG's width and height, from its frame's header (SOF0 or SOF2, baseline or progressive), past the segments before it. */
+function jpegSize(jpeg: Buffer): [width: number, height: number] {
+  expect(jpeg.subarray(0, 2)).toEqual(Buffer.from([0xff, 0xd8]));
+  let at = 2;
+  while (jpeg[at] === 0xff && ![0xc0, 0xc2].includes(jpeg[at + 1]!)) at += 2 + jpeg.readUInt16BE(at + 2);
+  expect(jpeg[at]).toBe(0xff);
+  return [jpeg.readUInt16BE(at + 7), jpeg.readUInt16BE(at + 5)];
+}
+
 describe('what a shared link shows', () => {
   it('describes the one page at its one address', () => {
     expect(ORIGIN).toBe('https://flagmingo.app');
@@ -47,18 +56,23 @@ describe('what a shared link shows', () => {
     expect(SITE.description.length).toBeLessThanOrEqual(200);
   });
 
-  it('shows the picture in public/, at the size it says, as a PNG under 300 KB', () => {
+  it('shows the picture in public/, at the size it says, as a JPEG under 300 KB', () => {
     expect(content('og:image')).toBe(`${ORIGIN}${SITE.image.path}`);
-    expect(content('og:image:type')).toBe('image/png');
+    expect(content('og:image:type')).toBe('image/jpeg');
     expect(content('og:image:alt')).toBe(SITE.image.alt);
-    const png = read(`public${SITE.image.path}`);
-    // The signature, then the first chunk, IHDR: the width and the height, four bytes each.
-    expect(png.subarray(0, 8)).toEqual(Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]));
-    expect(png.subarray(12, 16).toString('latin1')).toBe('IHDR');
-    expect([png.readUInt32BE(16), png.readUInt32BE(20)]).toEqual([1200, 630]);
+    const jpeg = read(`public${SITE.image.path}`);
+    expect(jpegSize(jpeg)).toEqual([1200, 630]);
     expect([content('og:image:width'), content('og:image:height')]).toEqual([String(SITE.image.width), String(SITE.image.height)]);
     expect([SITE.image.width, SITE.image.height]).toEqual([1200, 630]);
-    expect(png.length).toBeLessThan(300 * 1024);
+    expect(jpeg.length).toBeLessThan(300 * 1024);
+  });
+
+  it('still answers at the address shared before, which has no file of its own and is sent on within the site', () => {
+    const rules = read('public/_redirects')
+      .toString('utf8')
+      .split('\n')
+      .filter((line) => line !== '' && !line.startsWith('#'));
+    expect(rules).toEqual([`${OLD_IMAGE_PATH} ${SITE.image.path} 301`]);
   });
 
   it('is written into the page by the build alone: index.html has none of it', () => {
@@ -140,7 +154,7 @@ describe('what a search engine reads', () => {
       [{ type: 'asset', fileName: 'robots.txt', source: robotsTxt() }],
       [{ type: 'asset', fileName: 'sitemap.xml', source: sitemapXml() }],
     ]);
-    expect(ONLINE_ONLY).toEqual(['og.png', 'robots.txt', 'sitemap.xml']);
+    expect(ONLINE_ONLY).toEqual(['og.jpg', '_redirects', 'robots.txt', 'sitemap.xml']);
     const plugins = ((await import('../vite.config.ts')).default.plugins ?? []).flat() as { name?: string; api?: { online?: unknown } }[];
     expect(plugins.find((plugin) => plugin?.name === 'offline-copy')?.api?.online).toBe(ONLINE_ONLY);
   });

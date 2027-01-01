@@ -186,7 +186,8 @@ describe('the service worker', () => {
   it('leaves a file it doesn’t keep to the site when a player opens its address: the link preview is a picture, not the game', async () => {
     const { lifecycle, answer } = setUp();
     await lifecycle('install');
-    for (const file of ['/og.png', '/robots.txt', '/sitemap.xml', '/og.png?v=2']) expect(await answer(file, { mode: 'navigate' }), file).toBeUndefined();
+    for (const file of ['/og.jpg', '/og.png', '/robots.txt', '/sitemap.xml', '/og.jpg?v=2'])
+      expect(await answer(file, { mode: 'navigate' }), file).toBeUndefined();
   });
 
   it('takes over when the page says so, and then drops the older versions and serves the open pages', async () => {
