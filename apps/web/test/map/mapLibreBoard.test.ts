@@ -457,7 +457,7 @@ describe('a trip', () => {
     return { x: Number(circle.getAttribute('cx')), y: Number(circle.getAttribute('cy')), r: Number(circle.getAttribute('r')) };
   };
   const planted = (map: InstanceType<typeof FakeMap>) =>
-    Object.fromEntries(map.shown.features.map(({ properties }) => [properties.code, (properties as unknown as { planted: string }).planted]));
+    Object.fromEntries(map.shown.features.map(({ properties }) => [properties.code, (properties as unknown as { side: string }).side]));
   const trail = (container: HTMLElement) => container.querySelector('.map-trail')!.getAttribute('d');
   const xOf = (code: string) => 500 + 10 * onMap(WORLD, countryOf(code).middle[0]);
 
@@ -518,6 +518,21 @@ describe('a trip', () => {
     expect(planted(map)).toEqual({ NO: '' });
     board.setFlagged([]);
     expect(flagsShown(map)).toEqual([]);
+  });
+
+  it('shows the flag of the last wrong one on top, and where the dot and its flag leave it in sight', async () => {
+    const { board, map } = boardOf('returns');
+    map.fire('style.load');
+    map.zoom = 2;
+    const onTop = () => map.shown.features.flatMap(({ properties }) => ((properties as unknown as { pressed: boolean }).pressed ? [properties.code] : []));
+    board.setTraveler({ at: 'XK', from: null, flightMs: null });
+    board.setLooks(new Map([['XK', 'found']]));
+    board.setFlagged(['NO', 'AL']);
+    await vi.waitFor(() => expect(planted(map)).toEqual({ NO: '', AL: 'under', XK: 'over' }));
+    expect(onTop()).toEqual(['AL']);
+    board.setFlagged(['NO', 'AL', 'ES']);
+    await vi.waitFor(() => expect(planted(map)).toEqual({ NO: '', AL: '', ES: '', XK: 'over' }));
+    expect(onTop()).toEqual(['ES']);
   });
 
   it('puts the traveler in its country’s middle, and lets it follow the map', () => {

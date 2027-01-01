@@ -17,6 +17,27 @@ describe('a found country’s flag on the map', () => {
     expect(flags).toMatchObject({ layout: { 'icon-allow-overlap': true, 'symbol-sort-key': ['-', 0, ['get', 'landSide']] } });
   });
 
+  it('stands over or under its country’s middle where it is planted, and on top where its country was just pressed', () => {
+    const layers = boardLayers(new Proxy({}, { get: () => '#000' }) as Palette);
+    const { features } = flagPointsAt(
+      ['IT', 'AL', 'XK'].map(placeOf),
+      places,
+      (code) => countryOf(code).center,
+      new Map([
+        ['XK', 'over'],
+        ['AL', 'under'],
+      ]),
+      'AL',
+    );
+    expect([...features].map(({ properties }) => [properties!.code, properties!.side, properties!.pressed])).toEqual([
+      ['IT', '', false],
+      ['AL', 'under', true],
+      ['XK', 'over', false],
+    ]);
+    expect(layers.slice(-6).map(({ id }) => id)).toEqual(['flags', 'flags-over', 'flags-under', 'pressed', 'pressed-over', 'pressed-under']);
+    expect(layers.at(-1)).toMatchObject({ layout: { 'icon-anchor': 'top' }, paint: { 'icon-translate': [0, 11.5] } });
+  });
+
   it('is drawn at each zoom’s size, by the map, kept clear of every other country', () => {
     const [sweden] = flagPointsAt([placeOf('SE')], places, (code) => countryOf(code).center).features;
     expect(sweden!.properties).toMatchObject({ code: 'SE', landSide: placeOf('SE').landSide, flag2: flagWidth(placeOf('SE'), 2, places) / FLAG_BOX.width });

@@ -193,7 +193,9 @@ The screens, the settings, the voice, the pieces games are drawn with, and the m
 - **A trip's map** (*Around the world*) has the traveler over all of this: a red dot with a white edge, in both themes, and while it
   flies a thin line along its arc, which fades as it lands. It stands in the middle of the country's main land (`middle` in the country data:
   where the land balances, or the nearest place to it with land around). The country's flag is planted over it, its foot clear of the dot and
-  at least 30 px wide, or under it where it would hide a country to press. A country to press shows no flag.
+  at least 30 px wide, or under it where it would hide more of a country to press, its middle or any other part (Slovenia, for a traveler in
+  Italy). A country to press shows no flag. The flag of the country just pressed by mistake lies on top of the others, and stands over or under
+  its country's middle where the dot and its flag would hide it there (Albania's, for a traveler in Kosovo).
   A flight that would leave the map's frame, its flags and its arc too, zooms the map out with it, just enough to hold it all.
 - **A found country's flag** sits on the piece of land holding the country's middle and is sized by that land's area, so neighbors of a
   size get flags of a size: Norway's long coast and Svalbard don't make its flag larger than Sweden's. It is 60 % of that land's side,

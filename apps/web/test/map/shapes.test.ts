@@ -3,7 +3,7 @@ import type { ShapeCollection } from '@flags/countries';
 import { toPlane } from '@flags/domain';
 import { describe, expect, it } from 'vitest';
 import { packagedCatalog as catalog } from '../../src/infrastructure/countries/packagedCatalog';
-import { isOn, placesOf } from '../../src/presentation/map/shapes';
+import { shareIn, isOn, placesOf } from '../../src/presentation/map/shapes';
 
 const { countryOf, loadShapes } = catalog;
 
@@ -55,5 +55,31 @@ describe('a place', () => {
   it('lies on the plane as a web map draws it', () => {
     expect(toPlane(0, 0).x).toBe(0.5);
     expect(toPlane(0, 0).y).toBeCloseTo(0.5);
+  });
+});
+
+describe('how much of a country lies in a box', () => {
+  const square = (x: number, y: number, side: number) => [
+    { x, y },
+    { x: x + side, y },
+    { x: x + side, y: y + side },
+    { x, y: y + side },
+  ];
+  const part = (x: number, y: number, side: number, ...holes: ReturnType<typeof square>[]) => ({
+    box: { minX: x, minY: y, maxX: x + side, maxY: y + side },
+    rings: [square(x, y, side), ...holes],
+  });
+
+  it('is its land’s share, islands and holes too', () => {
+    const country = { parts: [part(0, 0, 0.2), part(0.4, 0, 0.1)] };
+    expect(shareIn(country, { minX: 0.5, minY: 0.5, maxX: 0.6, maxY: 0.6 })).toBe(0);
+    expect(shareIn(country, { minX: 0.1, minY: 0.05, maxX: 0.3, maxY: 1 })).toBeCloseTo(0.3);
+    expect(shareIn(country, { minX: -0.1, minY: -1, maxX: 0.6, maxY: 2 })).toBeCloseTo(1);
+    const holed = { parts: [part(0, 0, 0.2, square(0.1, 0.1, 0.1))] };
+    expect(shareIn(holed, { minX: 0.1, minY: 0, maxX: 0.2, maxY: 0.2 })).toBeCloseTo(1 / 3);
+  });
+
+  it('is so on whichever copy of the world it is drawn', () => {
+    expect(shareIn({ parts: [part(1.1, 0, 0.2)] }, { minX: 0.1, minY: 0, maxX: 0.2, maxY: 1 })).toBeCloseTo(0.5);
   });
 });

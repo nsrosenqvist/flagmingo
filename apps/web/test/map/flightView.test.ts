@@ -5,8 +5,9 @@ import { packagedCatalog } from '../../src/infrastructure/countries/packagedCata
 import { arcBetween, eased, flown } from '../../src/presentation/map/flight';
 import { nearestOf, viewBetween, viewWith, wayBetween, type Seen, type View } from '../../src/presentation/map/flightView';
 import { middleOf, turned, turnedTo } from '../../src/presentation/map/oneWorld';
+import { plantedReach } from '../../src/presentation/map/planted';
 import { placesOf } from '../../src/presentation/map/shapes';
-import { plantedReach, worldSize, ZOOM } from '../../src/presentation/map/sizes';
+import { worldSize, ZOOM } from '../../src/presentation/map/sizes';
 import { keepInFrame, limitsOf, toLatitude, withOpening } from '../../src/presentation/map/viewLimits';
 
 const { countryOf, loadShapes, regions } = packagedCatalog;

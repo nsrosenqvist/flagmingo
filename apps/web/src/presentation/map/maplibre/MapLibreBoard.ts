@@ -10,8 +10,9 @@ import type { CountryLook } from '../looks';
 import { middleOf, turned, turnedShapes } from '../oneWorld';
 import type { Palette } from '../palette';
 import { pickCountry } from '../pickCountry';
+import { clearSide, plantedReach, plantedSide, type Flagged, type Side } from '../planted';
 import { placesOf, type Place } from '../shapes';
-import { drawnExtent, plantedReach, plantedSide, worldSize, ZOOM } from '../sizes';
+import { drawnExtent, worldSize, ZOOM } from '../sizes';
 import { SLIDE, Taps } from '../taps';
 import { keepInFrame, limitsOf, toLatitude, withOpening } from '../viewLimits';
 import { boardLayers, boardStyle, flagPointsAt } from './boardStyle';
@@ -349,19 +350,29 @@ export class MapLibreBoard implements Board {
     return (this.frame === null ? undefined : this.camera()?.zoom) ?? this.map.getZoom();
   }
 
-  /** Where the flags of the countries the traveler stands in go: not over one that is lit up or pointed out. */
-  private planted(): ReadonlyMap<string, 'over' | 'under'> {
+  /** The flags that don't stand on their country's middle, and the side of it each is on: none covers a country lit up or pointed out. */
+  private planted(): ReadonlyMap<string, Side> {
     const toPress = this.places.filter(({ code }) => ['lit', 'hint'].includes(this.looks.get(code) ?? ''));
-    return new Map(
-      this.places
-        .filter(({ code }) => this.standing.has(code))
-        .map((place) => {
-          // While it flies there, its flag waits where it will stand as it lands: there is nothing to press then.
-          if (!this.showsFlag(place.code)) return [place.code, 'over'];
-          const center = toPlane(...this.options.countryOf(place.code).middle);
-          return [place.code, plantedSide({ ...place, center }, this.zoomToBe(), this.places, toPress)];
-        }),
-    );
+    const ground = { zoom: this.zoomToBe(), around: this.places, toPress };
+    const flagOf = (code: string, center: readonly [number, number]): Flagged => ({
+      ...this.places.find((place) => place.code === code)!,
+      center: toPlane(...center),
+      flagRatio: this.options.countryOf(code).flagRatio,
+    });
+    const planted = new Map<string, Side>();
+    for (const code of this.standing) {
+      // While it flies there, its flag waits where it will stand as it lands: there is nothing to press then.
+      const side = this.showsFlag(code) ? plantedSide(flagOf(code, this.options.countryOf(code).middle), ground) : 'over';
+      planted.set(code, side);
+    }
+    const pressed = this.flagged.at(-1);
+    if (pressed === undefined || this.at === null) return planted;
+    const at = flagOf(this.at, this.options.countryOf(this.at).middle);
+    const flag = this.showsFlag(this.at) ? { ...at, side: planted.get(this.at)! } : null;
+    const side = clearSide(flagOf(pressed, this.centerOf(pressed)), { at: at.center, flag }, ground);
+    if (side === null) planted.delete(pressed);
+    else planted.set(pressed, side);
+    return planted;
   }
 
   /** Where the map belongs: on the whole region, or on the trip's countries. */
@@ -464,14 +475,16 @@ export class MapLibreBoard implements Board {
   private async showFlags(): Promise<void> {
     const isWanted = (code: string) => this.showsFlag(code) || code === this.flownTo;
     const show = () => {
+      const pressed = this.flagged.at(-1);
       for (const { code } of this.places) this.map.setFeatureState({ source: 'flags', id: code }, { shown: this.showsFlag(code) });
       this.map.getSource<GeoJSONSource>('flags')?.setData(
         flagPointsAt(
           this.places.filter((place) => isWanted(place.code) && this.flagsReady.has(place.code)),
           this.places,
-          // One that is planted stands where the traveler does.
-          (code) => (this.standing.has(code) ? this.onMap(this.options.countryOf(code).middle) : this.turnedCenterOf(code)),
+          // One the traveler stands in has its flag where the dot is.
+          (code) => (this.standing.has(code) && code !== pressed ? this.onMap(this.options.countryOf(code).middle) : this.turnedCenterOf(code)),
           this.planted(),
+          pressed,
         ),
       );
     };
