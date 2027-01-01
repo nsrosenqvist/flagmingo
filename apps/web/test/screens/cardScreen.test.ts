@@ -6,12 +6,13 @@ import { h, type CSSProperties } from 'vue';
 import { packagedCatalog } from '../../src/infrastructure/countries/packagedCatalog';
 import { gridFor, type Size } from '../../src/presentation/components/game/boardGrid';
 import { CHOICE_CARD } from '../../src/presentation/components/ui/choiceCard';
+import { ROOMY } from '../../src/presentation/desk';
 import CardScreen from '../../src/presentation/screens/CardScreen.vue';
 import { cardsOf, LEAST_CARD } from '../../src/presentation/screens/cardScreen';
 
 const REM = 16;
 const GAP = 12;
-/** Screens where there is room (`ROOMY`): tablets upright and sideways, and desks. A phone's cards are CSS's two or three to a row. */
+/** Screens where there is room (`ROOMY`): tablets upright and sideways, and desks. A phone's cards stand two or three to a row. */
 const ROOMY_SCREENS: readonly Size[] = [
   { width: 603, height: 1072 },
   { width: 810, height: 1440 },
@@ -74,9 +75,14 @@ describe('a screen of big cards', () => {
 describe('a screen of big cards drawn', () => {
   afterEach(() => vi.unstubAllGlobals());
 
-  /** Mounts six cards under a bar and a level's choice, on a screen that is `roomy` or not, and the sizes its observers report. */
-  function screenOf(roomy: boolean) {
-    vi.stubGlobal('matchMedia', (query: string) => ({ matches: roomy, media: query, addEventListener() {}, removeEventListener() {} }));
+  /** Mounts `count` cards under a bar and a level's choice, on a screen that is `roomy` or not, a phone's `wide` or not, and the sizes its observers report. */
+  function screenOf(roomy: boolean, { wide = true, count = 6 } = {}) {
+    vi.stubGlobal('matchMedia', (query: string) => ({
+      matches: query === ROOMY ? roomy : wide,
+      media: query,
+      addEventListener() {},
+      removeEventListener() {},
+    }));
     const observed: { element: Element; report: ResizeObserverCallback }[] = [];
     vi.stubGlobal(
       'ResizeObserver',
@@ -85,12 +91,12 @@ describe('a screen of big cards drawn', () => {
       }),
     );
     const screen = mount(CardScreen, {
-      props: { count: 6, label: 'Games' },
+      props: { count, label: 'Games' },
       slots: {
         bar: () => h('header', { 'data-bar': '' }),
         above: () => h('p', 'Level'),
         default: ({ place }: { place: (index: number) => CSSProperties }) =>
-          Array.from({ length: 6 }, (_, index) => h('button', { style: place(index) }, `Game ${index}`)),
+          Array.from({ length: count }, (_, index) => h('button', { style: place(index) }, `Game ${index}`)),
       },
       attachTo: document.body,
     });
@@ -105,10 +111,10 @@ describe('a screen of big cards drawn', () => {
   it('lays its cards out in the room it measures, under what stands over them, its bar and their rows one width', async () => {
     const { screen, report } = screenOf(true);
     const section = screen.get('section');
-    expect(section.attributes('data-columns')).toBeUndefined();
+    const phone = section.attributes('data-columns');
     await report(screen.get('main').element, 1000, 900);
     // Not yet: what stands over the cards isn't measured.
-    expect(section.attributes('data-columns')).toBeUndefined();
+    expect(section.attributes('data-columns')).toBe(phone);
     await report(screen.get('main > div').element, 1000, 100);
     const grid = gridFor({ width: 1000, height: 800 }, cardsOf(6, 16, 0));
     expect(section.attributes('data-columns')).toBe(String(grid.columns));
@@ -122,12 +128,19 @@ describe('a screen of big cards drawn', () => {
     screen.unmount();
   });
 
-  it('leaves a phone’s cards to its two or three columns', async () => {
-    const { screen, report } = screenOf(false);
+  it.each([
+    ['two to a row on a phone', false, 2, 7],
+    ['three on a wide one', true, 3, 7],
+    ['with the last row full', false, 2, 6],
+  ])('stands a phone’s cards %s, a short last row centered as where there is room', async (_what, wide, columns, count) => {
+    const { screen, report } = screenOf(false, { wide, count });
     await report(screen.get('main').element, 380, 700);
-    expect(screen.get('section').attributes('data-columns')).toBeUndefined();
-    expect(screen.get('section').classes()).toEqual(expect.arrayContaining(['grid-cols-2', 'sm:grid-cols-3']));
-    expect((screen.findAll('button')[0]!.element as HTMLElement).style.gridColumn).toBe('');
+    const section = screen.get('section');
+    expect(section.attributes('data-columns')).toBe(String(columns));
+    expect(section.element.style.gridTemplateColumns).toBe(`repeat(${2 * columns}, minmax(0, 1fr))`);
+    const last = (screen.findAll('button').at(-1)!.element as HTMLElement).style.gridColumn;
+    // Seven leaves one over: half a card in for each that its row lacks.
+    expect(last).toBe(count === 7 ? `${columns} / span 2` : 'span 2');
     screen.unmount();
   });
 });

@@ -89,7 +89,8 @@ Screens in `presentation/screens/`, pieces in `presentation/components/`.
   - a screen of big cards (home, the places to play in) is a `CardScreen`: it measures the room under its bar and what stands over its
     cards, and lays them out by `gridFor` with the profile `cardsOf` gives (a card at least 10 rem wide, its picture at 4:3 over a
     caption), as large as the rows and the width allow, and its bar in line with them. Where they can't all fit at that size (30 places
-    on a small tablet), the rows scroll; a short last row stands in the middle;
+    on a small tablet), the rows scroll. On a phone they stand two to a row, three on a wide one. A short last row stands in the middle
+    on every screen;
   - a flag on a board stands on a card of its own shape once its cell is large enough (`flagCards`), not on its whole share of the board;
   - names to choose from are as large as on a desk, and on an upright tablet the flag they ask about stands right over them;
   - the round end's mascot is larger, and the mascot, card and buttons stand together in the middle, not pinned to the top.

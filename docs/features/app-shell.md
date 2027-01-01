@@ -16,7 +16,7 @@ The screens, the settings, the voice, the pieces games are drawn with, and the m
   the answer, which runs edge to edge with its bars. Settings and the sources stand on a white card in the middle of the sky. With a mouse every button and card lifts on
   its ledge under the pointer, and with the keyboard the one in focus has a navy ring.
 - **Home:** the name, Flagmingo, in heavy letters with the mascot standing beside it (not at a large system font on a phone, where the name needs the room; there the name breaks as "Flag-mingo" if it must), then the three levels, a choice of one on a white bar (a picture above each word, beside it on a phone held sideways; the one picked a yellow piece), and under
-  them the level's games as picture cards, each game's picture on its own color. A level says its name aloud at every press, the one already picked too. Until a level has been
+  them the level's games as picture cards, each game's picture on its own color. A last one alone on its row stands in the middle, on every screen. A level says its name aloud at every press, the one already picked too. Until a level has been
   picked it is easy.
 - **Where to play:** a card per place, with the flags of up to four of its best-known countries. The kinds of place and their order come from
   the game's definition, the player's home region first of the small regions. On easy a game that can use the whole world skips this screen, and so does a game played on the whole world only (coloring in) at any level; one on the map offers the small regions,

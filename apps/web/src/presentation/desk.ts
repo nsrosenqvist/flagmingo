@@ -6,6 +6,9 @@ import { onScopeDispose, shallowRef, type Ref } from 'vue';
  */
 export const ROOMY = '(min-width: 36rem) and (min-height: 40rem)';
 
+/** A phone wide enough for three big cards to a row: held sideways, or a small tablet upright that isn't `ROOMY`. */
+export const THREE_TO_A_ROW = '(min-width: 40rem)';
+
 /** Whether the window matches `query`, as it changes. */
 export function useMedia(query: string): Readonly<Ref<boolean>> {
   const list = window.matchMedia(query);
