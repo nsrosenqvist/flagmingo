@@ -1,7 +1,7 @@
 import { gzipSync } from 'node:zlib';
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
-import { boxOf, inPolygon, inShape, largest } from '../scripts/geometry.ts';
+import { boxOf, inPolygon, inShape, largest, polygonArea } from '../scripts/geometry.ts';
 import type { Point, Polygon } from '../scripts/geometry.ts';
 import { CONTINENTS, COUNTRIES, REGIONS, regionOf, shapesToGeoJson } from '../src/index';
 import type { ShapeFeature } from '../src/index';
@@ -95,6 +95,14 @@ describe('regions', () => {
     expect(REGIONS.filter((region) => !/^[a-z]+(-[a-z]+)*$/.test(region.id))).toEqual([]);
     expect(regionOf('nordics').countries).toEqual(['SE', 'NO', 'DK', 'FI', 'IS']);
     expect(() => regionOf('atlantis')).toThrow(RangeError);
+  });
+
+  it('rank the countries by their land, the largest first', () => {
+    const ranked = [...COUNTRIES].sort((a, b) => a.rank - b.rank);
+    expect(ranked.map(({ rank }) => rank)).toEqual(COUNTRIES.map((_, index) => index + 1));
+    const areas = ranked.map(({ code }) => shapeOf.get(code)!.reduce((sum, polygon) => sum + polygonArea(polygon), 0));
+    // The shapes are rounded to a grid: two countries as good as equally large may come out the other way round.
+    for (const [index, area] of areas.slice(1).entries()) expect(area, ranked[index + 1]!.code).toBeLessThan(areas[index]! * 1.01 + 0.001);
   });
 
   it('put every country in the world and on its own continent', () => {

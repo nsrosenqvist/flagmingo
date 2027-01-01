@@ -140,16 +140,41 @@ describe.each(['europe', 'world'])('games one after another, %s', (region) => {
   });
 });
 
-/** The countries of a region in the order they join on easy: the best known first, and always the same. */
+/** The countries of a region in the order they join on easy: the best known first, and the largest of those first. Always the same. */
 const joiningOrder = (region: string) => {
   const countries = countriesIn(region);
-  return [1, 2, 3].flatMap((tier) => countries.filter((country) => country.tier === tier).map(({ code }) => code));
+  return [1, 2, 3].flatMap((tier) =>
+    countries
+      .filter((country) => country.tier === tier)
+      .sort((a, b) => a.rank - b.rank)
+      .map(({ code }) => code),
+  );
 };
 /** Progress with these found in some game before it was kept in which. */
 const foundBefore = (codes: readonly string[]): Progress => ({
   ...NO_PROGRESS,
   rounds: 9,
   countries: Object.fromEntries(codes.map((code) => [code, { found: 1, missed: null, met: 0, foundOnEasy: false }])),
+});
+
+it('the first to join in Europe on easy are large, for they are found and remembered more easily', () => {
+  let progress = NO_PROGRESS;
+  const random = seeded(1);
+  const first = askedAt('europe', 'easy');
+  const joined: string[][] = [];
+  while (joined.length < 5) {
+    const { asked, after } = round('europe', 'easy', progress, random, 0);
+    const fresh = asked.filter((code) => !first.includes(code) && !joined.flat().includes(code));
+    if (fresh.length > 0) joined.push(fresh.sort());
+    progress = after;
+  }
+  expect(joined).toEqual([
+    ['PL', 'UA'],
+    ['BY', 'RO'],
+    ['BG', 'HU'],
+    ['AT', 'CZ'],
+    ['IE', 'RS'],
+  ]);
 });
 
 describe.each(['europe', 'world', 'oceania'])('easy games one after another, %s', (region) => {

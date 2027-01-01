@@ -43,6 +43,8 @@ export interface Country {
    * The player's home region is tier 1 for them as well (`atHome` in packages/domain).
    */
   readonly tier: 1 | 2 | 3;
+  /** Its place among all 197 by size, 1 the largest: a child finds and remembers a large one more easily. */
+  readonly rank: number;
   readonly continent: ContinentId;
   /** Flag width divided by height. */
   readonly flagRatio: number;

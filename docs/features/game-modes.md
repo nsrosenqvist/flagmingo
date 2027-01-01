@@ -27,8 +27,8 @@ and questions, which countries and regions suit it. Screens, sessions and rules 
   them, the next best known fill the round. The player's home region is best known to them: its countries are tier 1 in every mode
   (ADR 0003), so a child in Sweden meets Norway on easy and a child in Canada meets Cuba. `map-find` asks about all of its region.
 - **Easy's countries grow with the child.** Once each of a region's best-known ones has been found at least once, in any game, two more
-  join them, and the next two when those have been found: tier 2 before tier 3, always in the same order (`joins` in `modes.ts`, `grown` in
-  `pool.ts`). A new one comes in the next game, so a game of 5 has two at the most that are new and at least three that aren't. Europe's 15
+  join them, and the next two when those have been found: tier 2 before tier 3, and in a tier the largest first, which a child finds and
+  remembers more easily (`joins` in `modes.ts`, `grown` in `pool.ts`; the order is the country data's `rank`, the same for everyone). A new one comes in the next game, so a game of 5 has two at the most that are new and at least three that aren't. Europe's 15
   become all 46 over about 19 games, and the world's 32 all 197 over about 90. Where the best known are fewer than a game's length, the next
   best known that fill it are always the same too. In questions, those that joined count as found by the answer to an easy question only: a pair
   matched, or a big sister's round on hard, says little of what this child knows. In pairs and coloring in, which take no knowing whose flag

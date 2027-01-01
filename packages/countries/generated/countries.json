@@ -2,6 +2,7 @@
   {
     "code": "AD",
     "tier": 3,
+    "rank": 180,
     "continent": "europe",
     "flagRatio": 1.4286,
     "flagIsRectangle": true,
@@ -14,6 +15,7 @@
   {
     "code": "AE",
     "tier": 2,
+    "rank": 117,
     "continent": "asia",
     "flagRatio": 2,
     "flagIsRectangle": true,
@@ -26,6 +28,7 @@
   {
     "code": "AF",
     "tier": 2,
+    "rank": 41,
     "continent": "asia",
     "flagRatio": 1.5,
     "flagIsRectangle": true,
@@ -38,6 +41,7 @@
   {
     "code": "AG",
     "tier": 3,
+    "rank": 181,
     "continent": "north-america",
     "flagRatio": 1.5,
     "flagIsRectangle": true,
@@ -50,6 +54,7 @@
   {
     "code": "AL",
     "tier": 2,
+    "rank": 140,
     "continent": "europe",
     "flagRatio": 1.4,
     "flagIsRectangle": true,
@@ -62,6 +67,7 @@
   {
     "code": "AM",
     "tier": 2,
+    "rank": 139,
     "continent": "asia",
     "flagRatio": 2,
     "flagIsRectangle": true,
@@ -74,6 +80,7 @@
   {
     "code": "AO",
     "tier": 2,
+    "rank": 22,
     "continent": "africa",
     "flagRatio": 1.5,
     "flagIsRectangle": true,
@@ -86,6 +93,7 @@
   {
     "code": "AR",
     "tier": 1,
+    "rank": 8,
     "continent": "south-america",
     "flagRatio": 1.6,
     "flagIsRectangle": true,
@@ -98,6 +106,7 @@
   {
     "code": "AT",
     "tier": 2,
+    "rank": 112,
     "continent": "europe",
     "flagRatio": 1.5,
     "flagIsRectangle": true,
@@ -110,6 +119,7 @@
   {
     "code": "AU",
     "tier": 1,
+    "rank": 6,
     "continent": "oceania",
     "flagRatio": 2,
     "flagIsRectangle": true,
@@ -122,6 +132,7 @@
   {
     "code": "AZ",
     "tier": 2,
+    "rank": 111,
     "continent": "asia",
     "flagRatio": 2,
     "flagIsRectangle": true,
@@ -134,6 +145,7 @@
   {
     "code": "BA",
     "tier": 2,
+    "rank": 125,
     "continent": "europe",
     "flagRatio": 2,
     "flagIsRectangle": true,
@@ -146,6 +158,7 @@
   {
     "code": "BB",
     "tier": 3,
+    "rank": 183,
     "continent": "north-america",
     "flagRatio": 1.5,
     "flagIsRectangle": true,
@@ -158,6 +171,7 @@
   {
     "code": "BD",
     "tier": 2,
+    "rank": 94,
     "continent": "asia",
     "flagRatio": 1.6667,
     "flagIsRectangle": true,
@@ -170,6 +184,7 @@
   {
     "code": "BE",
     "tier": 2,
+    "rank": 137,
     "continent": "europe",
     "flagRatio": 1.1538,
     "flagIsRectangle": true,
@@ -182,6 +197,7 @@
   {
     "code": "BF",
     "tier": 3,
+    "rank": 73,
     "continent": "africa",
     "flagRatio": 1.5,
     "flagIsRectangle": true,
@@ -194,6 +210,7 @@
   {
     "code": "BG",
     "tier": 2,
+    "rank": 102,
     "continent": "europe",
     "flagRatio": 1.6667,
     "flagIsRectangle": true,
@@ -206,6 +223,7 @@
   {
     "code": "BH",
     "tier": 3,
+    "rank": 177,
     "continent": "asia",
     "flagRatio": 1.6667,
     "flagIsRectangle": true,
@@ -218,6 +236,7 @@
   {
     "code": "BI",
     "tier": 3,
+    "rank": 141,
     "continent": "africa",
     "flagRatio": 1.6667,
     "flagIsRectangle": true,
@@ -230,6 +249,7 @@
   {
     "code": "BJ",
     "tier": 3,
+    "rank": 100,
     "continent": "africa",
     "flagRatio": 1.5,
     "flagIsRectangle": true,
@@ -242,6 +262,7 @@
   {
     "code": "BN",
     "tier": 3,
+    "rank": 166,
     "continent": "asia",
     "flagRatio": 2,
     "flagIsRectangle": true,
@@ -254,6 +275,7 @@
   {
     "code": "BO",
     "tier": 2,
+    "rank": 27,
     "continent": "south-america",
     "flagRatio": 1.4666,
     "flagIsRectangle": true,
@@ -266,6 +288,7 @@
   {
     "code": "BR",
     "tier": 1,
+    "rank": 5,
     "continent": "south-america",
     "flagRatio": 1.4286,
     "flagIsRectangle": true,
@@ -278,6 +301,7 @@
   {
     "code": "BS",
     "tier": 2,
+    "rank": 157,
     "continent": "north-america",
     "flagRatio": 2,
     "flagIsRectangle": true,
@@ -290,6 +314,7 @@
   {
     "code": "BT",
     "tier": 3,
+    "rank": 132,
     "continent": "asia",
     "flagRatio": 1.5,
     "flagIsRectangle": true,
@@ -302,6 +327,7 @@
   {
     "code": "BW",
     "tier": 3,
+    "rank": 48,
     "continent": "africa",
     "flagRatio": 1.5,
     "flagIsRectangle": true,
@@ -314,6 +340,7 @@
   {
     "code": "BY",
     "tier": 2,
+    "rank": 84,
     "continent": "europe",
     "flagRatio": 2,
     "flagIsRectangle": true,
@@ -326,6 +353,7 @@
   {
     "code": "BZ",
     "tier": 3,
+    "rank": 147,
     "continent": "north-america",
     "flagRatio": 1.6667,
     "flagIsRectangle": true,
@@ -338,6 +366,7 @@
   {
     "code": "CA",
     "tier": 1,
+    "rank": 2,
     "continent": "north-america",
     "flagRatio": 2,
     "flagIsRectangle": true,
@@ -350,6 +379,7 @@
   {
     "code": "CD",
     "tier": 2,
+    "rank": 10,
     "continent": "africa",
     "flagRatio": 1.3333,
     "flagIsRectangle": true,
@@ -362,6 +392,7 @@
   {
     "code": "CF",
     "tier": 3,
+    "rank": 44,
     "continent": "africa",
     "flagRatio": 1.5,
     "flagIsRectangle": true,
@@ -374,6 +405,7 @@
   {
     "code": "CG",
     "tier": 3,
+    "rank": 64,
     "continent": "africa",
     "flagRatio": 1.5,
     "flagIsRectangle": true,
@@ -386,6 +418,7 @@
   {
     "code": "CH",
     "tier": 1,
+    "rank": 131,
     "continent": "europe",
     "flagRatio": 1,
     "flagIsRectangle": true,
@@ -398,6 +431,7 @@
   {
     "code": "CI",
     "tier": 2,
+    "rank": 68,
     "continent": "africa",
     "flagRatio": 1.5,
     "flagIsRectangle": true,
@@ -410,6 +444,7 @@
   {
     "code": "CL",
     "tier": 2,
+    "rank": 38,
     "continent": "south-america",
     "flagRatio": 1.5,
     "flagIsRectangle": true,
@@ -422,6 +457,7 @@
   {
     "code": "CM",
     "tier": 2,
+    "rank": 52,
     "continent": "africa",
     "flagRatio": 1.5,
     "flagIsRectangle": true,
@@ -434,6 +470,7 @@
   {
     "code": "CN",
     "tier": 1,
+    "rank": 4,
     "continent": "asia",
     "flagRatio": 1.5,
     "flagIsRectangle": true,
@@ -446,6 +483,7 @@
   {
     "code": "CO",
     "tier": 2,
+    "rank": 25,
     "continent": "south-america",
     "flagRatio": 1.5,
     "flagIsRectangle": true,
@@ -458,6 +496,7 @@
   {
     "code": "CR",
     "tier": 2,
+    "rank": 126,
     "continent": "north-america",
     "flagRatio": 1.6667,
     "flagIsRectangle": true,
@@ -470,6 +509,7 @@
   {
     "code": "CU",
     "tier": 2,
+    "rank": 103,
     "continent": "north-america",
     "flagRatio": 2,
     "flagIsRectangle": true,
@@ -482,6 +522,7 @@
   {
     "code": "CV",
     "tier": 3,
+    "rank": 168,
     "continent": "africa",
     "flagRatio": 1.7,
     "flagIsRectangle": true,
@@ -494,6 +535,7 @@
   {
     "code": "CY",
     "tier": 2,
+    "rank": 164,
     "continent": "europe",
     "flagRatio": 1.5,
     "flagIsRectangle": true,
@@ -506,6 +548,7 @@
   {
     "code": "CZ",
     "tier": 2,
+    "rank": 113,
     "continent": "europe",
     "flagRatio": 1.5,
     "flagIsRectangle": true,
@@ -518,6 +561,7 @@
   {
     "code": "DE",
     "tier": 1,
+    "rank": 63,
     "continent": "europe",
     "flagRatio": 1.6667,
     "flagIsRectangle": true,
@@ -530,6 +574,7 @@
   {
     "code": "DJ",
     "tier": 3,
+    "rank": 149,
     "continent": "africa",
     "flagRatio": 1.5,
     "flagIsRectangle": true,
@@ -542,6 +587,7 @@
   {
     "code": "DK",
     "tier": 2,
+    "rank": 130,
     "continent": "europe",
     "flagRatio": 1.3214,
     "flagIsRectangle": true,
@@ -554,6 +600,7 @@
   {
     "code": "DM",
     "tier": 3,
+    "rank": 175,
     "continent": "north-america",
     "flagRatio": 2,
     "flagIsRectangle": true,
@@ -566,6 +613,7 @@
   {
     "code": "DO",
     "tier": 2,
+    "rank": 127,
     "continent": "north-america",
     "flagRatio": 1.5,
     "flagIsRectangle": true,
@@ -578,6 +626,7 @@
   {
     "code": "DZ",
     "tier": 2,
+    "rank": 11,
     "continent": "africa",
     "flagRatio": 1.5,
     "flagIsRectangle": true,
@@ -590,6 +639,7 @@
   {
     "code": "EC",
     "tier": 2,
+    "rank": 76,
     "continent": "south-america",
     "flagRatio": 1.5,
     "flagIsRectangle": true,
@@ -602,6 +652,7 @@
   {
     "code": "EE",
     "tier": 2,
+    "rank": 129,
     "continent": "europe",
     "flagRatio": 1.5714,
     "flagIsRectangle": true,
@@ -614,6 +665,7 @@
   {
     "code": "EG",
     "tier": 1,
+    "rank": 29,
     "continent": "africa",
     "flagRatio": 1.5,
     "flagIsRectangle": true,
@@ -626,6 +678,7 @@
   {
     "code": "ER",
     "tier": 2,
+    "rank": 97,
     "continent": "africa",
     "flagRatio": 2,
     "flagIsRectangle": true,
@@ -638,6 +691,7 @@
   {
     "code": "ES",
     "tier": 1,
+    "rank": 50,
     "continent": "europe",
     "flagRatio": 1.5,
     "flagIsRectangle": true,
@@ -650,6 +704,7 @@
   {
     "code": "ET",
     "tier": 2,
+    "rank": 26,
     "continent": "africa",
     "flagRatio": 2,
     "flagIsRectangle": true,
@@ -662,6 +717,7 @@
   {
     "code": "FI",
     "tier": 2,
+    "rank": 65,
     "continent": "europe",
     "flagRatio": 1.6364,
     "flagIsRectangle": true,
@@ -674,6 +730,7 @@
   {
     "code": "FJ",
     "tier": 3,
+    "rank": 152,
     "continent": "oceania",
     "flagRatio": 2,
     "flagIsRectangle": true,
@@ -686,6 +743,7 @@
   {
     "code": "FM",
     "tier": 3,
+    "rank": 178,
     "continent": "oceania",
     "flagRatio": 1.9,
     "flagIsRectangle": true,
@@ -698,6 +756,7 @@
   {
     "code": "FR",
     "tier": 1,
+    "rank": 42,
     "continent": "europe",
     "flagRatio": 1.5,
     "flagIsRectangle": true,
@@ -710,6 +769,7 @@
   {
     "code": "GA",
     "tier": 3,
+    "rank": 75,
     "continent": "africa",
     "flagRatio": 1.3333,
     "flagIsRectangle": true,
@@ -722,6 +782,7 @@
   {
     "code": "GB",
     "tier": 1,
+    "rank": 79,
     "continent": "europe",
     "flagRatio": 2,
     "flagIsRectangle": true,
@@ -734,6 +795,7 @@
   {
     "code": "GD",
     "tier": 3,
+    "rank": 186,
     "continent": "north-america",
     "flagRatio": 1.6667,
     "flagIsRectangle": true,
@@ -746,6 +808,7 @@
   {
     "code": "GE",
     "tier": 2,
+    "rank": 118,
     "continent": "asia",
     "flagRatio": 1.5,
     "flagIsRectangle": true,
@@ -758,6 +821,7 @@
   {
     "code": "GH",
     "tier": 2,
+    "rank": 80,
     "continent": "africa",
     "flagRatio": 1.5,
     "flagIsRectangle": true,
@@ -770,6 +834,7 @@
   {
     "code": "GM",
     "tier": 3,
+    "rank": 162,
     "continent": "africa",
     "flagRatio": 1.5,
     "flagIsRectangle": true,
@@ -782,6 +847,7 @@
   {
     "code": "GN",
     "tier": 3,
+    "rank": 77,
     "continent": "africa",
     "flagRatio": 1.5,
     "flagIsRectangle": true,
@@ -794,6 +860,7 @@
   {
     "code": "GQ",
     "tier": 3,
+    "rank": 143,
     "continent": "africa",
     "flagRatio": 1.5,
     "flagIsRectangle": true,
@@ -806,6 +873,7 @@
   {
     "code": "GR",
     "tier": 1,
+    "rank": 95,
     "continent": "europe",
     "flagRatio": 1.5,
     "flagIsRectangle": true,
@@ -818,6 +886,7 @@
   {
     "code": "GT",
     "tier": 2,
+    "rank": 104,
     "continent": "north-america",
     "flagRatio": 1.6,
     "flagIsRectangle": true,
@@ -830,6 +899,7 @@
   {
     "code": "GW",
     "tier": 3,
+    "rank": 136,
     "continent": "africa",
     "flagRatio": 2,
     "flagIsRectangle": true,
@@ -842,6 +912,7 @@
   {
     "code": "GY",
     "tier": 3,
+    "rank": 83,
     "continent": "south-america",
     "flagRatio": 1.6667,
     "flagIsRectangle": true,
@@ -854,6 +925,7 @@
   {
     "code": "HN",
     "tier": 3,
+    "rank": 101,
     "continent": "north-america",
     "flagRatio": 2,
     "flagIsRectangle": true,
@@ -866,6 +938,7 @@
   {
     "code": "HR",
     "tier": 2,
+    "rank": 124,
     "continent": "europe",
     "flagRatio": 2,
     "flagIsRectangle": true,
@@ -878,6 +951,7 @@
   {
     "code": "HT",
     "tier": 2,
+    "rank": 142,
     "continent": "north-america",
     "flagRatio": 1.6667,
     "flagIsRectangle": true,
@@ -890,6 +964,7 @@
   {
     "code": "HU",
     "tier": 2,
+    "rank": 108,
     "continent": "europe",
     "flagRatio": 2,
     "flagIsRectangle": true,
@@ -902,6 +977,7 @@
   {
     "code": "ID",
     "tier": 2,
+    "rank": 14,
     "continent": "asia",
     "flagRatio": 1.5,
     "flagIsRectangle": true,
@@ -914,6 +990,7 @@
   {
     "code": "IE",
     "tier": 2,
+    "rank": 119,
     "continent": "europe",
     "flagRatio": 2,
     "flagIsRectangle": true,
@@ -926,6 +1003,7 @@
   {
     "code": "IL",
     "tier": 2,
+    "rank": 148,
     "continent": "asia",
     "flagRatio": 1.375,
     "flagIsRectangle": true,
@@ -938,6 +1016,7 @@
   {
     "code": "IN",
     "tier": 1,
+    "rank": 7,
     "continent": "asia",
     "flagRatio": 1.5,
     "flagIsRectangle": true,
@@ -950,6 +1029,7 @@
   {
     "code": "IQ",
     "tier": 2,
+    "rank": 57,
     "continent": "asia",
     "flagRatio": 1.5,
     "flagIsRectangle": true,
@@ -962,6 +1042,7 @@
   {
     "code": "IR",
     "tier": 2,
+    "rank": 17,
     "continent": "asia",
     "flagRatio": 1.75,
     "flagIsRectangle": true,
@@ -974,6 +1055,7 @@
   {
     "code": "IS",
     "tier": 2,
+    "rank": 105,
     "continent": "europe",
     "flagRatio": 1.3889,
     "flagIsRectangle": true,
@@ -986,6 +1068,7 @@
   {
     "code": "IT",
     "tier": 1,
+    "rank": 71,
     "continent": "europe",
     "flagRatio": 1.5,
     "flagIsRectangle": true,
@@ -998,6 +1081,7 @@
   {
     "code": "JM",
     "tier": 2,
+    "rank": 160,
     "continent": "north-america",
     "flagRatio": 2,
     "flagIsRectangle": true,
@@ -1010,6 +1094,7 @@
   {
     "code": "JO",
     "tier": 2,
+    "rank": 110,
     "continent": "asia",
     "flagRatio": 2,
     "flagIsRectangle": true,
@@ -1022,6 +1107,7 @@
   {
     "code": "JP",
     "tier": 1,
+    "rank": 62,
     "continent": "asia",
     "flagRatio": 1.5,
     "flagIsRectangle": true,
@@ -1034,6 +1120,7 @@
   {
     "code": "KE",
     "tier": 1,
+    "rank": 46,
     "continent": "africa",
     "flagRatio": 1.5,
     "flagIsRectangle": true,
@@ -1046,6 +1133,7 @@
   {
     "code": "KG",
     "tier": 3,
+    "rank": 85,
     "continent": "asia",
     "flagRatio": 1.6667,
     "flagIsRectangle": true,
@@ -1058,6 +1146,7 @@
   {
     "code": "KH",
     "tier": 2,
+    "rank": 88,
     "continent": "asia",
     "flagRatio": 1.5625,
     "flagIsRectangle": true,
@@ -1070,6 +1159,7 @@
   {
     "code": "KI",
     "tier": 3,
+    "rank": 174,
     "continent": "oceania",
     "flagRatio": 2,
     "flagIsRectangle": true,
@@ -1082,6 +1172,7 @@
   {
     "code": "KM",
     "tier": 3,
+    "rank": 172,
     "continent": "africa",
     "flagRatio": 1.6667,
     "flagIsRectangle": true,
@@ -1094,6 +1185,7 @@
   {
     "code": "KN",
     "tier": 3,
+    "rank": 189,
     "continent": "north-america",
     "flagRatio": 1.5,
     "flagIsRectangle": true,
@@ -1106,6 +1198,7 @@
   {
     "code": "KP",
     "tier": 2,
+    "rank": 98,
     "continent": "asia",
     "flagRatio": 2,
     "flagIsRectangle": true,
@@ -1118,6 +1211,7 @@
   {
     "code": "KR",
     "tier": 1,
+    "rank": 106,
     "continent": "asia",
     "flagRatio": 1.5,
     "flagIsRectangle": true,
@@ -1130,6 +1224,7 @@
   {
     "code": "KW",
     "tier": 3,
+    "rank": 153,
     "continent": "asia",
     "flagRatio": 2,
     "flagIsRectangle": true,
@@ -1142,6 +1237,7 @@
   {
     "code": "KZ",
     "tier": 2,
+    "rank": 9,
     "continent": "asia",
     "flagRatio": 2,
     "flagIsRectangle": true,
@@ -1154,6 +1250,7 @@
   {
     "code": "LA",
     "tier": 3,
+    "rank": 82,
     "continent": "asia",
     "flagRatio": 1.5,
     "flagIsRectangle": true,
@@ -1166,6 +1263,7 @@
   {
     "code": "LB",
     "tier": 2,
+    "rank": 163,
     "continent": "asia",
     "flagRatio": 1.5,
     "flagIsRectangle": true,
@@ -1178,6 +1276,7 @@
   {
     "code": "LC",
     "tier": 3,
+    "rank": 176,
     "continent": "north-america",
     "flagRatio": 2,
     "flagIsRectangle": true,
@@ -1190,6 +1289,7 @@
   {
     "code": "LI",
     "tier": 3,
+    "rank": 191,
     "continent": "europe",
     "flagRatio": 1.6667,
     "flagIsRectangle": true,
@@ -1202,6 +1302,7 @@
   {
     "code": "LK",
     "tier": 2,
+    "rank": 120,
     "continent": "asia",
     "flagRatio": 2,
     "flagIsRectangle": true,
@@ -1214,6 +1315,7 @@
   {
     "code": "LR",
     "tier": 3,
+    "rank": 107,
     "continent": "africa",
     "flagRatio": 1.9,
     "flagIsRectangle": true,
@@ -1226,6 +1328,7 @@
   {
     "code": "LS",
     "tier": 3,
+    "rank": 138,
     "continent": "africa",
     "flagRatio": 1.5,
     "flagIsRectangle": true,
@@ -1238,6 +1341,7 @@
   {
     "code": "LT",
     "tier": 2,
+    "rank": 121,
     "continent": "europe",
     "flagRatio": 1.6667,
     "flagIsRectangle": true,
@@ -1250,6 +1354,7 @@
   {
     "code": "LU",
     "tier": 2,
+    "rank": 170,
     "continent": "europe",
     "flagRatio": 1.6667,
     "flagIsRectangle": true,
@@ -1262,6 +1367,7 @@
   {
     "code": "LV",
     "tier": 2,
+    "rank": 122,
     "continent": "europe",
     "flagRatio": 2,
     "flagIsRectangle": true,
@@ -1274,6 +1380,7 @@
   {
     "code": "LY",
     "tier": 2,
+    "rank": 16,
     "continent": "africa",
     "flagRatio": 2,
     "flagIsRectangle": true,
@@ -1286,6 +1393,7 @@
   {
     "code": "MA",
     "tier": 1,
+    "rank": 58,
     "continent": "africa",
     "flagRatio": 1.5,
     "flagIsRectangle": true,
@@ -1298,6 +1406,7 @@
   {
     "code": "MC",
     "tier": 2,
+    "rank": 196,
     "continent": "europe",
     "flagRatio": 1.25,
     "flagIsRectangle": true,
@@ -1310,6 +1419,7 @@
   {
     "code": "MD",
     "tier": 2,
+    "rank": 135,
     "continent": "europe",
     "flagRatio": 2,
     "flagIsRectangle": true,
@@ -1322,6 +1432,7 @@
   {
     "code": "ME",
     "tier": 2,
+    "rank": 156,
     "continent": "europe",
     "flagRatio": 2,
     "flagIsRectangle": true,
@@ -1334,6 +1445,7 @@
   {
     "code": "MG",
     "tier": 2,
+    "rank": 47,
     "continent": "africa",
     "flagRatio": 1.5,
     "flagIsRectangle": true,
@@ -1346,6 +1458,7 @@
   {
     "code": "MH",
     "tier": 3,
+    "rank": 188,
     "continent": "oceania",
     "flagRatio": 1.9,
     "flagIsRectangle": true,
@@ -1358,6 +1471,7 @@
   {
     "code": "MK",
     "tier": 2,
+    "rank": 146,
     "continent": "europe",
     "flagRatio": 2,
     "flagIsRectangle": true,
@@ -1370,6 +1484,7 @@
   {
     "code": "ML",
     "tier": 2,
+    "rank": 21,
     "continent": "africa",
     "flagRatio": 1.5,
     "flagIsRectangle": true,
@@ -1382,6 +1497,7 @@
   {
     "code": "MM",
     "tier": 2,
+    "rank": 39,
     "continent": "asia",
     "flagRatio": 1.5,
     "flagIsRectangle": true,
@@ -1394,6 +1510,7 @@
   {
     "code": "MN",
     "tier": 2,
+    "rank": 18,
     "continent": "asia",
     "flagRatio": 2,
     "flagIsRectangle": true,
@@ -1406,6 +1523,7 @@
   {
     "code": "MR",
     "tier": 3,
+    "rank": 28,
     "continent": "africa",
     "flagRatio": 1.5,
     "flagIsRectangle": true,
@@ -1418,6 +1536,7 @@
   {
     "code": "MT",
     "tier": 2,
+    "rank": 187,
     "continent": "europe",
     "flagRatio": 1.5,
     "flagIsRectangle": true,
@@ -1430,6 +1549,7 @@
   {
     "code": "MU",
     "tier": 3,
+    "rank": 171,
     "continent": "africa",
     "flagRatio": 1.5,
     "flagIsRectangle": true,
@@ -1442,6 +1562,7 @@
   {
     "code": "MV",
     "tier": 3,
+    "rank": 193,
     "continent": "asia",
     "flagRatio": 1.5,
     "flagIsRectangle": true,
@@ -1454,6 +1575,7 @@
   {
     "code": "MW",
     "tier": 3,
+    "rank": 99,
     "continent": "africa",
     "flagRatio": 1.5,
     "flagIsRectangle": true,
@@ -1466,6 +1588,7 @@
   {
     "code": "MX",
     "tier": 1,
+    "rank": 12,
     "continent": "north-america",
     "flagRatio": 1.75,
     "flagIsRectangle": true,
@@ -1478,6 +1601,7 @@
   {
     "code": "MY",
     "tier": 2,
+    "rank": 67,
     "continent": "asia",
     "flagRatio": 2,
     "flagIsRectangle": true,
@@ -1490,6 +1614,7 @@
   {
     "code": "MZ",
     "tier": 3,
+    "rank": 35,
     "continent": "africa",
     "flagRatio": 1.5,
     "flagIsRectangle": true,
@@ -1502,6 +1627,7 @@
   {
     "code": "NA",
     "tier": 2,
+    "rank": 34,
     "continent": "africa",
     "flagRatio": 1.5,
     "flagIsRectangle": true,
@@ -1514,6 +1640,7 @@
   {
     "code": "NE",
     "tier": 3,
+    "rank": 24,
     "continent": "africa",
     "flagRatio": 1.1667,
     "flagIsRectangle": true,
@@ -1526,6 +1653,7 @@
   {
     "code": "NG",
     "tier": 2,
+    "rank": 32,
     "continent": "africa",
     "flagRatio": 2,
     "flagIsRectangle": true,
@@ -1538,6 +1666,7 @@
   {
     "code": "NI",
     "tier": 3,
+    "rank": 96,
     "continent": "north-america",
     "flagRatio": 1.6667,
     "flagIsRectangle": true,
@@ -1550,6 +1679,7 @@
   {
     "code": "NL",
     "tier": 1,
+    "rank": 133,
     "continent": "europe",
     "flagRatio": 1.5,
     "flagIsRectangle": true,
@@ -1562,6 +1692,7 @@
   {
     "code": "NO",
     "tier": 2,
+    "rank": 61,
     "continent": "europe",
     "flagRatio": 1.375,
     "flagIsRectangle": true,
@@ -1574,6 +1705,7 @@
   {
     "code": "NP",
     "tier": 2,
+    "rank": 91,
     "continent": "asia",
     "flagRatio": 0.8203,
     "flagIsRectangle": false,
@@ -1586,6 +1718,7 @@
   {
     "code": "NR",
     "tier": 3,
+    "rank": 194,
     "continent": "oceania",
     "flagRatio": 2,
     "flagIsRectangle": true,
@@ -1598,6 +1731,7 @@
   {
     "code": "NZ",
     "tier": 1,
+    "rank": 74,
     "continent": "oceania",
     "flagRatio": 2,
     "flagIsRectangle": true,
@@ -1610,6 +1744,7 @@
   {
     "code": "OM",
     "tier": 3,
+    "rank": 70,
     "continent": "asia",
     "flagRatio": 2,
     "flagIsRectangle": true,
@@ -1622,6 +1757,7 @@
   {
     "code": "PA",
     "tier": 2,
+    "rank": 115,
     "continent": "north-america",
     "flagRatio": 1.5,
     "flagIsRectangle": true,
@@ -1634,6 +1770,7 @@
   {
     "code": "PE",
     "tier": 2,
+    "rank": 19,
     "continent": "south-america",
     "flagRatio": 1.5,
     "flagIsRectangle": true,
@@ -1646,6 +1783,7 @@
   {
     "code": "PG",
     "tier": 3,
+    "rank": 53,
     "continent": "oceania",
     "flagRatio": 1.3333,
     "flagIsRectangle": true,
@@ -1658,6 +1796,7 @@
   {
     "code": "PH",
     "tier": 2,
+    "rank": 72,
     "continent": "asia",
     "flagRatio": 2,
     "flagIsRectangle": true,
@@ -1670,6 +1809,7 @@
   {
     "code": "PK",
     "tier": 2,
+    "rank": 33,
     "continent": "asia",
     "flagRatio": 1.5,
     "flagIsRectangle": true,
@@ -1682,6 +1822,7 @@
   {
     "code": "PL",
     "tier": 2,
+    "rank": 69,
     "continent": "europe",
     "flagRatio": 1.6,
     "flagIsRectangle": true,
@@ -1694,6 +1835,7 @@
   {
     "code": "PS",
     "tier": 2,
+    "rank": 165,
     "continent": "asia",
     "flagRatio": 2,
     "flagIsRectangle": true,
@@ -1706,6 +1848,7 @@
   {
     "code": "PT",
     "tier": 1,
+    "rank": 109,
     "continent": "europe",
     "flagRatio": 1.5,
     "flagIsRectangle": true,
@@ -1718,6 +1861,7 @@
   {
     "code": "PW",
     "tier": 3,
+    "rank": 184,
     "continent": "oceania",
     "flagRatio": 1.6,
     "flagIsRectangle": true,
@@ -1730,6 +1874,7 @@
   {
     "code": "PY",
     "tier": 2,
+    "rank": 59,
     "continent": "south-america",
     "flagRatio": 1.8182,
     "flagIsRectangle": true,
@@ -1742,6 +1887,7 @@
   {
     "code": "QA",
     "tier": 2,
+    "rank": 159,
     "continent": "asia",
     "flagRatio": 2.5455,
     "flagIsRectangle": true,
@@ -1754,6 +1900,7 @@
   {
     "code": "RO",
     "tier": 2,
+    "rank": 81,
     "continent": "europe",
     "flagRatio": 1.5,
     "flagIsRectangle": true,
@@ -1766,6 +1913,7 @@
   {
     "code": "RS",
     "tier": 2,
+    "rank": 114,
     "continent": "europe",
     "flagRatio": 1.5,
     "flagIsRectangle": true,
@@ -1778,6 +1926,7 @@
   {
     "code": "RU",
     "tier": 1,
+    "rank": 1,
     "continent": "europe",
     "flagRatio": 1.5,
     "flagIsRectangle": true,
@@ -1790,6 +1939,7 @@
   {
     "code": "RW",
     "tier": 3,
+    "rank": 145,
     "continent": "africa",
     "flagRatio": 1.5,
     "flagIsRectangle": true,
@@ -1802,6 +1952,7 @@
   {
     "code": "SA",
     "tier": 2,
+    "rank": 13,
     "continent": "asia",
     "flagRatio": 1.5,
     "flagIsRectangle": true,
@@ -1814,6 +1965,7 @@
   {
     "code": "SB",
     "tier": 3,
+    "rank": 144,
     "continent": "oceania",
     "flagRatio": 2,
     "flagIsRectangle": true,
@@ -1826,6 +1978,7 @@
   {
     "code": "SC",
     "tier": 3,
+    "rank": 190,
     "continent": "africa",
     "flagRatio": 2,
     "flagIsRectangle": true,
@@ -1838,6 +1991,7 @@
   {
     "code": "SD",
     "tier": 2,
+    "rank": 15,
     "continent": "africa",
     "flagRatio": 2,
     "flagIsRectangle": true,
@@ -1850,6 +2004,7 @@
   {
     "code": "SE",
     "tier": 2,
+    "rank": 56,
     "continent": "europe",
     "flagRatio": 1.6,
     "flagIsRectangle": true,
@@ -1862,6 +2017,7 @@
   {
     "code": "SG",
     "tier": 2,
+    "rank": 179,
     "continent": "asia",
     "flagRatio": 1.5,
     "flagIsRectangle": true,
@@ -1874,6 +2030,7 @@
   {
     "code": "SI",
     "tier": 2,
+    "rank": 151,
     "continent": "europe",
     "flagRatio": 2,
     "flagIsRectangle": true,
@@ -1886,6 +2043,7 @@
   {
     "code": "SK",
     "tier": 2,
+    "rank": 128,
     "continent": "europe",
     "flagRatio": 1.5,
     "flagIsRectangle": true,
@@ -1898,6 +2056,7 @@
   {
     "code": "SL",
     "tier": 3,
+    "rank": 116,
     "continent": "africa",
     "flagRatio": 1.5,
     "flagIsRectangle": true,
@@ -1910,6 +2069,7 @@
   {
     "code": "SM",
     "tier": 3,
+    "rank": 192,
     "continent": "europe",
     "flagRatio": 1.3333,
     "flagIsRectangle": true,
@@ -1922,6 +2082,7 @@
   {
     "code": "SN",
     "tier": 2,
+    "rank": 86,
     "continent": "africa",
     "flagRatio": 1.5,
     "flagIsRectangle": true,
@@ -1934,6 +2095,7 @@
   {
     "code": "SO",
     "tier": 2,
+    "rank": 40,
     "continent": "africa",
     "flagRatio": 1.5,
     "flagIsRectangle": true,
@@ -1946,6 +2108,7 @@
   {
     "code": "SR",
     "tier": 3,
+    "rank": 92,
     "continent": "south-america",
     "flagRatio": 1.5,
     "flagIsRectangle": true,
@@ -1958,6 +2121,7 @@
   {
     "code": "SS",
     "tier": 3,
+    "rank": 43,
     "continent": "africa",
     "flagRatio": 2,
     "flagIsRectangle": true,
@@ -1970,6 +2134,7 @@
   {
     "code": "ST",
     "tier": 3,
+    "rank": 173,
     "continent": "africa",
     "flagRatio": 2,
     "flagIsRectangle": true,
@@ -1982,6 +2147,7 @@
   {
     "code": "SV",
     "tier": 3,
+    "rank": 150,
     "continent": "north-america",
     "flagRatio": 1.7725,
     "flagIsRectangle": true,
@@ -1994,6 +2160,7 @@
   {
     "code": "SY",
     "tier": 2,
+    "rank": 87,
     "continent": "asia",
     "flagRatio": 1.5,
     "flagIsRectangle": true,
@@ -2006,6 +2173,7 @@
   {
     "code": "SZ",
     "tier": 3,
+    "rank": 154,
     "continent": "africa",
     "flagRatio": 1.5,
     "flagIsRectangle": true,
@@ -2018,6 +2186,7 @@
   {
     "code": "TD",
     "tier": 3,
+    "rank": 20,
     "continent": "africa",
     "flagRatio": 1.5,
     "flagIsRectangle": true,
@@ -2030,6 +2199,7 @@
   {
     "code": "TG",
     "tier": 3,
+    "rank": 123,
     "continent": "africa",
     "flagRatio": 1.618,
     "flagIsRectangle": true,
@@ -2042,6 +2212,7 @@
   {
     "code": "TH",
     "tier": 1,
+    "rank": 49,
     "continent": "asia",
     "flagRatio": 1.5,
     "flagIsRectangle": true,
@@ -2054,6 +2225,7 @@
   {
     "code": "TJ",
     "tier": 3,
+    "rank": 93,
     "continent": "asia",
     "flagRatio": 2,
     "flagIsRectangle": true,
@@ -2066,6 +2238,7 @@
   {
     "code": "TL",
     "tier": 3,
+    "rank": 155,
     "continent": "asia",
     "flagRatio": 2,
     "flagIsRectangle": true,
@@ -2078,6 +2251,7 @@
   {
     "code": "TM",
     "tier": 3,
+    "rank": 51,
     "continent": "asia",
     "flagRatio": 1.5,
     "flagIsRectangle": true,
@@ -2090,6 +2264,7 @@
   {
     "code": "TN",
     "tier": 2,
+    "rank": 90,
     "continent": "africa",
     "flagRatio": 1.5,
     "flagIsRectangle": true,
@@ -2102,6 +2277,7 @@
   {
     "code": "TO",
     "tier": 3,
+    "rank": 182,
     "continent": "oceania",
     "flagRatio": 2,
     "flagIsRectangle": true,
@@ -2114,6 +2290,7 @@
   {
     "code": "TR",
     "tier": 1,
+    "rank": 36,
     "continent": "asia",
     "flagRatio": 1.5,
     "flagIsRectangle": true,
@@ -2126,6 +2303,7 @@
   {
     "code": "TT",
     "tier": 3,
+    "rank": 167,
     "continent": "north-america",
     "flagRatio": 1.6667,
     "flagIsRectangle": true,
@@ -2138,6 +2316,7 @@
   {
     "code": "TV",
     "tier": 3,
+    "rank": 195,
     "continent": "oceania",
     "flagRatio": 2,
     "flagIsRectangle": true,
@@ -2150,6 +2329,7 @@
   {
     "code": "TW",
     "tier": 2,
+    "rank": 134,
     "continent": "asia",
     "flagRatio": 1.5,
     "flagIsRectangle": true,
@@ -2162,6 +2342,7 @@
   {
     "code": "TZ",
     "tier": 2,
+    "rank": 30,
     "continent": "africa",
     "flagRatio": 1.5,
     "flagIsRectangle": true,
@@ -2174,6 +2355,7 @@
   {
     "code": "UA",
     "tier": 2,
+    "rank": 45,
     "continent": "europe",
     "flagRatio": 1.5,
     "flagIsRectangle": true,
@@ -2186,6 +2368,7 @@
   {
     "code": "UG",
     "tier": 2,
+    "rank": 78,
     "continent": "africa",
     "flagRatio": 1.5,
     "flagIsRectangle": true,
@@ -2198,6 +2381,7 @@
   {
     "code": "US",
     "tier": 1,
+    "rank": 3,
     "continent": "north-america",
     "flagRatio": 1.9,
     "flagIsRectangle": true,
@@ -2210,6 +2394,7 @@
   {
     "code": "UY",
     "tier": 2,
+    "rank": 89,
     "continent": "south-america",
     "flagRatio": 1.5,
     "flagIsRectangle": true,
@@ -2222,6 +2407,7 @@
   {
     "code": "UZ",
     "tier": 3,
+    "rank": 55,
     "continent": "asia",
     "flagRatio": 2,
     "flagIsRectangle": true,
@@ -2234,6 +2420,7 @@
   {
     "code": "VA",
     "tier": 2,
+    "rank": 197,
     "continent": "europe",
     "flagRatio": 1,
     "flagIsRectangle": true,
@@ -2246,6 +2433,7 @@
   {
     "code": "VC",
     "tier": 3,
+    "rank": 185,
     "continent": "north-america",
     "flagRatio": 1.5,
     "flagIsRectangle": true,
@@ -2258,6 +2446,7 @@
   {
     "code": "VE",
     "tier": 2,
+    "rank": 31,
     "continent": "south-america",
     "flagRatio": 1.5,
     "flagIsRectangle": true,
@@ -2270,6 +2459,7 @@
   {
     "code": "VN",
     "tier": 2,
+    "rank": 66,
     "continent": "asia",
     "flagRatio": 1.5,
     "flagIsRectangle": true,
@@ -2282,6 +2472,7 @@
   {
     "code": "VU",
     "tier": 3,
+    "rank": 158,
     "continent": "oceania",
     "flagRatio": 1.6667,
     "flagIsRectangle": true,
@@ -2294,6 +2485,7 @@
   {
     "code": "WS",
     "tier": 3,
+    "rank": 169,
     "continent": "oceania",
     "flagRatio": 2,
     "flagIsRectangle": true,
@@ -2306,6 +2498,7 @@
   {
     "code": "XK",
     "tier": 2,
+    "rank": 161,
     "continent": "europe",
     "flagRatio": 1.4,
     "flagIsRectangle": true,
@@ -2318,6 +2511,7 @@
   {
     "code": "YE",
     "tier": 3,
+    "rank": 54,
     "continent": "asia",
     "flagRatio": 1.5,
     "flagIsRectangle": true,
@@ -2330,6 +2524,7 @@
   {
     "code": "ZA",
     "tier": 1,
+    "rank": 23,
     "continent": "africa",
     "flagRatio": 1.5,
     "flagIsRectangle": true,
@@ -2342,6 +2537,7 @@
   {
     "code": "ZM",
     "tier": 3,
+    "rank": 37,
     "continent": "africa",
     "flagRatio": 1.5,
     "flagIsRectangle": true,
@@ -2354,6 +2550,7 @@
   {
     "code": "ZW",
     "tier": 2,
+    "rank": 60,
     "continent": "africa",
     "flagRatio": 2,
     "flagIsRectangle": true,
