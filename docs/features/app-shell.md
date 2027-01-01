@@ -96,7 +96,7 @@ The screens, the settings, the voice, the pieces games are drawn with, and the m
   however long it is down.
 - **No menu of the phone's or the browser's** comes up on these buttons. Everywhere else the right click is the browser's, and so is a
   menu asked for by a key.
-- **While it is read** the yellow speaker stands on the button's corner. It goes as the words end, at any press, at the next hold,
+- **While it is read** a yellow speaker stands on the button's corner (the question's own gets a rim). It goes as the words end, at any press, at the next hold,
   with its screen, and as the app goes out of sight.
 - **It takes its turn with the game's voice:** one line at a time, the newest. Holding a name while the question is said cuts the
   question, and a question that comes cuts the name. A press on the question says it again.

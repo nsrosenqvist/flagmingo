@@ -71,7 +71,7 @@ Screens in `presentation/screens/`, pieces in `presentation/components/`.
 - **Words on a control can be heard** (`v-readable`; ChoiceCard, UiButton, SegmentedChoice, NameChoices, FlagGallery and QuestionBar have it): held, or
   right-clicked with a mouse, it reads itself, and isn't pressed (`docs/features/app-shell.md`, *Read aloud*). A new control with
   words on it gets it, with nothing else to handle; one whose words or picture are the answer never does. While it is read, a yellow
-  speaker with a `select-ledge` rim stands on its corner (`data-reading`, styles.css), still, after one small pop. No text tells of
+  speaker with a `select-ledge` rim stands on its corner (`data-reading`, styles.css), still, after one small pop; the question's bar has its own speaker, which gets the rim. No text tells of
   the hold, and nothing may need it.
 - **A screen** is `.screen`: a bar that stays (`TopBar`) and a `.screen-body` that scrolls. What scrolls in a game's screen (a round's end,
   the flags to learn) is a `.scroll-part`, with room for its pieces' edges. A game's board never scrolls; its pieces size

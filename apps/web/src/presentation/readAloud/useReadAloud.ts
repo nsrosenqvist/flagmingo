@@ -75,8 +75,8 @@ export function useReadAloud(page: Document = document): ReadAloud {
     if (control === null || pressedBy === null) return;
     event.preventDefault();
     if (pressedBy === 'finger') return holds.hold();
-    voices.letSpeak();
     read(control);
+    voices.letSpeak();
   }
 
   /** Before any control hears it. */

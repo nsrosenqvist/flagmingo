@@ -529,7 +529,8 @@
     &::after {
       content: '';
       position: absolute;
-      top: -0.5rem;
+      /* No higher than a `scroll-part` leaves room over its first row. */
+      top: -0.25rem;
       right: -0.5rem;
       z-index: 1;
       box-sizing: border-box;
@@ -539,6 +540,23 @@
       border-radius: var(--radius-full);
       background: var(--select) var(--speaker) center / 1.25rem no-repeat;
       pointer-events: none;
+      animation: var(--animate-pop);
+    }
+    /* An option has no edge of its own until it is chosen: inside its place, so that it isn't taken for the next one's. */
+    .segments > &::after {
+      right: 0;
+    }
+    /* Words with no piece round them: beside them. */
+    &[data-kind='link']::after {
+      top: calc(50% - 1rem);
+      right: -2.25rem;
+    }
+    /* The question's bar has a speaker of its own. */
+    &:has(> [data-say])::after {
+      content: none;
+    }
+    & > [data-say] {
+      box-shadow: 0 0 0 3px var(--select-ledge);
       animation: var(--animate-pop);
     }
   }
