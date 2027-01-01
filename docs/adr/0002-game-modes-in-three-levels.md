@@ -152,7 +152,9 @@ player, so each ask has a "from here", and it asks back to where the child has j
   nothing to remember: only where the right country is pointed out on the map, and so given, does the ticket show its flag as well. A press on
   the question turns the whole ticket up for another look. Neither is a loss: the stop just doesn't count as right at the first try.
 - **Trips go further as more are finished:** the first stays among the 8 well-known countries nearest its start, and each easy trip flown to its last
-  stop adds the next 4. At least one stop is then from the newest. For this only the number of finished trips is kept.
+  stop adds the next 4. For this only the number of finished trips is kept. Which countries there are to go to is the rule of every easy game:
+  new ones join as the child finds those there are. The two could hold each other up, a country that the next wait for lying further off than a
+  trip goes. So a trip always reaches the nearest such one, and has one among its stops.
 
 What the owner said of the first three versions, and what was dropped for it:
 
@@ -164,7 +166,7 @@ What the owner said of the first three versions, and what was dropped for it:
 | Medium never goes back anywhere, and so never teaches as easy does | Ten flags, no country twice | – |
 | No hard? | Left for later | Built |
 | The flights are a bit slow | 1.5 seconds, then 1.5 more on the ground | 3 seconds from a press to the next ask are now 2.2 |
-| Flying from central Europe to Norway, you don't see where it lands | The map held the spots where flags sit in every mode, and the dot lands in a country's middle: Norway's is far north of its flag's. And a move asked for by a finger's tap was stopped as the finger left | The flight itself is now what must be in view, and the map moves with it |
+| Flying from central Europe to Norway, you don't see where it lands | The map held the spots where flags sit in every mode, and the dot lands in a country's middle: Norway's is far north of its flag's. And a move asked for by a finger's tap was stopped by the mouse press that browsers make up after it | The flight itself is now what must be in view, and the map moves with it |
 | Only this game has flags in its progress bar. Why? | A passport, stamped with each country's flag | It was a picture of the trip, but told nothing the end doesn't, and one game's progress looked unlike all others' |
 | The flight back home distracts, goes too fast, and home is confusing | After the last stop the dot flew home, the whole trip's flags on the map, with "Now we fly home!" | It asked nothing and taught nothing. A child's home is where they live, not a dot's first place |
 | The country flown out from is colored as a right guess, though nothing ever mentions it | Green with its flag, as every country the dot stands in | It wasn't found. The dot alone says where the trip starts |

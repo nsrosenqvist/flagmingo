@@ -47,7 +47,7 @@ export function awaited<C extends CountryFacts>(countries: readonly C[], { tiers
 /**
  * The countries of a level that grows with the child: those of its tiers, or the best known up to `atLeast`, until each has been found in
  * some game; then `atATime` more, the best known first, and the next when those have been found as `once` says. So no more than `atATime` of
- * them are new at once. The order is always the same, so none leaves again.
+ * them are new at once. In a tier they join by their `rank`. The order is always the same, so none leaves again.
  */
 function grown<C extends CountryFacts>(
   countries: readonly C[],
@@ -56,7 +56,7 @@ function grown<C extends CountryFacts>(
   { atATime, once }: Joining,
   earlier: EarlierGames,
 ): { readonly all: readonly C[]; readonly awaited: readonly C[] } {
-  const inOrder = countries.toSorted((a, b) => a.tier - b.tier);
+  const inOrder = countries.toSorted((a, b) => a.tier - b.tier || (a.rank ?? 0) - (b.rank ?? 0));
   const first = Math.max(atLeast, inOrder.filter((country) => tiers.includes(country.tier)).length);
   const startsWith = inOrder.slice(0, first);
   const unfound = startsWith.filter(({ code }) => !earlier.found.includes(code));

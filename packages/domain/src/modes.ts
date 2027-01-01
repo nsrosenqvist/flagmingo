@@ -24,6 +24,8 @@ export type RegionKind = 'world' | 'continent' | 'small';
 export interface CountryFacts {
   readonly code: string;
   readonly tier: Tier;
+  /** Where others join a level's countries, those of a tier do by this, the lowest first. Without it, as they are listed. */
+  readonly rank?: number;
   /** Countries whose flags are easily taken for this one's, the likest first. */
   readonly lookalikes: readonly string[];
   /** The one whose flag can't be told from this one's by eye, if there is one. */

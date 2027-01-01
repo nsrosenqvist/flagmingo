@@ -16,6 +16,7 @@ export function seeded(seed: number): () => number {
 const country = (code: string, home: string): Country => ({
   code,
   tier: 1,
+  rank: 1,
   continent: 'europe',
   flagRatio: 1.6,
   flagIsRectangle: true,

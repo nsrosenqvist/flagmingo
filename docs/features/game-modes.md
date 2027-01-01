@@ -28,15 +28,15 @@ and questions, which countries and regions suit it. Screens, sessions and rules 
   them, the next best known fill the round. The player's home region is best known to them: its countries are tier 1 in every mode
   (ADR 0003), so a child in Sweden meets Norway on easy and a child in Canada meets Cuba. `map-find` asks about all of its region.
 - **Easy's countries grow with the child.** Once each of a region's best-known ones has been found at least once, in any game, two more
-  join them, and the next two when those have been found: tier 2 before tier 3, always in the same order (`joins` in `modes.ts`, `grown` in
-  `pool.ts`). A new one comes in the next game, so a game of 5 has two at the most that are new and at least three that aren't. Europe's 15
+  join them, and the next two when those have been found: tier 2 before tier 3, and in a tier the largest first, which a child finds and
+  remembers more easily (`joins` in `modes.ts`, `grown` in `pool.ts`; the order is the country data's `rank`, the same for everyone). A new one comes in the next game, so a game of 5 has two at the most that are new and at least three that aren't. Europe's 15
   become all 46 over about 19 games, and the world's 32 all 197 over about 90. Where the best known are fewer than a game's length, the next
   best known that fill it are always the same too. In questions, those that joined count as found by the answer to an easy question only: a pair
   matched, or a big sister's round on hard, says little of what this child knows. In pairs and coloring in, which take no knowing whose flag
   it is, found in any game is enough. What was found before this was built counts for the best known, so such a child gets two new ones at
   once and not all. Medium and hard keep to their tiers, and `map-find` asks about all of its region anyway.
 - **Every country has its turn** (`asked` in `packages/domain/src/pool.ts`). In every game that chooses some countries (questions, pairs,
-  coloring in) those never met come first, then those met longest ago, and one from the last game only where there are too few others. So a
+  coloring in, trips) those never met come first, then those met longest ago, and one from the last game only where there are too few others. So a
   part of the world is gone through before it repeats: Europe's best known in 3 games on easy, all that medium and hard ask about in 5,
   the world's in 7, 13 and 20, or a few more where missed ones come again. Once all have been met, a country may fall back in that order by chance, by less than a game's
   length, so the same ones don't come together for ever. No country waits more than about a game longer than the rest.
@@ -135,8 +135,11 @@ A preview that awaits the owner's word (ADR 0002, *Around the world*). The rules
   back. The first country has the map to itself, ringed where it is drawn small. A later new one is lit up beside ones the
   trip has been to; one to go back to, beside others it has been to and at most one it hasn't. Two are lit up at first, then 3 and 4 by the other
   easy games' rule. Never the one where the dot stands. They are at least 56 pixels apart on the smallest phone (320 by 440 for the map).
-- **Further each time:** easy's stops come from the 8 best-known countries nearest the start, and 4 more for each easy trip flown to its last stop; at least one is
-  among the newest 4.
+- **Further each time:** easy's countries are those every easy game has, which grow as the child finds them (*A round of questions*); of those a trip goes
+  to the 8 nearest the start, 4 more for each easy trip flown to its last stop, and always as far as one that the next wait for to join. One of
+  those is always among its stops, so a trip has something new until all the world is found: about 90 trips, if nothing else is played.
+- **Every country has its turn** on a trip too, on every level: those never met come first. Medium's trips have gone to all of Europe it asks about, and
+  hard's as well, before one comes back to a country.
 - **Medium** is flown on a continent, ten stops or as many as it has: three new, then back and new by turns. One is gone back to once, two
   stops after it was first reached at the soonest, a missed one first. Of the 4–6 lit up half are visited and half new, as far as there are.
   They are 56 pixels apart, except in North America, where they are at least 36.
