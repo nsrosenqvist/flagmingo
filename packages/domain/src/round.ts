@@ -10,7 +10,7 @@ import {
   type OptionRule,
   type QuestionsDefinition,
 } from './modes';
-import { areTwins, askable, asked, lookAlike } from './pool';
+import { areTwins, askable, asked, lookAlike, NO_GAMES_YET, type EarlierGames } from './pool';
 import { shuffled, type Random } from './random';
 import { countriesNamed, foldName, type AcceptedNames } from './typed';
 
@@ -124,20 +124,20 @@ export interface RoundStart {
   readonly random: Random;
   /** How many options to start with, where they grow: the count an earlier round came to. */
   readonly options?: number | undefined;
-  /** Countries missed in earlier rounds, the latest first: they get up to a third of the questions. */
-  readonly again?: readonly string[] | undefined;
+  /** What was missed and met before: the questions are drawn by it. A first game's without it. */
+  readonly earlier?: EarlierGames | undefined;
 }
 
 const WRONG_TRIES_BEFORE_HINT = 2;
 /** Where there is nothing to choose from, nothing grows. */
 const NO_OPTIONS = { start: 0, max: 0 } as const;
 
-export function startRound({ mode, level, countries, region, random, options, again = [] }: RoundStart): Round {
+export function startRound({ mode, level, countries, region, random, options, earlier = NO_GAMES_YET }: RoundStart): Round {
   const definition = definitionOf(mode, level);
   if (definition?.play !== 'questions') throw new RangeError(`${mode} has no round of questions at ${level}`);
   const wanted = definition.questions === 'all' ? countries.length : Math.min(definition.questions, countries.length);
-  const pool = askable(countries, definition.tiers, wanted, random);
-  const ahead = asked(pool, wanted, again, random).map((country) => ({
+  const pool = askable(countries, definition, wanted, earlier, random);
+  const ahead = asked(pool, wanted, earlier, random).map((country) => ({
     code: country.code,
     others: wrongOptions(country, definition, pool, countries, random),
     twin: definition.clues.every((clue) => clue === 'flag') ? (country.twin ?? null) : null,
@@ -189,9 +189,10 @@ function wrongOptions(
   if (kind === 'map') return countries.filter((country) => country !== answer).map((country) => country.code);
   if (!options) return [];
   // A twin is never set against the answer: whose flag is whose can't be seen.
-  const others = [...shuffled(pool, random), ...askable(countries, [], countries.length, random).filter((country) => !pool.includes(country))].filter(
-    (country) => country !== answer && !areTwins(country, answer),
-  );
+  const others = [
+    ...shuffled(pool, random),
+    ...askable(countries, { tiers: [], joins: null }, countries.length, NO_GAMES_YET, random).filter((country) => !pool.includes(country)),
+  ].filter((country) => country !== answer && !areTwins(country, answer));
   const inOrder = IN_ORDER[options.flags](others, answer);
   return shuffled(inOrder.slice(0, options.max - 1), random).map((country) => country.code);
 }

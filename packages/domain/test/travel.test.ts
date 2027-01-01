@@ -1,11 +1,13 @@
 import { describe, expect, it } from 'vitest';
 import {
+  earlierGames,
   flyTo,
   goOnFrom,
   land,
+  NO_GAMES_YET,
   NO_PROGRESS,
   startTrip,
-  toAskAgain,
+  toPlane,
   turnTicket,
   viewOfTrip,
   withTrip,
@@ -28,6 +30,8 @@ const WORLD: readonly TravelPlace[] = [-2, -1, 0, 1, 2]
   }));
 const BOUNDS = [-52, -38, 52, 38] as const;
 const HOME = WORLD.slice(0, 3);
+/** How many of the countries nearest its start a first easy trip may go to. */
+const NEAREST = 8;
 const SEEDS = Array.from({ length: 50 }, (_, seed) => seed);
 const begin = (level: Level, more: Partial<Parameters<typeof startTrip>[0]> = {}): Trip =>
   startTrip({ level, countries: WORLD, bounds: BOUNDS, home: HOME, own: 'AA', random: seeded(1), ...more });
@@ -135,15 +139,50 @@ describe('an easy trip', () => {
     expect(new Set(viewOfTrip(landed).frame)).toEqual(new Set(viewOfTrip(second).frame));
   });
 
-  it('goes further from its start with every trip finished, one stop at least where the last could not go', () => {
-    const order = WORLD.filter(({ tier }) => tier === 1).map(({ code }) => code);
-    const furthest = (trips: number, seed: number) =>
-      Math.max(...flownThrough(begin('easy', { trips, random: seeded(seed) })).asks.map((ask) => order.indexOf(target(ask))));
+  it('goes further from its start with every trip finished, to countries it hasn’t been to', () => {
+    // How far each is from the start, in the middle of the map.
+    const away = new Map(
+      WORLD.filter(({ tier, code }) => tier === 1 && code !== 'AA').map(({ code, center }) => {
+        const { x, y } = toPlane(...center);
+        return [code, Math.hypot(x - 0.5, y - 0.5)];
+      }),
+    );
+    const order = [...away.keys()];
+    const inOrder = [...away.values()].toSorted((a, b) => a - b);
     for (const seed of SEEDS) {
-      expect(furthest(0, seed)).toBeLessThan(14);
-      expect(furthest(3, seed)).toBeGreaterThan(11);
-      // All the world by now: any of it will do.
-      expect(furthest(40, seed)).toBeLessThan(order.length);
+      const random = seeded(seed);
+      let progress = NO_PROGRESS;
+      for (let trips = 0; order.some((code) => !progress.countries[code]); trips++) {
+        const { asks, end } = flownThrough(begin('easy', { trips, earlier: earlierGames(progress), random }));
+        // The eight nearest, and four more for each trip. It always goes to one the last trips didn't.
+        const furthest = Math.max(...asks.map((ask) => away.get(target(ask))!));
+        expect(furthest).toBeLessThanOrEqual(inOrder[Math.min(NEAREST + 4 * trips, inOrder.length) - 1]! + 1e-9);
+        expect(asks.filter((ask) => ask.ask!.kind === 'new' && !progress.countries[target(ask)]).length).toBeGreaterThan(0);
+        progress = withTrip(progress, end);
+      }
+      expect(progress.trips).toBeLessThanOrEqual(Math.ceil(order.length / 4));
+    }
+  });
+
+  it('goes as far as others wait for it to, however few trips were finished, and the next join then', () => {
+    const order = [...WORLD].filter(({ code }) => code !== 'AA').toSorted((a, b) => a.tier - b.tier);
+    const first = order.filter(({ tier }) => tier === 1).map(({ code }) => code);
+    const foundElsewhere = (codes: readonly string[]) => ({
+      missed: [],
+      met: Object.fromEntries(codes.map((code) => [code, 1])),
+      found: codes,
+      foundOnEasy: [],
+    });
+    const stopsOf = (codes: readonly string[], seed: number) =>
+      flownThrough(begin('easy', { earlier: foundElsewhere(codes), random: seeded(seed) })).asks.map(target);
+    const furthest = WORLD.filter(({ tier }) => tier === 1).at(-1)!.code;
+    const joining = order.slice(first.length, first.length + 2).map(({ code }) => code);
+    for (const seed of SEEDS) {
+      // All but the furthest were found in other games, and then all: on a first trip, which else goes to the nearest eight alone.
+      const all = first.filter((code) => code !== furthest);
+      expect(stopsOf(all, seed)).toContain(furthest);
+      expect(stopsOf(first, seed).some((code) => joining.includes(code))).toBe(true);
+      expect(stopsOf(first, seed).every((code) => [...first, ...joining].includes(code))).toBe(true);
     }
   });
 
@@ -230,7 +269,8 @@ describe('a medium trip', () => {
   });
 
   it('asks again about countries missed in earlier games', () => {
-    expect(asksOf(1, { again: ['AZ', 'AY'] }).map(target)).toEqual(expect.arrayContaining(['AZ', 'AY']));
+    const earlier = { ...NO_GAMES_YET, missed: ['AZ', 'AY'] };
+    expect(asksOf(1, { earlier }).map(target)).toEqual(expect.arrayContaining(['AZ', 'AY']));
   });
 
   it('is shorter in a small part of the world', () => {
@@ -304,7 +344,7 @@ describe('a hard trip', () => {
     expect(viewOfTrip(looked)).toMatchObject({ stage: 'ticket', ticket: { isUp: true } });
     const landed = arrive(looked);
     expect(landed.stops).toEqual([{ code: landed.at, kind: 'new', firstTry: false }]);
-    expect(withTrip(NO_PROGRESS, landed).countries[landed.at]).toEqual({ found: 1, missed: null });
+    expect(withTrip(NO_PROGRESS, landed).countries[landed.at]).toEqual({ found: 1, missed: null, met: 1, foundOnEasy: false });
     expect(arrive(goOn(landed)).stops[1]!.firstTry).toBe(true);
     expect(turnTicket(landed)).toBe(landed);
   });
@@ -418,10 +458,12 @@ describe('what is kept of a trip', () => {
     const both = arrive(goOn(missed));
     const progress = withTrip(NO_PROGRESS, both);
     expect(Object.values(progress.countries)).toEqual([
-      { found: 1, missed: 1 },
-      { found: 1, missed: null },
+      { found: 1, missed: 1, met: 1, foundOnEasy: false },
+      { found: 1, missed: null, met: 1, foundOnEasy: false },
     ]);
-    expect([toAskAgain(progress), progress.options]).toEqual([[missed.at], {}]);
+    expect([earlierGames(progress).missed, progress.options]).toEqual([[missed.at], {}]);
+    // An easy one says that the child found them.
+    expect(earlierGames(withTrip(NO_PROGRESS, arrive(begin('easy')))).foundOnEasy).toHaveLength(1);
     expect(viewOfTrip(both)).toMatchObject({ firstTry: 1, stops: both.stops.map(({ code }) => code) });
   });
 

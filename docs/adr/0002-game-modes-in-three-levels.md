@@ -253,3 +253,10 @@ Chosen in the build:
   a gamepad's button can ask for the same (`read`). A mouse's long left press stays a press, as it was. A hold is half a second, or the phone's
   own long press where that comes first: a phone makes no click of a press it took for a long one, so a press between the two would
   do nothing at all.
+- **2027-01-01, by the owner,** after meeting the same few of Europe's countries in game after game: a game draws those never met first,
+  then those met longest ago, in every mode that chooses some of a region's. By chance alone it took about 9 games on easy, and 17 on
+  medium, to meet them all.
+- **2027-01-01, by the owner:** on easy new countries join once the child has found all that easy starts with in that part of the world, a
+  few at a time. Medium and hard keep their tiers. Nothing is locked by it: every level stays open from the start. Chosen in the build: two
+  at a time, so that a game is never mostly strangers with no further rule for it; and in questions only the answer to an easy question
+  counts for those that joined, for a bigger child on the same device may have found them all on hard.

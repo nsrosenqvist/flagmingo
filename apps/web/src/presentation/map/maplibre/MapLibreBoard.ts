@@ -61,13 +61,12 @@ export class MapLibreBoard implements Board {
   private readonly taps = new Taps();
   /** The pointer listeners, to take off with the map. */
   private readonly unlisten: (() => void)[] = [];
+  /** The last press on the map was a finger's. */
+  private byFinger = false;
   private ready = false;
   /** The player has moved the map since it was last where the question has it; or a flight has. */
   private moved = false;
   private followed = false;
-  /** A finger is leaving the map (`ease`); and where the map goes once it has. */
-  private lifting: number | null = null;
-  private next: Parameters<MapLibre['easeTo']>[0] | null = null;
   /** What it told `onState`, once. */
   private told: BoardState | null = null;
 
@@ -128,7 +127,12 @@ export class MapLibreBoard implements Board {
       this.following = null;
     });
     // A turned phone or a resized window: the region fills it again, or the player's zoom stays where they moved, down to the new least.
-    this.map.on('resize', () => this.fit());
+    this.map.on('resize', () => {
+      const wasMoving = this.map.isMoving();
+      this.fit();
+      // The words over the map may take another line just as it sets out to the country pointed out. Fitting it stops it: it goes on.
+      if (wasMoving) this.lookAgain();
+    });
   }
 
   public setLooks(looks: ReadonlyMap<string, CountryLook>): void {
@@ -266,7 +270,6 @@ export class MapLibreBoard implements Board {
   public remove(): void {
     this.ready = false;
     for (const unlisten of this.unlisten) unlisten();
-    if (this.lifting !== null) cancelAnimationFrame(this.lifting);
     this.traveler?.remove();
     this.map.remove();
   }
@@ -275,6 +278,13 @@ export class MapLibreBoard implements Board {
     if (this.told !== null) return;
     this.told = state;
     this.options.onState(state);
+  }
+
+  /** Goes on to what the player is to look at, where the map was stopped on its way there. */
+  private lookAgain(): void {
+    const code = this.lookedAt;
+    this.lookedAt = undefined;
+    this.bringIntoView(code);
   }
 
   private readonly centerOf = (code: string): readonly [number, number] => this.options.countryOf(code).center;
@@ -309,24 +319,7 @@ export class MapLibreBoard implements Board {
     if (camera === undefined) return;
     this.moved = false;
     this.followed = false;
-    this.ease(this.frame === null ? camera : { ...camera, duration: TRIP_TIMES.camera });
-  }
-
-  /**
-   * Eases the map somewhere. MapLibre stops it again as a finger leaves the map, just after the tap that may have asked for it (`touchend`
-   * follows `pointerup`): so after a tap it waits for the next frame.
-   */
-  private ease(to: Parameters<MapLibre['easeTo']>[0]): void {
-    if (this.lifting === null) this.map.easeTo(to);
-    else this.next = to;
-  }
-
-  private lift(): void {
-    this.lifting ??= requestAnimationFrame(() => {
-      this.lifting = null;
-      if (this.next !== null) this.map.easeTo(this.next);
-      this.next = null;
-    });
+    this.map.easeTo(this.frame === null ? camera : { ...camera, duration: TRIP_TIMES.camera });
   }
 
   /** Where the traveler stands at a country, in the frame: in its middle. */
@@ -402,16 +395,25 @@ export class MapLibreBoard implements Board {
       target.addEventListener(type, listener as EventListener);
       this.unlisten.push(() => target.removeEventListener(type, listener as EventListener));
     };
-    on(surface, 'pointerdown', (event) => this.taps.press(event.pointerId, event.clientX, event.clientY, event.button === 0));
+    on(surface, 'pointerdown', (event) => {
+      this.byFinger = event.pointerType === 'touch';
+      this.taps.press(event.pointerId, event.clientX, event.clientY, event.button === 0);
+    });
     // On the window: a finger may come up past the map's edge.
     on(window, 'pointermove', (event) => this.taps.move(event.pointerId, event.clientX, event.clientY));
     on(window, 'pointerup', (event) => {
       const at = this.taps.release(event.pointerId, event.clientX, event.clientY);
-      if (at === null) return;
-      if (event.pointerType === 'touch') this.lift();
-      this.tapAt(at);
+      if (at !== null) this.tapAt(at);
     });
     on(window, 'pointercancel', (event) => this.taps.cancel(event.pointerId));
+    // After a finger's tap the browser makes up a mouse's press as well. MapLibre would stop the map for it, just as the tap has sent it
+    // somewhere: to the country pointed out, or back to the whole region. So it never hears of that press.
+    const { container } = this.options;
+    const keepBack = (event: Event) => {
+      if (this.byFinger) event.stopPropagation();
+    };
+    container.addEventListener('mousedown', keepBack, { capture: true });
+    this.unlisten.push(() => container.removeEventListener('mousedown', keepBack, { capture: true }));
   }
 
   /** A tap at a place on the page. */
@@ -429,7 +431,7 @@ export class MapLibreBoard implements Board {
     const isNew = code !== this.lookedAt;
     this.lookedAt = code;
     if (code === undefined || !isNew || this.options.motion === 'still') return;
-    if (!this.isInFrame(code, HINT_ROOM)) this.ease({ center: [...this.turnedCenterOf(code)] });
+    if (!this.isInFrame(code, HINT_ROOM)) this.map.easeTo({ center: [...this.turnedCenterOf(code)] });
   }
 
   /** Whether a country's middle is in the frame, `room` pixels from its edge at least. */

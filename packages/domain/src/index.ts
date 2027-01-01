@@ -1,5 +1,5 @@
 export * from './modes';
-export { atHome } from './pool';
+export { atHome, NO_GAMES_YET, type EarlierGames } from './pool';
 export type { Growth } from './growth';
 export * from './round';
 export * from './pairs';

@@ -43,11 +43,24 @@ export interface OptionRule {
   readonly flags: 'apart' | 'leastAlike' | 'alike' | 'any';
 }
 
+/** How new countries join those a level asks about, in a part of the world, as the child finds them (`grown` in `pool.ts`). */
+export interface Joining {
+  /** How many join at once. */
+  readonly atATime: number;
+  /**
+   * What has to have become of those that joined before the next do: found in any game at any level, where a game takes no knowing whose
+   * flag it is; or found as the answer to an easy question, where it does.
+   */
+  readonly once: 'found' | 'foundOnEasy';
+}
+
 interface Definition {
   readonly mode: ModeId;
   readonly level: Level;
   /** How well known the countries are. Better-known ones run out in a small region: the next tier then fills the round. */
   readonly tiers: readonly Tier[];
+  /** How others join those of `tiers`, or null where they are all there is. */
+  readonly joins: Joining | null;
   /** The kinds of region it suits, the one to suggest first. */
   readonly regions: readonly RegionKind[];
   /** Whether the end says how it went in numbers: right at the first try, or turns in pairs. */
@@ -126,17 +139,17 @@ export interface TravelDefinition extends Definition {
   /** How many countries are lit up to choose from, fewer where no more fit. Null where every country can be pressed, and none is lit. */
   readonly choices: { readonly start: number; readonly max: number } | null;
   readonly map: MapMotion;
-  /** Each trip finished lets the next go further from its start. */
+  /** Each trip finished lets the next go further from its start, among the countries it may ask about (`tiers`, `joins`). */
   readonly goesFurther: boolean;
 }
 
 export type CardFace = 'flag' | 'name';
 export type ModeDefinition = QuestionsDefinition | PairsDefinition | ExploreDefinition | PaintDefinition | TravelDefinition;
 
-type Rules<D extends ModeDefinition> = Omit<D, 'mode' | 'level' | 'tiers' | 'scored'> & { readonly tiers?: readonly Tier[] };
+type Rules<D extends ModeDefinition> = Omit<D, 'mode' | 'level' | 'tiers' | 'joins' | 'scored'> & Partial<Pick<D, 'tiers' | 'joins'>>;
 type AnyRules = Rules<QuestionsDefinition> | Rules<PairsDefinition> | Rules<ExploreDefinition> | Rules<PaintDefinition> | Rules<TravelDefinition>;
 
-const EVERY_TIER: readonly Tier[] = [1, 2, 3];
+export const EVERY_TIER: readonly Tier[] = [1, 2, 3];
 
 /** What a level asks in every mode, unless the mode says otherwise. */
 const PER_LEVEL: Readonly<Record<Level, { readonly tiers: readonly Tier[]; readonly scored: boolean }>> = {
@@ -145,7 +158,10 @@ const PER_LEVEL: Readonly<Record<Level, { readonly tiers: readonly Tier[]; reado
   hard: { tiers: EVERY_TIER, scored: true },
 };
 
-const EASY = { play: 'questions', questions: 5, keepsFound: false } as const;
+/** Two at a time: a game of five then asks about two new ones at the most, and the rest of it about some the child has met. */
+const EASY = { play: 'questions', questions: 5, keepsFound: false, joins: { atATime: 2, once: 'foundOnEasy' } } as const;
+/** Two flags alike are matched, and a flag with the real one beside it colored, without knowing whose it is. */
+const EASY_BY_EYE = { joins: { atATime: 2, once: 'found' } } as const;
 const LONGER = { play: 'questions', questions: 10, keepsFound: false } as const;
 const WHOLE_REGION = { play: 'questions', questions: 'all', options: null, answer: 'map', keepsFound: true, tiers: EVERY_TIER } as const;
 const EXPLORE = { play: 'explore', regions: ['world', 'continent', 'small'], tiers: EVERY_TIER } as const;
@@ -175,19 +191,20 @@ const RULES: Readonly<Record<ModeId, Readonly<Partial<Record<Level, AnyRules>>>>
     hard: { ...LONGER, clues: ['place'], answer: 'typed', map: 'free', options: null, regions: ['world', 'continent'] },
   },
   pairs: {
-    easy: { play: 'pairs', pairs: 3, faces: ['flag', 'flag'], regions: ['world', 'continent'] },
+    easy: { ...EASY_BY_EYE, play: 'pairs', pairs: 3, faces: ['flag', 'flag'], regions: ['world', 'continent'] },
     medium: { play: 'pairs', pairs: 6, faces: ['flag', 'flag'], regions: ['world', 'continent'] },
     hard: { play: 'pairs', pairs: 9, faces: ['flag', 'name'], regions: ['world', 'continent'] },
   },
   explore: { easy: EXPLORE, medium: EXPLORE, hard: EXPLORE },
   paint: {
-    easy: { ...PAINT, flags: 5, parts: 3, model: true, palette: 'own', chooseLayout: false },
+    easy: { ...EASY_BY_EYE, ...PAINT, flags: 5, parts: 3, model: true, palette: 'own', chooseLayout: false },
     medium: { ...PAINT, flags: 10, parts: 5, model: false, palette: 'all', chooseLayout: false },
     hard: { ...PAINT, flags: 10, parts: 5, model: false, palette: 'all', chooseLayout: true },
   },
   travel: {
     easy: {
       play: 'travel',
+      joins: { atATime: 2, once: 'foundOnEasy' },
       course: 'outward',
       clues: { new: ['name', 'flag'], back: ['name', 'flag'] },
       asks: ['new', 'new', 'back', 'new', 'new', 'back', 'new', 'back'],
@@ -225,7 +242,7 @@ const RULES: Readonly<Record<ModeId, Readonly<Partial<Record<Level, AnyRules>>>>
 /** The mode as it is at that level, or null where it doesn't exist. */
 export function definitionOf(mode: ModeId, level: Level): ModeDefinition | null {
   const rules = RULES[mode][level];
-  return rules ? { mode, level, ...PER_LEVEL[level], ...rules } : null;
+  return rules ? { mode, level, joins: null, ...PER_LEVEL[level], ...rules } : null;
 }
 
 /** The modes a level offers, in the order shown. */

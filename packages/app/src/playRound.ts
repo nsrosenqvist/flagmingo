@@ -2,9 +2,9 @@ import type { Locale } from '@flags/countries';
 import {
   answer,
   answerTyped,
+  earlierGames,
   next,
   startRound,
-  toAskAgain,
   viewOf,
   withRound,
   type AcceptedNames,
@@ -48,7 +48,7 @@ export class RoundSession extends GameSession<RoundView, string> {
       region: region.id,
       random: ports.random,
       options: progress.options[mode],
-      again: toAskAgain(progress),
+      earlier: earlierGames(progress),
     });
     this.#view = viewOf(this.#round);
     this.open(choice, mode, cueForQuestion(this.#view));

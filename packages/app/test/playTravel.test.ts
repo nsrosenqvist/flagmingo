@@ -224,7 +224,7 @@ describe('a trip being flown', () => {
     while (session.view.question !== null) flyThere(game);
     expect(session.view).toMatchObject({ stage: 'over', total: 10, firstTry: 9 });
     const { countries, trips } = readProgress(outside.store);
-    expect([countries[first], trips]).toEqual([{ found: 1, missed: 1 }, 0]);
+    expect([countries[first], trips]).toEqual([{ found: 1, missed: 1, met: 1, foundOnEasy: false }, 0]);
   });
 
   it('is over as it opens where there is nowhere to fly', () => {

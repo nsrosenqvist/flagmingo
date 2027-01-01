@@ -1,9 +1,9 @@
 import {
+  earlierGames,
   flyTo,
   goOnFrom,
   land,
   startTrip,
-  toAskAgain,
   turnTicket,
   viewOfTrip,
   withTrip,
@@ -52,7 +52,7 @@ export class TravelSession extends GameSession<TripView, string> {
       trips: progress.trips,
       options: progress.options.travel,
       random,
-      again: toAskAgain(progress),
+      earlier: earlierGames(progress),
     });
     this.#view = viewOfTrip(this.#trip);
     // Where there is nowhere to fly, the trip is over before it starts.

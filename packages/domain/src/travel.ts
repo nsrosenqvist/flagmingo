@@ -1,7 +1,7 @@
 import { growthFrom, grown, type Growth } from './growth';
 import { definitionOf, type CountryFacts, type Level, type MapMotion, type ModeId, type StopKind, type TravelDefinition } from './modes';
 import { frameOf, smallestWorld, toPlane, type MapPoint } from './plane';
-import { areTwins, askable, asked } from './pool';
+import { areTwins, askable, asked, awaited, NO_GAMES_YET, type EarlierGames } from './pool';
 import { shuffled, type Random } from './random';
 import { FINGER_TARGET_PX } from './touch';
 
@@ -82,8 +82,8 @@ export interface TripStart {
   /** How many countries to choose from, where they grow: the count an earlier trip came to. */
   readonly options?: number | undefined;
   readonly random: Random;
-  /** Countries missed in earlier games, the latest first. */
-  readonly again?: readonly string[] | undefined;
+  /** What was missed and met before: the new stops are drawn by it. A first game's without it. */
+  readonly earlier?: EarlierGames | undefined;
 }
 
 /** What a country pressed came to. `ignored`: nothing there to press, or not now. */
@@ -149,7 +149,7 @@ const LEAST_CHOICES = 4;
 /** How many of the countries nearest the start a first trip may go to, and how many more each finished one adds. */
 const NEAREST = { first: 8, more: 4 } as const;
 /** How many times something is drawn by chance to find one whose choices a finger can tell apart. */
-const DRAWS = 40;
+const DRAWS = 120;
 
 export function startTrip(asks: TripStart): Trip {
   const { level, countries, options, random } = asks;
@@ -241,23 +241,20 @@ function nearest(middle: number, countries: readonly TravelPlace[]): number {
 
 /** A trip whose every ask has another country a finger can tell from the right one; else the best of those drawn. */
 function asksOutward(definition: TravelDefinition, start: TravelPlace, others: readonly TravelPlace[], asks: TripStart): Ask[] {
+  const reach = reachOf(definition, start, others, asks);
   let best: { readonly asks: Ask[]; readonly room: number } | null = null;
   for (let draw = 0; draw < DRAWS && (best === null || best.room < FINGER_TARGET_PX); draw++) {
-    const drawn = drawnOutward(definition, start, others, asks);
+    const drawn = drawnOutward(definition, start, reach, asks);
     if (best === null || drawn.room > best.room) best = drawn;
   }
   return best!.asks;
 }
 
 /** One such trip, and how many pixels apart the nearest two are that its asks can't do without, on the smallest map. */
-function drawnOutward(
-  definition: TravelDefinition,
-  start: TravelPlace,
-  others: readonly TravelPlace[],
-  { trips = 0, random }: TripStart,
-): { asks: Ask[]; room: number } {
-  const { route, reach } = inReach(definition, start, others, trips, random);
-  const unseen = reach.filter((country) => !route.includes(country));
+function drawnOutward(definition: TravelDefinition, start: TravelPlace, reach: Reach, asks: TripStart): { asks: Ask[]; room: number } {
+  const { random } = asks;
+  const route = routeIn(reach, definition, start, asks);
+  const unseen = reach.countries.filter((country) => !route.includes(country));
   const drawn: Ask[] = [];
   const been = [start];
   const again: TravelPlace[] = [];
@@ -311,49 +308,69 @@ function clearOnTheWay(
   return { others: chosen, room: chosen.length > 0 ? roomOf([answer, ...chosen]) : Infinity };
 }
 
-/**
- * The new stops of an easy trip, each the nearest to the one before: from the countries nearest its start (`reach`), more of them for every
- * trip finished, one at least from among those the last trip didn't reach.
- */
-function inReach(
-  { asks, tiers, goesFurther }: TravelDefinition,
-  start: TravelPlace,
-  others: readonly TravelPlace[],
-  trips: number,
-  random: Random,
-): { readonly route: readonly TravelPlace[]; readonly reach: readonly TravelPlace[] } {
-  const stops = asks.filter((kind) => kind === 'new').length;
+/** Where an easy trip may go (`reachOf`). */
+interface Reach {
+  readonly countries: readonly TravelPlace[];
+  /** Those of them that others wait for to join (`awaited`). */
+  readonly awaited: readonly TravelPlace[];
+}
+
+const newStopsOf = ({ asks }: TravelDefinition): number => asks.filter((kind) => kind === 'new').length;
+
+/** Countries by how near they are to one, as the map is turned for a trip that starts at `start`. */
+const byNearness = (start: TravelPlace, from: TravelPlace, countries: readonly TravelPlace[]): TravelPlace[] => {
   const point = (country: TravelPlace): MapPoint => pointOn(start.center[0], country);
-  const nearestTo = (from: TravelPlace, countries: readonly TravelPlace[]): TravelPlace[] =>
-    countries.toSorted((one, other) => apart(point(one), point(from)) - apart(point(other), point(from)));
-  const known = nearestTo(start, askable(others, tiers, stops, random));
-  const count = Math.max(stops, NEAREST.first + (goesFurther ? NEAREST.more * trips : 0));
-  const reach = known.slice(0, count);
-  const further = trips > 0 ? known.slice(count - NEAREST.more, count) : [];
-  const chosen: TravelPlace[] = [];
-  for (const country of [...shuffled(further, random).slice(0, 1), ...shuffled(reach, random)])
-    if (chosen.length < stops && !chosen.some((other) => other === country || areTwins(other, country))) chosen.push(country);
+  return countries.toSorted((one, other) => apart(point(one), point(from)) - apart(point(other), point(from)));
+};
+
+/**
+ * Of the countries easy asks about, which grow as the child finds them, the nearest to the start: more for every trip finished, and always as
+ * far as the nearest one that others wait for to join. So neither rule holds the other up: a trip has one of those to go to until all the
+ * world's are found.
+ */
+function reachOf(definition: TravelDefinition, start: TravelPlace, others: readonly TravelPlace[], asks: TripStart): Reach {
+  const { trips = 0, earlier = NO_GAMES_YET, random } = asks;
+  const stops = newStopsOf(definition);
+  const waitedFor = awaited(others, definition, stops, earlier);
+  const known = byNearness(start, start, askable(others, definition, stops, earlier, random));
+  const nearestWaitedFor = known.findIndex((country) => waitedFor.includes(country));
+  const countries = known.slice(0, Math.max(stops, NEAREST.first + (definition.goesFurther ? NEAREST.more * trips : 0), nearestWaitedFor + 1));
+  return { countries, awaited: countries.filter((country) => waitedFor.includes(country)) };
+}
+
+/** The new stops of an easy trip, drawn as any game's (`asked`), one that others wait for among them; each the nearest to the one before. */
+function routeIn({ countries, awaited: waitedFor }: Reach, definition: TravelDefinition, start: TravelPlace, asks: TripStart): readonly TravelPlace[] {
+  const { earlier = NO_GAMES_YET, random } = asks;
+  // Mixed: among those equally due, `asked` takes the first.
+  const sure = asked(shuffled(waitedFor, random), 1, { ...earlier, missed: [] }, random);
+  const rest = shuffled(
+    countries.filter((country) => sure.every((one) => one !== country && !areTwins(one, country))),
+    random,
+  );
+  const chosen = [...sure, ...asked(rest, newStopsOf(definition) - sure.length, earlier, random)];
   const route: TravelPlace[] = [];
   while (route.length < chosen.length)
     route.push(
-      nearestTo(
+      byNearness(
+        start,
         route.at(-1) ?? start,
         chosen.filter((country) => !route.includes(country)),
       )[0]!,
     );
-  return { route, reach };
+  return route;
 }
 
 // Around a region: each ask is drawn as it comes, since it hangs on what was missed.
 
-function regionOfTrip({ asks, tiers }: TravelDefinition, others: readonly TravelPlace[], { bounds, countries, random, again = [] }: TripStart): Region {
+function regionOfTrip(definition: TravelDefinition, others: readonly TravelPlace[], asks: TripStart): Region {
+  const { bounds, countries, random, earlier = NO_GAMES_YET } = asks;
   const [west, south, east, north] = bounds;
   const middle = (west + east) / 2;
   const [topLeft, bottomRight] = [toPlane(west - middle, north), toPlane(east - middle, south)];
-  const wanted = Math.min(asks.filter((kind) => kind === 'new').length, others.length);
+  const wanted = Math.min(newStopsOf(definition), others.length);
   return {
     places: countries,
-    news: asked(askable(others, tiers, wanted, random), wanted, again, random),
+    news: asked(askable(others, definition, wanted, earlier, random), wanted, earlier, random),
     middle,
     world: smallestWorld({ minX: topLeft.x, minY: topLeft.y, maxX: bottomRight.x, maxY: bottomRight.y }),
   };
@@ -431,18 +448,18 @@ function withLeast({ middle }: Region, answer: TravelPlace, chosen: readonly Tra
 
 // By ticket: every country can be pressed, so there is nothing to draw but the stops.
 
-function asksByTicket({ asks, tickets, tiers }: TravelDefinition, others: readonly TravelPlace[], { random, again = [] }: TripStart): Ask[] {
-  const wanted = Math.min(asks.length, others.length);
-  let left = asked(askable(others, tiers, wanted, random), wanted, again, random);
+function asksByTicket(definition: TravelDefinition, others: readonly TravelPlace[], { random, earlier = NO_GAMES_YET }: TripStart): Ask[] {
+  const wanted = Math.min(newStopsOf(definition), others.length);
+  let left = asked(askable(others, definition, wanted, earlier, random), wanted, earlier, random);
   const drawn: Ask[] = [];
-  for (const size of tickets!) {
+  for (const size of definition.tickets!) {
     const stops: TravelPlace[] = [];
     // A small region runs out of countries: those of earlier tickets come again, never two stops in a row.
-    const earlier = shuffled(
+    const onEarlierTickets = shuffled(
       others.filter((country) => !left.includes(country)),
       random,
     );
-    for (const country of [...left, ...earlier])
+    for (const country of [...left, ...onEarlierTickets])
       if (
         stops.length < size &&
         !(stops.length === 0 && country.code === drawn.at(-1)?.code) &&

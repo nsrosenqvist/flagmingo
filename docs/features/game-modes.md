@@ -27,6 +27,19 @@ and questions, which countries and regions suit it. Screens, sessions and rules 
 - **Countries:** easy asks about the best-known ones (tier 1), medium about tiers 1 and 2, hard about all. Where a region has too few of
   them, the next best known fill the round. The player's home region is best known to them: its countries are tier 1 in every mode
   (ADR 0003), so a child in Sweden meets Norway on easy and a child in Canada meets Cuba. `map-find` asks about all of its region.
+- **Easy's countries grow with the child.** Once each of a region's best-known ones has been found at least once, in any game, two more
+  join them, and the next two when those have been found: tier 2 before tier 3, always in the same order (`joins` in `modes.ts`, `grown` in
+  `pool.ts`). A new one comes in the next game, so a game of 5 has two at the most that are new and at least three that aren't. Europe's 15
+  become all 46 over about 19 games, and the world's 32 all 197 over about 90. Where the best known are fewer than a game's length, the next
+  best known that fill it are always the same too. In questions, those that joined count as found by the answer to an easy question only: a pair
+  matched, or a big sister's round on hard, says little of what this child knows. In pairs and coloring in, which take no knowing whose flag
+  it is, found in any game is enough. What was found before this was built counts for the best known, so such a child gets two new ones at
+  once and not all. Medium and hard keep to their tiers, and `map-find` asks about all of its region anyway.
+- **Every country has its turn** (`asked` in `packages/domain/src/pool.ts`). In every game that chooses some countries (questions, pairs,
+  coloring in) those never met come first, then those met longest ago, and one from the last game only where there are too few others. So a
+  part of the world is gone through before it repeats: Europe's best known in 3 games on easy, all that medium and hard ask about in 5,
+  the world's in 7, 13 and 20, or a few more where missed ones come again. Once all have been met, a country may fall back in that order by chance, by less than a game's
+  length, so the same ones don't come together for ever. No country waits more than about a game longer than the rest.
 - **Wrong options** never have a flag like the answer's on easy and medium: rather one option fewer. On hard they are its lookalikes first.
   Two flags the eye can't tell apart (Romania and Chad, Indonesia and Monaco) are never offered together, in any mode.
   In `which-flag`, where a small region's flags may all look alike (the Nordics' crosses), they are the region's least like the answer's:
@@ -40,7 +53,7 @@ and questions, which countries and regions suit it. Screens, sessions and rules 
   tap in the first 0.6 seconds does nothing, so a double tap is one answer.
 - **A country comes once a game,** in every mode and at every level. One that was missed is asked about again in a later game (*What is kept*),
   not in this one. Two whose flags the eye can't tell apart (Romania and Chad) don't share a game of 5 or 10 questions either, unless the
-  region has too few others: which of them comes is chance, but one missed before goes first. `map-find` asks about both.
+  region has too few others: the one missed before goes first, then the one whose turn it is. `map-find` asks about both.
 - **The progress** at the top has a segment for each question (pair, flag to color), or one bar where they are more than 16. Each answered
   question fills one, missed first or not, as soon as it is answered: the last is full before the end shows.
 - **On the map** a country that was asked about keeps its flag and is inactive, missed first or not.
@@ -177,5 +190,10 @@ On the device only (`settings.v1` and `progress.v1`), and nothing in it says whe
 - **Progress:** how many rounds each country was found in, whether it was missed since it was last right at the first try, and how many
   options each easy mode had come to, and how many easy trips were flown to their last stop. A round left half-way counts as far as it came, a trip as far
   as its stops.
+- **When a country was last met** is kept as the number of the round, never a date. Met is asked about, right or wrong, in any mode that
+  chooses its countries, a pair matched and a flag colored included: its flag was seen and its name heard. `map-find` asks about the whole
+  region and chooses nothing, so it leaves this as it was: one game of it would put every country level, and the turns would start over.
+  Progress from before this was kept stays whole. Its countries count as met before all others: those never met still go first.
+- **Whether a country was found as the answer to an easy question** is kept for easy's growing (*A round of questions*).
 - **Missed countries come again in a later game:** up to a third of a round's questions are countries missed in earlier
-  rounds, the latest first. The first play has none.
+  rounds, the latest first. The first play has none, and neither has pairs or coloring in, which ask no question.

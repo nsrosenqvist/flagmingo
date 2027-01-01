@@ -64,6 +64,8 @@ const { FakeMap, FakeMarker, FakeLngLat, GPUInitializationError, flagPicture } =
     public getCanvasContainer = () => this.surface;
     public readonly canvas = document.createElement('canvas');
     public getCanvas = () => this.canvas;
+    public moving = false;
+    public isMoving = () => this.moving;
   }
   class FakeMarker {
     public static last: FakeMarker;
@@ -122,7 +124,7 @@ const boardOf = (motion: MapMotion = 'still', bounds: readonly [number, number, 
     onState,
   });
   boards.push(board);
-  return { board, map: FakeMap.last };
+  return { board, container, map: FakeMap.last };
 };
 const flagsShown = (map: InstanceType<typeof FakeMap>) => map.shown.features.map((feature) => feature.properties.code);
 /** Where a place on the map is on the page (`FakeMap.unproject`). */
@@ -280,6 +282,38 @@ describe('the map', () => {
     board.setLooks(new Map(outside));
     expect(map.easeTo).toHaveBeenCalledOnce();
     expect(map.easeTo).toHaveBeenCalledWith({ center: [expect.closeTo(onMap(EUROPE, countryOf('JP').center[0])), countryOf('JP').center[1]] });
+  });
+
+  it('goes on to it where the map’s own size changes on the way, and is moved nowhere by that otherwise', () => {
+    const { board, map } = boardOf('free');
+    map.fire('style.load');
+    map.fire('movestart', { originalEvent: {} });
+    board.setLooks(new Map([['JP', 'hint']]));
+    map.moving = true;
+    map.fire('resize');
+    expect(map.easeTo).toHaveBeenCalledTimes(2);
+    expect(map.easeTo.mock.calls[1]).toEqual(map.easeTo.mock.calls[0]);
+    // There, or the player has gone on elsewhere.
+    map.moving = false;
+    map.fire('resize');
+    expect(map.easeTo).toHaveBeenCalledTimes(2);
+  });
+
+  it('keeps from MapLibre the mouse press a browser makes up after a finger’s tap, which would stop the map, and no mouse’s own', () => {
+    const { container, map } = boardOf('free');
+    // Where MapLibre listens.
+    container.append(map.surface);
+    const heard = vi.fn();
+    map.surface.addEventListener('mousedown', heard);
+    const press = (pointerType: string) => {
+      map.surface.dispatchEvent(pointer('pointerdown', 1, onPage(0, 50), pointerType));
+      window.dispatchEvent(pointer('pointerup', 1, onPage(0, 50), pointerType));
+      map.surface.dispatchEvent(new MouseEvent('mousedown', { bubbles: true }));
+    };
+    press('touch');
+    expect(heard).not.toHaveBeenCalled();
+    press('mouse');
+    expect(heard).toHaveBeenCalledOnce();
   });
 
   it('stands still where the game says so', () => {
@@ -615,17 +649,5 @@ describe('a trip', () => {
     board.setLooks(new Map([['NO', 'found']]));
     expect(zoomFor(['NO', 'DE', 'IT'])).toBeLessThan(dotAlone);
     expect(zoomFor(['NO', 'BE', 'LU'])).toBe(4);
-  });
-
-  it('moves for a finger’s tap only once the finger has left: MapLibre stops the map as it does', () => {
-    vi.useFakeTimers();
-    const { board, map } = begin();
-    onTap.mockImplementationOnce(() => board.ask(['SE', 'JP']));
-    const at = onPage(onMap(WORLD, 15), 60);
-    map.surface.dispatchEvent(pointer('pointerdown', 1, at, 'touch'));
-    window.dispatchEvent(pointer('pointerup', 1, at, 'touch'));
-    expect(map.easeTo).not.toHaveBeenCalled();
-    vi.advanceTimersByTime(20);
-    expect(map.easeTo).toHaveBeenCalledOnce();
   });
 });

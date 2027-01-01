@@ -3,14 +3,15 @@ import {
   answer,
   answerTyped,
   definitionOf,
+  earlierGames,
   LEVELS,
   modesFor,
   next,
+  NO_GAMES_YET,
   NO_PROGRESS,
   startPaint,
   startPairs,
   startRound,
-  toAskAgain,
   viewOf,
   viewOfPairs,
   withRound,
@@ -72,7 +73,7 @@ const start = (mode: ModeId, level: Level, count: number, random: Random, progre
     region: 'some',
     random,
     options: progress.options[mode],
-    again: toAskAgain(progress),
+    earlier: earlierGames(progress),
   });
 
 // Thousands of whole games: seconds on a quiet machine, several times that on a busy one.
@@ -98,7 +99,8 @@ describe('a country comes once a game', { timeout: 30_000 }, () => {
   });
 
   it('though it is named twice among those missed before', () => {
-    const round = startRound({ mode: 'find-flag', level: 'medium', countries: COUNTRIES, region: 'some', random: seeded(1), again: ['AA', 'AA', 'AB'] });
+    const earlier = { ...NO_GAMES_YET, missed: ['AA', 'AA', 'AB'] };
+    const round = startRound({ mode: 'find-flag', level: 'medium', countries: COUNTRIES, region: 'some', random: seeded(1), earlier });
     const { asked } = playedOut(round, seeded(2));
     expect(asked).toEqual(expect.arrayContaining(['AA', 'AB']));
     expect(new Set(asked).size).toBe(10);
@@ -155,13 +157,13 @@ describe('two countries whose flags look the same', () => {
 
   it.each(picking)('$mode, $level: the one missed goes before its twin, and the latest of two missed', ({ mode, level }) => {
     for (const seed of SEEDS) {
-      for (const [again, comes, stays] of [
+      for (const [missed, comes, stays] of [
         [['AA'], 'AA', 'AD'],
         [['AD'], 'AD', 'AA'],
         [['AD', 'AA'], 'AD', 'AA'],
       ] as const) {
         const random = seeded(seed);
-        const { asked } = playedOut(startRound({ mode, level, countries: COUNTRIES, region: 'some', random, again }), random);
+        const { asked } = playedOut(startRound({ mode, level, countries: COUNTRIES, region: 'some', random, earlier: { ...NO_GAMES_YET, missed } }), random);
         expect(asked).toContain(comes);
         expect(asked).not.toContain(stays);
       }
@@ -172,6 +174,22 @@ describe('two countries whose flags look the same', () => {
     const { asked } = playedOut(start('map-find', 'hard', 60, seeded(1), NO_PROGRESS), seeded(2));
     expect(bothOf(asked)).toBe(bothOf(codesOf(COUNTRIES)));
   });
+});
+
+it('a level of just three games’ countries is not the same three games for ever, and no two in a row share any', () => {
+  // Tiers 1 and 2 of 45: thirty countries, ten a game. Those met longest ago, and no others, would be the same ten each time.
+  const thirty = countries(45);
+  const random = seeded(1);
+  let progress = NO_PROGRESS;
+  const games: string[][] = [];
+  for (let game = 0; game < 30; game++) {
+    let round = startRound({ mode: 'find-flag', level: 'medium', countries: thirty, region: 'some', random, earlier: earlierGames(progress) });
+    while (!viewOf(round).over) round = next(answer(round, viewOf(round).question!.code).round);
+    games.push(codesOf(viewOf(round).found));
+    progress = withRound(progress, round);
+  }
+  for (const [index, asked] of games.slice(1).entries()) expect(asked.filter((code) => games[index]!.includes(code))).toEqual([]);
+  expect(new Set(games.map((asked) => asked.toSorted().join(' '))).size).toBeGreaterThan(20);
 });
 
 describe('a country missed', () => {
@@ -186,7 +204,7 @@ describe('a country missed', () => {
       round = answerOf(answerOf(round, kind, other), kind, code);
       for (round = next(round); !viewOf(round).over;) round = next(answerOf(round, kind, viewOf(round).question!.code));
       const missed = withRound(NO_PROGRESS, round);
-      expect(toAskAgain(missed)).toContain(code);
+      expect(earlierGames(missed).missed).toContain(code);
 
       let later = start(mode, level, 60, random, missed);
       const asked: string[] = [];
@@ -195,7 +213,7 @@ describe('a country missed', () => {
         later = next(answerOf(later, kind, asked.at(-1)!));
       }
       expect(asked.filter((each) => each === code)).toHaveLength(1);
-      expect(toAskAgain(withRound(missed, later))).toEqual([]);
+      expect(earlierGames(withRound(missed, later)).missed).toEqual([]);
     }
   });
 });
