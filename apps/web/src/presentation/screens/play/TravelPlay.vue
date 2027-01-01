@@ -3,6 +3,7 @@ import { playTravel, TRIP_TIMES, type GameChoice } from '@flags/app';
 import { PlaneTakeoff } from '@lucide/vue';
 import { computed } from 'vue';
 import FoundFlags from '../../components/game/FoundFlags.vue';
+import { useReadyFlags } from '../../components/game/readyFlags';
 import UiButton from '../../components/ui/UiButton.vue';
 import { useMedia } from '../../desk';
 import { useI18n } from '../../i18n';
@@ -32,6 +33,8 @@ const bounds = turnedTo(choice.region.bounds, catalog.countryOf(view.value.start
 const board = computed(() => travelBoardOf(view.value, TRIP_TIMES.flight));
 const progress = computed(() => ({ done: view.value.stops.length, total: view.value.total }));
 const flag = computed(() => (view.value.question?.showsFlag ? view.value.question.code : null));
+/** The bar shows the country's flag as the traveler lands, also where the question had none; a ticket turned up shows all of its own. */
+useReadyFlags(() => [view.value.question?.code, ...(view.value.ticket?.places ?? []).map((place) => place.flag)].filter((code) => code != null));
 const score = computed(() => firstTryLine(view.value.firstTry, view.value.total));
 
 /** A press while the traveler flies, or has just landed, goes on: the session knows when it is too soon. */

@@ -123,6 +123,7 @@ A preview that awaits the owner's word (ADR 0002, *Around the world*). The rules
   All of it is in view: where the start, the arc, the landing or a flag at either end would be outside the map, or at its very edge, the map
   zooms out with the flight, just enough, and is there before the dot lands. Else it stands still. It never zooms in.
 - **A landing** shows the country's flag and name for 1.2 seconds, or until a press. It fills a circle of the progress row. These times are in `packages/app/src/tripTimes.ts`.
+  Both flags, the bar's and the map's, come with the landing and not after it: they are loaded, and laid out on the map unseen, while the dot flies.
 - **The map** on easy shows where the traveler is and every country to press. It moves there in 0.6 seconds while the next one is asked
   for, and not at all where they are in view already, and large enough. Medium's shows its continent. On hard the player's pan and zoom
   stay from one question to the next, or where a flight has zoomed out to.

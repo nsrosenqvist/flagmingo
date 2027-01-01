@@ -1,7 +1,7 @@
 import { TRIP_TIMES } from '@flags/app';
 import type { ShapeCollection } from '@flags/countries';
 import { flushPromises } from '@vue/test-utils';
-import { afterEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, describe, expect, it, onTestFinished, vi } from 'vitest';
 import App from '../../src/App.vue';
 import { packagedCatalog as catalog } from '../../src/infrastructure/countries/packagedCatalog';
 import { FADE_MS, REPLY_MS } from '../../src/presentation/reply';
@@ -669,6 +669,35 @@ describe('a trip', () => {
     expect(filled(game)).toBe(1);
     await game.app.get('[data-ticket]').trigger('click');
     expect(shown()).toHaveLength(3);
+  });
+
+  it('has every flag it will show in the bar loaded before it does, and out of the page', async () => {
+    const loaded: HTMLImageElement[] = [];
+    const Picture = window.Image;
+    const counted = class extends Picture {
+      public constructor() {
+        super();
+        loaded.push(this);
+      }
+    };
+    vi.stubGlobal('Image', counted);
+    onTestFinished(() => void vi.unstubAllGlobals());
+    const sources = () => loaded.map((image) => image.getAttribute('src'));
+    const hard = await play('travel/europe', { ...SETTINGS, level: 'hard' });
+    const ticket = hard.app.findAll('[data-place] img').map((flag) => flag.attributes('src')!);
+    await hard.button('Fly!')!.trigger('click');
+    // Once each, and still held when the ticket has been turned.
+    expect(sources().toSorted()).toEqual(ticket.toSorted());
+    expect(loaded.every((image) => !image.isConnected)).toBe(true);
+
+    loaded.length = 0;
+    const medium = await play('travel/europe', { ...SETTINGS, level: 'medium' });
+    for (let stop = 0; stop < 3; stop++) await arrive(medium, goal(medium));
+    // Asked back by the name alone: its flag comes as it lands.
+    expect(medium.app.find('[data-flag]').exists()).toBe(false);
+    const name = medium.question().replace(/^Fly back to (.*)!$/, '$1');
+    const back = catalog.regionOf('europe').countries.find((code) => catalog.nameOf(code, 'en-US').sentence === name)!;
+    expect(sources()).toContain(catalog.flagUrl(back));
   });
 
   it('moves the dot at once where the device asks for less motion', async () => {

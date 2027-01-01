@@ -34,6 +34,8 @@ export class MapLibreBoard implements Board {
   private readonly map: MapLibre;
   private readonly places: readonly Place[];
   private readonly flagsReady = new Set<string>();
+  /** The flags being drawn for the map. */
+  private readonly flagsComing = new Map<string, Promise<void>>();
   private readonly hint: Marker;
   /** The country the player is to look at: the one pointed out, or lit up as the question. */
   private lookedAt: string | undefined;
@@ -44,6 +46,8 @@ export class MapLibreBoard implements Board {
   private traveler: TravelerMark | null = null;
   /** The country the traveler is at, or flies to. */
   private at: string | null;
+  /** The country it flies to, or has flown to: none where the trip starts. */
+  private flownTo: string | null = null;
   /** How the map moves with the flight there is, `share` of whose time it takes; null where it stands still. */
   private following: { readonly from: View; readonly to: View; readonly share: number } | null = null;
   /** The countries the traveler stands in or has just left: their flags are planted. */
@@ -171,6 +175,7 @@ export class MapLibreBoard implements Board {
     this.standing = standingIn(traveler);
     if (from !== null && at !== this.at) this.following = this.wayToFollow(from, at, flightMs);
     this.at = at;
+    this.flownTo = from === null ? null : at;
     this.traveler.show(traveler);
     void this.showFlags();
   }
@@ -342,6 +347,8 @@ export class MapLibreBoard implements Board {
       this.places
         .filter(({ code }) => this.standing.has(code))
         .map((place) => {
+          // While it flies there, its flag waits where it will stand as it lands: there is nothing to press then.
+          if (!this.showsFlag(place.code)) return [place.code, 'over'];
           const center = toPlane(...this.options.countryOf(place.code).middle);
           return [place.code, plantedSide({ ...place, center }, this.zoomToBe(), this.places, toPress)];
         }),
@@ -441,31 +448,49 @@ export class MapLibreBoard implements Board {
     return x >= room && y >= room && x <= clientWidth - room && y <= clientHeight - room;
   }
 
-  /** The found and the flagged countries' flags on the map, each as soon as it is drawn. */
+  /**
+   * The found and the flagged countries' flags on the map, each as soon as it is drawn. New points take the map a while to lay out, so
+   * the flag of where the traveler flies to lies there from the take-off, hidden: as it lands, it only has to be let show.
+   */
   private async showFlags(): Promise<void> {
-    const show = () =>
+    const isWanted = (code: string) => this.showsFlag(code) || code === this.flownTo;
+    const show = () => {
+      for (const { code } of this.places) this.map.setFeatureState({ source: 'flags', id: code }, { shown: this.showsFlag(code) });
       this.map.getSource<GeoJSONSource>('flags')?.setData(
         flagPointsAt(
-          this.places.filter((place) => this.showsFlag(place.code) && this.flagsReady.has(place.code)),
+          this.places.filter((place) => isWanted(place.code) && this.flagsReady.has(place.code)),
           this.places,
           // One that is planted stands where the traveler does.
           (code) => (this.standing.has(code) ? this.onMap(this.options.countryOf(code).middle) : this.turnedCenterOf(code)),
           this.planted(),
         ),
       );
+    };
     show();
     await Promise.all(
       this.places
-        .filter((place) => this.showsFlag(place.code) && !this.flagsReady.has(place.code))
+        .filter((place) => isWanted(place.code) && !this.flagsReady.has(place.code))
         .map(async ({ code }) => {
-          const { flagRatio, flagIsRectangle } = this.options.countryOf(code);
-          const picture = await flagPicture(this.options.flagUrl(code), flagRatio, flagIsRectangle ? this.palette.border : null).catch(() => null);
-          if (picture === null || !this.ready || this.flagsReady.has(code)) return;
-          this.map.addImage(code, picture, { pixelRatio: PIXEL_RATIO });
-          this.flagsReady.add(code);
-          show();
+          await this.drawFlag(code);
+          if (this.ready && this.flagsReady.has(code)) show();
         }),
     );
+  }
+
+  /** Gives the map a country's flag to draw, once. One that can't be read now is tried again the next time it is wanted. */
+  private drawFlag(code: string): Promise<void> {
+    if (this.flagsReady.has(code)) return Promise.resolve();
+    const coming = this.flagsComing.get(code) ?? this.readFlag(code).finally(() => this.flagsComing.delete(code));
+    this.flagsComing.set(code, coming);
+    return coming;
+  }
+
+  private async readFlag(code: string): Promise<void> {
+    const { flagRatio, flagIsRectangle } = this.options.countryOf(code);
+    const picture = await flagPicture(this.options.flagUrl(code), flagRatio, flagIsRectangle ? this.palette.border : null).catch(() => null);
+    if (picture === null || !this.ready) return;
+    this.map.addImage(code, picture, { pixelRatio: PIXEL_RATIO });
+    this.flagsReady.add(code);
   }
 }
 

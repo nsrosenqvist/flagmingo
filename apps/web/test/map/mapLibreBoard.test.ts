@@ -51,7 +51,8 @@ const { FakeMap, FakeMarker, FakeLngLat, GPUInitializationError, flagPicture } =
     public getZoom = () => this.zoom;
     public getCenter = () => this.center;
     public addImage = (id: string) => void this.images.add(id);
-    public setFeatureState = ({ source, id }: { source: string; id: string }, state: { look: string }) => void this.states.set(`${source} ${id}`, state.look);
+    public setFeatureState = ({ source, id }: { source: string; id: string }, state: { look?: string; shown?: boolean }) =>
+      void this.states.set(`${source} ${id}`, state.look ?? state.shown);
     public setPaintProperty = (layer: string, name: string, value: unknown) => void this.paint.set(`${layer} ${name}`, value);
     public getSource = () => ({ setData: (data: FakeMap['shown']) => (this.shown = data) });
     /** Ten pixels a degree, with 0° in the middle of a frame 1000 wide. */
@@ -126,7 +127,9 @@ const boardOf = (motion: MapMotion = 'still', bounds: readonly [number, number, 
   boards.push(board);
   return { board, container, map: FakeMap.last };
 };
-const flagsShown = (map: InstanceType<typeof FakeMap>) => map.shown.features.map((feature) => feature.properties.code);
+const flagsLaid = (map: InstanceType<typeof FakeMap>) => map.shown.features.map((feature) => feature.properties.code);
+/** The flags there are to see: one that is laid out may still be hidden. */
+const flagsShown = (map: InstanceType<typeof FakeMap>) => flagsLaid(map).filter((code) => map.states.get(`flags ${code}`) === true);
 /** Where a place on the map is on the page (`FakeMap.unproject`). */
 const onPage = (lng: number, lat: number) => ({ clientX: 100 + 500 + 10 * lng, clientY: 200 + 200 - 10 * (lat - 20) });
 const pointer = (type: string, id: number, { clientX, clientY }: { clientX: number; clientY: number }, pointerType = 'mouse') =>
@@ -529,6 +532,22 @@ describe('a trip', () => {
       ]),
     );
     await vi.waitFor(() => expect(planted(map)).toEqual({ NO: 'over', SE: 'over', DK: '' }));
+  });
+
+  it('lays the flag of where it flies to there on the way, hidden, so that it only has to show as it lands', async () => {
+    const { board, map } = begin();
+    board.setTraveler({ at: 'SE', from: null, flightMs: null });
+    expect(flagPicture).not.toHaveBeenCalled();
+    board.setLooks(new Map([['NO', 'lit']]));
+    board.setTraveler({ at: 'NO', from: 'SE', flightMs: 1000 });
+    await vi.waitFor(() => expect(flagsLaid(map)).toEqual(['NO']));
+    expect(flagsShown(map)).toEqual([]);
+    const laid = JSON.stringify(map.shown);
+    board.setLooks(new Map([['NO', 'found']]));
+    expect(flagsShown(map)).toEqual(['NO']);
+    // Where it was laid is where it stands: the map has nothing to lay out anew.
+    expect(JSON.stringify(map.shown)).toBe(laid);
+    expect(flagPicture).toHaveBeenCalledOnce();
   });
 
   it('flies it over the map with a line behind it, larger on the way, and lands it in time', () => {

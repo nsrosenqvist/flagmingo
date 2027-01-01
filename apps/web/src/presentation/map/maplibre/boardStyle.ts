@@ -45,6 +45,8 @@ const FLAGS = {
     'icon-allow-overlap': true,
     'symbol-sort-key': ['-', 0, ['get', 'landSide']],
   },
+  // One may lie there before it is to be seen (`MapLibreBoard.showFlags`).
+  paint: { 'icon-opacity': ['case', ['boolean', ['feature-state', 'shown'], false], 1, 0] },
 } as const satisfies Omit<SymbolLayerSpecification, 'id'>;
 
 /** The layers, bottom up. Nothing here needs a font or a request. */
@@ -112,7 +114,7 @@ export function boardLayers(p: Palette): LayerSpecification[] {
       filter: ['==', ['get', 'planted'], side] satisfies ExpressionSpecification,
       ...FLAGS,
       layout: { ...FLAGS.layout, 'icon-anchor': side === 'over' ? ('bottom' as const) : ('top' as const) },
-      paint: { 'icon-translate': [0, side === 'over' ? -PLANTED_FOOT : PLANTED_FOOT] satisfies [number, number] },
+      paint: { ...FLAGS.paint, 'icon-translate': [0, side === 'over' ? -PLANTED_FOOT : PLANTED_FOOT] satisfies [number, number] },
     })),
   ];
 }
@@ -156,7 +158,7 @@ export function boardStyle(p: Palette, shapes: ShapeCollection, places: readonly
     sources: {
       countries: { type: 'geojson', data: shapes as never, promoteId: 'code', tolerance: 0.2 },
       places: { type: 'geojson', data: ringPointsAt(places, centerOf), promoteId: 'code' },
-      flags: { type: 'geojson', data: flagPointsAt([], places, centerOf) },
+      flags: { type: 'geojson', data: flagPointsAt([], places, centerOf), promoteId: 'code' },
     },
     layers: boardLayers(p),
   };
