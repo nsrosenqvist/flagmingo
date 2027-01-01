@@ -13,6 +13,8 @@ import {
   type PairsOutcome,
   type PairsView,
   type RoundView,
+  type TripOutcome,
+  type TripView,
 } from '@flags/domain';
 
 /** What there is to say, as codes: the client words it in the player's language, and the voice and the screen say the same. */
@@ -48,7 +50,13 @@ export type Line =
   /** A part tapped with another color than its own: which is its own. */
   | { readonly kind: 'part-is'; readonly color: Paint }
   | { readonly kind: 'pick-color' }
-  | { readonly kind: 'painted'; readonly code: string };
+  | { readonly kind: 'painted'; readonly code: string }
+  /** A trip: a new country to fly to, one it has been to, and home. */
+  | { readonly kind: 'fly-to'; readonly code: string }
+  | { readonly kind: 'fly-back'; readonly code: string }
+  | { readonly kind: 'fly-home' }
+  /** The traveler is at another country than the one asked for: which it is. */
+  | { readonly kind: 'this-is'; readonly code: string };
 
 /**
  * Whether each kind of line answers a tap (what was tapped, or what to do first), and so is written for a moment in the top bar as it is
@@ -78,6 +86,10 @@ const IS_REPLY = {
   'part-is': true,
   'pick-color': true,
   painted: false,
+  'fly-to': false,
+  'fly-back': false,
+  'fly-home': false,
+  'this-is': true,
 } as const satisfies Record<Line['kind'], boolean>;
 const isReply = (line: Line): boolean => IS_REPLY[line.kind];
 
@@ -300,4 +312,34 @@ export function cueForPaintStep(outcome: PaintOutcome): Cue {
     case 'ignored':
       return cueOf([]);
   }
+}
+
+/**
+ * What a trip asks now, and at a press on it: the country by its name where the trip says it is `named`, else where the flag's country
+ * is; where the traveler is once it has landed there; or that it is on its way home. Nothing once it is over: the session says the end.
+ */
+export function linesForTrip({ question, stage }: Pick<TripView, 'question' | 'stage'>): readonly Line[] {
+  if (stage === 'over') return [];
+  if (!question) return [{ kind: 'fly-home' }];
+  const { code, named, hint, recall } = question;
+  if (stage === 'landed') return [{ kind: 'name', code }];
+  if (!named) return [{ kind: 'where' }];
+  if (hint) return [{ kind: 'here', code }];
+  return [{ kind: recall ? 'fly-back' : 'fly-to', code }];
+}
+
+/** What a trip asks now, and at a press on it. */
+export function cueForTrip(view: Pick<TripView, 'question' | 'stage'>): Cue {
+  return cueOf(linesForTrip(view));
+}
+
+/**
+ * As the traveler lands, with the trip as it is then. Where it was asked to go, the right answer's sound and the country's name, also where
+ * the ask said it: now the child is there. At a detour, no sound: which country it is, and, for a child who hears the ask and may not read
+ * it, the same ask again. At home nothing: the session says the end.
+ */
+export function cueForLanding(view: TripView, outcome: TripOutcome): Cue {
+  if (outcome.kind === 'arrived') return cueForRight(outcome.code, { nameSaid: false });
+  if (outcome.kind !== 'detour') return cueOf([]);
+  return cueOf([{ kind: 'this-is', code: outcome.code }, ...(view.question?.named ? linesForTrip(view) : [])]);
 }

@@ -5,7 +5,7 @@ import { shuffled, type Random } from './random';
  * The countries to ask about, in a random order: those of the tiers, and where they are fewer than `atLeast` (Oceania has few that a
  * small child knows) the best known of the others as well.
  */
-export function askable(countries: readonly CountryFacts[], tiers: readonly Tier[], atLeast: number, random: Random): CountryFacts[] {
+export function askable<C extends CountryFacts>(countries: readonly C[], tiers: readonly Tier[], atLeast: number, random: Random): C[] {
   const mixed = shuffled(countries, random);
   const known = mixed.filter((country) => tiers.includes(country.tier));
   const others = mixed.filter((country) => !tiers.includes(country.tier)).sort((a, b) => a.tier - b.tier);
@@ -36,4 +36,15 @@ export function clashingLast<C>(countries: readonly C[], clash: (a: C, b: C) => 
   const rest: C[] = [];
   for (const country of countries) (apart.some((other) => clash(other, country)) ? rest : apart).push(country);
   return [...apart, ...rest];
+}
+
+/**
+ * A game's countries, each of them once: up to a third that were missed before, the rest by chance, in any order. Two whose flags
+ * can't be told apart would read as the same one twice: they share a game only where there are too few others, or it asks about all.
+ */
+export function asked<C extends CountryFacts>(pool: readonly C[], wanted: number, again: readonly string[], random: Random): C[] {
+  const missedBefore = [...new Set(again)].flatMap((code) => pool.find((country) => country.code === code) ?? []);
+  const missed = clashingLast(missedBefore, areTwins).slice(0, Math.max(1, Math.floor(wanted / 3)));
+  const others = pool.filter((country) => !missed.includes(country));
+  return shuffled(clashingLast([...missed, ...others], areTwins).slice(0, wanted), random);
 }

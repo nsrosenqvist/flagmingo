@@ -7,7 +7,8 @@
     "name-country": "Mikä maa?",
     "pairs": "Etsi parit.",
     "explore": "Opi liput.",
-    "paint": "Väritä lippu."
+    "paint": "Väritä lippu.",
+    "travel": "Maailman ympäri."
   },
   "place": "{name}.",
   "find": "Missä on {name}?",
@@ -30,5 +31,9 @@
   "color": "{name}",
   "part-is": "Tämä osa on {color}.",
   "pick-color": "Valitse ensin väri.",
-  "painted": "Kyllä! Tämä on lippu: {owner}."
+  "painted": "Kyllä! Tämä on lippu: {owner}.",
+  "fly-to": "Nyt {name}!",
+  "fly-back": "Takaisin: {name}!",
+  "fly-home": "Nyt lennetään kotiin!",
+  "this-is": "Tämä on {name}."
 }

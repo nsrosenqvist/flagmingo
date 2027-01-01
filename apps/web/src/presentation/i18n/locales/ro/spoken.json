@@ -7,7 +7,8 @@
     "name-country": "Ce țară e?",
     "pairs": "Găsește perechile.",
     "explore": "Învață steagurile.",
-    "paint": "Colorează steagul."
+    "paint": "Colorează steagul.",
+    "travel": "În jurul lumii."
   },
   "place": "{name}.",
   "find": "Găsește: {name}.",
@@ -30,5 +31,9 @@
   "color": "{name}",
   "part-is": "Aici e {color}.",
   "pick-color": "Mai întâi alege o culoare.",
-  "painted": "Da! Ăsta e steagul țării {owner}."
+  "painted": "Da! Ăsta e steagul țării {owner}.",
+  "fly-to": "Spre {name}!",
+  "fly-back": "Înapoi: {name}!",
+  "fly-home": "Acum zburăm acasă!",
+  "this-is": "Aici e {name}."
 }

@@ -31,6 +31,7 @@ A **level** is the player's choice on the home screen, kept on the device, and c
 | `pairs` | Cards face down | 3 pairs of flags | 6 pairs of flags | 9 pairs, a flag and its country's name |
 | `explore` | Nothing | Tap a flag, hear its name | the same | the same |
 | `paint` | A country's flag, blank | Color 5 simple flags, the real one beside it; its colors and 2 others | Color 10 from memory, all colors | First pick the flag's shape among 3, then color |
+| `travel` (a preview, *Around the world*) | Where to fly next. Easy: name and flag. Medium: the flag alone | Fly to the one country lit up, 5 new ones, and back to some of them | Pick it among 4–6 lit up; a continent | – |
 
 A mode is a definition per level (what is asked, how it is answered, how many options, which countries), run by one shared round. A level
 a mode doesn't have is simply not offered.
@@ -39,8 +40,8 @@ a mode doesn't have is simply not offered.
 color is a part showing its own color for a moment, as a wrong answer elsewhere names what was tapped. Its flags are only those a child can
 color in parts (stripes, a Nordic cross, a disc), described in the country data and checked against the real flags' drawings, and it plays
 on the whole world only. What was tapped is said: a color is named as it is picked, on every level. A part colored right, the right shape on
-hard and a flag colored in full play the `right` sound, with no words: the question already named the flag. Later: neighbors (a journey
-through bordering countries), capitals, a clock by choice.
+hard and a flag colored in full play the `right` sound, with no words: the question already named the flag. Later: capitals, a clock by
+choice. (A journey through bordering countries was on this list; *Around the world* flies instead.)
 
 ### In every mode
 
@@ -111,6 +112,46 @@ like it first. Never its twin, in any mode.
 
 Options beside a map wait for it to be drawn: what they ask about is on it. A map that can't be drawn keeps them off and says so, with
 another try where the download failed, as in a game on the map. A written answer doesn't wait.
+
+## Around the world (a preview, 2027-01-01)
+
+Status: **built to be tried, awaiting the owner.** The idea and its rules were agreed with them; whether it is fun and how its pace feels is
+for them to say after playing it with a child, in an Android build of its own. Until then it is in no release. What they
+may well change is under *Chosen in the build*.
+
+A trip round the world: a dot flies from country to country, and back home at the end. It is the first game with a place on the map for the
+player, so each ask has a "from here", and it asks back to where the child has just been.
+
+- **It flies, always, and never goes border by border.** This list once had a journey through bordering countries in mind. The owner had
+  imagined flying: every country can be reached, islands too, the next one can be anywhere, and a child needn't know what a border is.
+- **The traveler is a red dot** with a white edge, not the mascot: the flamingo stays off the map (ADR 0004). It is drawn over land, sea and
+  flags, under the flag of the country it stands in, and no other mark of the game's is red. It has no name.
+- **A flight takes a second and a half, whatever the distance,** on an arc with a thin line behind it. A press on the map lands it at once.
+  The map shows both ends before the flight starts and stands still while it flies. With the device's reduced motion the dot just moves.
+- **Landing teaches.** The country shows its flag and is named, and its flag is stamped in a small passport where other games show their
+  progress. The end shows the trip's flags.
+- **Easy** has one country to press, the next one, named and lit up: it can't be got wrong. After every two new ones, and at the end, it
+  asks back: "Fly back to Iceland!", among countries the trip has been to, with their flags. That is the only thing to remember, and
+  it comes while it is fresh.
+- **Medium** shows a flag and lights up countries all over the region; which of them has that flag is the question. Neither the name nor another
+  choice's flag is shown until the landing.
+- **A wrong country is a detour, not a mistake.** The dot flies there, "This is Norway." is said and shown, and the same ask goes on from there.
+  No flutter: nothing went wrong, the child saw another country. It doesn't respond again for that ask, and after two detours the right one
+  is pointed out. On medium a stop reached by a detour isn't right at the first try; easy has no score.
+- **Trips go further as more are finished:** the first stays among the 8 well-known countries nearest home, and each easy trip flown home
+  adds the next 4. At least one stop is then from the newest. For this only the number of finished trips is kept.
+- **No hard level yet,** and none is offered. The idea: the ticket shows three flags and turns over, and the trip is flown in that order from memory,
+  one stop longer each time.
+
+Chosen in the build:
+
+- Easy has no choice of place and is flown on the whole world, home in the middle of the map, so that no way there or back crosses its edge.
+- A trip's stops follow each other by nearness, so that the dot wanders outward rather than to and fro.
+- An easy trip asks back among up to four countries, only ones a finger can tell apart on the smallest phone. On medium the
+  choices are a finger's target apart too, except where a region has too few such: there, four as far apart as they come.
+- The next country, drawn smaller than a finger's target, gets the beating ring of one pointed out.
+- Lit neighbors have a thin border between them, in every mode, or several would look like one.
+- A double tap doesn't land a flight: the second press within 0.6 seconds does nothing, as after an answer.
 
 ## Chosen without the owner
 

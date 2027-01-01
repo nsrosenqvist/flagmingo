@@ -102,7 +102,7 @@ const OCEANIA = [112, -48, 210, 16] as const;
 /** A longitude on a map with these bounds: their middle is 0. */
 const onMap = ([west, , east]: readonly [number, number, number, number], longitude: number) => longitude - (west + east) / 2;
 const boards: InstanceType<typeof MapLibreBoard>[] = [];
-const boardOf = (motion: MapMotion = 'still', bounds: readonly [number, number, number, number] = EUROPE) => {
+const boardOf = (motion: MapMotion = 'still', bounds: readonly [number, number, number, number] = EUROPE, frame: readonly string[] | null = null) => {
   const container = Object.defineProperties(document.createElement('div'), { clientWidth: { value: 1000 }, clientHeight: { value: 400 } });
   const board = new MapLibreBoard({
     container,
@@ -112,6 +112,7 @@ const boardOf = (motion: MapMotion = 'still', bounds: readonly [number, number, 
     flagUrl,
     bounds,
     motion,
+    frame,
     palette: PALETTE,
     onTap,
     onState,
@@ -385,5 +386,134 @@ describe('the looks', () => {
     await new Promise((resolve) => setTimeout(resolve));
     expect(map.remove).toHaveBeenCalledOnce();
     expect(map.images).toEqual(before);
+  });
+});
+
+describe('a trip', () => {
+  const WORLD = [-170, -56, 190, 78] as const;
+  /** A trip from Sweden to Norway, both in the frame of the made-up map. */
+  const begin = () => {
+    const game = boardOf('returns', WORLD, ['SE', 'NO']);
+    game.map.fire('style.load');
+    return { ...game, container: (game.board as unknown as { options: { container: HTMLElement } }).options.container };
+  };
+  const dot = (container: HTMLElement) => {
+    const circle = container.querySelector('.map-traveler-dot')!;
+    return { x: Number(circle.getAttribute('cx')), y: Number(circle.getAttribute('cy')), r: Number(circle.getAttribute('r')) };
+  };
+  const trail = (container: HTMLElement) => container.querySelector('.map-trail')!.getAttribute('d');
+  const xOf = (code: string) => 500 + 10 * onMap(WORLD, countryOf(code).center[0]);
+
+  afterEach(() => vi.useRealTimers());
+
+  it('opens on its countries, and no further in than shows where they are', () => {
+    const { map } = begin();
+    const [bounds, options] = map.cameraForBounds.mock.lastCall! as unknown as [number[], { maxZoom: number }];
+    for (const code of ['SE', 'NO']) {
+      const longitude = onMap(WORLD, countryOf(code).center[0]);
+      expect(longitude).toBeGreaterThan(bounds[0]!);
+      expect(longitude).toBeLessThan(bounds[2]!);
+      expect(countryOf(code).center[1]).toBeGreaterThan(bounds[1]!);
+      expect(countryOf(code).center[1]).toBeLessThan(bounds[3]!);
+    }
+    expect(options.maxZoom).toBeLessThan(5);
+  });
+
+  it('stands still for a new ask whose countries are in view, and near enough, and moves for one whose aren’t', () => {
+    const { board, map } = begin();
+    board.ask(['SE', 'DK']);
+    expect(map.easeTo).not.toHaveBeenCalled();
+    board.ask(['SE', 'JP']);
+    expect(map.easeTo).toHaveBeenCalledOnce();
+    map.zoom = 1;
+    board.ask(['SE', 'DK']);
+    expect(map.easeTo).toHaveBeenCalledTimes(2);
+    map.zoom = 3;
+    map.fire('movestart', { originalEvent: {} });
+    board.ask(['SE', 'DK']);
+    expect(map.easeTo).toHaveBeenCalledTimes(3);
+    expect(map.easeTo).toHaveBeenLastCalledWith({ center: expect.anything(), zoom: 2.5, duration: expect.any(Number) });
+  });
+
+  it('leaves the map to the ask where the country lit up is out of view, and rings one drawn smaller than a finger', () => {
+    const { board, map } = begin();
+    board.ask(['SE', 'JP']);
+    map.easeTo.mockClear();
+    board.setLooks(new Map([['SG', 'lit']]));
+    expect(map.easeTo).not.toHaveBeenCalled();
+    expect(FakeMarker.last.on).toBe(true);
+    board.setLooks(new Map([['RU', 'lit']]));
+    expect(FakeMarker.last.on).toBe(false);
+    board.setLooks(
+      new Map([
+        ['SG', 'lit'],
+        ['RU', 'lit'],
+      ]),
+    );
+    expect(FakeMarker.last.on).toBe(false);
+  });
+
+  it('shows the flag of one that can be pressed', async () => {
+    const { board, map } = begin();
+    board.setFlagged(['SE']);
+    board.setLooks(new Map([['SE', 'lit']]));
+    await vi.waitFor(() => expect(flagsShown(map)).toEqual(['SE']));
+    tap(map, onMap(WORLD, 15), 60);
+    expect(onTap.mock.calls).toEqual([['SE']]);
+    board.setFlagged([]);
+    expect(flagsShown(map)).toEqual([]);
+  });
+
+  it('puts the traveler under its country’s flag, and lets it follow the map', () => {
+    const { board, map, container } = begin();
+    board.setTraveler({ at: 'SE', from: null, flightMs: null });
+    const { x, y } = dot(container);
+    expect(x).toBeCloseTo(xOf('SE'));
+    expect(y).toBeGreaterThan(200);
+    expect(trail(container)).toBe('');
+    map.project = () => ({ x: 7, y: 9 });
+    map.fire('move');
+    expect(dot(container).x).toBe(7);
+    map.project = () => ({ x: 8, y: 9 });
+    map.fire('resize');
+    expect(dot(container).x).toBe(8);
+    board.remove();
+    expect(container.querySelector('.map-traveler')).toBeNull();
+  });
+
+  it('flies it over the map with a line behind it, larger on the way, and lands it in time', () => {
+    vi.useFakeTimers();
+    const { board, map, container } = begin();
+    board.setTraveler({ at: 'SE', from: null, flightMs: null });
+    const { r } = dot(container);
+    board.setTraveler({ at: 'NO', from: 'SE', flightMs: 1000 });
+    vi.advanceTimersByTime(500);
+    expect(dot(container).x).toBeLessThan(xOf('SE'));
+    expect(dot(container).x).toBeGreaterThan(xOf('NO'));
+    expect(dot(container).r).toBeGreaterThan(r);
+    expect(trail(container)).toMatch(/^M\S+ \S+Q/);
+    // The same again flies on.
+    board.setTraveler({ at: 'NO', from: 'SE', flightMs: 1000 });
+    vi.advanceTimersByTime(600);
+    expect(dot(container)).toEqual({ x: expect.closeTo(xOf('NO')), y: expect.any(Number), r: expect.closeTo(r) });
+    expect(vi.getTimerCount()).toBe(0);
+    expect(map.easeTo).not.toHaveBeenCalled();
+  });
+
+  it('puts it down at once where the flight is cut short', () => {
+    vi.useFakeTimers();
+    const { board, container } = begin();
+    board.setTraveler({ at: 'NO', from: 'SE', flightMs: 1000 });
+    vi.advanceTimersByTime(300);
+    board.setTraveler({ at: 'NO', from: 'SE', flightMs: null });
+    expect(dot(container).x).toBeCloseTo(xOf('NO'));
+    expect(vi.getTimerCount()).toBe(0);
+  });
+
+  it('brings both ends of a flight into view where the player has looked elsewhere', () => {
+    const { board, map } = begin();
+    map.project = () => ({ x: -50, y: 200 });
+    board.setTraveler({ at: 'NO', from: 'SE', flightMs: 1000 });
+    expect(map.easeTo).toHaveBeenCalledOnce();
   });
 });

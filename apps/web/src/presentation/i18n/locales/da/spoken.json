@@ -7,7 +7,8 @@
     "name-country": "Hvilket land?",
     "pairs": "Find parrene.",
     "explore": "Lær flagene.",
-    "paint": "Mal flaget."
+    "paint": "Mal flaget.",
+    "travel": "Jorden rundt."
   },
   "place": "{name}.",
   "find": "Kan du finde {name}?",
@@ -30,5 +31,9 @@
   "color": "{name}",
   "part-is": "Den her del er {color}.",
   "pick-color": "Vælg en farve først.",
-  "painted": "Ja! Det er flaget: {owner}."
+  "painted": "Ja! Det er flaget: {owner}.",
+  "fly-to": "Til {name}!",
+  "fly-back": "Tilbage til {name}!",
+  "fly-home": "Nu flyver vi hjem!",
+  "this-is": "Det her er {name}."
 }

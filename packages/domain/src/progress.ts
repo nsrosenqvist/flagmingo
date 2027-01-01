@@ -2,6 +2,7 @@ import type { ModeId } from './modes';
 import type { PaintGame } from './paint';
 import type { PairsGame } from './pairs';
 import type { Round } from './round';
+import type { Trip } from './travel';
 
 /** What a player has found. Rounds are counted, never dated: nothing here says when, or how often, a child plays. */
 export interface Progress {
@@ -10,6 +11,8 @@ export interface Progress {
   readonly countries: Readonly<Record<string, CountryProgress>>;
   /** How many options each mode that grows had come to. */
   readonly options: Readonly<Partial<Record<ModeId, number>>>;
+  /** Trips flown to their end that let the next go further from home. */
+  readonly trips: number;
 }
 
 export interface CountryProgress {
@@ -19,7 +22,7 @@ export interface CountryProgress {
   readonly missed: number | null;
 }
 
-export const NO_PROGRESS: Progress = { rounds: 0, countries: {}, options: {} };
+export const NO_PROGRESS: Progress = { rounds: 0, countries: {}, options: {}, trips: 0 };
 
 /** Adds a round, finished or left: what was found and missed up to then counts. */
 export function withRound(progress: Progress, round: Round): Progress {
@@ -42,6 +45,14 @@ export function withPairs(progress: Progress, game: PairsGame): Progress {
 /** Adds a round of coloring in: a flag finished is a flag found. A color that wasn't it says too little to count as a miss. */
 export function withPaint(progress: Progress, game: PaintGame): Progress {
   return withCountries(progress, game.done, [], []);
+}
+
+/** Adds a trip: a country flown to when it was asked for is found, and one that took a detour is missed. */
+export function withTrip(progress: Progress, { definition, stops, missed, stage }: Trip): Progress {
+  const codes = stops.map(({ code }) => code);
+  const known = stops.filter(({ code, firstTry }) => firstTry && !missed.includes(code)).map(({ code }) => code);
+  const added = withCountries(progress, codes, missed, known);
+  return definition.goesFurther && stage === 'over' && codes.length > 0 ? { ...added, trips: added.trips + 1 } : added;
 }
 
 function withCountries(progress: Progress, found: readonly string[], missed: readonly string[], known: readonly string[]): Progress {

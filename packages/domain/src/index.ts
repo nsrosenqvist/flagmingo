@@ -7,5 +7,7 @@ export * from './language';
 export * from './progress';
 export * from './random';
 export * from './touch';
+export * from './plane';
+export * from './travel';
 export * from './flagDesign';
 export * from './paint';

@@ -59,6 +59,14 @@ export function boardLayers(p: Palette): LayerSpecification[] {
     },
     // Smoothed (`fill-antialias`), unlike the land below: its rim shows, on the edge's line, where the land's own is under the borders.
     { id: 'edged-land', type: 'fill', source: 'countries', paint: { 'fill-color': fillOf(p), 'fill-opacity': byLook(EDGED, 0) } },
+    // Two neighbors lit up cover each other's edge where they meet: their border is drawn over them, or they would look like one country.
+    {
+      id: 'lit-borders',
+      type: 'line',
+      source: 'countries',
+      layout: { 'line-join': 'round' },
+      paint: { 'line-color': p['lit-line'], 'line-width': EDGE.lit, 'line-opacity': byLook({ lit: 1 }, 0) },
+    },
     {
       id: 'ring-lines',
       type: 'circle',

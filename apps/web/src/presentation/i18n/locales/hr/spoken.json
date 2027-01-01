@@ -7,7 +7,8 @@
     "name-country": "Koja je ovo zemlja?",
     "pairs": "Nađi parove.",
     "explore": "Upoznaj zastave.",
-    "paint": "Oboji zastavu."
+    "paint": "Oboji zastavu.",
+    "travel": "Put oko svijeta."
   },
   "place": "{name}.",
   "find": "Nađi: {name}.",
@@ -30,5 +31,9 @@
   "color": "{name}",
   "part-is": "Ovdje ide {color}.",
   "pick-color": "Prvo odaberi boju.",
-  "painted": "Da! To je zastava: {owner}."
+  "painted": "Da! To je zastava: {owner}.",
+  "fly-to": "Sada {name}!",
+  "fly-back": "Natrag: {name}!",
+  "fly-home": "Sada letimo kući!",
+  "this-is": "Ovo je {name}."
 }

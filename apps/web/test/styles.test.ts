@@ -82,6 +82,9 @@ describe.each([
     ['flag-edge', 'page'],
     ['map-lit-line', 'map-lit'],
     ['map-strong', 'map-open'],
+    // The dot shows on any land, sea or flag by its white edge, and that by the border's line round it.
+    ['map-traveler-edge', 'map-traveler'],
+    ['map-border', 'map-traveler-edge'],
     ...[...colors.keys()].filter((role) => role.startsWith('tint-')).map((tint) => ['on-tint', tint]),
   ])('%s shows against %s', (mark, background) => expect(contrast(colors.get(mark)!, colors.get(background)!)).toBeGreaterThanOrEqual(3));
 });

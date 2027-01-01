@@ -18,6 +18,7 @@ and questions, which countries and regions suit it. Screens, sessions and rules 
 | Pairs (`pairs`) | 3 pairs of flags | 6 pairs of flags | 9 pairs: a flag and its country's name (never one too long for a card in the language shown: Saint Vincent and the Grenadines in English) |
 | Learn the flags (`explore`) | Taps a flag, hears its name; nothing is asked | the same | the same |
 | Color the flag (`paint`) | Colors 5 flags of up to 3 parts, the real flag beside it to copy; the colors are the flag's and 2 others | 10 flags of up to 5 parts, from memory, all 7 colors | The same, after picking the flag's shape among 3 |
+| Around the world (`travel`; a preview awaiting the owner, in no release) | Flies a red dot to the one country lit up, its name said and its flag shown: 5 new ones, and back to some of them from memory | Sees a flag, flies to its country among 4–6 lit up on a continent, 10 stops | – |
 
 ## A round of questions
 
@@ -93,6 +94,31 @@ and questions, which countries and regions suit it. Screens, sessions and rules 
   how many were colored with nothing wrong.
 - **On a phone held sideways** the colors stand beside the flag.
 
+## Around the world
+
+A preview that awaits the owner's word (ADR 0002, *Around the world*). The rules are in `packages/domain/src/travel.ts`.
+
+- **The start** is the player's own country, where the device tells one of the home region; else one of the home region's best known.
+  A trip on a continent the home region isn't in starts at one of the best known there.
+- **A flight** takes a second and a half, whatever the distance, on an arc with a thin line behind it. A press on the map lands it, but not
+  within 0.6 seconds of the press that started it. With reduced motion the dot moves at once.
+- **The map** shows where the traveler is and every country to press before it asks, and doesn't move while the dot flies, unless the player
+  has panned the flight out of view. Where the next ask's countries are in view already, and large enough, it stands still.
+- **A landing** shows the country's flag and name for a second and a half, or until a press. A new country's flag is stamped in the passport's row
+  at the top, five to a row.
+- **Easy** is flown on the whole world, home in its middle, with no choice of place. Five new countries come one at a time, the only one
+  lit up, ringed where it is drawn small. After every two, and last of all, the trip asks back to one it has been to, each
+  once and never where the dot stands, among up to four with their flags on. Those are at least 56 pixels apart on the smallest phone
+  (320 by 440 for the map); where no such are found, two. The trip ends with the flight home.
+- **Further each time:** the stops come from the 8 best-known countries nearest home, and 4 more for each easy trip finished; at least one is
+  among the newest 4.
+- **Medium** is flown on a continent, ten stops or as many as it has. Its choices are spread over the region, each with room for a
+  finger; where the region hasn't four such, the four furthest from each other. Never the country the dot stands in, nor a flag's twin. Those already
+  visited are choices only where too few others are left, then without their flags.
+- **A wrong country** is flown to, named, and stops responding for that ask; the ask stays and goes on from there. After two the right one
+  is pointed out. On medium that stop isn't right at the first try, and the country comes again in a later game.
+- **The end** comes with the flight home, and shows the flags of the trip. Medium also says how many were right at the first try.
+
 ## What is said
 
 The screen shows the lines, and what is heard comes from the same place (`packages/app/src/spoken.ts`): a short sound, then the voice on
@@ -119,12 +145,17 @@ With the voice off, the lines are only shown, and the sounds still play. With th
   on the bar says the last line again, with its sound. While nothing has been said, the bar shows the game's spoken sentence ("Find the pairs."), and a
   press says it.
 
+- **On a trip** easy says "Fly to Iceland!", "Fly back to Iceland!" and "Now we fly home!", with the country's flag beside the first two.
+  Medium asks "Where is this country?". A landing where it was asked to go has the right answer's note and the country's name, on easy too: now
+  the child is there. At a detour there is no sound, only "This is Norway.", and on easy the ask again.
+
 ## What is kept
 
 On the device only (`settings.v1` and `progress.v1`), and nothing in it says when or how often a child plays.
 
 - **Settings:** language (the device's, or one of the EU's 24), voice, sound effects, level, part of the world. A device in any other language gets English.
 - **Progress:** how many rounds each country was found in, whether it was missed since it was last right at the first try, and how many
-  options each easy mode had come to. A round left half-way counts as far as it came.
+  options each easy mode had come to, and how many easy trips were flown home. A round left half-way counts as far as it came, a trip as far
+  as its stops.
 - **Missed countries come again in a later game:** up to a third of a round's questions are countries missed in earlier
   rounds, the latest first. The first play has none.

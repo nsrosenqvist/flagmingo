@@ -7,7 +7,8 @@
     "name-country": "Mis riik?",
     "pairs": "Leia paarid.",
     "explore": "Õpi lippe.",
-    "paint": "Värvi lipp."
+    "paint": "Värvi lipp.",
+    "travel": "Ümber maailma."
   },
   "place": "{name}.",
   "find": "Kus on {name}?",
@@ -30,5 +31,9 @@
   "color": "{name}",
   "part-is": "See osa on {color}.",
   "pick-color": "Vali kõigepealt värv.",
-  "painted": "Jah! See on lipp: {owner}."
+  "painted": "Jah! See on lipp: {owner}.",
+  "fly-to": "Nüüd {name}!",
+  "fly-back": "Tagasi: {name}!",
+  "fly-home": "Nüüd lendame koju!",
+  "this-is": "See siin on {name}."
 }

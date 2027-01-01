@@ -76,6 +76,8 @@ describe('a question', () => {
     ['find', BESIDE_A_FLAG],
     ['here', BESIDE_A_FLAG],
     ['name', BESIDE_A_FLAG],
+    ['fly-to', BESIDE_A_FLAG],
+    ['fly-back', BESIDE_A_FLAG],
     ['flag-of', ROOM],
     ['paint', ROOM],
     ['which-layout', ROOM],

@@ -163,6 +163,10 @@ The screens, the settings, the voice, the pieces games are drawn with, and the m
   islands stay yellow, a wrong one is striped, a found one shows its flag, the one
   pointed out has a ring that beats. Land nobody asks about is a duller sand and doesn't respond. Where the map shows the question beside options to
   tap, it stripes the country of a wrong option, and the country lit up gets its flag once it is answered.
+  Lit neighbors have a thin border between them.
+- **A trip's map** (*Around the world*, a preview) has the traveler over all of this: a red dot with a white edge, in both themes, under the flag of the country it
+  stands in, and while it flies a thin line along its arc. Before each ask the map eases until the traveler and the countries to press are in
+  view, no closer than shows where they are, and stands still where they are already. A country to press may show its flag there.
 - **A found country's flag** sits on the piece of land holding the country's middle and is sized by that land's area, so neighbors of a
   size get flags of a size: Norway's long coast and Svalbard don't make its flag larger than Sweden's. It is 60 % of that land's side,
   never narrower than 18 px nor wider than 60, and narrower where it would come within 8 px of the middle of another country drawn

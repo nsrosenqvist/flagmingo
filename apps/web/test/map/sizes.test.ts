@@ -1,8 +1,9 @@
 // @vitest-environment node
+import { toPlane } from '@flags/domain';
 import { describe, expect, it } from 'vitest';
 import { packagedCatalog as catalog } from '../../src/infrastructure/countries/packagedCatalog';
 import { middleOf } from '../../src/presentation/map/oneWorld';
-import { placesOf, toPlane, type Place } from '../../src/presentation/map/shapes';
+import { placesOf, type Place } from '../../src/presentation/map/shapes';
 import { canBeSeen, drawnExtent, FLAG_BOX, flagWidth, ringOpacity, SMALLEST_FLAG, worldSize } from '../../src/presentation/map/sizes';
 
 const { countryOf, loadShapes } = catalog;

@@ -1,9 +1,9 @@
 // @vitest-environment node
 import type { ShapeCollection } from '@flags/countries';
-import { FINGER_REACH_PX } from '@flags/domain';
+import { FINGER_REACH_PX, toPlane } from '@flags/domain';
 import { describe, expect, it } from 'vitest';
 import { pickCountry, SLIP } from '../../src/presentation/map/pickCountry';
-import { placesOf, toPlane } from '../../src/presentation/map/shapes';
+import { placesOf } from '../../src/presentation/map/shapes';
 import { worldSize } from '../../src/presentation/map/sizes';
 
 type Ring = [number, number][];

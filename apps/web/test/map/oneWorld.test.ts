@@ -1,7 +1,7 @@
 // @vitest-environment node
 import type { ShapeCollection } from '@flags/countries';
 import { expect, it } from 'vitest';
-import { middleOf, turned, turnedShapes } from '../../src/presentation/map/oneWorld';
+import { middleOf, turned, turnedShapes, turnedTo } from '../../src/presentation/map/oneWorld';
 
 const OCEANIA = [112, -48, 210, 16] as const;
 
@@ -9,6 +9,12 @@ it('puts the region’s middle in the map’s, and 180° wherever that leaves it
   const middle = middleOf(OCEANIA);
   expect(middle).toBe(161);
   expect([turned(161, middle), turned(-175, middle), turned(112, middle), turned(-20, middle)]).toEqual([0, 24, -49, 179]);
+});
+
+it('puts a country in the middle of the whole world, and leaves a part of it alone', () => {
+  const world = turnedTo([-170, -56, 190, 78], 15);
+  expect([world, middleOf(world)]).toEqual([[-165, -56, 195, 78], 15]);
+  expect(turnedTo(OCEANIA, 15)).toEqual(OCEANIA);
 });
 
 it('turns a polygon in one piece, its holes with it, also one drawn past 180°', () => {

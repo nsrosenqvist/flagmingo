@@ -7,7 +7,8 @@
     "name-country": "Cén tír?",
     "pairs": "Aimsigh na péirí.",
     "explore": "Foghlaim na bratacha.",
-    "paint": "Dathaigh an bhratach."
+    "paint": "Dathaigh an bhratach.",
+    "travel": "Timpeall an domhain."
   },
   "place": "{name}.",
   "find": "Cá bhfuil {name}?",
@@ -30,5 +31,9 @@
   "color": "{name}",
   "part-is": "Tá an píosa seo {color}.",
   "pick-color": "Roghnaigh dath ar dtús.",
-  "painted": "Ceart! Sin í an bhratach: {owner}."
+  "painted": "Ceart! Sin í an bhratach: {owner}.",
+  "fly-to": "Go: {name}!",
+  "fly-back": "Eitil ar ais: {name}!",
+  "fly-home": "Anois eitlímid abhaile!",
+  "this-is": "Seo {name}."
 }

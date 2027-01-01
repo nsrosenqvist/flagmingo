@@ -11,3 +11,4 @@ export * from './choice';
 export * from './playRound';
 export * from './playPairs';
 export * from './playPaint';
+export * from './playTravel';

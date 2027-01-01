@@ -3,7 +3,7 @@
 export const LEVELS = ['easy', 'medium', 'hard'] as const;
 export type Level = (typeof LEVELS)[number];
 
-export const MODES = ['find-flag', 'name-flag', 'which-flag', 'map-find', 'name-country', 'pairs', 'explore', 'paint'] as const;
+export const MODES = ['find-flag', 'name-flag', 'which-flag', 'map-find', 'name-country', 'pairs', 'explore', 'paint', 'travel'] as const;
 export type ModeId = (typeof MODES)[number];
 
 /** What the question shows. The name is said and written only where it is listed: elsewhere it is the answer. */
@@ -106,11 +106,29 @@ export interface PaintDefinition extends Definition {
   readonly chooseLayout: boolean;
 }
 
+/** A trip flown from country to country on the map (`travel.ts`). */
+export interface TravelDefinition extends Definition {
+  readonly play: 'travel';
+  /** What tells where to fly: the flag always, and on easy the name. */
+  readonly clues: readonly Clue[];
+  /** New countries to come to. */
+  readonly stops: number;
+  /** How many countries are lit up to choose from, at most, when a new one is asked for. One: it is only to be pressed. */
+  readonly choices: number;
+  /**
+   * After how many new countries, and at the end, the trip goes back to one it has been to, asked for among those. Such a trip starts at
+   * home and the map follows it. Null where there is none: the map then stays on the part of the world it is flown in.
+   */
+  readonly recallAfter: number | null;
+  /** Each trip finished lets the next go further from home. */
+  readonly goesFurther: boolean;
+}
+
 export type CardFace = 'flag' | 'name';
-export type ModeDefinition = QuestionsDefinition | PairsDefinition | ExploreDefinition | PaintDefinition;
+export type ModeDefinition = QuestionsDefinition | PairsDefinition | ExploreDefinition | PaintDefinition | TravelDefinition;
 
 type Rules<D extends ModeDefinition> = Omit<D, 'mode' | 'level' | 'tiers' | 'scored'> & { readonly tiers?: readonly Tier[] };
-type AnyRules = Rules<QuestionsDefinition> | Rules<PairsDefinition> | Rules<ExploreDefinition> | Rules<PaintDefinition>;
+type AnyRules = Rules<QuestionsDefinition> | Rules<PairsDefinition> | Rules<ExploreDefinition> | Rules<PaintDefinition> | Rules<TravelDefinition>;
 
 const EVERY_TIER: readonly Tier[] = [1, 2, 3];
 
@@ -160,6 +178,10 @@ const RULES: Readonly<Record<ModeId, Readonly<Partial<Record<Level, AnyRules>>>>
     easy: { ...PAINT, flags: 5, parts: 3, model: true, palette: 'own', chooseLayout: false },
     medium: { ...PAINT, flags: 10, parts: 5, model: false, palette: 'all', chooseLayout: false },
     hard: { ...PAINT, flags: 10, parts: 5, model: false, palette: 'all', chooseLayout: true },
+  },
+  travel: {
+    easy: { play: 'travel', clues: ['name', 'flag'], stops: 5, choices: 1, recallAfter: 2, goesFurther: true, regions: ['world'] },
+    medium: { play: 'travel', clues: ['flag'], stops: 10, choices: 6, recallAfter: null, goesFurther: false, regions: ['continent'] },
   },
 };
 

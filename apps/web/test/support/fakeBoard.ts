@@ -36,6 +36,8 @@ export class FakeBoard implements Board {
   public title: string;
   public readonly setLooks = vi.fn((looks: ReadonlyMap<string, CountryLook>) => void (this.looks = looks));
   public readonly setTitle = vi.fn((title: string) => void (this.title = title));
+  public readonly setFlagged = vi.fn();
+  public readonly setTraveler = vi.fn();
   public readonly setPalette = vi.fn();
   /** Every country is at (1, 2). */
   public readonly positionOf = vi.fn(() => ({ x: 1, y: 2 }));

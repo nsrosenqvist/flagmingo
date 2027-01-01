@@ -7,7 +7,8 @@
     "name-country": "Melyik ország?",
     "pairs": "Keresd meg a párokat.",
     "explore": "Tanuld meg a zászlókat.",
-    "paint": "Színezd ki a zászlót."
+    "paint": "Színezd ki a zászlót.",
+    "travel": "A világ körül."
   },
   "place": "{name}.",
   "find": "Keresd meg: {name}.",
@@ -30,5 +31,9 @@
   "color": "{name}",
   "part-is": "Ez a rész {color}.",
   "pick-color": "Előbb válassz egy színt.",
-  "painted": "Igen! Ez a zászló: {owner}."
+  "painted": "Igen! Ez a zászló: {owner}.",
+  "fly-to": "Most {name}!",
+  "fly-back": "Vissza: {name}!",
+  "fly-home": "Most hazarepülünk!",
+  "this-is": "Ez itt: {name}."
 }

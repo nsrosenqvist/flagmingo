@@ -1,14 +1,15 @@
+import { toPlane, type MapBox, type MapPoint } from '@flags/domain';
 import { middleOf } from './oneWorld';
-import { toPlane, type Box, type Point } from './shapes';
 import { worldSize } from './sizes';
 
-const toLatitude = (y: number): number => (Math.atan(Math.sinh(Math.PI * (1 - 2 * y))) * 180) / Math.PI;
+/** The latitude at a height on the map's plane. */
+export const toLatitude = (y: number): number => (Math.atan(Math.sinh(Math.PI * (1 - 2 * y))) * 180) / Math.PI;
 
 /** How far past the region the player may pan, as a share of its longer side. */
 const MARGIN = 0.1;
 
 /** Where the player may look, on the turned map's plane: the region `[west, south, east, north]` and a little round it, in the world. */
-export function limitsOf(bounds: readonly [number, number, number, number]): Box {
+export function limitsOf(bounds: readonly [number, number, number, number]): MapBox {
   const middle = middleOf(bounds);
   const [west, south, east, north] = bounds;
   const { x: minX, y: minY } = toPlane(west - middle, north);
@@ -22,11 +23,11 @@ export function limitsOf(bounds: readonly [number, number, number, number]): Box
  * otherwise pull the map to the region's middle as a pinch begins, and the country pinched slides away from under the fingers.
  */
 export function withOpening(
-  limits: Box,
+  limits: MapBox,
   center: readonly [longitude: number, latitude: number],
   zoom: number,
   frame: { readonly width: number; readonly height: number },
-): Box {
+): MapBox {
   const { x, y } = toPlane(...center);
   const [halfWidth, halfHeight] = [frame.width / 2 / worldSize(zoom), frame.height / 2 / worldSize(zoom)];
   return {
@@ -45,13 +46,13 @@ export function keepInFrame(
   [longitude, latitude]: readonly [number, number],
   zoom: number,
   frame: { readonly width: number; readonly height: number },
-  limits: Box,
+  limits: MapBox,
 ): [longitude: number, latitude: number] {
   const size = worldSize(zoom);
   const within = (at: number, length: number, least: number, most: number): number => {
     const half = length / 2 / size;
     return 2 * half >= most - least ? (least + most) / 2 : Math.min(most - half, Math.max(least + half, at));
   };
-  const { x, y }: Point = toPlane(longitude, latitude);
+  const { x, y }: MapPoint = toPlane(longitude, latitude);
   return [within(x, frame.width, limits.minX, limits.maxX) * 360 - 180, toLatitude(within(y, frame.height, limits.minY, limits.maxY))];
 }

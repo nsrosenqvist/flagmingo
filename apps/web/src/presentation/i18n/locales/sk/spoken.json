@@ -7,7 +7,8 @@
     "name-country": "Ktorá je to krajina?",
     "pairs": "Nájdi dvojice.",
     "explore": "Spoznaj vlajky.",
-    "paint": "Vyfarbi vlajku."
+    "paint": "Vyfarbi vlajku.",
+    "travel": "Cesta okolo sveta."
   },
   "place": "{name}.",
   "find": "Nájdi: {name}.",
@@ -30,5 +31,9 @@
   "color": "{name}",
   "part-is": "Tento kúsok je {color}.",
   "pick-color": "Najprv vyber farbu.",
-  "painted": "Áno! To je vlajka: {owner}."
+  "painted": "Áno! To je vlajka: {owner}.",
+  "fly-to": "Sem: {name}!",
+  "fly-back": "Späť: {name}!",
+  "fly-home": "Teraz letíme domov!",
+  "this-is": "Toto je {name}."
 }

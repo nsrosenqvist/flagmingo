@@ -6,7 +6,7 @@ import UiButton from '../components/ui/UiButton.vue';
 import { useI18n } from '../i18n';
 import { useServices } from '../services';
 import { whenAway } from '../session';
-import { NoWebGL, type Board, type Bounds } from './board';
+import { NoWebGL, type Board, type Bounds, type Traveler } from './board';
 import { looksOf, type CountryState } from './looks';
 import { MapLoading, type MapState } from './mapLoading';
 import { readPalette } from './palette';
@@ -22,6 +22,9 @@ const {
   motion,
   asked = null,
   label,
+  flagged = [],
+  frame = null,
+  traveler = null,
 } = defineProps<{
   bounds: Bounds;
   states?: Readonly<Record<string, CountryState>>;
@@ -32,6 +35,12 @@ const {
   asked?: string | null;
   /** What a screen reader calls it, where it can say more than “Map”. */
   label?: string | undefined;
+  /** The countries that show their flag though they can be pressed. */
+  flagged?: readonly string[];
+  /** The countries a new question's map shows, where the game follows a trip; null for all of `bounds`. */
+  frame?: readonly string[] | null;
+  /** The red dot that travels, where the game has one. */
+  traveler?: Traveler | null;
 }>();
 /** The country a tap meant, or null: the sea, or land nobody asks about. And how far the map has come, from its start. */
 const emit = defineEmits<{ tap: [code: string | null]; state: [state: MapState] }>();
@@ -64,6 +73,7 @@ async function open(): Promise<void> {
       flagUrl,
       bounds,
       motion,
+      frame,
       palette: readPalette(),
       onTap: (code) => emit('tap', code),
       onState: (told) => (told === 'drawn' ? attempt.drawn() : attempt.failed()),
@@ -71,6 +81,7 @@ async function open(): Promise<void> {
   } catch (error) {
     return error instanceof NoWebGL ? attempt.impossible() : attempt.failed(error);
   }
+  if (flagged.length > 0) board.setFlagged(flagged);
   board.setLooks(looksOf(states, lit));
   darkness.addEventListener('change', repaint);
 }
@@ -94,9 +105,14 @@ whenAway(
 onMounted(open);
 
 // A new question first: a map that returns goes back to the region, then shows where the new question is.
-watch([() => asked, () => states, () => lit], ([now], [before]) => {
-  if (now !== before) board?.ask();
+watch([() => asked, () => states, () => lit, () => flagged], ([now, , , flags], [before, , , flagsBefore]) => {
+  if (now !== before) board?.ask(frame);
+  if (flags !== flagsBefore) board?.setFlagged(flags);
   board?.setLooks(looksOf(states, lit));
+});
+// After the question: a flight is brought into view from where the map then is. And once the map is drawn: a dot alone on the sea says nothing.
+watch([() => traveler, state], () => {
+  if (traveler !== null && state.value === 'drawn') board?.setTraveler(traveler);
 });
 watch(
   () => label,

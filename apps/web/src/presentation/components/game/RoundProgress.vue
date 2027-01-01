@@ -1,17 +1,28 @@
 <script setup lang="ts">
+import { computed } from 'vue';
 import { useI18n } from '../../i18n';
+import FlagImage from './FlagImage.vue';
 
 /**
  * How far a round has come: a segment a question, the answered ones filled in sunshine. Too many to tell apart are one bar, its sunshine
  * edged in the ledge's gold as a segment's is.
+ *
+ * `stamps`: the countries a trip has come to, in place of the sunshine: a passport's places, five to a row, each stamped with a flag.
  */
-const { done, total } = defineProps<{ done: number; total: number }>();
+const { done, total, stamps = null } = defineProps<{ done: number; total: number; stamps?: readonly string[] | null }>();
 const { t } = useI18n();
 const MOST_SEGMENTS = 16;
+const label = computed(() => t('play.progress', { done, total }));
 </script>
 
 <template>
-  <div class="flex h-3 w-full gap-1" role="img" :aria-label="t('play.progress', { done, total })">
+  <div v-if="stamps" class="grid w-full max-w-64 grid-cols-5 gap-x-1.5 gap-y-1" role="img" :aria-label="label" data-stamps>
+    <span v-for="n in total" :key="n" class="flex h-5 items-center justify-center">
+      <span v-if="stamps[n - 1]" class="size-full animate-pop"><FlagImage :code="stamps[n - 1]!" /></span>
+      <span v-else class="aspect-3/2 h-4 rounded-full border border-line-strong bg-surface" />
+    </span>
+  </div>
+  <div v-else class="flex h-3 w-full gap-1" role="img" :aria-label="label">
     <template v-if="total <= MOST_SEGMENTS">
       <span
         v-for="n in total"

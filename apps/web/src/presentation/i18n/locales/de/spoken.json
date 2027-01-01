@@ -7,7 +7,8 @@
     "name-country": "Welches Land?",
     "pairs": "Finde die Paare.",
     "explore": "Lerne die Flaggen.",
-    "paint": "Male die Flagge."
+    "paint": "Male die Flagge.",
+    "travel": "Um die Welt."
   },
   "place": "{name}.",
   "find": "Finde: {name}.",
@@ -30,5 +31,9 @@
   "color": "{name}",
   "part-is": "Dieser Teil ist {color}.",
   "pick-color": "Wähl zuerst eine Farbe.",
-  "painted": "Ja! Das ist die Flagge: {owner}."
+  "painted": "Ja! Das ist die Flagge: {owner}.",
+  "fly-to": "Jetzt {name}!",
+  "fly-back": "Zurück: {name}!",
+  "fly-home": "Jetzt fliegen wir nach Hause!",
+  "this-is": "Das hier ist {name}."
 }

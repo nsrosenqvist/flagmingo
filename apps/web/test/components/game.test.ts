@@ -384,6 +384,15 @@ it('progress fills a segment for each question answered', () => {
   expect(progress.findAll('span').map((segment) => segment.classes().includes('bg-select'))).toEqual([true, true, false, false, false]);
 });
 
+it('a trip’s progress is a passport’s places, each stamped with the flag of a country it came to', () => {
+  const progress = mountInApp(RoundProgress, { props: { done: 2, total: 5, stamps: ['SE', 'NO'] } });
+  expect(progress.attributes('aria-label')).toBe('2 of 5 done');
+  expect(progress.findAllComponents(FlagImage).map((flag) => flag.props('code'))).toEqual(['SE', 'NO']);
+  expect(progress.element.children).toHaveLength(5);
+  // Named nowhere: the line over them asks, and says, which country it is.
+  expect(progress.findAll('img').map((image) => image.attributes('alt'))).toEqual(['', '']);
+});
+
 it('progress is one bar when there are too many questions to tell segments apart', () => {
   const progress = mountInApp(RoundProgress, { props: { done: 49, total: 196 } });
   expect(progress.findAll('span')).toHaveLength(1);

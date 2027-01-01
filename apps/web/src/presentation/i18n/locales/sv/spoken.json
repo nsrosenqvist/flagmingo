@@ -7,7 +7,8 @@
     "name-country": "Vilket land?",
     "pairs": "Hitta paren.",
     "explore": "Lär dig flaggorna.",
-    "paint": "Måla flaggan."
+    "paint": "Måla flaggan.",
+    "travel": "Jorden runt."
   },
   "place": "{name}.",
   "find": "Kan du hitta {name}?",
@@ -30,5 +31,9 @@
   "color": "{name}",
   "part-is": "Den här delen är {color}.",
   "pick-color": "Välj en färg först.",
-  "painted": "Ja! Det är {owner} flagga."
+  "painted": "Ja! Det är {owner} flagga.",
+  "fly-to": "Till {name}!",
+  "fly-back": "Tillbaka till {name}!",
+  "fly-home": "Nu flyger vi hem!",
+  "this-is": "Det här är {name}."
 }

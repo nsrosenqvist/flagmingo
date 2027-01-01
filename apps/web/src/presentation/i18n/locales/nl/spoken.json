@@ -7,7 +7,8 @@
     "name-country": "Welk land?",
     "pairs": "Zoek de paren.",
     "explore": "Leer de vlaggen.",
-    "paint": "Kleur de vlag."
+    "paint": "Kleur de vlag.",
+    "travel": "De wereld rond."
   },
   "place": "{name}.",
   "find": "Zoek: {name}.",
@@ -30,5 +31,9 @@
   "color": "{name}",
   "part-is": "Dit stukje is {color}.",
   "pick-color": "Kies eerst een kleur.",
-  "painted": "Ja! Dit is de vlag: {owner}."
+  "painted": "Ja! Dit is de vlag: {owner}.",
+  "fly-to": "Naar {name}!",
+  "fly-back": "Terug naar {name}!",
+  "fly-home": "Nu vliegen we naar huis!",
+  "this-is": "Dit is {name}."
 }

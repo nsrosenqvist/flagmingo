@@ -7,7 +7,8 @@
     "name-country": "Liema pajjiż?",
     "pairs": "Sib il-pari.",
     "explore": "Tgħallem il-bnadar.",
-    "paint": "Lewwen il-bandiera."
+    "paint": "Lewwen il-bandiera.",
+    "travel": "Dawra tad-dinja."
   },
   "place": "{name}.",
   "find": "Sib: {name}.",
@@ -30,5 +31,9 @@
   "color": "{name}",
   "part-is": "Il-kulur ta’ din il-parti hu {color}.",
   "pick-color": "L-ewwel agħżel kulur.",
-  "painted": "Iva! Din hi l-bandiera: {owner}."
+  "painted": "Iva! Din hi l-bandiera: {owner}.",
+  "fly-to": "Issa {name}!",
+  "fly-back": "Tir lura lejn: {name}!",
+  "fly-home": "Issa ntiru lura d-dar!",
+  "this-is": "Dan il-pajjiż hu: {name}."
 }

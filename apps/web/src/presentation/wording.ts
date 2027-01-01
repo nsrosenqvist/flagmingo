@@ -75,6 +75,10 @@ export const WORDINGS: Wordings = {
   'part-is': ({ color }) => t('spoken.part-is', { color: colorName(color) }),
   'pick-color': () => t('spoken.pick-color'),
   painted: ({ code }, namesOf) => t('spoken.painted', { owner: namesOf(code).owner }),
+  'fly-to': ({ code }, namesOf) => t('spoken.fly-to', { name: namesOf(code).name }),
+  'fly-back': ({ code }, namesOf) => t('spoken.fly-back', { name: namesOf(code).name }),
+  'fly-home': () => t('spoken.fly-home'),
+  'this-is': ({ code }, namesOf) => t('spoken.this-is', { name: namesOf(code).name }),
 };
 
 /** A line in the game's language: one wording, for the screen and the voice, with the name in the form its medium takes. */

@@ -56,6 +56,7 @@
   --tint-grape: #8e6cef;
   --tint-teal: #2ebfa5;
   --tint-lime: #b7d84b;
+  --tint-orchid: #e08be0;
 
   --map-sea: #a9ddf5;
   --map-scenery: #e9e0c6;
@@ -66,6 +67,9 @@
   --map-border: #5f7493;
   --map-lit-line: #946200;
   --map-strong: #17305a;
+  /* The red dot that travels, and its white edge, which shows it on land, sea and flags alike: the same in both themes. */
+  --map-traveler: #d81e2c;
+  --map-traveler-edge: #ffffff;
 }
 
 /* The night sky: a deep navy page, its pieces a lighter navy on darker ledges, the accents tuned to be read on them. */
@@ -109,6 +113,7 @@
     --tint-grape: #8466e6;
     --tint-teal: #22a58f;
     --tint-lime: #9cbf34;
+    --tint-orchid: #c46fc6;
 
     --map-sea: #122e4f;
     --map-scenery: #2f3d5a;
@@ -119,6 +124,8 @@
     --map-border: #0b1530;
     --map-lit-line: #946200;
     --map-strong: #ffffff;
+    --map-traveler: #d81e2c;
+    --map-traveler-edge: #ffffff;
   }
 }
 
@@ -160,6 +167,7 @@
   --color-tint-grape: var(--tint-grape);
   --color-tint-teal: var(--tint-teal);
   --color-tint-lime: var(--tint-lime);
+  --color-tint-orchid: var(--tint-orchid);
   --color-sea: var(--map-sea);
   --color-land: var(--map-open);
   --color-scenery: var(--map-scenery);
@@ -586,6 +594,30 @@
   }
   .map-hint > span {
     @apply block size-16 animate-beat rounded-full border-4 border-hint ring-2 ring-surface;
+  }
+  /* The red dot that travels over the map and the thin line behind it (TravelerMark.ts). It lets taps through to the countries. */
+  .map-traveler {
+    @apply pointer-events-none absolute inset-0 size-full;
+  }
+  .map-trail,
+  .map-trail-edge {
+    fill: none;
+    stroke: var(--map-traveler);
+    stroke-width: 2.5px;
+    stroke-linecap: round;
+  }
+  .map-trail-edge {
+    stroke: var(--map-traveler-edge);
+    stroke-width: 5px;
+  }
+  .map-traveler-dot {
+    fill: var(--map-traveler);
+  }
+  .map-traveler-edge {
+    fill: var(--map-traveler-edge);
+  }
+  .map-traveler-line {
+    fill: var(--map-border);
   }
 }
 

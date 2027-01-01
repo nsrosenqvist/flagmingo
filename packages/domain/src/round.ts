@@ -9,7 +9,7 @@ import {
   type OptionRule,
   type QuestionsDefinition,
 } from './modes';
-import { areTwins, askable, clashingLast, lookAlike } from './pool';
+import { areTwins, askable, asked, lookAlike } from './pool';
 import { shuffled, type Random } from './random';
 import { countriesNamed, foldName, type AcceptedNames } from './typed';
 
@@ -159,17 +159,6 @@ export function startRound({ mode, level, countries, region, random, options, ag
     optionCount: only(options ?? start, start, max),
     inARow: { right: 0, missed: 0 },
   });
-}
-
-/**
- * The round's countries, each of them once: up to a third that were missed before, the rest by chance, in any order. Two whose flags
- * can't be told apart would read as the same one twice: they share a round only where there are too few others, or it asks about all.
- */
-function asked(pool: readonly CountryFacts[], wanted: number, again: readonly string[], random: Random): CountryFacts[] {
-  const missedBefore = [...new Set(again)].flatMap((code) => pool.find((country) => country.code === code) ?? []);
-  const missed = clashingLast(missedBefore, areTwins).slice(0, Math.max(1, Math.floor(wanted / 3)));
-  const others = pool.filter((country) => !missed.includes(country));
-  return shuffled(clashingLast([...missed, ...others], areTwins).slice(0, wanted), random);
 }
 
 /** The answer's lookalikes among the others, in its own order: the likest first. */

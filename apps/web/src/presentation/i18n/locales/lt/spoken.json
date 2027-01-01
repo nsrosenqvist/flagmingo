@@ -7,7 +7,8 @@
     "name-country": "Kuri tai šalis?",
     "pairs": "Rask poras.",
     "explore": "Pažink vėliavas.",
-    "paint": "Nuspalvink vėliavą."
+    "paint": "Nuspalvink vėliavą.",
+    "travel": "Aplink pasaulį."
   },
   "place": "{name}.",
   "find": "Rask: {name}.",
@@ -30,5 +31,9 @@
   "color": "{name}",
   "part-is": "Ši dalis {color}.",
   "pick-color": "Pirma pasirink spalvą.",
-  "painted": "Taip! Tai vėliava: {owner}."
+  "painted": "Taip! Tai vėliava: {owner}.",
+  "fly-to": "Čia: {name}!",
+  "fly-back": "Atgal: {name}!",
+  "fly-home": "Dabar skrendame namo!",
+  "this-is": "Čia yra {name}."
 }

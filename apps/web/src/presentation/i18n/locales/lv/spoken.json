@@ -7,7 +7,8 @@
     "name-country": "Kura ir šī valsts?",
     "pairs": "Atrodi pārus.",
     "explore": "Iepazīsti karogus.",
-    "paint": "Izkrāso karogu."
+    "paint": "Izkrāso karogu.",
+    "travel": "Apkārt pasaulei."
   },
   "place": "{name}.",
   "find": "Atrodi: {name}.",
@@ -30,5 +31,9 @@
   "color": "{name}",
   "part-is": "Šis gabals ir {color}.",
   "pick-color": "Vispirms izvēlies krāsu.",
-  "painted": "Jā! Tas ir karogs: {owner}."
+  "painted": "Jā! Tas ir karogs: {owner}.",
+  "fly-to": "Te: {name}!",
+  "fly-back": "Atpakaļ: {name}!",
+  "fly-home": "Tagad lidojam mājās!",
+  "this-is": "Šī ir {name}."
 }

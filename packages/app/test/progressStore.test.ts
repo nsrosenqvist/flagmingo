@@ -8,7 +8,7 @@ const KEY = 'progress.v1';
 describe('the progress kept', () => {
   it('comes back as it was', () => {
     const store = new MemoryStore();
-    const progress: Progress = { rounds: 4, countries: { SE: { found: 3, missed: null }, NO: { found: 0, missed: 4 } }, options: { 'find-flag': 3 } };
+    const progress: Progress = { rounds: 4, countries: { SE: { found: 3, missed: null }, NO: { found: 0, missed: 4 } }, options: { 'find-flag': 3 }, trips: 2 };
     writeProgress(store, progress);
     expect(readProgress(store)).toEqual(progress);
     expect([...store.values.keys()]).toEqual([KEY]);
@@ -29,6 +29,7 @@ describe('the progress kept', () => {
       rounds: 2,
       countries: { SE: { found: 2, missed: null }, FI: { found: 1, missed: null }, IS: { found: 1, missed: 2 } },
       options: { 'find-flag': 3 },
+      trips: 0,
     });
   });
 });

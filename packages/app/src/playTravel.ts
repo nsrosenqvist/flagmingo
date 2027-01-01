@@ -1,0 +1,118 @@
+import { flyTo, goOnFrom, land, startTrip, toAskAgain, viewOfTrip, withTrip, type Progress, type Trip, type TripView } from '@flags/domain';
+import { countriesOf, type GameChoice } from './choice';
+import { readProgress } from './progressStore';
+import { GameSession, type GamePorts } from './session';
+import { cueForLanding, cueForTrip, linesForTrip, type Line } from './spoken';
+
+/** How long a flight takes, near or far. */
+export const FLIGHT_MS = 1500;
+
+export interface TravelChoice extends GameChoice {
+  /** The country the device is set to, if any: the trip starts there, where it is in the player's home region. */
+  readonly own: string | null;
+  /** Whether the traveler flies over the map. Not where the device asks for less motion: it is there at once. */
+  readonly flies: boolean;
+}
+
+/** Starts a trip: a mode whose definition's `play` is `travel`. A country on the map is tapped by its code. */
+export function playTravel(choice: TravelChoice, ports: GamePorts): TravelSession {
+  return new TravelSession(choice, ports);
+}
+
+export class TravelSession extends GameSession<TripView, string> {
+  readonly #flies: boolean;
+  #trip: Trip;
+  #view: TripView;
+
+  constructor(choice: TravelChoice, ports: GamePorts) {
+    const { level, region, home, own, flies } = choice;
+    const { catalog, random, store } = ports;
+    super(ports);
+    this.#flies = flies;
+    const progress = readProgress(store);
+    this.#trip = startTrip({
+      level,
+      countries: countriesOf(choice, catalog),
+      bounds: region.bounds,
+      home: catalog.countries.filter(({ code }) => home.countries.includes(code)),
+      own,
+      trips: progress.trips,
+      random,
+      again: toAskAgain(progress),
+    });
+    this.#view = viewOfTrip(this.#trip);
+    // Where there is nowhere to fly, the trip is over before it starts.
+    if (this.#view.stage === 'over') this.finish(level);
+    else this.open(choice, 'travel', cueForTrip(this.#view));
+  }
+
+  get view(): TripView {
+    return this.#view;
+  }
+
+  /** Where to fly, until the traveler is there; then what was said of it, and at last the end. */
+  get asked(): readonly Line[] {
+    const { stage } = this.#view;
+    return stage === 'asking' || stage === 'flying' ? linesForTrip(this.#view) : this.said;
+  }
+
+  tap(code: string): void {
+    if (this.left) return;
+    const { trip, outcome } = flyTo(this.#trip, code);
+    if (outcome.kind === 'ignored') return;
+    this.#show(trip);
+    this.#takeOff();
+    this.changed();
+  }
+
+  /** Says the ask again; once the trip is over, the end. */
+  repeat(): void {
+    if (this.left) return;
+    if (this.#view.stage === 'over') this.sayAgain();
+    else this.say(cueForTrip(this.#view));
+    this.changed();
+  }
+
+  /** On the way, at the landing; once landed, at the next ask, or on the way home. */
+  protected goOn(): void {
+    const { stage } = this.#view;
+    if (this.left || (stage !== 'flying' && stage !== 'landed')) return;
+    this.stopWaiting();
+    if (stage === 'flying') this.#land();
+    else this.#goOn();
+    this.changed();
+  }
+
+  /** The traveler has left: it lands when the flight is over, at a press before that, or at once where nothing flies. */
+  #takeOff(): void {
+    if (!this.#flies) return this.#land();
+    this.goOnSoon(FLIGHT_MS);
+    this.holdNext();
+  }
+
+  #land(): void {
+    const { trip, outcome } = land(this.#trip);
+    this.#show(trip);
+    if (outcome.kind === 'home') return this.finish(this.#view.level);
+    if (outcome.kind === 'arrived') {
+      this.goOnSoon();
+      this.holdNext();
+    }
+    this.say(cueForLanding(this.#view, outcome));
+  }
+
+  #goOn(): void {
+    this.#show(goOnFrom(this.#trip));
+    this.say(cueForTrip(this.#view));
+    if (this.#view.stage === 'flying') this.#takeOff();
+  }
+
+  #show(trip: Trip): void {
+    this.#trip = trip;
+    this.#view = viewOfTrip(trip);
+  }
+
+  protected addedTo(progress: Progress): Progress {
+    return withTrip(progress, this.#trip);
+  }
+}

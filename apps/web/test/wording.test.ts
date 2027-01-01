@@ -58,6 +58,10 @@ const EVERY_KIND: { readonly [K in Line['kind']]: Extract<Line, { readonly kind:
   'part-is': { kind: 'part-is', color: 'blue' },
   'pick-color': { kind: 'pick-color' },
   painted: { kind: 'painted', code: 'NL' },
+  'fly-to': { kind: 'fly-to', code: 'NL' },
+  'fly-back': { kind: 'fly-back', code: 'NL' },
+  'fly-home': { kind: 'fly-home' },
+  'this-is': { kind: 'this-is', code: 'NL' },
 };
 
 describe('every kind of line', () => {
@@ -91,6 +95,10 @@ describe('every kind of line', () => {
       'part-is': 'This part is blue.',
       'pick-color': 'Pick a color first.',
       painted: 'Yes! That’s the Netherlands’ flag.',
+      'fly-to': 'Fly to the Netherlands!',
+      'fly-back': 'Fly back to the Netherlands!',
+      'fly-home': 'Now we fly home!',
+      'this-is': 'This is the Netherlands.',
     });
   });
 

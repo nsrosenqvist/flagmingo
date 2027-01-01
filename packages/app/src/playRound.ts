@@ -16,8 +16,7 @@ import {
 } from '@flags/domain';
 import { readProgress } from './progressStore';
 import { countriesOf, type GameChoice } from './choice';
-import type { Timer } from './ports';
-import { GameSession, GO_ON_GUARD_MS, type GamePorts } from './session';
+import { GameSession, type GamePorts } from './session';
 import { cueForAnswer, cueForQuestion, linesForQuestion, type Line } from './spoken';
 
 /** A round's choice. A written answer is compared with every country's name in `locale` (`CountryCatalog.acceptedNamesIn`). */
@@ -36,14 +35,10 @@ export class RoundSession extends GameSession<RoundView, string> {
   readonly #names: AcceptedNames;
   #round: Round;
   #view: RoundView;
-  /** Ends the moment after a right answer in which a tap doesn't go on; null outside it. */
-  #guard: (() => void) | null = null;
-  readonly #timer: Timer;
 
   constructor(choice: RoundChoice, ports: GamePorts) {
     const { mode, level, region, locale } = choice;
     super(ports);
-    this.#timer = ports.timer;
     this.#names = ports.catalog.acceptedNamesIn(locale);
     const progress = readProgress(ports.store);
     this.#round = startRound({
@@ -85,11 +80,6 @@ export class RoundSession extends GameSession<RoundView, string> {
     this.changed();
   }
 
-  /** Nothing in the first moment after a right answer (`GO_ON_GUARD_MS`): a double tap is one answer. */
-  override next(): void {
-    if (this.#guard === null) this.goOn();
-  }
-
   protected goOn(): void {
     if (this.left || !this.#view.answered) return;
     this.stopWaiting();
@@ -104,26 +94,10 @@ export class RoundSession extends GameSession<RoundView, string> {
     this.#show(round);
     if (outcome.kind === 'right') {
       this.goOnSoon();
-      this.#guard = this.#timer.after(GO_ON_GUARD_MS, () => (this.#guard = null));
+      this.holdNext();
     }
     this.say(cueForAnswer(this.#view, outcome));
     this.changed();
-  }
-
-  override pause(): void {
-    super.pause();
-    this.#endGuard();
-  }
-
-  override leave(): void {
-    super.leave();
-    this.#endGuard();
-  }
-
-  /** Back from a pause or gone, a tap is no second tap of the answer. */
-  #endGuard(): void {
-    this.#guard?.();
-    this.#guard = null;
   }
 
   #show(round: Round): void {

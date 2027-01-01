@@ -20,7 +20,7 @@ export function readProgress(store: KeyValueStore): Progress {
     const count = keptOptions[mode];
     if (isCount(count)) options[mode] = count;
   }
-  return { rounds: isCount(kept.rounds) ? kept.rounds : 0, countries, options };
+  return { rounds: isCount(kept.rounds) ? kept.rounds : 0, countries, options, trips: isCount(kept.trips) ? kept.trips : 0 };
 }
 
 export function writeProgress(store: KeyValueStore, progress: Progress): void {

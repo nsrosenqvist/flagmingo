@@ -6,6 +6,11 @@ import type { ShapeCollection } from '@flags/countries';
  */
 export const middleOf = ([west, , east]: readonly [number, number, number, number]): number => (west + east) / 2;
 
+/** Bounds that go all the way round the world, turned until `longitude` is their middle; any others as they are. */
+export function turnedTo([west, south, east, north]: readonly [number, number, number, number], longitude: number): readonly [number, number, number, number] {
+  return east - west < 360 ? [west, south, east, north] : [longitude - 180, south, longitude + 180, north];
+}
+
 const halfTurns = (longitude: number): number => Math.floor((longitude + 180) / 360);
 
 /** A longitude, turned. */

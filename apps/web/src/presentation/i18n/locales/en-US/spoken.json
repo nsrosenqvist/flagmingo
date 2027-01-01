@@ -7,7 +7,8 @@
     "name-country": "Which country?",
     "pairs": "Find the pairs.",
     "explore": "Learn the flags.",
-    "paint": "Color the flag."
+    "paint": "Color the flag.",
+    "travel": "Around the world."
   },
   "place": "{name}.",
   "find": "Can you find {name}?",
@@ -30,5 +31,9 @@
   "color": "{name}",
   "part-is": "This part is {color}.",
   "pick-color": "Pick a color first.",
-  "painted": "Yes! That’s {owner} flag."
+  "painted": "Yes! That’s {owner} flag.",
+  "fly-to": "Fly to {name}!",
+  "fly-back": "Fly back to {name}!",
+  "fly-home": "Now we fly home!",
+  "this-is": "This is {name}."
 }
