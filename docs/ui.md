@@ -22,8 +22,8 @@ Screens in `presentation/screens/`, pieces in `presentation/components/`.
 
 | Pattern | Reference | Pieces |
 | --- | --- | --- |
-| A choice by pictures | `HomeScreen`, `RegionsScreen` (a game's page) | `CardScreen`, laying `ChoiceCard`s out in a grid: two or three across on a phone; on a tablet and a desk as large as the screen allows (`cardsOf`). One card alone (*Play*) is `alone`: as large as the room, its word larger, beside its picture on a phone held sideways |
-| A choice of one of a few | `RegionsScreen` (the level), `SettingsScreen` | `SegmentedChoice`, with an icon per option where a child picks by it |
+| A choice by pictures | `HomeScreen`, `GamePage` (a game's page) | `CardScreen`, laying `ChoiceCard`s out in a grid: two or three across on a phone; on a tablet and a desk as large as the screen allows (`cardsOf`). One card alone (*Play*) is `alone`: as large as the room, its word larger, beside its picture on a phone held sideways |
+| A choice of one of a few | `GamePage` (the level), `SettingsScreen` | `SegmentedChoice`, with an icon per option where a child picks by it |
 | A choice of one of many | `SettingsScreen` (the part of the world) | a quiet `UiButton` with the choice's name, opening a `Sheet` with a `stacked` `SegmentedChoice`; a press, Enter or Space chooses and closes, the arrow keys move without closing |
 | A choice of one of many, each option in a language of its own | `SettingsScreen` (the language) | `SelectChoice`: the device's own list (a native `<select>`) on a white piece, labelled above, each option in its own `lang` |
 | Settings, or a page to read | `SettingsScreen`, `SourcesScreen` | `screen screen-narrow`, `SegmentedChoice`, `SelectChoice`, `UiButton` |

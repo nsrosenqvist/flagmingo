@@ -279,7 +279,7 @@ Chosen in the build:
   - Back from a game is its page, where the level can be changed.
   - Turned down: starting at once at the last level, with a small level button on the game's card at home. It saves a press, but a small
     finger hits the button by mistake, and it is easy to miss.
-- **2027-01-02, in the build:** an address of a game in a place that its level doesn't have opens the game's page, never the game at
+- **2027-01-02, in the build:** an address of a game in a place that its page doesn't offer at its level opens that page, never the game at
   another level than the one it was last played at. Learn the flags is opened on the whole world, as easy always was: on medium and hard it
   had a choice of place, which is gone from the screens (an address still opens one). A game says its name as it is pressed at home, on every
   level, so an easy game no longer says it again as it opens.

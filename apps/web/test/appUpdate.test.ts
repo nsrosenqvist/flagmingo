@@ -17,7 +17,7 @@ describe('a newer version takes over', () => {
     [HOME, 'start', true],
     [HOME, 'hidden', true],
     [shown({ name: 'settings' }), 'hidden', true],
-    [shown({ name: 'regions', mode: 'map-find' }), 'start', true],
+    [shown({ name: 'game', mode: 'map-find' }), 'start', true],
     [HOME, 'shown', false],
     [GAME, 'start', false],
     [GAME, 'hidden', false],
@@ -26,8 +26,8 @@ describe('a newer version takes over', () => {
 
   it('asks the screen shown, which an address can’t pass for', () => {
     // @ts-expect-error The address of a page that a game doesn’t have, and so starts it, isn't the screen shown.
-    expect(mayTakeOver({ name: 'regions', mode: 'explore' }, 'start')).toBe(true);
-    expect(mayTakeOver(shown({ name: 'regions', mode: 'explore' }), 'start')).toBe(false);
+    expect(mayTakeOver({ name: 'game', mode: 'explore' }, 'start')).toBe(true);
+    expect(mayTakeOver(shown({ name: 'game', mode: 'explore' }), 'start')).toBe(false);
   });
 });
 

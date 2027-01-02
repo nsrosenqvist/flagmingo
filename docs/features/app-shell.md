@@ -44,7 +44,7 @@ The screens, the settings, the voice, the pieces games are drawn with, and the m
 - Learn the flags shows its flags in the order of their names, in the player's language.
 - **Flags found** in the games so far are behind a button in Learn the flags. Before the first, a line says how they come there.
 - **The address** holds the open screen (`#/play/map-find/nordics`), so a reload stays, at the level the game was last played at. One that names a place the
-  game's level doesn't have, or that there isn't, opens the game's page, and the address becomes the page's; one that names no screen opens home.
+  game's page doesn't offer at that level, or that there isn't, opens the game's page, and the address becomes the page's; one that names no screen opens home.
 - **Back** (the device's, the browser's or the button) closes what opened last: a sheet, then the screen: from a game to its page, from
   there home. So it does from a game opened by its address; from any other such screen it goes home. The end's *Home* leaves nothing to go back to. In the Android app Back from home puts the app in the background, and so does a
   Back the page is too busy to answer within a second; the page then leaves the screen as it was.

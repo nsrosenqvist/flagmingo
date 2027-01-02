@@ -4,9 +4,9 @@ import { updateQuietly } from './presentation/appUpdate';
 import { useIconStyle } from './presentation/iconStyle';
 import { hashOf, useNavigation } from './presentation/navigation';
 import { useReadAloud } from './presentation/readAloud/useReadAloud';
+import GamePage from './presentation/screens/GamePage.vue';
 import HomeScreen from './presentation/screens/HomeScreen.vue';
 import PlayScreen from './presentation/screens/PlayScreen.vue';
-import RegionsScreen from './presentation/screens/RegionsScreen.vue';
 import SettingsScreen from './presentation/screens/SettingsScreen.vue';
 import SourcesScreen from './presentation/screens/SourcesScreen.vue';
 import { screenOf } from './presentation/screenShown';
@@ -36,7 +36,7 @@ onScopeDispose(updateQuietly(updates, screen, document));
 
 <template>
   <HomeScreen v-if="screen.name === 'home'" />
-  <RegionsScreen v-else-if="screen.name === 'regions'" :key="screen.mode" :mode="screen.mode" />
+  <GamePage v-else-if="screen.name === 'game'" :key="screen.mode" :mode="screen.mode" />
   <PlayScreen v-else-if="screen.name === 'play'" :key="`${screen.mode} ${screen.region}`" :mode="screen.mode" :region="screen.region" />
   <SettingsScreen v-else-if="screen.name === 'settings'" />
   <SourcesScreen v-else />

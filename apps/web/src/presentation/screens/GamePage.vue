@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { linesForStart, regionsFor, startOf } from '@flags/app';
+import { linesForStart, placesFor, startOf } from '@flags/app';
 import { levelsOf, type Level, type ModeId } from '@flags/domain';
 import { Sprout, TreeDeciduous, Trees } from '@lucide/vue';
 import { computed, shallowRef } from 'vue';
@@ -41,10 +41,7 @@ const sayLevel = (picked: Level): void => voice.sayText(t(`home.levels.${picked}
 /** Where the game starts at the level marked with no choice of place, which has one card. */
 const start = computed(() => startOf(mode, level.value, catalog));
 /** The places with a card under a level. */
-const placesAt = (at: Level) => {
-  const only = startOf(mode, at, catalog);
-  return only ? [only] : regionsFor(mode, at, settings.home, catalog);
-};
+const placesAt = (at: Level) => placesFor(mode, at, settings.home, catalog);
 const counts = computed(() => levels.map(({ value }) => placesAt(value).length));
 const regions = computed(() =>
   placesAt(level.value).map(({ id, countries }) => ({

@@ -22,3 +22,9 @@ export function startOf(mode: ModeId, level: Level, { regions }: Places): Region
   const kind = definition && placeOf(definition);
   return kind ? regions.find((region) => region.kind === kind) : undefined;
 }
+
+/** The places a game's page offers at a level: the one it starts in where there is no choice (`startOf`), else those to pick from (`regionsFor`). */
+export function placesFor(mode: ModeId, level: Level, home: Region, places: Places): readonly Region[] {
+  const start = startOf(mode, level, places);
+  return start ? [start] : regionsFor(mode, level, home, places);
+}

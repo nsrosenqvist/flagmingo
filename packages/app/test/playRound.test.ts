@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { definitionOf, LEVELS, modesFor, type Level, type ModeId } from '@flags/domain';
+import { definitionOf, LEVELS, MODES, type Level, type ModeId } from '@flags/domain';
 import { DOUBLE_TAP_MS, GO_ON_GUARD_MS, PAUSE_MS, playRound, readProgress, type Line, type RoundSession, type Sound, type Timer } from '../src/index';
 import { linesForOpening } from '../src/spoken';
 import { COUNTRIES, EUROPE, HOME, MemoryCatalog, nameOf, ports, region, seeded } from './fixtures';
@@ -306,7 +306,7 @@ describe('a round being played', () => {
 
 describe('the answer', () => {
   const QUESTION_MODES = LEVELS.flatMap((level) =>
-    modesFor(level)
+    MODES.filter((mode) => definitionOf(mode, level))
       .filter((mode) => definitionOf(mode, level)!.play === 'questions')
       .map((mode) => ({ mode, level })),
   );
@@ -338,7 +338,7 @@ describe('the answer', () => {
 
 describe('the question bar', () => {
   const QUESTION_MODES = LEVELS.flatMap((level) =>
-    modesFor(level)
+    MODES.filter((mode) => definitionOf(mode, level))
       .filter((mode) => definitionOf(mode, level)!.play === 'questions')
       .map((mode) => ({ mode, level })),
   );

@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { definitionOf, hasChoices, LEVELS, levelsOf, MODES, modesFor, placeOf } from '../src/index';
+import { definitionOf, hasChoices, LEVELS, levelsOf, MODES, placeOf } from '../src/index';
+import { modesFor } from './modesFor';
 
 describe('the modes', () => {
   it('stand with those of easy first, for a child who can’t read', () => {
@@ -21,11 +22,10 @@ describe('the modes', () => {
     expect(modesFor('hard')).toEqual(['find-flag', 'map-find', 'pairs', 'paint', 'travel', 'explore', 'name-flag', 'name-country']);
   });
 
-  it('has a definition exactly where a level offers the mode', () => {
+  it('defines each mode at a level as that mode at that level', () => {
     for (const level of LEVELS) {
       for (const mode of MODES) {
         const definition = definitionOf(mode, level);
-        expect(definition !== null).toBe(modesFor(level).includes(mode));
         if (definition) expect(definition).toMatchObject({ mode, level });
       }
     }

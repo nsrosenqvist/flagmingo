@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { homeRegionOf, regionsFor, startOf } from '../src/index';
+import { homeRegionOf, placesFor, regionsFor, startOf } from '../src/index';
 import { MemoryCatalog } from './fixtures';
 
 const catalog = new MemoryCatalog();
@@ -19,5 +19,12 @@ describe('the places of a game', () => {
   it('are the world where there is no choice of where, and the player’s to pick elsewhere', () => {
     expect(startOf('pairs', 'easy', catalog)?.id).toBe('world');
     expect(startOf('pairs', 'medium', catalog)).toBeUndefined();
+  });
+
+  it('are on its page that one alone where there is no choice, whatever regions the game suits, and else all there are to pick', () => {
+    const on = (level: 'easy' | 'medium') => placesFor('pairs', level, homeRegionOf('nordics', catalog)!, catalog).map(({ id }) => id);
+    expect(on('easy')).toEqual(['world']);
+    expect(on('medium')).toEqual(regionsFor('pairs', 'medium', homeRegionOf('nordics', catalog)!, catalog).map(({ id }) => id));
+    expect(on('medium')).toContain('europe');
   });
 });

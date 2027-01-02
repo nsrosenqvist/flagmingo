@@ -16,7 +16,7 @@ import CardScreen from './CardScreen.vue';
 import { MODE_TINTS } from './modeTints';
 import ModePicture from './ModePicture.vue';
 
-/** Every game, each at a level of its own, which is chosen on its page (`RegionsScreen`). */
+/** Every game, each at a level of its own, which is chosen on its page (`GamePage`). */
 const { t } = useI18n();
 const { catalog } = useServices();
 const navigation = useNavigation();

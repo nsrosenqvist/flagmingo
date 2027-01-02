@@ -248,11 +248,6 @@ export function definitionOf(mode: ModeId, level: Level): ModeDefinition | null 
   return rules ? { mode, level, joins: null, ...PER_LEVEL[level], ...rules } : null;
 }
 
-/** The modes a level has. */
-export function modesFor(level: Level): readonly ModeId[] {
-  return MODES.filter((mode) => RULES[mode][level]);
-}
-
 /** The levels a player chooses between in a game, the easiest first: those it has, but for one with the very rules of an easier one. */
 export function levelsOf(mode: ModeId): readonly [Level, ...Level[]] {
   const rules = RULES[mode];

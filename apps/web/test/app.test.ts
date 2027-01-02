@@ -67,7 +67,7 @@ describe('home', () => {
     await press(app, 'Easy');
     expect(cards(app)).toEqual(['Play']);
     expect(app.device.speaker.said).toEqual(['Find the pairs.', 'Medium', 'Medium', 'Easy']);
-    expect(app.device.navigation.route.value).toEqual({ name: 'regions', mode: 'pairs' });
+    expect(app.device.navigation.route.value).toEqual({ name: 'game', mode: 'pairs' });
   });
 
   it('says the game’s name once: on easy the first question follows, after the place where one was chosen', async () => {
@@ -113,7 +113,7 @@ describe('home', () => {
     await press(app, 'Europe');
     expect(app.findAll('[data-state="down"]')).toHaveLength(12);
     await press(app, 'Back');
-    expect([app.device.navigation.route.value, marked(app)]).toEqual([{ name: 'regions', mode: 'pairs' }, 'Medium']);
+    expect([app.device.navigation.route.value, marked(app)]).toEqual([{ name: 'game', mode: 'pairs' }, 'Medium']);
     await press(app, 'Back');
     await press(app, 'Find the flag');
     expect(marked(app)).toBe('Easy');

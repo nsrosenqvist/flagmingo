@@ -15,15 +15,13 @@ const { label, tint, reading, alone = false } = defineProps<{ label: string; tin
 </script>
 
 <template>
-  <button
-    v-readable="reading ?? label"
-    type="button"
-    class="press-card flex w-full flex-col items-center"
-    :class="{ 'alone short:h-full short:flex-row': alone }"
-  >
+  <button v-readable="reading ?? label" type="button" class="press-card flex w-full flex-col items-center" :class="{ 'short:h-full short:flex-row': alone }">
     <span
       class="stage flex w-full items-center justify-center overflow-hidden"
-      :class="[tint ? TINTS[tint] : 'bg-fill', { 'short:aspect-auto! short:h-full short:w-3/5': alone }]"
+      :class="[
+        tint ? TINTS[tint] : 'bg-fill',
+        { 'short:aspect-auto! short:h-full short:w-3/5 short:[--stage-corners:var(--corner)_0_0_var(--corner)]': alone },
+      ]"
       :style="{ aspectRatio: CHOICE_CARD.picture }"
       aria-hidden="true"
       ><slot
@@ -37,15 +35,9 @@ const { label, tint, reading, alone = false } = defineProps<{ label: string; tin
 </template>
 
 <style scoped>
-/* The card's own corners, inside its border. */
+/* The card's own corners, inside its border: over the name, or beside it (`alone`). */
 .stage {
   --corner: calc(var(--radius-card) - var(--card-border, 2px));
-  border-radius: var(--corner) var(--corner) 0 0;
-}
-/* `short` in styles.css, where the card's picture stands beside its name. */
-@media (max-height: 30rem) and (min-width: 36rem) {
-  .alone > .stage {
-    border-radius: var(--corner) 0 0 var(--corner);
-  }
+  border-radius: var(--stage-corners, var(--corner) var(--corner) 0 0);
 }
 </style>

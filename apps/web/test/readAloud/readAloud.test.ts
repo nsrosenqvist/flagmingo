@@ -79,7 +79,7 @@ describe('a finger held on a game', () => {
     await lift(tile);
     await hold(app, tile, HOLD_MS - 1);
     await lift(tile);
-    expect(app.device.navigation.route.value).toEqual({ name: 'regions', mode: 'find-flag' });
+    expect(app.device.navigation.route.value).toEqual({ name: 'game', mode: 'find-flag' });
   });
 
   it('takes only the hold’s own click: one that comes later, as from a screen reader, or after a key, is a press', async () => {
@@ -89,7 +89,7 @@ describe('a finger held on a game', () => {
     await app.device.timer.pass(CLICK_MS);
     control(app, 'Find on the map').click();
     await flushPromises();
-    expect(app.device.navigation.route.value).toEqual({ name: 'regions', mode: 'map-find' });
+    expect(app.device.navigation.route.value).toEqual({ name: 'game', mode: 'map-find' });
 
     await hold(app, control(app, 'The Nordics'));
     tell(control(app, 'The Nordics'), 'pointerup');
@@ -144,7 +144,7 @@ describe('a mouse', () => {
     tell(tile, 'pointerdown', { pointerType: 'mouse' });
     await app.device.timer.pass(HOLD_MS * 2);
     await lift(tile);
-    expect(app.device.navigation.route.value).toMatchObject({ name: 'regions' });
+    expect(app.device.navigation.route.value).toMatchObject({ name: 'game' });
   });
 
   it('leaves the browser a menu asked for by a key', () => {
