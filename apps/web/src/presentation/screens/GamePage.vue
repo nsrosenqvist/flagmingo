@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { linesForStart, placesFor, startOf } from '@flags/app';
 import { levelsOf, type Level, type ModeId } from '@flags/domain';
-import { Sprout, TreeDeciduous, Trees } from '@lucide/vue';
+import { Play, Sprout, TreeDeciduous, Trees } from '@lucide/vue';
 import { computed, shallowRef } from 'vue';
 import FlagImage from '../components/game/FlagImage.vue';
 import ChoiceCard from '../components/ui/ChoiceCard.vue';
@@ -63,10 +63,12 @@ function play(region: string): void {
     <template v-if="levels.length > 1" #above>
       <SegmentedChoice v-model="level" :label="t('home.level')" label-hidden :options="levels" @pick="sayLevel" />
     </template>
-    <template #default="{ place }">
+    <template #default="{ place, beside }">
       <ChoiceCard
         v-if="start"
         alone
+        :beside
+        :icon="Play"
         :label="t('home.play')"
         :reading="linesForStart(level, mode)"
         :tint="MODE_TINTS[mode]"

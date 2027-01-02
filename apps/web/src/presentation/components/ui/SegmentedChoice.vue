@@ -7,11 +7,13 @@ import { vReadable } from '../../readAloud/readable';
  * know them. The track is a white piece (on a `tray`, the tray's shade off white, so it still stands out), and the chosen option a
  * select piece on it, raised on its ledge: the track's room under the options is the room over them and at their sides with that ledge
  * added, so the chosen one sits evenly in it, and it doesn't rise under a mouse, which would take from the room over it (`segments`);
- * stacked, the gap between two options holds the ledge too. An option with an `icon` shows it above its word and is a 56 px target, for
- * a child who picks by the picture. Side by side where the track is cramped for its words (`@max-cramped`, styles.css: a large system
- * font), each option is as wide as its word, which breaks rather than push the last option off the screen. `labelHidden` leaves the
- * label to screen readers where the options say enough; `labelledby` names the choice by text already on screen instead, with no label
- * of its own. An option held says its words, and isn't chosen.
+ * stacked, the gap between two options holds the ledge too. An option with an `icon` shows it above its word (beside it where the screen is
+ * low) and is a 56 px target, for a child who picks by the picture. Side by side where the track is cramped for its words
+ * (`@max-cramped-options`, styles.css: a small phone, or a large system font), its words are smaller and each option as wide as its own;
+ * where they still don't fit, the last option goes to a row of its own, and a word breaks only where it is wider than the track. An option
+ * is as wide as its word is when bold, so that none moves as another is picked. `labelHidden` leaves the label to screen readers where the
+ * options say enough; `labelledby` names the choice by text already on screen instead, with no label of its own. An option held says its
+ * words, and isn't chosen.
  *
  * `pick` is for what is said aloud or to close what holds the choice. Side by side, it is every press and every change, the option
  * already chosen too. `stacked` lays many options out one under another, the chosen one `autofocus` (a `Sheet` that holds them focuses
@@ -65,7 +67,11 @@ function chosen(value: T): void {
     <legend v-if="!labelledby" class="text-label mb-3 font-bold" :class="{ 'sr-only': labelHidden }">{{ label }}</legend>
     <div
       class="segments piece flex rounded-card p-1.5 pb-[calc(0.375rem+var(--piece-depth))]"
-      :class="stacked ? 'flex-col gap-[calc(0.25rem+var(--piece-depth))]' : 'gap-1'"
+      :class="
+        stacked
+          ? 'flex-col gap-[calc(0.25rem+var(--piece-depth))]'
+          : 'gap-1 @max-cramped-options:flex-wrap @max-cramped-options:gap-y-[calc(0.25rem+var(--piece-depth))]'
+      "
     >
       <label
         v-for="option in options"
@@ -74,10 +80,10 @@ function chosen(value: T): void {
         class="text-body flex flex-1 cursor-pointer items-center rounded-control border-2 has-focus-visible:outline-3 has-focus-visible:outline-offset-2 has-focus-visible:outline-ink"
         :class="[
           model === option.value ? 'piece piece-select font-extrabold' : 'border-transparent font-bold text-muted hover:border-line-strong hover:text-ink',
-          option.icon ? 'min-h-target flex-col gap-1 py-2 short:flex-row short:gap-2 short:py-1' : 'min-h-12',
+          option.icon ? 'min-h-target flex-col gap-1 py-2 low:@option-row:flex-row low:@option-row:gap-2 low:@option-row:py-1' : 'min-h-12',
           stacked
             ? 'justify-start px-4 text-start'
-            : 'justify-center px-2 text-center @max-cramped:min-w-0 @max-cramped:flex-auto @max-cramped:px-0 @max-cramped:wrap-anywhere @max-cramped:hyphens-auto',
+            : 'justify-center px-2 text-center @max-cramped-options:min-w-0 @max-cramped-options:flex-auto @max-cramped-options:px-0 @max-cramped-options:text-cramped-option @max-cramped-options:wrap-anywhere',
         ]"
       >
         <input
@@ -93,8 +99,23 @@ function chosen(value: T): void {
           @keydown.space="pressed(option.value, $event)"
         />
         <component :is="option.icon" v-if="option.icon" :size="32" aria-hidden="true" class="shrink-0" />
-        {{ option.label }}
+        <span class="word" :data-word="option.label">{{ option.label }}</span>
       </label>
     </div>
   </fieldset>
 </template>
+
+<style scoped>
+/* The word takes the width it has when it is the one picked, and bold. Clipped, not hidden: an item that could scroll asks for no width. */
+.word {
+  display: inline-grid;
+  min-width: 0;
+}
+.word::after {
+  content: attr(data-word);
+  height: 0;
+  overflow: clip;
+  visibility: hidden;
+  font-weight: 800;
+}
+</style>

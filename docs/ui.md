@@ -22,7 +22,7 @@ Screens in `presentation/screens/`, pieces in `presentation/components/`.
 
 | Pattern | Reference | Pieces |
 | --- | --- | --- |
-| A choice by pictures | `HomeScreen`, `GamePage` (a game's page) | `CardScreen`, laying `ChoiceCard`s out in a grid: two or three across on a phone; on a tablet and a desk as large as the screen allows (`cardsOf`). One card alone (*Play*) is `alone`: as large as the room, its word larger, beside its picture on a phone held sideways |
+| A choice by pictures | `HomeScreen`, `GamePage` (a game's page) | `CardScreen`, laying `ChoiceCard`s out in a grid: two or three across on a phone; on a tablet and a desk as large as the screen allows (`cardsOf`). One card alone (*Play*) is `alone`: as large as the room, its word larger with a `Play` icon by it, beside its picture where the picture is drawn larger that way (`besideIn`: a phone held sideways, at any font) |
 | A choice of one of a few | `GamePage` (the level), `SettingsScreen` | `SegmentedChoice`, with an icon per option where a child picks by it |
 | A choice of one of many | `SettingsScreen` (the part of the world) | a quiet `UiButton` with the choice's name, opening a `Sheet` with a `stacked` `SegmentedChoice`; a press, Enter or Space chooses and closes, the arrow keys move without closing |
 | A choice of one of many, each option in a language of its own | `SettingsScreen` (the language) | `SelectChoice`: the device's own list (a native `<select>`) on a white piece, labelled above, each option in its own `lang` |
@@ -94,7 +94,12 @@ Screens in `presentation/screens/`, pieces in `presentation/components/`.
   - a flag on a board stands on a card of its own shape once its cell is large enough (`flagCards`), not on its whole share of the board;
   - names to choose from are as large as on a desk, and on an upright tablet the flag they ask about stands right over them;
   - the round end's mascot is larger, and the mascot, card and buttons stand together in the middle, not pinned to the top.
-- **`short:`** is a phone held sideways: the bar and the question share a line.
+- **`short:`** is a phone held sideways: the bar and the question share a line. Its width is in `rem`, so at a large system font a phone held
+  sideways isn't one; what must hold there too goes by the room measured (`besideIn`) or by a container's width (`low:` with `@option-row:`).
+- **Words too wide for their place** (a large system font, a small phone) are drawn smaller before one breaks: a big card's name
+  (`@max-cramped-name:text-cramped-name`) and a track's options (`@max-cramped-options:text-cramped-option`), never under 16 px. A word breaks
+  only where it is wider than its card or track even so. An option keeps the room its word takes when bold, so that none moves.
+- **A scrollbar's room is always there** on a `CardScreen` (`scrollbar-gutter`), beside its bar too: nothing moves as the cards change.
 - **`typing:`** is a phone with its keyboard open over a game: only what is needed to answer shows.
 - **The page is the sky** (`page`, `#3bb9ec`; a night sky in dark mode), and everything on it is a white piece with navy words (`ink`).
   Words never sit white on the sky. Three colors say something: `select` (yellow) is what is picked, `action` (raspberry) is the main

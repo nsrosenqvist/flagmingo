@@ -224,6 +224,20 @@
      makes way for the words, and a word too wide for the bar breaks at a syllable (TopBar, QuestionBar). */
   --container-cramped: 16rem;
 
+  /*
+   * A big card's name where the card is narrow for it (`@max-cramped-name:`), and an option's word in a cramped track of a few
+   * (`@max-cramped-options:`): as large as most languages' longest word still fits whole, never under 16 px. In the container's width, as
+   * a word that breaks is harder to read than a smaller one.
+   */
+  --container-cramped-name: 10rem;
+  --container-cramped-options: 18rem;
+  /* A track with room for three options' pictures beside their words. */
+  --container-option-row: 26rem;
+  --text-cramped-name: max(16px, min(1.125rem, 12cqi));
+  --text-cramped-name--line-height: 1.25;
+  --text-cramped-option: max(16px, min(0.875rem, 6cqi));
+  --text-cramped-option--line-height: 1.5;
+
   /* Corners: a control, a reply in the top bar, and a card that holds something. An action is round (`.press-action`). */
   --radius-*: initial;
   --radius-control: 1rem;
@@ -332,6 +346,8 @@
 
 /* A phone held sideways: little height, so the question shares a line with the controls. Not a phone with its keyboard open. */
 @custom-variant short (@media (max-height: 30rem) and (min-width: 36rem));
+/* Little height, however large the font: with a container's width, for what would stack its picture over its word (`low:@option-row:`). */
+@custom-variant low (@media (max-height: 30rem));
 /* A phone held upright with its keyboard open: room for the question and the field. */
 @custom-variant typing (@media (max-height: 30rem) and (max-width: 35.99rem));
 /*
@@ -648,6 +664,17 @@
    * body is as any screen's.
    */
   .screen-cards {
+    /*
+     * Where a scrollbar takes room, its room is there whether the cards scroll or not, beside the bar as beside them: the bar, what stands
+     * over the cards and the cards keep one middle, and none moves as the cards change (a game's levels).
+     */
+    > .screen-cards-bar {
+      @apply shrink-0 overflow-hidden;
+      scrollbar-gutter: stable;
+    }
+    > .screen-body {
+      scrollbar-gutter: stable;
+    }
     @variant roomy {
       --screen-width: 96rem;
     }

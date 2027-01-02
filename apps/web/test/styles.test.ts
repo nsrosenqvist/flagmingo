@@ -5,7 +5,7 @@ import { describe, expect, it, vi } from 'vitest';
 import { effectScope } from 'vue';
 import capacitor from '../capacitor.config.ts';
 import { packagedCatalog } from '../src/infrastructure/countries/packagedCatalog';
-import { ROOMY, SIDEWAYS, useMedia } from '../src/presentation/desk';
+import { ROOMY, useMedia } from '../src/presentation/desk';
 
 const root = join(import.meta.dirname, '../src');
 const styles = readFileSync(join(root, 'styles.css'), 'utf8');
@@ -214,6 +214,15 @@ it('cramps a bar at a large font, never at the normal one', () => {
   expect(Number(size)).toBeLessThan(16.5);
 });
 
+it.each(['name', 'option'])('never draws the words of a narrow card or track under 16 px (%s)', (role) => {
+  expect(styles).toMatch(new RegExp(`--text-cramped-${role}: max\\(16px, `));
+});
+
+it('keeps a scrollbar’s room on a screen of cards, over them as beside them, so that its bar doesn’t move as they change', () => {
+  const screen = styles.slice(styles.indexOf('  .screen-cards {'), styles.indexOf('@variant roomy', styles.indexOf('  .screen-cards {')));
+  expect(screen.match(/scrollbar-gutter: stable;/g)).toHaveLength(2);
+});
+
 it.each(['late', 'dim'])('waits as long with less motion as without it (animate-%s)', (name) => {
   const delay = new RegExp(`--animate-${name}: ${name} \\S+ (?:\\S+ )?(\\d+ms) backwards;`).exec(styles)?.[1];
   const reduced = styles.slice(styles.indexOf('prefers-reduced-motion: reduce'));
@@ -221,9 +230,8 @@ it.each(['late', 'dim'])('waits as long with less motion as without it (animate-
   expect(reduced).toContain(`.animate-${name} {\n    animation: ${name} 1ms ${delay} backwards !important;`);
 });
 
-it('lays a roomy screen and a phone held sideways out by one query each, in styles and in script alike', () => {
+it('lays a roomy screen out by one query, in styles and in script alike', () => {
   expect(styles).toContain(`@custom-variant roomy (@media ${ROOMY});`);
-  expect(styles).toContain(`@custom-variant short (@media ${SIDEWAYS});`);
 });
 
 it('follows the window in and out of a query', () => {

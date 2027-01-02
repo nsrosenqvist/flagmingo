@@ -68,7 +68,7 @@ describe('navigation', () => {
     navigation.correct({ name: 'game', mode: 'map-find' });
     expect([navigation.route.value, window.location.hash]).toEqual([{ name: 'game', mode: 'map-find' }, '#/regions/map-find']);
     navigation.back();
-    expect([navigation.route.value, window.location.hash]).toEqual([{ name: 'home' }, '#/']);
+    expect([navigation.route.value, window.location.hash]).toEqual([{ name: 'home' }, '']);
   });
 
   it('goes home with nothing behind it, also where a game was opened by its address', () => {

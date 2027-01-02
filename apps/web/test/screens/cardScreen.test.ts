@@ -6,9 +6,9 @@ import { h, type CSSProperties } from 'vue';
 import { packagedCatalog } from '../../src/infrastructure/countries/packagedCatalog';
 import { gridFor, type Size } from '../../src/presentation/components/game/boardGrid';
 import { CHOICE_CARD } from '../../src/presentation/components/ui/choiceCard';
-import { ROOMY, SIDEWAYS } from '../../src/presentation/desk';
+import { ROOMY } from '../../src/presentation/desk';
 import CardScreen from '../../src/presentation/screens/CardScreen.vue';
-import { cardsOf, LEAST_CARD } from '../../src/presentation/screens/cardScreen';
+import { besideIn, cardsOf, LEAST_CARD } from '../../src/presentation/screens/cardScreen';
 
 const REM = 16;
 const GAP = 12;
@@ -75,10 +75,10 @@ describe('a screen of big cards', () => {
 describe('a screen of big cards drawn', () => {
   afterEach(() => vi.unstubAllGlobals());
 
-  /** Mounts `count` cards under a bar and a level's choice, on a screen that is `roomy` or not, a phone's `wide` or held `sideways` or not, and the sizes its observers report. */
-  function screenOf(roomy: boolean, { wide = true, sideways = false, count = 6, counts = [] as readonly number[] } = {}) {
+  /** Mounts `count` cards under a bar and a level's choice, on a screen that is `roomy` or not, a phone's `wide` or not, and the sizes its observers report. */
+  function screenOf(roomy: boolean, { wide = true, count = 6, counts = [] as readonly number[] } = {}) {
     vi.stubGlobal('matchMedia', (query: string) => ({
-      matches: query === ROOMY ? roomy : query === SIDEWAYS ? sideways : wide,
+      matches: query === ROOMY ? roomy : wide,
       media: query,
       addEventListener() {},
       removeEventListener() {},
@@ -95,8 +95,8 @@ describe('a screen of big cards drawn', () => {
       slots: {
         bar: () => h('header', { 'data-bar': '' }),
         above: () => h('p', 'Level'),
-        default: ({ place }: { place: (index: number) => CSSProperties }) =>
-          Array.from({ length: count }, (_, index) => h('button', { style: place(index) }, `Game ${index}`)),
+        default: ({ place, beside }: { place: (index: number) => CSSProperties; beside: boolean }) =>
+          Array.from({ length: count }, (_, index) => h('button', { style: place(index), 'data-beside': String(beside) }, `Game ${index}`)),
       },
       attachTo: document.body,
     });
@@ -154,13 +154,22 @@ describe('a screen of big cards drawn', () => {
     const section = upright.screen.get('section');
     expect([section.attributes('data-columns'), section.element.style.width]).toEqual(['1', '358px']);
     upright.screen.unmount();
-    const { screen, report } = screenOf(false, { sideways: true, count: 1 });
+    const { screen, report } = screenOf(false, { count: 1 });
     await report(screen.get('main').element, 748, 250);
     await report(screen.get('main > div').element, 748, 73);
-    expect([screen.get('section').attributes('data-columns'), screen.get('section').element.style.width]).toEqual(['1', '']);
-    expect(screen.get('section').classes()).toEqual(expect.arrayContaining(['short:flex-1', 'short:grid-rows-1']));
+    const sideways = screen.get('section').element.style;
+    expect([sideways.gridTemplateColumns, sideways.gridAutoRows, sideways.width]).toEqual(['minmax(0, 1fr)', '177px', '']);
+    expect(screen.get('button').attributes('data-beside')).toBe('true');
     screen.unmount();
   });
+
+  it.each([
+    // A phone held sideways, also at a large system font, whose card keeps a height its name is read at.
+    ['beside it, in all the height there is', { width: 748, height: 143 }, 16, 143],
+    ['beside it, at least so high', { width: 652, height: 20 }, 24, 120],
+    ['over it on a phone upright', { width: 358, height: 620 }, 16, null],
+    ['over it on a small one at a large system font', { width: 268, height: 330 }, 26, null],
+  ])('stands the name of a card alone %s, whichever draws the picture larger', (_what, room, rem, height) => expect(besideIn(room, rem)).toBe(height));
 
   it.each([
     ['two to a row on a phone', false, 2, 7],

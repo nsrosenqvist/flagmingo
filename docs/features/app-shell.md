@@ -25,7 +25,7 @@ The screens, the settings, the voice, the pieces games are drawn with, and the m
   - **Where to play:** a card per place, with the flags of up to four of its best-known countries. The kinds of place and their order come from
     the game's definition, the player's home region first of the small regions. The world is told by four well-known flags from four continents.
   - **Play:** where the level has no choice of place (on easy a game that can use the whole world; coloring in at any level) one large card
-    stands there instead, with the game's picture on its color and *Play* under it, as large as the screen lets it be. On a phone held sideways
+    stands there instead, with the game's picture on its color and *Play* under it after a play symbol, as large as the screen lets it be. On a phone held sideways
     it is as wide as the bar, the word beside the picture. Nothing starts before it is pressed.
 - **Settings:** the language, in the device's own picker (the device's language chosen in it until the player picks one, which then stays), with a line under it where the device has no voice for it; the voice, on or off (with *Try it*); the sound effects, on or off; the player's part of the world, a button with its name that opens a
   sheet of the 23 small regions, where a press (or Enter) chooses one and closes it, and the arrow keys move along the list; and, last and quiet, an underlined link with a small book to the page of sources and
