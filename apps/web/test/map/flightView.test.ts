@@ -3,10 +3,11 @@ import { FRAME_PADDING_PX, toPlane, type MapPoint } from '@flags/domain';
 import { describe, expect, it } from 'vitest';
 import { packagedCatalog } from '../../src/infrastructure/countries/packagedCatalog';
 import { arcBetween, eased, flown } from '../../src/presentation/map/flight';
-import { nearestOf, viewBetween, viewWith, wayBetween, type Seen, type View } from '../../src/presentation/map/flightView';
+import { viewBetween, viewWith, wayBetween, type Seen, type View } from '../../src/presentation/map/flightView';
 import { middleOf, turned, turnedTo } from '../../src/presentation/map/oneWorld';
+import { plantedReach } from '../../src/presentation/map/planted';
 import { placesOf } from '../../src/presentation/map/shapes';
-import { plantedReach, worldSize, ZOOM } from '../../src/presentation/map/sizes';
+import { worldSize, ZOOM } from '../../src/presentation/map/sizes';
 import { keepInFrame, limitsOf, toLatitude, withOpening } from '../../src/presentation/map/viewLimits';
 
 const { countryOf, loadShapes, regions } = packagedCatalog;
@@ -186,15 +187,4 @@ describe('the map on its way there', () => {
     // Half way in zooms from 3 to 1 is a third of the way in what is shown.
     expect(viewBetween(at(0.2, 3), at(0.5, 1), 0.5).center.x).toBeCloseTo(0.3);
   });
-});
-
-it('tells how near the nearest two of some places are', () => {
-  expect(
-    nearestOf([
-      { x: 0, y: 0 },
-      { x: 0.3, y: 0.4 },
-      { x: 0.3, y: 0.5 },
-    ]),
-  ).toBeCloseTo(0.1);
-  expect(nearestOf([{ x: 0, y: 0 }])).toBe(Infinity);
 });

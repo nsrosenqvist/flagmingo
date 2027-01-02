@@ -19,12 +19,12 @@ type Scope = Pick<ModeDefinition, 'tiers' | 'joins'>;
 
 /**
  * The countries to ask about, in a random order: those of the tiers, and where they are fewer than `atLeast` (Oceania has few that a
- * small child knows) the best known of the others as well: in turn, or where others join, those that are first to (`grown`).
+ * small child knows) the best known of the others as well: in turn, or where others join, those that are first to (`withJoined`).
  */
 export function askable<C extends CountryFacts>(countries: readonly C[], { tiers, joins }: Scope, atLeast: number, earlier: EarlierGames, random: Random): C[] {
   const mixed = shuffled(countries, random);
   if (joins !== null) {
-    const { all } = grown(countries, tiers, atLeast, joins, earlier);
+    const { all } = withJoined(countries, tiers, atLeast, joins, earlier);
     return mixed.filter((country) => all.includes(country));
   }
   const pool = mixed.filter((country) => tiers.includes(country.tier));
@@ -41,7 +41,7 @@ export function askable<C extends CountryFacts>(countries: readonly C[], { tiers
  * more would ever come. None where none joins, or where all have.
  */
 export function awaited<C extends CountryFacts>(countries: readonly C[], { tiers, joins }: Scope, atLeast: number, earlier: EarlierGames): readonly C[] {
-  return joins === null ? [] : grown(countries, tiers, atLeast, joins, earlier).awaited;
+  return joins === null ? [] : withJoined(countries, tiers, atLeast, joins, earlier).awaited;
 }
 
 /**
@@ -49,7 +49,7 @@ export function awaited<C extends CountryFacts>(countries: readonly C[], { tiers
  * some game; then `atATime` more, the best known first, and the next when those have been found as `once` says. So no more than `atATime` of
  * them are new at once. In a tier they join by their `rank`. The order is always the same, so none leaves again.
  */
-function grown<C extends CountryFacts>(
+function withJoined<C extends CountryFacts>(
   countries: readonly C[],
   tiers: readonly Tier[],
   atLeast: number,

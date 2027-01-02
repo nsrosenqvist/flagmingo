@@ -45,7 +45,7 @@ export interface OptionRule {
   readonly flags: 'apart' | 'leastAlike' | 'alike' | 'any';
 }
 
-/** How new countries join those a level asks about, in a part of the world, as the child finds them (`grown` in `pool.ts`). */
+/** How new countries join those a level asks about, in a part of the world, as the child finds them (`withJoined` in `pool.ts`). */
 export interface Joining {
   /** How many join at once. */
   readonly atATime: number;

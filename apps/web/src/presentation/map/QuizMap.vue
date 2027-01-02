@@ -25,6 +25,7 @@ const {
   flagged = [],
   frame = null,
   traveler = null,
+  ringed = [],
 } = defineProps<{
   bounds: Bounds;
   states?: Readonly<Record<string, CountryState>>;
@@ -41,6 +42,8 @@ const {
   frame?: readonly string[] | null;
   /** The red dot that travels, where the game has one. */
   traveler?: Traveler | null;
+  /** The countries it keeps room for a ring round, near its edge: those a trip may point out. Settled when the map opens. */
+  ringed?: readonly string[];
 }>();
 /** The country a tap meant, or null: the sea, or land nobody asks about. And how far the map has come, from its start. */
 const emit = defineEmits<{ tap: [code: string | null]; state: [state: MapState] }>();
@@ -72,6 +75,7 @@ async function open(): Promise<void> {
       countryOf,
       flagUrl,
       bounds,
+      ringed,
       motion,
       frame,
       traveler,

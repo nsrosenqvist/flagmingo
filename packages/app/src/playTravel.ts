@@ -2,11 +2,15 @@ import {
   earlierGames,
   flyTo,
   goOnFrom,
+  laidOut,
   land,
+  onMap,
+  questionsAhead,
   startTrip,
   turnTicket,
   viewOfTrip,
   withTrip,
+  type MapSize,
   type Progress,
   type Random,
   type Trip,
@@ -23,6 +27,14 @@ export interface TravelChoice extends GameChoice {
   readonly own: string | null;
   /** Whether the traveler flies over the map. Not where the device asks for less motion: it is there at once. */
   readonly flies: boolean;
+  /** The size of the map it is flown on, as it starts (`TravelSession.onMap`). */
+  readonly map: MapSize;
+}
+
+/** What the question bar may come to hold (`TravelSession.askedAhead`). */
+export interface AskedAhead {
+  readonly lines: readonly Line[];
+  readonly hasFlag: boolean;
 }
 
 /** Starts a trip: a mode whose definition's `play` is `travel`. A country on the map is tapped by its code. */
@@ -37,7 +49,7 @@ export class TravelSession extends GameSession<TripView, string> {
   #view: TripView;
 
   constructor(choice: TravelChoice, ports: GamePorts) {
-    const { level, region, home, own, flies } = choice;
+    const { level, region, home, own, flies, map } = choice;
     const { catalog, random, store } = ports;
     super(ports);
     this.#flies = flies;
@@ -49,6 +61,7 @@ export class TravelSession extends GameSession<TripView, string> {
       bounds: region.bounds,
       home: catalog.countries.filter(({ code }) => home.countries.includes(code)),
       own,
+      map,
       trips: progress.trips,
       options: progress.options.travel,
       random,
@@ -68,6 +81,28 @@ export class TravelSession extends GameSession<TripView, string> {
   get asked(): readonly Line[] {
     const { stage } = this.#view;
     return stage === 'landed' || stage === 'over' ? this.said : linesForTrip(this.#view);
+  }
+
+  /**
+   * All that the question bar may come to hold on this trip, and whether a flag stands beside it: a screen keeps room for the longest, so
+   * that the map under it stands still. They name the countries ahead, which are answers: for measuring only, never to be shown or said.
+   */
+  get askedAhead(): readonly AskedAhead[] {
+    return questionsAhead(this.#trip).map((ahead) => ({
+      lines: ahead.stage === 'landed' ? cueForLanding({ kind: 'arrived', code: ahead.question.code }).shown : linesForTrip(ahead),
+      hasFlag: ahead.question.showsFlag,
+    }));
+  }
+
+  /** The size the map came to have as the trip starts, the bar over it as high as the trip's lines make it: the first countries are chosen for that. */
+  laidOut(map: MapSize): void {
+    this.#show(laidOut(this.#trip, map, this.#random));
+    this.changed();
+  }
+
+  /** The map has another size, as where a phone is turned: the next asks are chosen for it. The countries of this one stay as they are. */
+  onMap(map: MapSize): void {
+    this.#trip = onMap(this.#trip, map);
   }
 
   protected press(code: string): void {

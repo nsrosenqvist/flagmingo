@@ -131,7 +131,7 @@ player, so each ask has a "from here", and it asks back to where the child has j
 - **The whole flight is in view,** on every level and however the player has zoomed: where it leaves, its arc, where it lands and the flag
   that stands there. Where it isn't, the map zooms out with the flight, no more than it takes, and is there before the dot. Where it is, the
   map stands still, and it never zooms in. Afterwards easy and medium go to where the next question needs them; hard, where the map is the
-  player's own, stays as the flight left it (`apps/web/src/presentation/map/flightView.ts`).
+  player's own, stays as the flight left it (`apps/web/src/presentation/map/flightView.ts`; the camera is `maplibre/TripCamera.ts`).
 - **Landing teaches.** The country shows its flag and is named. Progress is the row of filled circles that every game has.
 - **It ends at the last stop.** After its landing comes the end, with the trip's flags. There is no way home, and no word of one: the player's
   own country, where the device tells it, is only the first place the dot stands. It is never asked for, so nothing marks it: until the first
@@ -182,11 +182,14 @@ Chosen in the build:
   again, goes there while there is another.
 - **The right one is pointed out after two wrong,** as elsewhere, but after one where only two countries are left: pressing the other to be rid of it
   teaches nothing. Where the flag is the question, the ring comes without the name.
-- Countries to choose from are a finger's target apart on the smallest phone (320 by 440 for the map). North America hasn't four such:
+- Countries to choose from are a finger's target apart on the player's own map, whose size the trip is told as it starts (`fitOn` in `plane.ts` says how near a map
+  of that size shows them). On a phone held upright that changes next to nothing; held sideways the map is some 190 to 235 pixels high, and they were 40 apart, so
+  one fewer is lit up there now and then. A phone turned mid-trip keeps the ask it is at, which has been said and may have been half answered, and the next are
+  chosen for the map as it then is. North America hasn't four such:
   only Canada and Mexico are clear of Cuba, Jamaica and Haiti. There they are as far apart as they come, 36 pixels at least.
 - No two flags that can't be told apart are on one ticket, and on hard pressing the twin of the one wanted does nothing. Medium never lights one up.
 - The next country, drawn smaller than a finger's target, gets the beating ring of one pointed out where it is the only one lit up.
-- The flag goes under the dot where it would hide a country to press.
+- The flag goes under the dot where it would hide more of a country to press. The flag of one just pressed by mistake is never under another.
 - As easy asks for the next country its map also holds the dot and its flag, except where the countries to press would come closer than a
   finger: then those go first, and the flight brings the dot into view.
 - Lit neighbors have a thin border between them, in every mode, or several would look like one.

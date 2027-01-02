@@ -1,8 +1,9 @@
 import type { ShapeCollection } from '@flags/countries';
 import type { ExpressionSpecification, GeoJSONSourceSpecification, LayerSpecification, StyleSpecification, SymbolLayerSpecification } from 'maplibre-gl';
 import type { Palette } from '../palette';
+import { PLANTED_FOOT, plantedWidth, type Side } from '../planted';
 import type { Place } from '../shapes';
-import { FLAG_BOX, flagWidth, PLANTED_FOOT, plantedWidth, ringOpacity, ZOOM } from '../sizes';
+import { FLAG_BOX, flagWidth, ringOpacity, ZOOM } from '../sizes';
 
 type GeoJsonData = Extract<GeoJSONSourceSpecification['data'], { type: 'FeatureCollection' }>;
 export type CenterOf = (code: string) => readonly [longitude: number, latitude: number];
@@ -48,6 +49,18 @@ const FLAGS = {
   // One may lie there before it is to be seen (`MapLibreBoard.showFlags`).
   paint: { 'icon-opacity': ['case', ['boolean', ['feature-state', 'shown'], false], 1, 0] },
 } as const satisfies Omit<SymbolLayerSpecification, 'id'>;
+
+/** The flags on their country's middle, and those that stand beside it, clear of the dot there (`planted.ts`): a layer for each side. */
+const flagLayers = (id: string, isPressed: boolean): SymbolLayerSpecification[] =>
+  ([null, 'over', 'under'] as const).map((side) => ({
+    id: side === null ? id : `${id}-${side}`,
+    filter: ['all', ['==', ['get', 'side'], side ?? ''], ['==', ['get', 'pressed'], isPressed]] satisfies ExpressionSpecification,
+    ...FLAGS,
+    ...(side !== null && {
+      layout: { ...FLAGS.layout, 'icon-anchor': side === 'over' ? 'bottom' : 'top' },
+      paint: { ...FLAGS.paint, 'icon-translate': [0, side === 'over' ? -PLANTED_FOOT : PLANTED_FOOT] },
+    }),
+  }));
 
 /** The layers, bottom up. Nothing here needs a font or a request. */
 export function boardLayers(p: Palette): LayerSpecification[] {
@@ -107,15 +120,9 @@ export function boardLayers(p: Palette): LayerSpecification[] {
         'circle-stroke-opacity': ringShown,
       },
     },
-    { id: 'flags', filter: ['==', ['get', 'planted'], ''], ...FLAGS },
-    // The flag of the country a traveler stands in, clear of the dot in its middle.
-    ...(['over', 'under'] as const).map((side) => ({
-      id: `flags-${side}`,
-      filter: ['==', ['get', 'planted'], side] satisfies ExpressionSpecification,
-      ...FLAGS,
-      layout: { ...FLAGS.layout, 'icon-anchor': side === 'over' ? ('bottom' as const) : ('top' as const) },
-      paint: { ...FLAGS.paint, 'icon-translate': [0, side === 'over' ? -PLANTED_FOOT : PLANTED_FOOT] satisfies [number, number] },
-    })),
+    ...flagLayers('flags', false),
+    // The country just pressed by mistake: its flag is to be seen.
+    ...flagLayers('pressed', true),
   ];
 }
 
@@ -130,14 +137,15 @@ export const ringPointsAt = (places: readonly Place[], centerOf: CenterOf): GeoJ
 });
 
 /**
- * The found countries as points, with their flags' sizes at each zoom, kept clear of every other country's middle (`flagWidth`); those the
- * traveler stands in, `planted`, as they stand over or under its dot.
+ * The found countries as points, with their flags' sizes at each zoom, kept clear of every other country's middle (`flagWidth`); those of
+ * `planted` beside it, on their side. `pressed` is the country just pressed by mistake: its flag lies on top.
  */
 export const flagPointsAt = (
   found: readonly Place[],
   places: readonly Place[],
   centerOf: CenterOf,
-  planted: ReadonlyMap<string, 'over' | 'under'> = new Map(),
+  planted: ReadonlyMap<string, Side> = new Map(),
+  pressed?: string,
 ): GeoJsonData => ({
   type: 'FeatureCollection',
   features: found.map((place) => ({
@@ -145,7 +153,8 @@ export const flagPointsAt = (
     properties: {
       code: place.code,
       landSide: place.landSide,
-      planted: planted.get(place.code) ?? '',
+      side: planted.get(place.code) ?? '',
+      pressed: place.code === pressed,
       ...Object.fromEntries(ZOOMS.map((zoom) => [`flag${zoom}`, (planted.has(place.code) ? plantedWidth : flagWidth)(place, zoom, places) / FLAG_BOX.width])),
     },
     geometry: { type: 'Point', coordinates: [...centerOf(place.code)] },

@@ -1,4 +1,4 @@
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import { DOUBLE_TAP_MS, playTravel, readProgress, TRIP_TIMES, writeProgress, type TravelChoice, type TravelSession } from '../src/index';
 import { NO_PROGRESS } from '@flags/domain';
 import { COUNTRIES, EUROPE, HOME, MemoryCatalog, ports } from './fixtures';
@@ -21,9 +21,11 @@ const CENTERS: Readonly<Record<string, readonly [number, number]>> = {
 const catalog = new MemoryCatalog({ countries: COUNTRIES.map((country) => ({ ...country, center: CENTERS[country.code]! })) });
 const REGION = { ...EUROPE, bounds: [-24, 34, 32, 71] } as const;
 
+const MAP = { width: 320, height: 440 };
+
 const play = (level: 'easy' | 'medium' | 'hard', more: Partial<TravelChoice> = {}, outside = ports(1, catalog)) => ({
   outside,
-  session: playTravel({ level, region: REGION, home: HOME, firstRound: false, own: 'SE', flies: true, ...more }, outside),
+  session: playTravel({ level, region: REGION, home: HOME, firstRound: false, own: 'SE', flies: true, map: MAP, ...more }, outside),
 });
 const asked = (session: TravelSession): string => session.view.question!.code;
 const wrong = (session: TravelSession): string => session.view.places.find(({ code, state }) => state === 'open' && code !== asked(session))!.code;
@@ -35,6 +37,29 @@ function flyThere({ session, outside }: ReturnType<typeof play>): void {
 }
 
 describe('a trip being flown', () => {
+  it('chooses the first countries again once the map is laid out, and says nothing more', () => {
+    const { session, outside } = play('medium');
+    const code = asked(session);
+    outside.voice.take();
+    const heard = vi.fn();
+    session.subscribe(heard);
+    session.laidOut({ width: 500, height: 150 });
+    expect(heard).toHaveBeenCalledOnce();
+    expect([asked(session), outside.voice.take()]).toEqual([code, []]);
+    expect(session.view.places.filter(({ state }) => state === 'open').length).toBeLessThan(6);
+  });
+
+  it('keeps the countries lit up where the map changes its size, and lights fewer on a small one from the next ask', () => {
+    const lit = ({ session }: ReturnType<typeof play>) => session.view.places.filter(({ state }) => state === 'open').length;
+    const [still, turned] = [play('medium'), play('medium')];
+    expect(lit(turned)).toBe(6);
+    turned.session.onMap({ width: 500, height: 150 });
+    expect(lit(turned)).toBe(6);
+    flyThere(turned);
+    flyThere(still);
+    expect(lit(turned)).toBeLessThan(lit(still));
+  });
+
   it('asks for a country, flies there, says its name on landing, and asks for the next', () => {
     const { session, outside } = play('easy');
     const code = asked(session);
@@ -165,6 +190,27 @@ describe('a trip being flown', () => {
     expect(outside.voice.take()).toEqual(['right', { kind: 'name', code }]);
     session.repeat();
     expect(outside.voice.take()).toEqual([{ kind: 'name', code }]);
+  });
+
+  it('tells from its start all that the bar may come to hold, and whether with a flag', () => {
+    for (const level of ['easy', 'medium', 'hard'] as const) {
+      const game = play(level);
+      const { session, outside } = game;
+      const ahead = session.askedAhead.map((one) => JSON.stringify(one));
+      const held = () => JSON.stringify({ lines: session.asked, hasFlag: session.view.question!.showsFlag });
+      while (session.view.stage !== 'over') {
+        expect(ahead).toContain(held());
+        if (session.view.stage === 'ticket') {
+          session.repeat();
+          outside.timer.pass(DOUBLE_TAP_MS);
+          expect(ahead).toContain(held());
+        }
+        session.tap(asked(session));
+        outside.timer.pass(TRIP_TIMES.flight);
+        expect(ahead).toContain(held());
+        outside.timer.pass(TRIP_TIMES.landed);
+      }
+    }
   });
 
   it('asks back by name on medium', () => {

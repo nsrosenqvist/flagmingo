@@ -1,5 +1,6 @@
 import { DOUBLE_TAP_MS, TRIP_TIMES } from '@flags/app';
 import type { ShapeCollection } from '@flags/countries';
+import { fitOn, nearestTwo, toPlane } from '@flags/domain';
 import { flushPromises } from '@vue/test-utils';
 import { afterEach, describe, expect, it, onTestFinished, vi } from 'vitest';
 import App from '../../src/App.vue';
@@ -655,6 +656,34 @@ describe('a trip', () => {
     expect([looks('wrong'), board().setFlagged.mock.lastCall, looks('found')]).toEqual([[wrong], [[wrong]], []]);
     expect(board().setTraveler.mock.lastCall).toEqual([{ at: 'SE', from: null, flightMs: null }]);
     expect([game.question(), goal(game), filled(game)]).toEqual(['Fly to this country!', code, 0]);
+  });
+
+  it('lights up fewer countries on a low map, as on a phone held sideways, where more would be too near each other', async () => {
+    await play('travel/europe', { ...SETTINGS, level: 'medium' });
+    expect(looks('lit')).toHaveLength(6);
+    vi.spyOn(HTMLElement.prototype, 'getBoundingClientRect').mockReturnValue(new DOMRect(0, 0, 700, 198));
+    await play('travel/europe', { ...SETTINGS, level: 'medium' });
+    expect(looks('lit').length).toBeLessThan(6);
+    // Any country of the region may be pointed out: there is room for the ring round each.
+    expect(board().options.ringed).toEqual(catalog.regionOf('europe').countries);
+  });
+
+  it('has the first countries on medium a finger apart on the map under the bar as it is, not under an empty one', async () => {
+    const [empty, low] = [700 + 8, 190 + 8];
+    vi.spyOn(HTMLElement.prototype, 'getBoundingClientRect').mockImplementation(function (this: HTMLElement) {
+      const isLaidOut = this.closest('.screen')?.querySelector<HTMLElement>('[data-question]')?.textContent !== '';
+      return new DOMRect(0, 0, empty, isLaidOut ? low : 900);
+    });
+    for (let trip = 0; trip < 10; trip++) {
+      const game = await play('travel/europe', { ...SETTINGS, level: 'medium' });
+      const { countries, bounds } = catalog.regionOf('europe');
+      const points = (codes: readonly string[]) => codes.map((code) => toPlane(...catalog.countryOf(code).center));
+      const [from, to] = [toPlane(bounds[0], bounds[3]), toPlane(bounds[2], bounds[1])];
+      const { world } = fitOn({ width: 700, height: 190 }, { minX: from.x, minY: from.y, maxX: to.x, maxY: to.y }, points(countries));
+      if (looks('lit').length > 4) expect(nearestTwo(points(looks('lit'))) * world).toBeGreaterThanOrEqual(56);
+      else expect(looks('lit')).toHaveLength(4);
+      game.app.unmount();
+    }
   });
 
   it('asks back on medium by the name alone', async () => {

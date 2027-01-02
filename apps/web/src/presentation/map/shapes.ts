@@ -48,6 +48,41 @@ function areaOf(ring: readonly MapPoint[]): number {
   return Math.abs(twice) / 2;
 }
 
+/** The part of a ring inside a box: cut off at one edge after the other (Sutherland and Hodgman). */
+function cutTo(ring: readonly MapPoint[], { minX, minY, maxX, maxY }: MapBox): readonly MapPoint[] {
+  const edges = [
+    ['x', minX, 1],
+    ['x', maxX, -1],
+    ['y', minY, 1],
+    ['y', maxY, -1],
+  ] as const;
+  return edges.reduce<readonly MapPoint[]>((points, [axis, edge, inward]) => {
+    const isIn = (point: MapPoint) => (point[axis] - edge) * inward >= 0;
+    return points.flatMap((point, index) => {
+      const before = points.at(index - 1)!;
+      const kept = isIn(point) ? [point] : [];
+      if (isIn(before) === isIn(point)) return kept;
+      const share = (edge - before[axis]) / (point[axis] - before[axis]);
+      return [{ x: before.x + (point.x - before.x) * share, y: before.y + (point.y - before.y) * share }, ...kept];
+    });
+  }, ring);
+}
+
+const meet = (a: MapBox, b: MapBox): boolean => a.minX < b.maxX && b.minX < a.maxX && a.minY < b.maxY && b.minY < a.maxY;
+
+/** How much of a country's land lies in a box on the plane, 0 to 1, on whichever copy of the world. */
+export function shareIn({ parts }: Pick<Place, 'parts'>, box: MapBox): number {
+  const copies = [-1, 0, 1].map((turn) => ({ ...box, minX: box.minX + turn, maxX: box.maxX + turn }));
+  let [land, inside] = [0, 0];
+  for (const { box: reach, rings } of parts) {
+    const [coast, ...holes] = rings;
+    const landOf = (area: typeof areaOf): number => area(coast!) - holes.reduce((sum, hole) => sum + area(hole), 0);
+    land += landOf(areaOf);
+    for (const copy of copies) if (meet(reach, copy)) inside += landOf((ring) => areaOf(cutTo(ring, copy)));
+  }
+  return inside / land;
+}
+
 /** The countries of `shapes`, on the map's plane. `centerOf` is the country data's `[longitude, latitude]`, inside the country's largest part. */
 export function placesOf(shapes: ShapeCollection, centerOf: (code: string) => readonly [number, number]): readonly Place[] {
   return shapes.features.flatMap(({ properties: { code }, geometry }) => {

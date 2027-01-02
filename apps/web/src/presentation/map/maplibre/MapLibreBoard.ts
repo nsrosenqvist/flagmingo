@@ -1,32 +1,33 @@
 import { TRIP_TIMES } from '@flags/app';
-import { FINGER_TARGET_PX, FRAME_PADDING_PX, frameOf, toPlane, type MapBox, type MapPoint } from '@flags/domain';
+import { boxOf, FINGER_TARGET_PX, fitOn, RING_ROOM_PX, toPlane, type MapPoint } from '@flags/domain';
 import { GPUInitializationError, LngLat, Map as MapLibre, Marker, setWorkerUrl, type EaseToOptions, type GeoJSONSource, type MapOptions } from 'maplibre-gl';
 import 'maplibre-gl/dist/maplibre-gl.css';
 import workerUrl from 'maplibre-gl/dist/maplibre-gl-worker.mjs?worker&url';
 import { NoWebGL, type Board, type BoardOptions, type BoardState, type Traveler } from '../board';
-import { eased } from '../flight';
-import { nearestOf, viewBetween, viewWith, wayBetween, type Seen, type View } from '../flightView';
+import type { View } from '../flightView';
 import type { CountryLook } from '../looks';
 import { middleOf, turned, turnedShapes } from '../oneWorld';
 import type { Palette } from '../palette';
 import { pickCountry } from '../pickCountry';
+import { clearSide, plantedSide, type Flagged, type Side } from '../planted';
 import { placesOf, type Place } from '../shapes';
-import { drawnExtent, plantedReach, plantedSide, worldSize, ZOOM } from '../sizes';
+import { drawnExtent, ZOOM, zoomOf } from '../sizes';
 import { SLIDE, Taps } from '../taps';
-import { keepInFrame, limitsOf, toLatitude, withOpening } from '../viewLimits';
+import { Leeway } from '../viewLimits';
 import { boardLayers, boardStyle, flagPointsAt } from './boardStyle';
 import { flagPicture, hatch, PIXEL_RATIO } from './pictures';
-import { TravelerMark, WIDEST } from './TravelerMark';
+import { TravelerMark } from './TravelerMark';
+import { cameraOf, TripCamera } from './TripCamera';
 
 // Our own copy, same origin: the site's policy allows no blob worker.
 setWorkerUrl(workerUrl);
 
-/** How near the frame's edge a country pointed out may be, in pixels, before the map moves to it: its ring is 32 around it. */
-const HINT_ROOM = 48;
-/** The closest the map comes to a trip's countries: near enough to press Denmark, far enough to see where it is. */
-const CLOSEST = 4.25;
+/** How near the frame's edge a trip's next countries may be, in pixels, for the map to stand still. */
+const ASK_ROOM = 48;
 /** How much closer the map would have to come to a trip's next countries to be moved at all. */
 const CLOSER = 0.6;
+/** And where they are less than a finger apart: so little that it is there already. */
+const HARDLY = 0.01;
 const TAPPABLE: ReadonlySet<CountryLook | undefined> = new Set(['open', 'lit', 'hint']);
 
 /** The map itself: MapLibre drawing our shapes and nothing else. It throws `NoWebGL` where the device can't draw one. */
@@ -41,36 +42,26 @@ export class MapLibreBoard implements Board {
   private lookedAt: string | undefined;
   private looks: ReadonlyMap<string, CountryLook> = new Map();
   private flagged: readonly string[] = [];
-  /** The countries the map is to show, where the game follows a trip; null for the whole region. */
-  private frame: readonly string[] | null;
+  /** Where it looks as the game follows a trip. */
+  private readonly trip: TripCamera;
   private traveler: TravelerMark | null = null;
-  /** The country the traveler is at, or flies to. */
-  private at: string | null;
   /** The country it flies to, or has flown to: none where the trip starts. */
   private flownTo: string | null = null;
-  /** How the map moves with the flight there is, `share` of whose time it takes; null where it stands still. */
-  private following: { readonly from: View; readonly to: View; readonly share: number } | null = null;
   /** The countries the traveler stands in or has just left: their flags are planted. */
   private standing: ReadonlySet<string>;
   private palette: Palette;
   /** The longitude in the middle of the map (`oneWorld.ts`). */
   private readonly middle: number;
-  /** Where the player may look: the region and its margin (`viewLimits.ts`). */
-  private readonly limits: MapBox;
-  /** Where the frame may go: the limits, and all the map opened on. */
-  private reach: MapBox;
-  private minZoom: number = ZOOM.min;
-  /** How far out it is let: the whole region, or a little further where a flight took it there. */
-  private furthest: number = ZOOM.min;
+  /** Where the player may look, and a flight may take the map (`viewLimits.ts`). */
+  private readonly leeway: Leeway;
   private readonly taps = new Taps();
   /** The pointer listeners, to take off with the map. */
   private readonly unlisten: (() => void)[] = [];
   /** The last press on the map was a finger's. */
   private byFinger = false;
   private ready = false;
-  /** The player has moved the map since it was last where the question has it; or a flight has. */
+  /** The player has moved the map since it was last where the question has it. */
   private moved = false;
-  private followed = false;
   /** It is on a way of its own (`go`), which no finger has taken over. */
   private going = false;
   /** What it told `onState`, once. */
@@ -79,21 +70,17 @@ export class MapLibreBoard implements Board {
   public constructor(private readonly options: BoardOptions) {
     const { container, title, shapes, bounds, motion, palette } = options;
     this.palette = palette;
-    this.frame = options.frame ?? null;
     this.standing = standingIn(options.traveler ?? null);
-    this.at = options.traveler?.at ?? null;
     this.middle = middleOf(bounds);
-    this.limits = limitsOf(bounds);
-    this.reach = this.limits;
+    this.leeway = new Leeway(bounds, () => ({ width: container.clientWidth, height: container.clientHeight }));
     this.places = placesOf(shapes, this.centerOf);
     this.map = mapIn({
       container,
       style: boardStyle(palette, turnedShapes(shapes, this.middle), this.places, this.turnedCenterOf),
       renderWorldCopies: false,
       transformConstrain: ({ lng, lat }, zoom) => {
-        const kept = Math.min(ZOOM.max, Math.max(this.furthest, zoom));
-        const frame = { width: container.clientWidth, height: container.clientHeight };
-        return { center: new LngLat(...keepInFrame([lng, lat], kept, frame, this.reach)), zoom: kept };
+        const kept = this.leeway.zoomFor(zoom);
+        return { center: new LngLat(...this.leeway.centerFor([lng, lat], kept)), zoom: kept };
       },
       interactive: motion !== 'still',
       // A finger that slides a little taps (`taps.ts`): the map pans only past that.
@@ -110,6 +97,15 @@ export class MapLibreBoard implements Board {
       fadeDuration: 0,
       locale: { 'Map.Title': title },
     });
+    const { map, leeway, places, showsFlag } = this;
+    const sideOf = (code: string) => this.planted().get(code) ?? 'over';
+    const flagRatioOf = (code: string) => options.countryOf(code).flagRatio;
+    const centerOf = (code: string) => toPlane(...this.turnedCenterOf(code));
+    this.trip = new TripCamera(
+      { map, leeway, places, centerOf, middleOf: this.standsAt, flagRatioOf, showsFlag, sideOf },
+      options.frame ?? null,
+      options.traveler?.at ?? null,
+    );
     this.map.touchZoomRotate.disableRotation();
     this.map.keyboard.disableRotation();
     this.hint = new Marker({ element: hintElement() });
@@ -131,8 +127,7 @@ export class MapLibreBoard implements Board {
       this.going = 'isOwn' in event;
       if (event.originalEvent === undefined) return;
       this.moved = true;
-      // The player's fingers go before a flight.
-      this.following = null;
+      this.trip.letGo();
     });
     // A turned phone or a resized window: the region fills it again, or the player's zoom stays where they moved, down to the new least.
     this.map.on('resize', () => {
@@ -157,7 +152,7 @@ export class MapLibreBoard implements Board {
     if (ringed === undefined) this.hint.remove();
     else this.hint.setLngLat([...this.turnedCenterOf(ringed.code)]).addTo(this.map);
     // A trip's map is already where its countries are (`ask`).
-    this.bringIntoView(hinted?.code ?? (this.frame === null ? asked?.code : undefined));
+    this.bringIntoView(hinted?.code ?? (this.trip.frame === null ? asked?.code : undefined));
     void this.showFlags();
   }
 
@@ -170,82 +165,17 @@ export class MapLibreBoard implements Board {
   /** Where the traveler is. All of a flight is in view: where it isn't, the map moves with it, and no more than it takes (`flightView.ts`). */
   public setTraveler(traveler: Traveler): void {
     if (this.traveler === null) {
-      const mark = new TravelerMark(this.options.container, this.standingAt, this.follow);
+      const mark = new TravelerMark(this.options.container, this.standingAt, this.trip.follow);
       this.map.on('move', () => mark.draw());
       this.map.on('resize', () => mark.draw());
       this.traveler = mark;
     }
     const { at, from, flightMs } = traveler;
     this.standing = standingIn(traveler);
-    if (from !== null && at !== this.at) this.following = this.wayToFollow(from, at, flightMs);
-    this.at = at;
+    this.trip.travel(at, from, flightMs);
     this.flownTo = from === null ? null : at;
     this.traveler.show(traveler);
     void this.showFlags();
-  }
-
-  /** How the map shows a flight that leaves now, or that has been flown at once: null where all of it is in view. */
-  private wayToFollow(from: string, to: string, flightMs: number | null): MapLibreBoard['following'] {
-    // On its way to the question's countries, it stays where it has come to.
-    this.map.stop();
-    const view = this.view();
-    const way = wayBetween(this.standsAt(from), this.standsAt(to), WIDEST);
-    const left = this.showsFlag(from) ? [this.flagAt(from, this.planted().get(from) === 'under' ? 'under' : 'over')] : [];
-    const after = this.viewOn([way, ...left, this.flagAt(to, 'over')], view);
-    if (after === view) return null;
-    this.letTo(after);
-    return { from: view, to: after, share: flightMs === null ? 1 : Math.min(1, TRIP_TIMES.camera / flightMs) };
-  }
-
-  /** Moves the map with the flight, `time` of which is gone: where it goes sooner than the dot, which so lands in view, and is drawn with it. */
-  private readonly follow = (time: number): void => {
-    if (this.following === null || time === 0) return;
-    const { from, to, share } = this.following;
-    const view = viewBetween(from, to, eased(time / share));
-    if (time >= share) this.following = null;
-    this.followed = true;
-    this.map.jumpTo(cameraOf(view));
-    this.map.redraw();
-  };
-
-  /** What the map shows now. */
-  private view(): View {
-    const { lng, lat } = this.map.getCenter();
-    return { center: toPlane(lng, lat), zoom: this.map.getZoom() };
-  }
-
-  /** Lets the map go where a flight takes it, which may be a little past where the player may look. */
-  private letTo(view: View): void {
-    const { clientWidth: width, clientHeight: height } = this.options.container;
-    this.reach = withOpening(this.reach, cameraOf(view).center, view.zoom, { width, height });
-    this.furthest = Math.min(this.furthest, view.zoom);
-  }
-
-  /** The view nearest `view` that shows all of `seen`. */
-  private viewOn(seen: readonly Seen[], view: View): View {
-    const { clientWidth: width, clientHeight: height } = this.options.container;
-    return viewWith(seen, view, { width, height }, this.minZoom, ({ center, zoom }) => ({
-      center: toPlane(...keepInFrame(cameraOf({ center, zoom }).center, zoom, { width, height }, this.reach)),
-      zoom,
-    }));
-  }
-
-  /** A country's flag as it is planted beside the traveler. */
-  private flagAt(code: string, where: 'over' | 'under' | 'either'): Seen {
-    const place = this.places.find((other) => other.code === code)!;
-    return {
-      at: this.standsAt(code),
-      reach: (zoom) => {
-        const { side, far } = plantedReach(this.options.countryOf(code).flagRatio, place, zoom, this.places);
-        return { left: side, right: side, up: where === 'under' ? 0 : far, down: where === 'over' ? 0 : far };
-      },
-    };
-  }
-
-  /** The traveler where it stands: its dot, and the country's flag beside it where that is planted, as it isn't where a trip starts. */
-  private travelerAt(code: string): Seen {
-    if (this.showsFlag(code)) return this.flagAt(code, 'either');
-    return { at: this.standsAt(code), reach: () => ({ left: WIDEST, right: WIDEST, up: WIDEST, down: WIDEST }) };
   }
 
   /** Whether a country has its flag on the map. */
@@ -312,23 +242,27 @@ export class MapLibreBoard implements Board {
 
   /**
    * A new question. A map that returns goes back to the whole region, where the player may have zoomed in for the last one, or a flight have
-   * moved it. On a trip it goes to where `frame`'s countries are; it stands still where they are all in view already, and near enough.
+   * moved it. On a trip it goes to where `frame`'s countries are; it stands still where they are all in view already, near enough, and a finger
+   * apart, or no further apart where it would go.
    */
   public ask(frame: readonly string[] | null = null): void {
-    const isFramed = frame !== null || this.frame !== null;
-    this.frame = frame;
-    if (this.options.motion !== 'returns' || !(this.moved || this.followed || isFramed)) return;
-    const closer = (this.camera()?.zoom ?? 0) - this.map.getZoom();
-    if (!this.moved && frame?.every((code) => this.isInFrame(code, HINT_ROOM)) && closer < CLOSER) return;
+    const isFramed = frame !== null || this.trip.frame !== null;
+    this.trip.frame = frame;
+    if (this.options.motion !== 'returns' || !(this.moved || this.trip.followed || isFramed)) return;
+    const zoom = this.map.getZoom();
+    const closer = (this.camera()?.zoom ?? 0) - zoom;
+    const isNear = closer < (this.trip.isRoomyAt(zoom) ? CLOSER : HARDLY);
+    if (!this.moved && isNear && frame?.every((code) => this.isInFrame(code, ASK_ROOM))) return;
     this.easeToFrame();
   }
 
   private easeToFrame(): void {
-    const camera = this.camera();
-    if (camera === undefined) return;
     this.moved = false;
-    this.followed = false;
-    this.go(this.frame === null ? camera : { ...camera, duration: TRIP_TIMES.camera });
+    this.trip.followed = false;
+    const camera = this.camera();
+    // A map without a size goes there as it gets one (`fit`).
+    if (camera === undefined) return;
+    this.go(this.trip.frame === null ? camera : { ...camera, duration: TRIP_TIMES.camera });
   }
 
   /** Moves the map on the game's own account: its moves tell so, and a player's never do. */
@@ -341,65 +275,61 @@ export class MapLibreBoard implements Board {
 
   /** Whether a trip's next country is drawn smaller than a finger where the map goes: a ring then shows a child where to press. */
   private isSmallOnTrip(place: Place): boolean {
-    return this.frame !== null && drawnExtent(place, this.zoomToBe()) < FINGER_TARGET_PX;
+    return this.trip.frame !== null && drawnExtent(place, this.zoomToBe()) < FINGER_TARGET_PX;
   }
 
   /** The zoom the map is at, or on its way to on a trip. */
   private zoomToBe(): number {
-    return (this.frame === null ? undefined : this.camera()?.zoom) ?? this.map.getZoom();
+    return this.trip.camera()?.zoom ?? this.map.getZoom();
   }
 
-  /** Where the flags of the countries the traveler stands in go: not over one that is lit up or pointed out. */
-  private planted(): ReadonlyMap<string, 'over' | 'under'> {
+  /** The flags that don't stand on their country's middle, and the side of it each is on: none covers a country lit up or pointed out. */
+  private planted(): ReadonlyMap<string, Side> {
     const toPress = this.places.filter(({ code }) => ['lit', 'hint'].includes(this.looks.get(code) ?? ''));
-    return new Map(
-      this.places
-        .filter(({ code }) => this.standing.has(code))
-        .map((place) => {
-          // While it flies there, its flag waits where it will stand as it lands: there is nothing to press then.
-          if (!this.showsFlag(place.code)) return [place.code, 'over'];
-          const center = toPlane(...this.options.countryOf(place.code).middle);
-          return [place.code, plantedSide({ ...place, center }, this.zoomToBe(), this.places, toPress)];
-        }),
-    );
+    const ground = { zoom: this.zoomToBe(), around: this.places, toPress };
+    const flagOf = (code: string, center: readonly [number, number]): Flagged => ({
+      ...this.places.find((place) => place.code === code)!,
+      center: toPlane(...center),
+      flagRatio: this.options.countryOf(code).flagRatio,
+    });
+    const planted = new Map<string, Side>();
+    for (const code of this.standing) {
+      // While it flies there, its flag waits where it will stand as it lands: there is nothing to press then.
+      const side = this.showsFlag(code) ? plantedSide(flagOf(code, this.options.countryOf(code).middle), ground) : 'over';
+      planted.set(code, side);
+    }
+    const pressed = this.flagged.at(-1);
+    if (pressed === undefined || this.trip.at === null) return planted;
+    const at = flagOf(this.trip.at, this.options.countryOf(this.trip.at).middle);
+    const flag = this.showsFlag(this.trip.at) ? { ...at, side: planted.get(this.trip.at)! } : null;
+    const side = clearSide(flagOf(pressed, this.centerOf(pressed)), { at: at.center, flag }, ground);
+    if (side === null) planted.delete(pressed);
+    else planted.set(pressed, side);
+    return planted;
   }
 
   /** Where the map belongs: on the whole region, or on the trip's countries. */
   private camera() {
-    if (this.frame === null) return this.regionCamera();
-    const places = this.frame.map((code) => toPlane(...this.turnedCenterOf(code)));
-    const { minX, minY, maxX, maxY } = frameOf(places);
-    const [west, east] = [minX * 360 - 180, maxX * 360 - 180];
-    const camera = this.map.cameraForBounds([west, toLatitude(maxY), east, toLatitude(minY)], { padding: FRAME_PADDING_PX, maxZoom: CLOSEST });
-    return camera?.zoom === undefined ? undefined : this.withTraveler({ center: LngLat.convert(camera.center!), zoom: camera.zoom });
+    const region = this.trip.frame === null ? this.regionView() : undefined;
+    return region === undefined ? this.trip.camera() : cameraOf(region);
   }
 
-  /** Where a trip's map goes, so that the traveler and its flag, where it has one, are on it too, unless the countries to press would be too near each other. */
-  private withTraveler({ center: { lng, lat }, zoom }: { readonly center: LngLat; readonly zoom: number }): { center: [number, number]; zoom: number } {
-    const view: View = { center: toPlane(lng, lat), zoom };
-    const toPress = this.frame!.filter((code) => code !== this.at).map((code) => toPlane(...this.turnedCenterOf(code)));
-    const after = this.at === null ? view : this.viewOn([this.travelerAt(this.at)], view);
-    return cameraOf(nearestOf(toPress) * worldSize(after.zoom) < FINGER_TARGET_PX ? view : after);
-  }
-
-  /** Where the whole region fills the frame. */
-  private regionCamera() {
-    const [west, south, east, north] = this.options.bounds;
-    const camera = this.map.cameraForBounds([west - this.middle, south, east - this.middle, north], { padding: FRAME_PADDING_PX });
-    return camera?.zoom === undefined ? undefined : camera;
+  /** Where the whole region fills the frame, with room for the rings a trip may show; undefined while the map has no size. */
+  private regionView(): View | undefined {
+    const size = this.leeway.size();
+    if (size === null) return undefined;
+    const ringed = (this.options.ringed ?? []).map((code) => toPlane(...this.turnedCenterOf(code)));
+    const { center, world } = fitOn(size, boxOf(this.options.bounds), ringed);
+    return { center, zoom: zoomOf(world) };
   }
 
   /** Opens on the whole region, and lets the player zoom out that far and no further: there is nothing to find out there. */
   private fit(): void {
-    const camera = this.regionCamera();
-    if (camera?.zoom === undefined) return;
-    this.minZoom = camera.zoom;
-    const { lng, lat } = LngLat.convert(camera.center!);
-    const { clientWidth: width, clientHeight: height } = this.options.container;
-    this.reach = withOpening(this.limits, [lng, lat], camera.zoom, { width, height });
-    this.furthest = this.minZoom;
-    if (this.followed) this.letTo(this.view());
-    this.map.jumpTo(this.moved || this.followed ? { zoom: Math.max(this.furthest, this.map.getZoom()) } : (this.camera() ?? camera));
+    const region = this.regionView();
+    if (region === undefined) return;
+    this.leeway.open(region);
+    if (this.trip.followed) this.leeway.letTo(this.trip.view());
+    this.map.jumpTo(this.moved || this.trip.followed ? { zoom: this.leeway.zoomFor(this.map.getZoom()) } : (this.trip.camera() ?? cameraOf(region)));
   }
 
   /** Pointer events, and not the browser's click: a finger may slide further than a click allows (`taps.ts`). */
@@ -442,12 +372,15 @@ export class MapLibreBoard implements Board {
     this.options.onTap(pickCountry(toPlane(lng + this.middle, lat), this.map.getZoom(), this.places, isTappable));
   }
 
-  /** The player may have zoomed in elsewhere: moves there if it isn't in the frame, and leaves their zoom as it is. */
+  /**
+   * The player may have zoomed in elsewhere: moves there if it isn't in the frame with the ring round it, and leaves their zoom as it is. A
+   * pixel less than that room will do: where the map opens it is just as much (`fitOn`).
+   */
   private bringIntoView(code: string | undefined): void {
     const isNew = code !== this.lookedAt;
     this.lookedAt = code;
     if (code === undefined || !isNew || this.options.motion === 'still') return;
-    if (!this.isInFrame(code, HINT_ROOM)) this.go({ center: [...this.turnedCenterOf(code)] });
+    if (!this.isInFrame(code, RING_ROOM_PX - 1)) this.go({ center: [...this.turnedCenterOf(code)] });
   }
 
   /** Whether a country's middle is in the frame, `room` pixels from its edge at least. */
@@ -464,14 +397,16 @@ export class MapLibreBoard implements Board {
   private async showFlags(): Promise<void> {
     const isWanted = (code: string) => this.showsFlag(code) || code === this.flownTo;
     const show = () => {
+      const pressed = this.flagged.at(-1);
       for (const { code } of this.places) this.map.setFeatureState({ source: 'flags', id: code }, { shown: this.showsFlag(code) });
       this.map.getSource<GeoJSONSource>('flags')?.setData(
         flagPointsAt(
           this.places.filter((place) => isWanted(place.code) && this.flagsReady.has(place.code)),
           this.places,
-          // One that is planted stands where the traveler does.
-          (code) => (this.standing.has(code) ? this.onMap(this.options.countryOf(code).middle) : this.turnedCenterOf(code)),
+          // One the traveler stands in has its flag where the dot is.
+          (code) => (this.standing.has(code) && code !== pressed ? this.onMap(this.options.countryOf(code).middle) : this.turnedCenterOf(code)),
           this.planted(),
+          pressed,
         ),
       );
     };
@@ -502,9 +437,6 @@ export class MapLibreBoard implements Board {
     this.flagsReady.add(code);
   }
 }
-
-/** A view as MapLibre takes it. */
-const cameraOf = ({ center, zoom }: View): { center: [number, number]; zoom: number } => ({ center: [center.x * 360 - 180, toLatitude(center.y)], zoom });
 
 const standingIn = (traveler: Traveler | null): ReadonlySet<string> => new Set([traveler?.at, traveler?.from].filter((code) => code != null));
 

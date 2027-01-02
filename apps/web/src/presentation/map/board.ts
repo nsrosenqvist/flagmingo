@@ -25,6 +25,8 @@ export interface BoardOptions {
   readonly flagUrl: (code: string) => string;
   /** What to show. East may be past 180. */
   readonly bounds: Bounds;
+  /** The countries a game may point out, where it keeps room at the map's edge for the ring round each. */
+  readonly ringed?: readonly string[];
   /** How it moves (`MapMotion`). Still, it stands still under any gesture, and still taps. */
   readonly motion: MapMotion;
   /** The countries to open on, where the game follows a trip: as `ask`'s. */

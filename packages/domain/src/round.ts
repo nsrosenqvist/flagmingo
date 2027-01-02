@@ -1,4 +1,5 @@
 import { grown, growthFrom, type Growth } from './growth';
+import { isPointedOut } from './hint';
 import {
   definitionOf,
   type AnswerKind,
@@ -128,7 +129,6 @@ export interface RoundStart {
   readonly earlier?: EarlierGames | undefined;
 }
 
-const WRONG_TRIES_BEFORE_HINT = 2;
 /** Where there is nothing to choose from, nothing grows. */
 const NO_OPTIONS = { start: 0, max: 0 } as const;
 
@@ -254,7 +254,7 @@ function wrong(round: Round, question: Question, tried: string, code: string | n
 
 export function viewOf(round: Round): RoundView {
   const { definition, question, found } = round;
-  const hint = question !== null && question.wrong.length >= WRONG_TRIES_BEFORE_HINT;
+  const hint = question !== null && isPointedOut(question.wrong.length);
   const asksByName = definition.clues.includes('name');
   const stateOf = (code: string): OptionView['state'] => {
     if (code === question?.code) return question.answered ? 'right' : 'open';

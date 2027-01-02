@@ -16,7 +16,7 @@ The screens, the settings, the voice, the pieces games are drawn with, and the m
   the answer, which runs edge to edge with its bars. Settings and the sources stand on a white card in the middle of the sky. With a mouse every button and card lifts on
   its ledge under the pointer, and with the keyboard the one in focus has a navy ring.
 - **Home:** the name, Flagmingo, in heavy letters with the mascot standing beside it (not at a large system font on a phone, where the name needs the room; there the name breaks as "Flag-mingo" if it must), then the three levels, a choice of one on a white bar (a picture above each word, beside it on a phone held sideways; the one picked a yellow piece), and under
-  them the level's games as picture cards, each game's picture on its own color. A level says its name aloud at every press, the one already picked too. Until a level has been
+  them the level's games as picture cards, each game's picture on its own color. A last one alone on its row stands in the middle, on every screen. A level says its name aloud at every press, the one already picked too. Until a level has been
   picked it is easy.
 - **Where to play:** a card per place, with the flags of up to four of its best-known countries. The kinds of place and their order come from
   the game's definition, the player's home region first of the small regions. On easy a game that can use the whole world skips this screen, and so does a game played on the whole world only (coloring in) at any level; one on the map offers the small regions,
@@ -146,7 +146,9 @@ The screens, the settings, the voice, the pieces games are drawn with, and the m
   doesn't wait.
 - **The question bar** holds the speaker, the question and, where it is a clue, the flag, centered in it, and nothing else. The question
   has room for two lines on every screen, so the bar is as high for a short question as for a long one, and the board under it doesn't
-  move from one question to the next. Every language's questions are worded to fit it as English's do on a 360 px phone: a short name in
+  move from one question to the next. A trip may ask longer ones ("Flieg zurück: Niederlande!" takes four lines on a 320 px phone), and turns its
+  ticket over in words of other lengths: its bar is as high from the start as the highest this trip can show takes, in the language and at the
+  width it has (`steadyHeight.ts`), and a trip whose words are short keeps the lower bar. Every language's questions are worded to fit it as English's do on a 360 px phone: a short name in
   two lines, a long one in no more lines than English's longest. It is never cut short: a long country name breaks at a syllable ("Centralafri-kanska"), as on
   the pairs cards, and is said and read to a screen reader whole; a word wider than its room even so breaks inside the bar. At a large system font, where the bar is cramped for its own text (`--container-cramped` in styles.css, which no phone upright is at the
   normal font; a small phone held sideways is), the speaker, a finger's size, and the flag take the top row and the question the whole width
@@ -191,8 +193,11 @@ The screens, the settings, the voice, the pieces games are drawn with, and the m
 - **A trip's map** (*Around the world*) has the traveler over all of this: a red dot with a white edge, in both themes, and while it
   flies a thin line along its arc, which fades as it lands. It stands in the middle of the country's main land (`middle` in the country data:
   where the land balances, or the nearest place to it with land around). The country's flag is planted over it, its foot clear of the dot and
-  at least 30 px wide, or under it where it would hide a country to press. A country to press shows no flag.
+  at least 30 px wide, or under it where it would hide more of a country to press, its middle or any other part (Slovenia, for a traveler in
+  Italy). A country to press shows no flag. The flag of the country just pressed by mistake lies on top of the others, and stands over or under
+  its country's middle where the dot and its flag would hide it there (Albania's, for a traveler in Kosovo).
   A flight that would leave the map's frame, its flags and its arc too, zooms the map out with it, just enough to hold it all.
+  The map keeps 36 px to its edge round every country that may be pointed out, so that none's ring is cut off (Cyprus's on a phone held sideways).
 - **A found country's flag** sits on the piece of land holding the country's middle and is sized by that land's area, so neighbors of a
   size get flags of a size: Norway's long coast and Svalbard don't make its flag larger than Sweden's. It is 60 % of that land's side,
   never narrower than 18 px nor wider than 60, and narrower where it would come within 8 px of the middle of another country drawn

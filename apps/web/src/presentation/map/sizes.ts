@@ -11,6 +11,8 @@ export const ZOOM = { min: -2, max: 8 } as const;
 
 /** The world's width in pixels at a zoom, as MapLibre draws it. */
 export const worldSize = (zoom: number): number => 512 * 2 ** zoom;
+/** The zoom the world is that wide at. */
+export const zoomOf = (width: number): number => Math.log2(width / 512);
 
 /** How far a country's main land reaches at a zoom, in pixels: the longer side of the box round it. */
 export const drawnExtent = ({ width, height }: Pick<Place, 'width' | 'height'>, zoom: number): number => Math.max(width, height) * worldSize(zoom);
@@ -32,7 +34,7 @@ const FLAG_SHARE = 0.6;
 /** How far a flag keeps from another country's middle, in pixels: that country still shows, and can be found, round its middle. */
 const CLEARANCE = 8;
 /** The most a flag's height is of its width: its picture fits a box of `FLAG_BOX`'s shape. */
-const TALLEST = FLAG_BOX.height / FLAG_BOX.width;
+export const TALLEST = FLAG_BOX.height / FLAG_BOX.width;
 
 /** How far apart two points of the plane are across, the shorter way round the world. */
 const across = (a: number, b: number): number => Math.abs(a - b - Math.round(a - b));
@@ -59,39 +61,6 @@ export function flagWidth(
     width = Math.min(width, Math.max(2 * (dx - CLEARANCE), (2 * (dy - CLEARANCE)) / TALLEST));
   }
   return Math.max(SMALLEST_FLAG, width);
-}
-
-/** The narrowest a flag is that stands over its country's middle, and doesn't have to fit on its land: a small country's is as easy to see. */
-const SMALLEST_PLANTED = 30;
-/** The width in pixels of a flag that stands over its country's middle, where a trip's traveler is. */
-export const plantedWidth = (...place: Parameters<typeof flagWidth>): number => Math.max(SMALLEST_PLANTED, flagWidth(...place));
-/** How far a planted flag's foot is from its country's middle, in pixels: clear of the traveler, who stands there. */
-export const PLANTED_FOOT = 11.5;
-
-/** How far a planted flag, `ratio` times as wide as high, is drawn from its country's middle, in pixels: to a side, and over or under it. */
-export function plantedReach(ratio: number, ...place: Parameters<typeof flagWidth>): { readonly side: number; readonly far: number } {
-  const width = plantedWidth(...place) * Math.min(1, TALLEST * ratio);
-  return { side: width / 2, far: PLANTED_FOOT + width / ratio };
-}
-
-/**
- * Where a planted flag goes: over the traveler, or under it where it would else cover the middle of one of `others`, countries to press
- * (Denmark's, for a traveler in Germany). Over it where both would.
- */
-export function plantedSide(
-  place: Pick<Place, 'code' | 'center' | 'landSide'>,
-  zoom: number,
-  around: Parameters<typeof flagWidth>[2],
-  others: readonly Pick<Place, 'center'>[],
-): 'over' | 'under' {
-  const size = worldSize(zoom);
-  const width = plantedWidth(place, zoom, around);
-  const covers = (side: 1 | -1): boolean =>
-    others.some(({ center }) => {
-      const up = side * (place.center.y - center.y) * size;
-      return across(center.x, place.center.x) * size < width / 2 + CLEARANCE && up > 0 && up < PLANTED_FOOT + width * TALLEST + CLEARANCE;
-    });
-  return covers(1) && !covers(-1) ? 'under' : 'over';
 }
 
 /** How much a ring round a lit country shows, 0 to 1: fully where it is too small to see, gone once it is seen as itself. */

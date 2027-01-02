@@ -89,7 +89,8 @@ Screens in `presentation/screens/`, pieces in `presentation/components/`.
   - a screen of big cards (home, the places to play in) is a `CardScreen`: it measures the room under its bar and what stands over its
     cards, and lays them out by `gridFor` with the profile `cardsOf` gives (a card at least 10 rem wide, its picture at 4:3 over a
     caption), as large as the rows and the width allow, and its bar in line with them. Where they can't all fit at that size (30 places
-    on a small tablet), the rows scroll; a short last row stands in the middle;
+    on a small tablet), the rows scroll. On a phone they stand two to a row, three on a wide one. A short last row stands in the middle
+    on every screen;
   - a flag on a board stands on a card of its own shape once its cell is large enough (`flagCards`), not on its whole share of the board;
   - names to choose from are as large as on a desk, and on an upright tablet the flag they ask about stands right over them;
   - the round end's mascot is larger, and the mascot, card and buttons stand together in the middle, not pinned to the top.
@@ -111,7 +112,7 @@ Screens in `presentation/screens/`, pieces in `presentation/components/`.
 
 - **The question** stays in one place in every mode, at the top. It is said aloud when it opens and again at a press; on easy
   nothing has to be read: the text is for the grown-up. The bar holds the question alone, with the speaker and a flag that is a clue,
-  in the room of two lines whatever its length, so the board never moves. Text that is the question is never ellipsized: its long
+  in the room of two lines whatever its length, and on a trip in that of its longest, so the board never moves. Text that is the question is never ellipsized: its long
   words break inside the bar, and at a large system font the bar grows for them (a container query in `rem`, so it follows the font). What an answer came to is said, shown on the board, and
   written for a moment in `ReplyToast`, a card over the progress, which takes no tap: hung from the top of the progress's place, between the way out and the buttons, never over a button; sideways a long name grows back over the end of the question's card; over the keyboard, where the progress hides, just under the question. A screen reader reads it from
   the screen's live region.
