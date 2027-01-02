@@ -2,6 +2,8 @@ import { colorsOf, LEVELS, PAINT_SHADES, PAINTS, type Paint } from '@flags/domai
 import { flushPromises } from '@vue/test-utils';
 import { describe, expect, it } from 'vitest';
 import App from '../../src/App.vue';
+import PaintBoard from '../../src/presentation/components/game/PaintBoard.vue';
+import PaintPalette from '../../src/presentation/components/game/PaintPalette.vue';
 import { packagedCatalog as catalog } from '../../src/infrastructure/countries/packagedCatalog';
 import { device, everyGameAt, mountInApp } from '../support/app';
 
@@ -164,6 +166,17 @@ describe('coloring in a flag', () => {
     expect(game.parts().length).toBeGreaterThan(1);
     expect(game.swatches().length).toBeGreaterThan(0);
   });
+});
+
+it('calls a very dark blue dark blue on its swatch and on its part, as it is said', () => {
+  const darkBlue = { color: 'blue', shade: '#2d2a4a', name: 'dark-blue' } as const;
+  const palette = [darkBlue, { color: 'red', shade: '#a51931', name: 'red' }] as const;
+  const swatches = mountInApp(PaintPalette, { props: { palette, brush: null } }).findAll('button');
+  expect(swatches.map((swatch) => swatch.attributes('aria-label'))).toEqual(['Dark blue', 'Red']);
+  const shape = { kind: 'rect', x: 0, y: 0, width: 3, height: 2 } as const;
+  const parts = [{ shape, anchor: { x: 1.5, y: 1 }, state: 'painted', ...darkBlue }] as const;
+  const board = mountInApp(PaintBoard, { props: { size: [3, 2], parts, palette } });
+  expect(board.get('[data-part]').attributes('aria-label')).toBe('Part 1, Dark blue');
 });
 
 it('starts from its page at a press on the one card there, on every level', async () => {

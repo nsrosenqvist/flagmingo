@@ -3,11 +3,11 @@ import {
   definitionOf,
   placeOf,
   type AnswerKind,
+  type ColorName,
   type LayoutKind,
   type Level,
   type ModeId,
   type Outcome,
-  type Paint,
   type PaintOutcome,
   type PaintView,
   type PairsOutcome,
@@ -51,9 +51,9 @@ export type Line =
   /** The layout tapped isn't the flag's: what it is. */
   | { readonly kind: 'other-layout'; readonly layout: LayoutKind }
   /** A color picked, by name. */
-  | { readonly kind: 'color'; readonly color: Paint }
+  | { readonly kind: 'color'; readonly color: ColorName }
   /** A part tapped with another color than its own: which is its own. */
-  | { readonly kind: 'part-is'; readonly color: Paint }
+  | { readonly kind: 'part-is'; readonly color: ColorName }
   | { readonly kind: 'pick-color' }
   | { readonly kind: 'painted'; readonly code: string }
   /** A trip: a new country to fly to, and one it has been to. */
@@ -325,13 +325,13 @@ export function cueForPaintStep(outcome: PaintOutcome): Cue {
     case 'finished':
       return cueForPainted(outcome.code);
     case 'picked':
-      return cueOf([{ kind: 'color', color: outcome.color }]);
+      return cueOf([{ kind: 'color', color: outcome.name }]);
     case 'layout-wrong':
       return withSound('wrong', [{ kind: 'other-layout', layout: outcome.layout }]);
     case 'no-color':
       return cueOf([{ kind: 'pick-color' }]);
     case 'slip':
-      return withSound('wrong', [{ kind: 'part-is', color: outcome.color }]);
+      return withSound('wrong', [{ kind: 'part-is', color: outcome.name }]);
     case 'ignored':
       return cueOf([]);
   }

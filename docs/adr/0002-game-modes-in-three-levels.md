@@ -42,7 +42,9 @@ no level to choose.
 color is a part showing its own color for a moment, as a wrong answer elsewhere names what was tapped. Its flags are only those a child can
 color in parts (stripes, a Nordic cross, a disc), described in the country data and checked against the real flags' drawings, and it plays
 on the whole world only. What was tapped is said: a color is named as it is picked, on every level. A part colored right, the right shape on
-hard and a flag colored in full play the `right` sound, with no words: the question already named the flag. Later: capitals, a clock by
+hard and a flag colored in full play the `right` sound, with no words: the question already named the flag. A very dark blue is called
+"dark blue" (January 2027), as a child took Thailand's for purple. Turned down: a purple swatch (the flag's sources call the stripe blue, and
+only Thailand would use it) and a bluer stripe (not the official shade). Later: capitals, a clock by
 choice. (A journey through bordering countries was on this list; *Around the world* flies instead.)
 
 ### In every mode

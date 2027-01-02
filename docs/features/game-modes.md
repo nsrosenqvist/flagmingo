@@ -104,6 +104,11 @@ and questions, which countries and regions suit it. Screens, sessions and rules 
   for every flag, as a flag's own shade there would tell the answer. A part shows the flag's own shade as soon as it is colored, and for
   the moment it is shown after a slip: Luxembourg's blue turns light on the flag, blending from the swatch's shade in under half a second
   (at once where the device asks for less motion). A finished flag pops.
+- **A very dark blue is called "dark blue"** wherever a part's own color is told (the slip's words, the part's label for a screen reader): a
+  child who sees Thailand's middle stripe takes it for purple. The shade decides, not a list (`nameOfColor` in
+  `packages/domain/src/flagDesign.ts`): today Mauritius, Norway and Thailand. Easy's swatch is in the flag's shade and is called dark blue
+  too; on medium and hard the blue swatch is the same for every flag and is "blue", so its name tells nothing. It is the only blue there, so
+  "This part is dark blue." still says which to pick.
 - **Easy** shows the real flag beside the outline. **Hard** first shows the flag's shape among 3 blank outlines (stripes across, stripes
   up and down, a cross, a circle), each in the flag's proportions, laid out as flags to choose from are; a wrong one is named by its
   shape and stops responding, the right one is cheered with the right answer's notes for a moment before the coloring starts.

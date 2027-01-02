@@ -3,7 +3,7 @@ import { definitionOf, LEVELS, MODES } from '@flags/domain';
 import { afterEach, describe, expect, expectTypeOf, it } from 'vitest';
 import { packagedCatalog as catalog } from '../src/infrastructure/countries/packagedCatalog';
 import { messagesOf, setLocale } from '../src/presentation/i18n';
-import { forTheEar, HOW_TO_PLAY, WORDINGS, wordingOf, type Wordings } from '../src/presentation/wording';
+import { colorLabel, forTheEar, HOW_TO_PLAY, WORDINGS, wordingOf, type Wordings } from '../src/presentation/wording';
 import './support/everyLanguage';
 
 const { byName, countryLabel, heardLines, sentenceName, shownLines, wordsOf } = wordingOf(catalog);
@@ -178,11 +178,18 @@ it('words coloring in: colors and layouts by name, a color that opens its line w
   expect(heardLines([{ kind: 'paint', code: 'NL' }])).toBe('Can you color the Netherlands’ flag?');
   expect(heardLines([{ kind: 'color', color: 'red' }])).toBe('Red');
   expect(heardLines([{ kind: 'part-is', color: 'blue' }])).toBe('This part is blue.');
+  expect(heardLines([{ kind: 'part-is', color: 'dark-blue' }])).toBe('This part is dark blue.');
+  expect(heardLines([{ kind: 'color', color: 'dark-blue' }])).toBe('Dark blue');
   expect(heardLines([{ kind: 'other-layout', layout: 'cross' }])).toBe('That one has a cross.');
   expect(heardLines([{ kind: 'pick-color' }])).toBe('Pick a color first.');
   setLocale('sv', catalog);
   expect(heardLines([{ kind: 'color', color: 'yellow' }])).toBe('Gul');
   expect(heardLines([{ kind: 'part-is', color: 'white' }])).toBe('Den här delen är vit.');
+  expect(heardLines([{ kind: 'part-is', color: 'dark-blue' }])).toBe('Den här delen är mörkblå.');
+  expect(heardLines([{ kind: 'color', color: 'dark-blue' }])).toBe('Mörkblå');
+  // Written, it may break between its words; on a label, which only a screen reader gets, it is whole.
+  expect(shownLines([{ kind: 'color', color: 'dark-blue' }])).toBe('Mörk\u00ADblå');
+  expect(colorLabel('dark-blue')).toBe('Mörkblå');
   expect(heardLines([{ kind: 'other-layout', layout: 'horizontal' }])).toBe('Den har liggande ränder.');
   expect(heardLines([{ kind: 'painted', code: 'SE' }])).toBe('Ja! Det är Sveriges flagga.');
 });

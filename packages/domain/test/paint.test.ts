@@ -105,7 +105,7 @@ describe('coloring in flags', () => {
     for (const level of ['medium', 'hard'] as const) {
       const game = start(level);
       expect(game.flags.every((flag) => flag.palette.length === PAINTS.length)).toBe(true);
-      expect(game.flags[0]!.palette).toEqual(PAINTS.map((color) => ({ color, shade: PAINT_SHADES[color] })));
+      expect(game.flags[0]!.palette).toEqual(PAINTS.map((color) => ({ color, shade: PAINT_SHADES[color], name: color })));
     }
   });
 
@@ -122,14 +122,14 @@ describe('coloring in flags', () => {
     ({ game } = pickColor(paintPart(unpicked.game, 0).game, other));
     expect(viewOfPaint(game)).toMatchObject({ brush: other, nudges: 0 });
     const slip = paintPart(game, 0);
-    expect(slip.outcome).toEqual({ kind: 'slip', color: first });
+    expect(slip.outcome).toEqual({ kind: 'slip', name: first });
     expect(viewOfPaint(slip.game).parts[0]).toMatchObject({ state: 'slip', color: first });
     game = settlePaint(slip.game);
-    expect(viewOfPaint(game).parts[0]).toMatchObject({ state: 'blank', color: null, shade: null });
+    expect(viewOfPaint(game).parts[0]).toMatchObject({ state: 'blank', color: null, shade: null, name: null });
     expect(settlePaint(game)).toBe(game);
     ({ game } = pickColor(game, first!));
     const painted = paintPart(game, 0);
-    expect(painted.outcome).toEqual({ kind: 'painted', color: first });
+    expect(painted.outcome).toEqual({ kind: 'painted' });
     expect(viewOfPaint(painted.game).parts[0]).toMatchObject({ state: 'painted', color: first });
     expect(paintPart(painted.game, 0).outcome).toEqual({ kind: 'ignored' });
     expect(paintPart(painted.game, 99).outcome).toEqual({ kind: 'ignored' });
@@ -163,14 +163,36 @@ describe('coloring in flags', () => {
     },
   );
 
+  it.each([
+    ['easy', 'dark-blue'],
+    ['medium', 'blue'],
+    ['hard', 'blue'],
+  ] as const)('calls a very dark blue dark blue where it is shown, and its swatch on %s %s', (level, swatch) => {
+    const thailand: FlagDesign = {
+      code: 'TH',
+      size: [900, 600],
+      shades: { red: '#a51931', blue: '#2d2a4a' },
+      layout: { kind: 'horizontal', stripes: (['red', 'blue'] as const).map((color) => ({ color, size: 300 })) },
+    };
+    let game = startPaint({ level, countries: [{ code: 'TH', tier: 1, lookalikes: [] }], designs: [thailand], random: seeded(1) });
+    if (level === 'hard') game = chooseRight(game);
+    expect(viewOfPaint(game).palette.find(({ color }) => color === 'blue')!.name).toBe(swatch);
+    const slip = paintPart(pickColor(game, 'red').game, 1);
+    expect(slip.outcome).toEqual({ kind: 'slip', name: 'dark-blue' });
+    expect(viewOfPaint(slip.game).parts[1]).toMatchObject({ color: 'blue', name: 'dark-blue' });
+    const picked = pickColor(settlePaint(slip.game), 'blue');
+    expect(picked.outcome).toEqual({ kind: 'picked', name: swatch });
+    expect(viewOfPaint(paintPart(picked.game, 1).game).parts[1]).toMatchObject({ state: 'painted', color: 'blue', name: 'dark-blue' });
+  });
+
   it('gives a tap near a part not yet colored in the color picked to that part', () => {
     const norway = startPaint({ level: 'medium', countries: [{ code: 'NO', tier: 1, lookalikes: [] }], designs: [NO], random: seeded(1) });
     // The red, by the white: the white's with white picked, the red's with red.
-    expect(paintAt(pickColor(norway, 'white').game, 280, 100, 2).outcome).toEqual({ kind: 'painted', color: 'white' });
-    expect(paintAt(pickColor(norway, 'red').game, 280, 100, 2).outcome).toEqual({ kind: 'painted', color: 'red' });
+    expect(paintAt(pickColor(norway, 'white').game, 280, 100, 2).game.painted).toEqual([null, 'white', null]);
+    expect(paintAt(pickColor(norway, 'red').game, 280, 100, 2).game.painted).toEqual(['red', null, null]);
     // Once the white is colored, the tap is the red's, and a slip.
     const whiteDone = paintPart(pickColor(norway, 'white').game, 1).game;
-    expect(paintAt(whiteDone, 280, 100, 2).outcome).toEqual({ kind: 'slip', color: 'red' });
+    expect(paintAt(whiteDone, 280, 100, 2).outcome).toEqual({ kind: 'slip', name: 'red' });
     expect(paintAt(norway, -100, 100, 2).outcome).toEqual({ kind: 'ignored' });
     expect(paintAt(settlePaint(paintRight(norway)), 280, 100, 2).outcome).toEqual({ kind: 'ignored' });
   });

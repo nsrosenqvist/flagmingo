@@ -1,6 +1,6 @@
 import type { Line } from '@flags/app';
 import type { CountryName } from '@flags/countries';
-import type { LayoutKind, Level, ModeId, Paint } from '@flags/domain';
+import type { ColorName, LayoutKind, Level, ModeId } from '@flags/domain';
 import { useGameData, type CountryNames } from './gameData';
 import { currentLocale, t, tHeard, type MessageKey } from './i18n';
 
@@ -8,11 +8,14 @@ const upperFirst = (text: string): string => text.charAt(0).toLocaleUpperCase(cu
 
 export const regionLabel = (id: string): string => t(`regions.${id}` as MessageKey);
 
-/** A color's name, as in a sentence: “red”. */
-export const colorName = (color: Paint): string => t(`play.colors.${color}`);
+/** A color's name, as in a sentence: “red”, “dark blue”; a long one breakable, as a country's is (`SOFT_HYPHEN`). */
+export const colorName = (color: ColorName): string => t(`play.colors.${color}`);
 
 /** What a flag looks like, as in a sentence: “a cross”. */
 export const layoutName = (layout: LayoutKind): string => t(`play.layouts.${layout}`);
+
+/** A color's name as a screen reader hears it on what has the color: “Dark blue”. */
+export const colorLabel = (color: ColorName): string => asLabel(forTheEar(colorName(color)));
 
 /** A name on a button or a label: “Red”. */
 export const asLabel = (text: string): string => upperFirst(text);
@@ -126,7 +129,10 @@ export function wordingOf(names: Pick<CountryNames, 'nameOf'>) {
   const wordFor = (medium: Medium) => {
     const namesOf = namesFor(nameOf, medium);
     const say: Say = medium === 'eye' ? t : tHeard;
-    return (lines: readonly Line[]): string => lines.map((line) => wordLine(line, namesOf, say)).join(' ');
+    return (lines: readonly Line[]): string => {
+      const words = lines.map((line) => wordLine(line, namesOf, say)).join(' ');
+      return medium === 'eye' ? words : forTheEar(words);
+    };
   };
   /** A country's name on a label or a button. */
   const countryLabel = (code: string): string => nameOf(code).label;

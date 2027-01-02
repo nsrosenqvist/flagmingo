@@ -1,5 +1,5 @@
 import { readFileSync } from 'node:fs';
-import { anchorsOf, colorsOf as partColorsOf, definitionOf, drawnAt, fitsAFinger, type FlagDesign } from '@flags/domain';
+import { anchorsOf, colorsOf as partColorsOf, definitionOf, drawnAt, fitsAFinger, nameOfColor, type FlagDesign } from '@flags/domain';
 import { describe, expect, it } from 'vitest';
 import { countryOf, PAINTABLE_FLAGS, paintableOf } from '../src/index';
 
@@ -119,6 +119,11 @@ describe('the flags to color in', () => {
     expect(codes.length).toBeGreaterThanOrEqual(20);
     expect(paintableOf('SE')?.layout.kind).toBe('cross');
     expect(paintableOf('BR')).toBeUndefined();
+  });
+
+  it('are told as dark blue where their blue is very dark', () => {
+    const dark = DESIGNS.filter(({ shades }) => shades.blue !== undefined && nameOfColor('blue', shades.blue) === 'dark-blue');
+    expect(dark.map(({ code }) => code).sort()).toEqual(['MU', 'NO', 'TH']);
   });
 
   it('have parts a finger reaches on the smallest board, and a point on each where it shows', () => {

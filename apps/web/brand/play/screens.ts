@@ -1,6 +1,6 @@
 import { mkdirSync, readdirSync, writeFileSync } from 'node:fs';
 import { expect, test, type Page } from '@playwright/test';
-import { flagColors } from '../../e2e/support/countryData.ts';
+import { flagColorNames } from '../../e2e/support/countryData.ts';
 import { flagOf, inLocale, reply, turnOver } from '../../e2e/support/game.ts';
 import { asLabel } from '../../e2e/support/words.ts';
 import { captionsOf, SHOTS, type Shot } from './captions.ts';
@@ -112,10 +112,11 @@ for (const locale of requestedLocales()) {
       await game.open(page, 'easy', 'paint');
       const model = main.getByRole('img', { name: t('play.model'), exact: true });
       await expect(model).toBeVisible();
-      const colors = flagColors(flagOf((await model.getAttribute('src'))!));
+      const colors = flagColorNames(flagOf((await model.getAttribute('src'))!));
       for (const [index, color] of colors.entries()) {
-        // A swatch is named by its color, written as a label.
-        await main.getByRole('button', { name: asLabel(t(`play.colors.${color}`), locale), exact: true }).click();
+        // A swatch is named by its color, written as a label, without the places it may break.
+        const name = asLabel(t(`play.colors.${color}`).replaceAll('\u00AD', ''), locale);
+        await main.getByRole('button', { name, exact: true }).click();
         if (index < colors.length - 1) await main.getByRole('button', { name: t('play.part', { n: index + 1 }), exact: true }).press('Enter');
       }
       await shoot('paint');

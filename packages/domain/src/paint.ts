@@ -3,12 +3,14 @@ import {
   colorsOf,
   fitsAFinger,
   LAYOUT_KINDS,
+  nameOfColor,
   outlineOf,
   PAINT_SHADES,
   PAINTS,
   partAt,
   shadeOf,
   shapesOf,
+  type ColorName,
   type FlagDesign,
   type LayoutKind,
   type Paint,
@@ -21,11 +23,14 @@ import { shuffled, type Random } from './random';
 
 /** Coloring in flags: a color is picked, then a part of the flag tapped. A part takes only its own color. */
 
-/** A color to pick, and the shade its swatch is in. */
+/** A color to pick, the shade its swatch is in, and what it is called in that shade. */
 export interface Swatch {
   readonly color: Paint;
   readonly shade: string;
+  readonly name: ColorName;
 }
+
+const swatchOf = (color: Paint, shade: string): Swatch => ({ color, shade, name: nameOfColor(color, shade) });
 
 /** The colors on `own` palettes besides the flag's own. */
 const OTHER_COLORS = 2;
@@ -102,10 +107,12 @@ export interface PartView {
   /** `blank`: not colored yet. `slip`: given another color than its own, and showing its own for a moment. */
   readonly state: 'blank' | 'painted' | 'slip';
   /**
-   * The color it shows, and the flag's own shade of it, which may be another than its swatch's: null while blank.
+   * The color it shows, the flag's own shade of it, which may be another than its swatch's, and what it is called in that shade: null while
+   * blank.
    */
   readonly color: Paint | null;
   readonly shade: string | null;
+  readonly name: ColorName | null;
 }
 
 export interface LayoutView {
@@ -118,16 +125,16 @@ export interface LayoutView {
   readonly active: boolean;
 }
 
-/** What a step came to. `ignored`: nothing to do there now. */
+/** What a step came to, a color by what it is called in the shade it was picked or shown in. `ignored`: nothing to do there now. */
 export type PaintOutcome =
-  | { readonly kind: 'picked'; readonly color: Paint }
+  | { readonly kind: 'picked'; readonly name: ColorName }
   | { readonly kind: 'layout-right'; readonly layout: LayoutKind }
   | { readonly kind: 'layout-wrong'; readonly layout: LayoutKind }
   /** A part was tapped before a color was picked. */
   | { readonly kind: 'no-color' }
-  | { readonly kind: 'painted'; readonly color: Paint }
-  /** The part's color isn't the one picked: `color` is its own. */
-  | { readonly kind: 'slip'; readonly color: Paint }
+  | { readonly kind: 'painted' }
+  /** The part's color isn't the one picked: `name` is its own's. */
+  | { readonly kind: 'slip'; readonly name: ColorName }
   /** The last part: the flag is finished. */
   | { readonly kind: 'finished'; readonly code: string }
   | { readonly kind: 'ignored' };
@@ -210,13 +217,13 @@ function begin(game: PaintGame, at: number): PaintGame {
 }
 
 function paletteFor(definition: PaintDefinition, design: FlagDesign, random: Random): readonly Swatch[] {
-  if (definition.palette === 'all') return PAINTS.map((color) => ({ color, shade: PAINT_SHADES[color] }));
+  if (definition.palette === 'all') return PAINTS.map((color) => swatchOf(color, PAINT_SHADES[color]));
   const own = new Set(colorsOf(design));
   const others = shuffled(
     PAINTS.filter((color) => !own.has(color)),
     random,
   ).slice(0, OTHER_COLORS);
-  return PAINTS.filter((color) => own.has(color) || others.includes(color)).map((color) => ({ color, shade: shadeOf(design, color) }));
+  return PAINTS.filter((color) => own.has(color) || others.includes(color)).map((color) => swatchOf(color, shadeOf(design, color)));
 }
 
 /** The flag's layout and others of other kinds, in an order of their own. */
@@ -239,9 +246,9 @@ export function chooseLayout(game: PaintGame, index: number): Step {
 
 /** A color picked from the palette. */
 export function pickColor(game: PaintGame, color: Paint): Step {
-  const palette = game.flags[game.at]?.palette ?? [];
-  if (game.stage !== 'paint' || !palette.some((swatch) => swatch.color === color)) return { game, outcome: { kind: 'ignored' } };
-  return { game: { ...game, brush: color }, outcome: { kind: 'picked', color } };
+  const swatch = game.flags[game.at]?.palette.find((each) => each.color === color);
+  if (game.stage !== 'paint' || !swatch) return { game, outcome: { kind: 'ignored' } };
+  return { game: { ...game, brush: color }, outcome: { kind: 'picked', name: swatch.name } };
 }
 
 /** A part tapped with the color picked. A part showing its own color after a slip goes blank first. */
@@ -250,9 +257,10 @@ export function paintPart(game: PaintGame, part: number): Step {
   if (game.stage !== 'paint' || !flag || part < 0 || part >= game.painted.length || game.painted[part]) return { game, outcome: { kind: 'ignored' } };
   if (game.brush === null) return { game: { ...game, nudges: game.nudges + 1 }, outcome: { kind: 'no-color' } };
   const color = colorsOf(flag.design)[part]!;
-  if (color !== game.brush) return { game: { ...game, slip: part, slipped: true }, outcome: { kind: 'slip', color } };
+  if (color !== game.brush)
+    return { game: { ...game, slip: part, slipped: true }, outcome: { kind: 'slip', name: nameOfColor(color, shadeOf(flag.design, color)) } };
   const painted = game.painted.map((each, index) => (index === part ? color : each));
-  if (painted.some((each) => each === null)) return { game: { ...game, painted, slip: null }, outcome: { kind: 'painted', color } };
+  if (painted.some((each) => each === null)) return { game: { ...game, painted, slip: null }, outcome: { kind: 'painted' } };
   const { code } = flag.design;
   const finished = {
     ...game,
@@ -316,11 +324,11 @@ export function viewOfPaint(game: PaintGame): PaintView {
     parts: (game.stage === 'layout' ? [] : shapesOf(design)).map((shape, index): PartView => {
       const anchor = anchors[index]!;
       const painted = game.painted[index];
-      if (painted) return { shape, anchor, state: 'painted', color: painted, shade: shadeOf(design, painted) };
+      if (painted) return { shape, anchor, state: 'painted', ...swatchOf(painted, shadeOf(design, painted)) };
       const own = colors[index]!;
       return game.slip === index
-        ? { shape, anchor, state: 'slip', color: own, shade: shadeOf(design, own) }
-        : { shape, anchor, state: 'blank', color: null, shade: null };
+        ? { shape, anchor, state: 'slip', ...swatchOf(own, shadeOf(design, own)) }
+        : { shape, anchor, state: 'blank', color: null, shade: null, name: null };
     }),
     layouts:
       game.stage === 'layout'
