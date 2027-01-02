@@ -2,7 +2,7 @@
 import { playTravel, TRIP_TIMES, type GameChoice } from '@flags/app';
 import type { MapSize } from '@flags/domain';
 import { PlaneTakeoff } from '@lucide/vue';
-import { computed, useTemplateRef, watch } from 'vue';
+import { computed, nextTick, onMounted, useTemplateRef, watch } from 'vue';
 import { useSize } from '../../components/game/boardGrid';
 import FoundFlags from '../../components/game/FoundFlags.vue';
 import { useReadyFlags } from '../../components/game/readyFlags';
@@ -32,9 +32,16 @@ const still = useMedia('(prefers-reduced-motion: reduce)').value;
 const { session, view, said, asked } = useSession((ports) => playTravel({ ...choice, own: deviceRegion, flies: !still, map }, ports));
 
 const ahead = session.askedAhead;
+const room = useTemplateRef<HTMLElement>('room');
+/** The bar takes the height of the trip's longest line as it is mounted, in the font it is written in: only then is the map's size known, before it is drawn. */
+onMounted(async () => {
+  await document.fonts?.ready;
+  await nextTick();
+  if (room.value !== null) session.laidOut(mapIn(room.value.getBoundingClientRect()));
+});
 /** A turned phone: the countries lit up stay, and the next are chosen for the map as it is then. */
-const room = useSize(useTemplateRef<HTMLElement>('room'));
-watch(room, (size) => size && session.onMap(mapIn(size)));
+const size = useSize(room);
+watch(size, (now) => now && session.onMap(mapIn(now)));
 /** A map of the whole world has the start in its middle, so that an easy trip, which stays near it, never runs off its edge. */
 const bounds = turnedTo(choice.region.bounds, catalog.countryOf(view.value.start).center[0]);
 const board = computed(() => travelBoardOf(view.value, TRIP_TIMES.flight));

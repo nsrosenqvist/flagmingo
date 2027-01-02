@@ -139,6 +139,7 @@ Why it is as it is: ADR 0002, *Around the world*. The rules are in `packages/dom
   trip has been to; one to go back to, beside others it has been to and at most one it hasn't. Two are lit up at first, then 3 and 4 by the other
   easy games' rule. Never the one where the dot stands. They are at least 56 pixels apart on the map as large as it is,
   so a low one, on a phone held sideways, lights up fewer now and then: two at the least.
+  A large one comes no closer than zoom 4.25 (`fitTrip` in `plane.ts`), which the countries lit up go by too.
 - **Further each time:** easy's countries are those every easy game has, which grow as the child finds them (*A round of questions*); of those a trip goes
   to the 8 nearest the start, 4 more for each easy trip flown to its last stop, and always as far as one that the next wait for to join. One of
   those is always among its stops, so a trip has something new until all the world is found: about 90 trips, if nothing else is played.

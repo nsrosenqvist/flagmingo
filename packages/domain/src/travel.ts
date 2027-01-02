@@ -1,7 +1,7 @@
 import { growthFrom, grown, type Growth } from './growth';
 import { isPointedOut } from './hint';
 import { definitionOf, type CountryFacts, type Level, type MapMotion, type ModeId, type StopKind, type TravelDefinition } from './modes';
-import { apart, fitOn, frameOf, nearestTwo, toPlane, type MapBox, type MapPoint, type MapSize } from './plane';
+import { apart, boxOf, fitOn, fitTrip, nearestTwo, toPlane, type MapBox, type MapPoint, type MapSize } from './plane';
 import { areTwins, askable, asked, awaited, NO_GAMES_YET, type EarlierGames } from './pool';
 import { shuffled, type Random } from './random';
 import { FINGER_TARGET_PX } from './touch';
@@ -311,7 +311,7 @@ function clearOnTheWay(
 ): { readonly others: readonly TravelPlace[]; readonly room: number } {
   const roomOf = (countries: readonly TravelPlace[]): number => {
     const [point, ...points] = [at, ...countries].map((country) => pointOn(middle, country));
-    return nearestTwo(points) * fitOn(map, frameOf([point!, ...points]), points).world;
+    return nearestTwo(points) * fitTrip(map, [point!, ...points], points).world;
   };
   const chosen: TravelPlace[] = [];
   for (const other of others) if (chosen.length < most && roomOf([answer, ...chosen, other]) >= FINGER_TARGET_PX) chosen.push(other);
@@ -382,13 +382,10 @@ function routeIn({ countries, awaited: waitedFor }: Reach, definition: TravelDef
 
 function regionOfTrip(definition: TravelDefinition, others: readonly TravelPlace[], asks: TripStart): Region {
   const { bounds, random, earlier = NO_GAMES_YET } = asks;
-  const [west, south, east, north] = bounds;
-  const middle = middleOf(asks);
-  const [topLeft, bottomRight] = [toPlane(west - middle, north), toPlane(east - middle, south)];
   const wanted = Math.min(newStopsOf(definition), others.length);
   return {
     news: asked(askable(others, definition, wanted, earlier, random), wanted, earlier, random),
-    box: { minX: topLeft.x, minY: topLeft.y, maxX: bottomRight.x, maxY: bottomRight.y },
+    box: boxOf(bounds),
   };
 }
 
@@ -529,6 +526,16 @@ function withNextAsk(trip: Trip, random: Random): Trip {
 
 /** The map has another size: a phone was turned. The countries lit up now stay; the next are chosen for it. */
 export const onMap = (trip: Trip, map: MapSize): Trip => ({ ...trip, map });
+
+/** The map's size once it is laid out, as the trip starts: the countries of a first ask round a region are chosen again for it. */
+export function laidOut(trip: Trip, map: MapSize, random: Random): Trip {
+  const { ask, stage, wrong, stops } = trip;
+  const on = onMap(trip, map);
+  const isSame = map.width === trip.map.width && map.height === trip.map.height;
+  if (isSame || trip.region === null || ask === null || stage !== 'asking' || stops.length + wrong.length > 0) return on;
+  const { others } = askAround(on, ask.kind, random);
+  return { ...on, ask: { ...ask, others: others && othersNow(on, ask.code, others) } };
+}
 
 /** The ticket is turned over, to fly from memory; or up again, for another look. */
 export function turnTicket(trip: Trip): Trip {

@@ -1,7 +1,6 @@
-import { toPlane, type MapBox, type MapPoint } from '@flags/domain';
+import { boxOf, toPlane, type MapBox, type MapPoint, type MapSize } from '@flags/domain';
 import type { Bounds } from './board';
 import type { View } from './flightView';
-import { middleOf } from './oneWorld';
 import { worldSize, ZOOM } from './sizes';
 
 /** The latitude at a height on the map's plane. */
@@ -9,15 +8,6 @@ export const toLatitude = (y: number): number => (Math.atan(Math.sinh(Math.PI * 
 
 /** How far past the region the player may pan, as a share of its longer side. */
 const MARGIN = 0.1;
-
-/** A region `[west, south, east, north]` on the turned map's plane. */
-export function boxOf(bounds: Bounds): MapBox {
-  const middle = middleOf(bounds);
-  const [west, south, east, north] = bounds;
-  const { x: minX, y: minY } = toPlane(west - middle, north);
-  const { x: maxX, y: maxY } = toPlane(east - middle, south);
-  return { minX, minY, maxX, maxY };
-}
 
 /** Where the player may look: a region and a little round it, in the world. */
 export function limitsOf(bounds: Bounds): MapBox {
@@ -77,10 +67,16 @@ export class Leeway {
 
   public constructor(
     bounds: Bounds,
-    public readonly size: () => { readonly width: number; readonly height: number },
+    private readonly measured: () => MapSize,
   ) {
     this.limits = limitsOf(bounds);
     this.reach = this.limits;
+  }
+
+  /** The map's size; null while it has none, as where nothing lays it out: then there is nowhere to go. */
+  public size(): MapSize | null {
+    const size = this.measured();
+    return size.width > 0 && size.height > 0 ? size : null;
   }
 
   /** The map opens there, on the whole region: no further out. */
@@ -93,7 +89,7 @@ export class Leeway {
 
   /** Lets the map go where a flight takes it, which may be a little past where the player may look. */
   public letTo({ center, zoom }: View): void {
-    this.reach = withOpening(this.reach, [center.x * 360 - 180, toLatitude(center.y)], zoom, this.size());
+    this.reach = withOpening(this.reach, [center.x * 360 - 180, toLatitude(center.y)], zoom, this.measured());
     this.furthest = Math.min(this.furthest, zoom);
   }
 
@@ -104,7 +100,7 @@ export class Leeway {
 
   /** The place nearest to one that it may have in its middle at a zoom. */
   public centerFor(center: readonly [longitude: number, latitude: number], zoom: number): [longitude: number, latitude: number] {
-    return keepInFrame(center, zoom, this.size(), this.reach);
+    return keepInFrame(center, zoom, this.measured(), this.reach);
   }
 
   /** That for a view. */

@@ -34,6 +34,13 @@ export function frameOf(points: readonly MapPoint[]): MapBox {
   return { minX: Math.min(...xs) - FRAME_ROOM, minY: Math.min(...ys) - FRAME_ROOM, maxX: Math.max(...xs) + FRAME_ROOM, maxY: Math.max(...ys) + FRAME_ROOM };
 }
 
+/** A part of the world, `[west, south, east, north]`, on a map turned until its middle longitude is in the map's middle. */
+export function boxOf([west, south, east, north]: readonly [number, number, number, number]): MapBox {
+  const half = (east - west) / 2;
+  const [{ x: minX, y: minY }, { x: maxX, y: maxY }] = [toPlane(-half, north), toPlane(half, south)];
+  return { minX, minY, maxX, maxY };
+}
+
 /** A map on a screen, in pixels. */
 export interface MapSize {
   readonly width: number;
@@ -63,8 +70,11 @@ function fitAcross(size: number, low: Ends, high: Ends) {
   return { world: Math.min(...worlds), middleAt };
 }
 
-/** The closest a map can show all of a box, with room for a ring round each of the countries whose middles are at `ringed`. */
-export function fitOn(map: MapSize, box: MapBox, ringed: readonly MapPoint[]): Fit {
+/**
+ * The closest a map can show all of a box, with room for a ring round each of the countries whose middles are at `ringed`; no closer than
+ * has the world `widest` pixels wide.
+ */
+export function fitOn(map: MapSize, box: MapBox, ringed: readonly MapPoint[], widest = Infinity): Fit {
   const ends = (edge: number, rings: number): Ends => [
     { at: edge, room: FRAME_PADDING_PX },
     ...(Number.isFinite(rings) ? [{ at: rings, room: RING_ROOM_PX }] : []),
@@ -72,6 +82,12 @@ export function fitOn(map: MapSize, box: MapBox, ringed: readonly MapPoint[]): F
   const [xs, ys] = [ringed.map(({ x }) => x), ringed.map(({ y }) => y)];
   const across = fitAcross(map.width, ends(box.minX, Math.min(...xs)), ends(box.maxX, Math.max(...xs)));
   const down = fitAcross(map.height, ends(box.minY, Math.min(...ys)), ends(box.maxY, Math.max(...ys)));
-  const world = Math.min(across.world, down.world);
+  const world = Math.min(across.world, down.world, widest);
   return { center: { x: across.middleAt(world), y: down.middleAt(world) }, world };
 }
+
+/** How wide the world is, in pixels, at the closest a trip's map comes, however large it is (MapLibre's zoom 4.25): near enough to press Denmark, far enough to see where it is. */
+const CLOSEST_ON_TRIP = 9742;
+
+/** How a map shows a trip's countries: those at `shown`, the traveler's too, and `toPress` among them, each with room for its ring. */
+export const fitTrip = (map: MapSize, shown: readonly MapPoint[], toPress: readonly MapPoint[]): Fit => fitOn(map, frameOf(shown), toPress, CLOSEST_ON_TRIP);

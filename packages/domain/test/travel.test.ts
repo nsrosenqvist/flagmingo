@@ -3,6 +3,7 @@ import {
   earlierGames,
   flyTo,
   goOnFrom,
+  laidOut,
   land,
   onMap,
   NO_GAMES_YET,
@@ -522,6 +523,25 @@ describe('a phone that is turned', () => {
     const sum = (counts: number[]) => counts.slice(4).reduce((all, count) => all + count, 0);
     expect(sum(turned)).toBeLessThan(sum(upright));
     expect(Math.min(...turned.slice(4))).toBeGreaterThanOrEqual(level === 'easy' ? 2 : 4);
+  });
+});
+
+describe('a map that is laid out as the trip starts', () => {
+  const near = WORLD.map((country) => ({ ...country, center: [country.center[0] / 2, country.center[1] / 2] as const }));
+  const start = (level: Level) => begin(level, { countries: near, home: near.slice(0, 1), options: 4 });
+
+  it('has the first countries round a region chosen for its size, and asks for the same one', () => {
+    const trip = start('medium');
+    const now = laidOut(trip, SIDEWAYS, seeded(2));
+    expect(target(now)).toBe(target(trip));
+    expect(open(now).length).toBeLessThan(open(trip).length);
+    expect(goOn(arrive(now)).map).toEqual(SIDEWAYS);
+  });
+
+  it('leaves them where its size is as it was, where one has been pressed, and where the first is alone or every one can be pressed', () => {
+    const trip = start('medium');
+    expect(open(laidOut(trip, UPRIGHT, seeded(2)))).toEqual(open(trip));
+    for (const other of [pressWrong(trip), start('easy'), start('hard')]) expect(open(laidOut(other, SIDEWAYS, seeded(2)))).toEqual(open(other));
   });
 });
 

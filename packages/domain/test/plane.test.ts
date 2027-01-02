@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { fitOn, frameOf, nearestTwo, toPlane } from '../src/index';
+import { fitOn, fitTrip, frameOf, nearestTwo, toPlane } from '../src/index';
 
 it('puts the world on a plane one wide, the equator in its middle', () => {
   expect(toPlane(0, 0)).toEqual({ x: 0.5, y: 0.5 });
@@ -40,6 +40,12 @@ describe('a map that shows a box', () => {
     // The far edge is where it was.
     expect((0 - center.x) * world + 324 / 2).toBeCloseTo(12);
     expect((1 - center.x) * world + 324 / 2).toBeCloseTo(324 - 36);
+  });
+
+  it('comes no closer on a trip than shows where the countries are, however large it is', () => {
+    const shown = [at(0.5, 0.5), at(0.505, 0.5)];
+    expect(Math.log2(fitTrip({ width: 760, height: 800 }, shown, shown).world / 512)).toBeCloseTo(4.25);
+    expect(fitTrip(map, shown, shown).world).toBeLessThan(7000);
   });
 
   it('shows what it can where there is no room for the rings', () => {

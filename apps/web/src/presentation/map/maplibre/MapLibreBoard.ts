@@ -1,5 +1,5 @@
 import { TRIP_TIMES } from '@flags/app';
-import { FINGER_TARGET_PX, fitOn, RING_ROOM_PX, toPlane, type MapPoint } from '@flags/domain';
+import { boxOf, FINGER_TARGET_PX, fitOn, RING_ROOM_PX, toPlane, type MapPoint } from '@flags/domain';
 import { GPUInitializationError, LngLat, Map as MapLibre, Marker, setWorkerUrl, type EaseToOptions, type GeoJSONSource, type MapOptions } from 'maplibre-gl';
 import 'maplibre-gl/dist/maplibre-gl.css';
 import workerUrl from 'maplibre-gl/dist/maplibre-gl-worker.mjs?worker&url';
@@ -13,7 +13,7 @@ import { clearSide, plantedSide, type Flagged, type Side } from '../planted';
 import { placesOf, type Place } from '../shapes';
 import { drawnExtent, ZOOM, zoomOf } from '../sizes';
 import { SLIDE, Taps } from '../taps';
-import { boxOf, Leeway } from '../viewLimits';
+import { Leeway } from '../viewLimits';
 import { boardLayers, boardStyle, flagPointsAt } from './boardStyle';
 import { flagPicture, hatch, PIXEL_RATIO } from './pictures';
 import { TravelerMark } from './TravelerMark';
@@ -26,6 +26,8 @@ setWorkerUrl(workerUrl);
 const ASK_ROOM = 48;
 /** How much closer the map would have to come to a trip's next countries to be moved at all. */
 const CLOSER = 0.6;
+/** And where they are less than a finger apart: so little that it is there already. */
+const HARDLY = 0.01;
 const TAPPABLE: ReadonlySet<CountryLook | undefined> = new Set(['open', 'lit', 'hint']);
 
 /** The map itself: MapLibre drawing our shapes and nothing else. It throws `NoWebGL` where the device can't draw one. */
@@ -240,22 +242,26 @@ export class MapLibreBoard implements Board {
 
   /**
    * A new question. A map that returns goes back to the whole region, where the player may have zoomed in for the last one, or a flight have
-   * moved it. On a trip it goes to where `frame`'s countries are; it stands still where they are all in view already, and near enough.
+   * moved it. On a trip it goes to where `frame`'s countries are; it stands still where they are all in view already, near enough, and a finger
+   * apart, or no further apart where it would go.
    */
   public ask(frame: readonly string[] | null = null): void {
     const isFramed = frame !== null || this.trip.frame !== null;
     this.trip.frame = frame;
     if (this.options.motion !== 'returns' || !(this.moved || this.trip.followed || isFramed)) return;
-    const closer = (this.camera()?.zoom ?? 0) - this.map.getZoom();
-    if (!this.moved && frame?.every((code) => this.isInFrame(code, ASK_ROOM)) && closer < CLOSER) return;
+    const zoom = this.map.getZoom();
+    const closer = (this.camera()?.zoom ?? 0) - zoom;
+    const isNear = closer < (this.trip.isRoomyAt(zoom) ? CLOSER : HARDLY);
+    if (!this.moved && isNear && frame?.every((code) => this.isInFrame(code, ASK_ROOM))) return;
     this.easeToFrame();
   }
 
   private easeToFrame(): void {
-    const camera = this.camera();
-    if (camera === undefined) return;
     this.moved = false;
     this.trip.followed = false;
+    const camera = this.camera();
+    // A map without a size goes there as it gets one (`fit`).
+    if (camera === undefined) return;
     this.go(this.trip.frame === null ? camera : { ...camera, duration: TRIP_TIMES.camera });
   }
 
@@ -311,7 +317,7 @@ export class MapLibreBoard implements Board {
   /** Where the whole region fills the frame, with room for the rings a trip may show; undefined while the map has no size. */
   private regionView(): View | undefined {
     const size = this.leeway.size();
-    if (size.width === 0 || size.height === 0) return undefined;
+    if (size === null) return undefined;
     const ringed = (this.options.ringed ?? []).map((code) => toPlane(...this.turnedCenterOf(code)));
     const { center, world } = fitOn(size, boxOf(this.options.bounds), ringed);
     return { center, zoom: zoomOf(world) };

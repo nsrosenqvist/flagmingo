@@ -65,8 +65,12 @@ const choicesIn = (trip: Trip): string[] =>
  * A finger's target, but in North America, where only Canada and Mexico lie that far from Cuba, Jamaica and Haiti: four there are
  * as far apart as they come. So are two near a small region as a first trip starts, on the low map of a phone held sideways.
  */
+/** How wide the world is at the closest an easy trip's map comes, MapLibre's zoom 4.25, however large the map. */
+const CLOSEST = 512 * 2 ** 4.25;
 const MAPS = [
   { on: 'the smallest phone', map: { width: 320, height: 440 }, nearer: { 'north-america': 36 } },
+  { on: 'a tablet', map: { width: 760, height: 800 }, nearer: {} },
+  { on: 'a desk', map: { width: 1400, height: 800 }, nearer: {} },
   { on: 'a phone held sideways', map: { width: 692, height: 190 }, nearer: { balkans: 32, 'central-america': 46 } },
 ] as const;
 
@@ -95,9 +99,10 @@ describe.each(MAPS)('the countries to choose from on $on', ({ map, nearer }) => 
             const choices = choicesIn(ask);
             const shown = [ask.at, ...choices].map((code) => pointOn(middle, code));
             expect(choices.length).toBeGreaterThanOrEqual(2);
-            expect(nearest(middle, choices, fitOn(map, frameOf(shown), shown.slice(1)).world), `${trips} ${seed} ${choices}`).toBeGreaterThanOrEqual(
-              roomIn(id),
-            );
+            expect(
+              nearest(middle, choices, Math.min(CLOSEST, fitOn(map, frameOf(shown), shown.slice(1)).world)),
+              `${trips} ${seed} ${choices}`,
+            ).toBeGreaterThanOrEqual(roomIn(id));
           }
         }
       }

@@ -2,6 +2,7 @@ import {
   earlierGames,
   flyTo,
   goOnFrom,
+  laidOut,
   land,
   onMap,
   questionsAhead,
@@ -91,6 +92,12 @@ export class TravelSession extends GameSession<TripView, string> {
       lines: ahead.stage === 'landed' ? cueForLanding({ kind: 'arrived', code: ahead.question.code }).shown : linesForTrip(ahead),
       hasFlag: ahead.question.showsFlag,
     }));
+  }
+
+  /** The size the map came to have as the trip starts, the bar over it as high as the trip's lines make it: the first countries are chosen for that. */
+  laidOut(map: MapSize): void {
+    this.#show(laidOut(this.#trip, map, this.#random));
+    this.changed();
   }
 
   /** The map has another size, as where a phone is turned: the next asks are chosen for it. The countries of this one stay as they are. */

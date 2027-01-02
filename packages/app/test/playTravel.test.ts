@@ -1,4 +1,4 @@
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import { DOUBLE_TAP_MS, playTravel, readProgress, TRIP_TIMES, writeProgress, type TravelChoice, type TravelSession } from '../src/index';
 import { NO_PROGRESS } from '@flags/domain';
 import { COUNTRIES, EUROPE, HOME, MemoryCatalog, ports } from './fixtures';
@@ -37,6 +37,18 @@ function flyThere({ session, outside }: ReturnType<typeof play>): void {
 }
 
 describe('a trip being flown', () => {
+  it('chooses the first countries again once the map is laid out, and says nothing more', () => {
+    const { session, outside } = play('medium');
+    const code = asked(session);
+    outside.voice.take();
+    const heard = vi.fn();
+    session.subscribe(heard);
+    session.laidOut({ width: 500, height: 150 });
+    expect(heard).toHaveBeenCalledOnce();
+    expect([asked(session), outside.voice.take()]).toEqual([code, []]);
+    expect(session.view.places.filter(({ state }) => state === 'open').length).toBeLessThan(6);
+  });
+
   it('keeps the countries lit up where the map changes its size, and lights fewer on a small one from the next ask', () => {
     const lit = ({ session }: ReturnType<typeof play>) => session.view.places.filter(({ state }) => state === 'open').length;
     const [still, turned] = [play('medium'), play('medium')];

@@ -111,7 +111,7 @@ const onMap = ([west, , east]: readonly [number, number, number, number], longit
 const WHOLE = { center: [expect.closeTo(0), expect.closeTo(57.2, 1)], zoom: expect.closeTo(1.963) };
 const boards: InstanceType<typeof MapLibreBoard>[] = [];
 const boardOf = (motion: MapMotion = 'still', bounds: readonly [number, number, number, number] = EUROPE, frame: readonly string[] | null = null) => {
-  const container = Object.defineProperties(document.createElement('div'), { clientWidth: { value: 1000 }, clientHeight: { value: 400 } });
+  const container = Object.defineProperties(document.createElement('div'), { clientWidth: { value: 1000 }, clientHeight: { value: 400, configurable: true } });
   const board = new MapLibreBoard({
     container,
     title: 'Map',
@@ -507,6 +507,54 @@ describe('a trip', () => {
     board.ask(['SE', 'DK']);
     expect(map.easeTo).toHaveBeenCalledTimes(3);
     expect(map.easeTo).toHaveBeenLastCalledWith({ center: expect.anything(), zoom: expect.closeTo(2.96), duration: expect.any(Number) }, expect.anything());
+  });
+
+  it('moves for a new ask whose countries would be less than a finger apart, though they are in view and hardly nearer where it goes', () => {
+    const { board, map } = begin();
+    const apart = (one: string, other: string) => {
+      const [a, b] = [one, other].map((code) => toPlane(...countryOf(code).center));
+      return Math.hypot(a!.x - b!.x, a!.y - b!.y) * worldSize(map.zoom);
+    };
+    map.zoom = 1;
+    board.ask(['SE', 'BE', 'DE']);
+    const there = map.easeTo.mock.lastCall![0].zoom;
+    map.easeTo.mockClear();
+    map.zoom = there;
+    board.ask(['SE', 'BE', 'DE']);
+    expect(map.easeTo).not.toHaveBeenCalled();
+    map.zoom = there - 0.5;
+    expect(apart('BE', 'DE')).toBeLessThan(56);
+    board.ask(['SE', 'BE', 'DE']);
+    expect(map.easeTo).toHaveBeenCalledOnce();
+    // Far from each other, they can be pressed from there as well.
+    map.easeTo.mockClear();
+    board.ask(['SE', 'DK', 'IT']);
+    expect(apart('DK', 'IT')).toBeGreaterThan(56);
+    expect(map.easeTo).not.toHaveBeenCalled();
+  });
+
+  it('takes an ask while the map has no size, and is where that has it once it gets one', () => {
+    const { board, map, container } = begin();
+    map.fire('movestart', { originalEvent: {} });
+    map.easeTo.mockImplementation(({ center }) => {
+      if (center.some(Number.isNaN)) throw new Error('Invalid LngLat object: (NaN, NaN)');
+    });
+    let height = 0;
+    Object.defineProperty(container, 'clientHeight', { get: () => height });
+    map.fire('resize');
+    board.ask(['SE', 'JP']);
+    board.setLooks(new Map([['JP', 'lit']]));
+    board.setTraveler({ at: 'SE', from: null, flightMs: null });
+    board.setTraveler({ at: 'JP', from: 'SE', flightMs: null });
+    board.ask(['JP', 'KR']);
+    expect(map.easeTo).not.toHaveBeenCalled();
+    map.jumpTo.mockClear();
+    height = 400;
+    map.fire('resize');
+    const { center } = map.jumpTo.mock.lastCall![0] as { center: [number, number] };
+    const [japan, korea] = ['JP', 'KR'].map((code) => onMap(WORLD, countryOf(code).center[0]));
+    expect(center[0]).toBeGreaterThan(korea!);
+    expect(center[0]).toBeLessThan(japan!);
   });
 
   it('leaves the map to the ask where the country lit up is out of view, and rings one drawn smaller than a finger', () => {
