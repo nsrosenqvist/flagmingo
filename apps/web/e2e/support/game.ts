@@ -38,9 +38,10 @@ async function openBy(page: Page, t: Words, level: Level, mode: ModeId, place = 
   await gameAtHome(page, t, mode).click();
   if (!hasChoices(mode)) return;
   if (levelsOf(mode).length > 1) {
-    const name = t(`home.levels.${level}`);
-    await page.getByText(name, { exact: true }).click();
-    await expect(page.getByRole('radio', { name, exact: true })).toBeChecked();
+    const option = page.getByRole('radio', { name: t(`home.levels.${level}`), exact: true });
+    // The whole option takes the press, its word included: a radio button itself is there for the keyboard and screen readers alone.
+    await page.locator('label').filter({ has: option }).click();
+    await expect(option).toBeChecked();
   }
   await page.getByRole('button', { name: place, exact: true }).click();
 }
