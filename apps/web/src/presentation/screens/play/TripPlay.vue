@@ -74,8 +74,8 @@ function tapMap(code: string | null): void {
         :ringed="choice.region.countries"
         @tap="tapMap"
       />
-      <div v-if="view.ticket?.isUp" class="absolute inset-x-0 bottom-6 flex justify-center short:bottom-4">
-        <UiButton :icon="PlaneTakeoff" @click="session.repeat()">{{ t('play.takeOff') }}</UiButton>
+      <div v-if="view.ticket?.isUp" class="play-bars absolute inset-x-0 bottom-6 flex justify-center short:bottom-4">
+        <UiButton class="text-bar-label!" :icon="PlaneTakeoff" @click="session.repeat()">{{ t('play.takeOff') }}</UiButton>
       </div>
     </div>
   </PlayLayout>

@@ -141,7 +141,8 @@ The screens, the settings, the voice, the pieces games are drawn with, and the m
   three stand two over one, the third in the middle, where the board is a little wider than high. Where a country lit up on the map is the question, the map takes the top three
   fifths of the board and the flags the rest; on a phone held sideways and a wide screen they stand side by side. On a large board (a tablet's, a desk's; never a phone's, however tall) a flag stands on a card of 4:3, near a flag's own shape, and on a desk the names are larger. **Names**, a **typed
   answer** and **pairs** (6, 12 or 18 cards) are the other boards. Names stand one under the other, or two by two on a wide board
-  where every one of them fits on its line in a column. A flag to press lies on a white card. A flag that is the question, and
+  where every one of them fits on its line in a column. On a phone held sideways all four are in sight; at a large system font, where
+  they can't all be, they scroll by themselves, the question and the picture staying where they are. A flag to press lies on a white card. A flag that is the question, and
   the flag to copy in Color the flag, stand on their own as a raised piece in the flag's own shape, with a dark edge round it so a
   flag's own white and sky blue never melt into the sky; the flag being painted lies flat beside it, with a line round it. Where the picture stands beside the options, its top
   is the first option's, the room under the question the same over both.

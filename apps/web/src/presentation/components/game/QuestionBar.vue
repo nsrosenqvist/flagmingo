@@ -37,7 +37,7 @@ const steady = useSteadyHeight(useTemplateRef<HTMLElement>('bar'), () => among, 
     ref="bar"
     v-readable="words.heard"
     type="button"
-    class="press-card text-question @container grid w-full grid-cols-[auto_minmax(0,1fr)] items-center gap-3 p-3 text-left"
+    class="press-card text-question @container grid w-full grid-cols-[auto_minmax(0,1fr)] items-center gap-3 p-3 text-left short:py-(--bar-pad,calc(var(--bar-rem)*0.75))"
     :style="steady"
     :aria-label="`${words.heard} ${t('play.sayAgain')}`"
     @click="emit('say')"

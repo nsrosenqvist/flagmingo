@@ -98,14 +98,17 @@ Screens in `presentation/screens/`, pieces in `presentation/components/`.
   `--bar-rem`: the font's, as far as the screen has the height for it (a 40th of it), and never under the normal font's. So a larger font
   draws nothing in them smaller, and the board keeps its room.
 - **`short:`** is a phone held sideways: the bar and the question share a line. Which way the phone is held doesn't depend on the font, so
-  its width is in px. One 480 to 575 px wide is as narrow upright over its keyboard, and is sideways while no field has the focus; its
-  progress gives the question its room.
+  its width is in px. From 480 px wide; under 576 the progress gives the question its room.
 - **Words too wide for their place** (a large system font, a small phone) are drawn smaller before one breaks: a big card's name
   (`@max-cramped-name:text-cramped-name`) and a track's options (`@max-cramped-options:text-cramped-option`), never under 16 px. A word breaks
   only where it is wider than its card or track even so. An option keeps the room its word takes when bold, so that none moves.
 - **A scrollbar's room is always there** on a `CardScreen` (`scrollbar-gutter`), beside its bar too: nothing moves as the cards change.
-- **`typing:`** is a phone with its keyboard open over a game: a field on the screen has the focus, and little height is left. Only what is
-  needed to answer shows. A game with no field always keeps its way out.
+- **Names to choose from, taller than their room** (`nameList.ts`): first their gaps give way, to 8 px clear between two buttons, then the
+  buttons, to 48 px; last, the list scrolls by itself under the bar, beside or under the picture, and the edge cuts a name in two, so that
+  more is seen to follow. At the normal font four names fit without that on a phone held sideways, from 568 by 320 px: over them the question's
+  padding gives way too. The picture over names is never under 88 px high.
+- **`typing:`** is a phone with its keyboard open over a game: a field on the screen has the focus, and no more height is left than a
+  keyboard leaves (480 px upright, 240 sideways): a tap on the field alone moves nothing. Only what is needed to answer shows. A game with no field always keeps its way out.
 - **The page is the sky** (`page`, `#3bb9ec`; a night sky in dark mode), and everything on it is a white piece with navy words (`ink`).
   Words never sit white on the sky. Three colors say something: `select` (yellow) is what is picked, `action` (raspberry) is the main
   button, `right` (green) is a right answer. The game cards' tints are pictures, not states, and what is drawn on them (the hand, the
@@ -123,7 +126,7 @@ Screens in `presentation/screens/`, pieces in `presentation/components/`.
 - **The question** stays in one place in every mode, at the top. It is said aloud when it opens and again at a press; on easy
   nothing has to be read: the text is for the grown-up. The bar holds the question alone, with the speaker and a flag that is a clue,
   in the room of two lines whatever its length, and on a trip in that of its longest, so the board never moves. Text that is the question is never ellipsized: its long
-  words break inside the bar, and at a large system font the bar grows for them (a container query in `rem`, so it follows the font). What an answer came to is said, shown on the board, and
+  words break inside the bar, and at a large system font the bar grows for them (a container query in `em`, so it follows the font). What an answer came to is said, shown on the board, and
   written for a moment in `ReplyToast`, a card over the progress, which takes no tap: hung from the top of the progress's place, between the way out and the buttons, never over a button; sideways a long name grows back over the end of the question's card; over the keyboard, where the progress hides, just under the question. A screen reader reads it from
   the screen's live region.
 - **The board** (the map or the flags) gets all the room that is left. Nothing floats over the part a child must tap.

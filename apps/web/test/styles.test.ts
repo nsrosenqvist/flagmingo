@@ -229,17 +229,17 @@ const variantOf = (name: string) => {
   return styles.slice(from, styles.indexOf('\n}', from));
 };
 
-// Little height is the font's measure; which way a phone is held is the screen's, in px: at any font.
-it('takes a phone for held sideways by its width in px, and for one with its keyboard open only while a field has the focus', () => {
+// Little height is the font's measure; which way a phone is held is the screen's, in px: at any font. What a keyboard leaves is in px too.
+it('takes a phone for held sideways by its width in px, and for one with its keyboard open by the height left and a field with the focus', () => {
   const queries = (name: string) => [...variantOf(name).matchAll(/@media (.+) \{/g)].map(([, query]) => query);
   expect(queries('short')).toEqual([
     '(max-height: 30rem) and (min-width: 576px) and (orientation: landscape)',
-    '(max-height: 30rem) and (min-width: 480px) and (max-width: 575.98px) and (orientation: landscape)',
+    '(max-height: 30rem) and (min-height: 240.02px) and (min-width: 480px) and (max-width: 575.98px) and (orientation: landscape)',
   ]);
-  expect(queries('typing')).toEqual(['(max-height: 30rem) and (max-width: 575.98px) and (min-aspect-ratio: 5/8)']);
-  expect(variantOf('typing')).toContain('.screen:has(input:focus) & {');
-  // The narrow phone held sideways is never both.
-  expect(variantOf('short')).toContain('.screen:not(:has(input:focus)) & {');
+  // A tap on the field alone changes nothing: a phone 480 to 575 px wide is sideways with the focus too, until the keyboard is there.
+  expect(variantOf('short')).not.toContain(':focus');
+  expect(queries('typing')).toEqual(['(max-height: 480px) and (max-width: 479.98px)', '(max-height: 240px) and (min-width: 480px) and (max-width: 575.98px)']);
+  expect(variantOf('typing').match(/\.screen:has\(input:focus\) & \{/g)).toHaveLength(2);
 });
 
 it('grows the bars over a board with the font, never under the normal one’s size, and as far as the screen is high', () => {

@@ -32,6 +32,7 @@ const {
   said = [],
   wide = false,
   ahead = [],
+  list = false,
 } = defineProps<{
   asked?: readonly Line[] | null;
   flag?: string | null;
@@ -42,6 +43,8 @@ const {
   wide?: boolean;
   /** All the bar may come to hold, where its height is to stay as it is (`QuestionBar`'s `among`). */
   ahead?: readonly AskedAhead[];
+  /** The board is a list, which sideways needs all the height: the bar gives way (`LIST_PAD`, `LIST_PROGRESS`). */
+  list?: boolean;
 }>();
 const emit = defineEmits<{ say: [] }>();
 const { t } = useI18n();
@@ -70,6 +73,10 @@ const PROGRESS_PLACE =
  * leaves (it takes 320 px, the buttons and gaps 180), and the progress shows where its segments have room in it.
  */
 const PROGRESS_ROOM = 'short:max-w-40 max-[575.98px]:short:max-w-[calc(100vw-500px)]';
+/** Over a `list` it gives way under 620 px already, on a low screen: the speaker would stand over the question, two rows high. */
+const LIST_PROGRESS = '[@media(max-width:619.98px)_and_(max-height:420px)]:short:max-w-[calc(100vw-500px)]';
+/** The question's padding over and under its words on a phone held sideways, over a `list`: 12 px where the screen is 338 px high, 3 at 320. */
+const LIST_PAD = '[--bar-pad:clamp(3px,(100dvh-314px)/2,12px)]';
 /**
  * The reply over the progress, hung from the top of its place and growing down, over the board's edge, never off the screen. It never
  * reaches a button: sideways, where the question shares the row and the progress has little room, a long name grows back over the end
@@ -82,9 +89,9 @@ const width = computed(() => (wide ? '' : 'desk:mx-auto desk:w-full desk:max-w-(
 
 <template>
   <div class="screen" :style="visibleArea">
-    <header class="play-bars relative flex shrink-0 flex-wrap items-center gap-3 px-4 py-3 short:flex-nowrap short:py-2" :class="width">
+    <header class="play-bars relative flex shrink-0 flex-wrap items-center gap-3 px-4 py-3 short:flex-nowrap short:py-2" :class="[width, list && LIST_PAD]">
       <IconButton class="typing:hidden" :icon="ArrowLeft" :label="t('common.back')" @click="navigation.back()" />
-      <div :class="[PROGRESS_PLACE, { [PROGRESS_ROOM]: question !== null }]">
+      <div :class="[PROGRESS_PLACE, question !== null && [PROGRESS_ROOM, list && LIST_PROGRESS]]">
         <RoundProgress
           v-if="progress !== null"
           class="max-w-md typing:hidden"

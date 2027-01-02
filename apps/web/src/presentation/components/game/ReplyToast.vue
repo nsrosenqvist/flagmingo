@@ -16,7 +16,7 @@ const { reply } = defineProps<{ reply: Reply | null }>();
     <p
       v-if="reply !== null"
       :key="reply.id"
-      class="piece text-body max-w-full shrink-0 rounded-button bg-surface px-4 py-1.5 text-center font-bold text-balance text-ink transition-opacity"
+      class="piece max-w-full shrink-0 rounded-button bg-surface px-4 py-1.5 text-center text-bar font-bold text-balance text-ink transition-opacity"
       :class="{ 'opacity-0': reply.isFading }"
       :style="{ transitionDuration: `${FADE_MS}ms` }"
       data-reply

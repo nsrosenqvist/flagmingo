@@ -38,7 +38,7 @@ const score = computed(() => firstTryLine(view.value.firstTry, view.value.flags)
     </div>
     <div v-else class="paint-screen @container">
       <div
-        class="paint mx-auto grid h-full max-w-6xl grid-cols-1 grid-rows-[minmax(var(--least-flags),1fr)_auto] gap-[16px] short:grid-rows-[minmax(var(--least-flags),1fr)]"
+        class="paint mx-auto grid min-h-full max-w-6xl grid-cols-1 grid-rows-[minmax(var(--least-flags),1fr)_auto] gap-[16px] short:grid-rows-[minmax(var(--least-flags),1fr)]"
         :class="
           view.model
             ? 'short:grid-cols-[minmax(0,1fr)_calc(2*var(--spacing-target)+24px)]'
@@ -65,7 +65,7 @@ const score = computed(() => firstTryLine(view.value.firstTry, view.value.flags)
         </div>
         <div class="short:@container-size short:-my-[12px] short:[--swatch-gap:clamp(4px,(100cqh-3*var(--spacing-target))/2,12px)]">
           <PaintPalette
-            class="h-full"
+            class="min-h-full [@container(height<176px)]:pb-[12px]"
             :palette="view.palette"
             :brush="view.brush"
             :disabled="!view.picking"

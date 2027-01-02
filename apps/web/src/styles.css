@@ -197,6 +197,11 @@
   --text-label--line-height: 1.25;
   --text-question: var(--question);
   --text-question--line-height: 1.2;
+  /* `body` and `label` in a game's bars, and for what stands over its board: they grow with the font as the bars do (`--bar-rem`). */
+  --text-bar: var(--bar-rem);
+  --text-bar--line-height: 1.5;
+  --text-bar-label: calc(1.125 * var(--bar-rem));
+  --text-bar-label--line-height: 1.25;
   --text-title: 1.625rem;
   --text-title--line-height: 1.2;
   /* The name on the home screen's bar, the wordmark. */
@@ -351,24 +356,28 @@
 /*
  * A phone held sideways: little height, so the question shares a line with the controls. What is little height is in the font's measure;
  * which way a phone is held is not: its width is in px, or a large system font would take one held sideways for one held upright. One
- * narrower than 576 px is as narrow upright with its keyboard open (`typing`): it is sideways while nothing is being written.
+ * narrower than 576 px, over its keyboard, has no more than 240 px left, which is too little for that (`typing`).
  */
 @custom-variant short {
   @media (max-height: 30rem) and (min-width: 576px) and (orientation: landscape) {
     @slot;
   }
-  @media (max-height: 30rem) and (min-width: 480px) and (max-width: 575.98px) and (orientation: landscape) {
-    .screen:not(:has(input:focus)) & {
-      @slot;
-    }
+  @media (max-height: 30rem) and (min-height: 240.02px) and (min-width: 480px) and (max-width: 575.98px) and (orientation: landscape) {
+    @slot;
   }
 }
 /*
- * A phone held upright with its keyboard open: room for the question and the field. The keyboard is there for a field that has the focus,
- * and leaves a phone no taller than 8:5: without it, one at a large font has little height for that font, and keeps its way out.
+ * A narrow phone with its keyboard open: room for the question and the field. The keyboard is there for a field that has the focus, and
+ * leaves a height that no phone has without it, at any font: 480 px held upright, 240 sideways. So where the keyboard was closed and the
+ * field kept the focus, the way out is back.
  */
 @custom-variant typing {
-  @media (max-height: 30rem) and (max-width: 575.98px) and (min-aspect-ratio: 5/8) {
+  @media (max-height: 480px) and (max-width: 479.98px) {
+    .screen:has(input:focus) & {
+      @slot;
+    }
+  }
+  @media (max-height: 240px) and (min-width: 480px) and (max-width: 575.98px) {
     .screen:has(input:focus) & {
       @slot;
     }
@@ -394,7 +403,7 @@
 :root {
   --bar-rem: min(1rem, max(16px, 2.5vh));
   --question: clamp(1.375 * var(--bar-rem), 1.1 * var(--bar-rem) + 1.2vw, 1.875 * var(--bar-rem));
-  @media (max-height: 480px) and (min-width: 576px) {
+  @media (max-height: 480px) and (min-width: 480px) {
     --question: calc(1.375 * var(--bar-rem));
   }
 }
@@ -673,6 +682,13 @@
    */
   .scroll-part {
     @apply -mx-2 -mt-1 overflow-y-auto px-2 pt-1 pb-2;
+  }
+  /*
+   * A list beside or under a question's picture that scrolls by itself (NameChoices.vue), the bar and the picture where they are: out to
+   * the screen's bottom edge, which cuts a name in two, and as far over its sides and its top as its pieces draw round themselves.
+   */
+  .scroll-list {
+    @apply absolute -inset-x-[8px] -top-[6px] bottom-[-16px] overflow-y-auto overscroll-contain px-[8px] pt-[6px] pb-[12px];
   }
   /* A screen of text and settings: short lines, and its bar in line with them. */
   .screen-narrow {
