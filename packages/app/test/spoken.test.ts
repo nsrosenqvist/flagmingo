@@ -1,18 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import {
-  answer,
-  definitionOf,
-  modesFor,
-  next,
-  PAINTS,
-  startRound,
-  viewOf,
-  type Level,
-  type ModeId,
-  type PairsView,
-  type Round,
-  type RoundView,
-} from '@flags/domain';
+import { answer, next, PAINTS, startRound, viewOf, type Level, type ModeId, type PairsView, type Round, type RoundView } from '@flags/domain';
 import {
   cueForAnswer,
   cueForCard,
@@ -24,6 +11,7 @@ import {
   cueOf,
   heardOf,
   linesForChoosing,
+  linesForStart,
   linesForTile,
   linesForFlag,
   linesForOpening,
@@ -181,33 +169,20 @@ describe('what is heard of a cue', () => {
 });
 
 describe('what is said as a game is picked and as it opens', () => {
-  it('is on easy the game where it starts with no choice of place, or the place where one was chosen', () => {
-    expect(linesForOpening('easy', 'pairs', { id: 'world' })).toEqual([{ kind: 'game', mode: 'pairs' }]);
+  it('is the game’s name as it is picked, before its level is', () => {
+    expect(linesForChoosing('map-find')).toEqual([{ kind: 'game', mode: 'map-find' }]);
+  });
+
+  it('is the place on easy as the game opens, and nothing where there was none to pick: its name was just said', () => {
     expect(linesForOpening('easy', 'map-find', { id: 'nordics' })).toEqual([{ kind: 'place', region: 'nordics' }]);
+    expect(linesForOpening('easy', 'pairs', { id: 'world' })).toEqual([]);
     expect(linesForOpening('medium', 'pairs', { id: 'world' })).toEqual([]);
   });
 
-  it('names the game as it is picked on easy only where the places come first', () => {
-    expect(linesForChoosing('easy', 'map-find')).toEqual([{ kind: 'game', mode: 'map-find' }]);
-    expect(linesForChoosing('easy', 'find-flag')).toEqual([]);
-    expect(linesForChoosing('medium', 'map-find')).toEqual([]);
-  });
-
-  it('is the game and how it is played on the level, on any level, where its tile is asked before it is picked', () => {
-    const lines = [
-      { kind: 'game', mode: 'pairs' },
-      { kind: 'how-to-play', mode: 'pairs', level: 'hard' },
-    ];
-    expect(linesForTile('hard', 'pairs')).toEqual(lines);
-  });
-
-  // Every kind of place a game is played in: the rule reads the game, not the place, and this keeps it so.
-  const EASY = modesFor('easy').flatMap((mode) => definitionOf(mode, 'easy')!.regions.map((kind) => ({ mode, kind })));
-
-  it.each(EASY)('names the game once on easy, as it is picked or as it opens: $mode, in a place of kind $kind', ({ mode, kind }) => {
-    const place = { id: `a ${kind}`, kind };
-    const heard = [...linesForChoosing('easy', mode), ...linesForOpening('easy', mode, place)];
-    expect(heard.filter((line) => line.kind === 'game')).toEqual([{ kind: 'game', mode }]);
+  it('is how it is played on the level, after the words on the card that is asked: the game’s tile, or the one that starts it', () => {
+    const played = { kind: 'how-to-play', mode: 'pairs', level: 'hard' };
+    expect(linesForTile('hard', 'pairs')).toEqual([{ kind: 'game', mode: 'pairs' }, played]);
+    expect(linesForStart('hard', 'pairs')).toEqual([{ kind: 'play' }, played]);
   });
 });
 

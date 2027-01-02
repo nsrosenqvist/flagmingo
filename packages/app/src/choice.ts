@@ -8,7 +8,7 @@ export interface GameChoice {
   readonly region: Region;
   /** The player's home region (ADR 0003): its countries are as well known as the world's best known (`countriesOf`). */
   readonly home: Region;
-  /** The first game since the player picked it: only that one says, on easy, what was picked (`linesForOpening`). Playing again doesn't. */
+  /** The first game since the player picked it: only that one says, on easy, the place picked (`linesForOpening`). Playing again doesn't. */
   readonly firstRound: boolean;
 }
 

@@ -5,7 +5,6 @@ import {
   definitionOf,
   earlierGames,
   LEVELS,
-  modesFor,
   next,
   NO_GAMES_YET,
   NO_PROGRESS,
@@ -22,6 +21,7 @@ import {
   type Random,
   type Round,
 } from '../src/index';
+import { modesFor } from './modesFor';
 import { DE } from './designs';
 import { codesOf, countries, seeded } from './fixtures';
 

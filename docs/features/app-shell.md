@@ -15,12 +15,18 @@ The screens, the settings, the voice, the pieces games are drawn with, and the m
 - **On a desk** (a window at least 1200 × 640 px): a game's bars and its board share one width and line up, except on the map that is
   the answer, which runs edge to edge with its bars. Settings and the sources stand on a white card in the middle of the sky. With a mouse every button and card lifts on
   its ledge under the pointer, and with the keyboard the one in focus has a navy ring.
-- **Home:** the name, Flagmingo, in heavy letters with the mascot standing beside it (not at a large system font on a phone, where the name needs the room; there the name breaks as "Flag-mingo" if it must), then the three levels, a choice of one on a white bar (a picture above each word, beside it on a phone held sideways; the one picked a yellow piece), and under
-  them the level's games as picture cards, each game's picture on its own color. A last one alone on its row stands in the middle, on every screen. A level says its name aloud at every press, the one already picked too. Until a level has been
-  picked it is easy.
-- **Where to play:** a card per place, with the flags of up to four of its best-known countries. The kinds of place and their order come from
-  the game's definition, the player's home region first of the small regions. On easy a game that can use the whole world skips this screen, and so does a game played on the whole world only (coloring in) at any level; one on the map offers the small regions,
-  and says its name as it opens them. The world is told by four well-known flags from four continents.
+- **Home:** the name, Flagmingo, in heavy letters with the mascot standing beside it (not at a large system font on a phone, where the name needs the room; there the name breaks as "Flag-mingo" if it must), then every game as a picture card, each game's picture on its own color: those a child who can't read can play first, the two that need reading last. A last one alone
+  on its row stands in the middle, on every screen. A press says the game's name and opens its page. Learn the flags has nothing to choose, and opens at once.
+- **A game's page:** its name, the levels it has, a choice of one on a white bar (a picture above each word, beside it on a phone held sideways; the one
+  picked a yellow piece), and under it where to play. A level says its name aloud at every press, the one already picked too. A game with one level (Which flag?) has no bar. The bar stays where
+  it is as the level changes.
+  - **The level marked is the one the game was last played at,** each game its own; a game never played is at its easiest. Another level is kept
+    once a game starts at it: one that was only looked at is not.
+  - **Where to play:** a card per place, with the flags of up to four of its best-known countries. The kinds of place and their order come from
+    the game's definition, the player's home region first of the small regions. The world is told by four well-known flags from four continents.
+  - **Play:** where the level has no choice of place (on easy a game that can use the whole world; coloring in at any level) one large card
+    stands there instead, with the game's picture on its color and *Play* under it after a play symbol, as large as the screen lets it be. On a phone held sideways
+    it is as wide as the bar, the word beside the picture. Nothing starts before it is pressed.
 - **Settings:** the language, in the device's own picker (the device's language chosen in it until the player picks one, which then stays), with a line under it where the device has no voice for it; the voice, on or off (with *Try it*); the sound effects, on or off; the player's part of the world, a button with its name that opens a
   sheet of the 23 small regions, where a press (or Enter) chooses one and closes it, and the arrow keys move along the list; and, last and quiet, an underlined link with a small book to the page of sources and
   licenses, which has no links out of the app. Until a part of the world is chosen it is the device's: the country of its language (`sv-SE` is the Nordics, `en-US`
@@ -37,10 +43,10 @@ The screens, the settings, the voice, the pieces games are drawn with, and the m
   one over the other.
 - Learn the flags shows its flags in the order of their names, in the player's language.
 - **Flags found** in the games so far are behind a button in Learn the flags. Before the first, a line says how they come there.
-- **The address** holds the open screen (`#/play/map-find/nordics`), so a reload stays. One that names a game the level doesn't have, or a
-  place there isn't, opens home.
-- **Back** (the device's, the browser's or the button) closes what opened last: a sheet, then the screen. From a screen opened by its address it
-  goes home. The end's *Home* leaves nothing to go back to. In the Android app Back from home puts the app in the background, and so does a
+- **The address** holds the open screen (`#/play/map-find/nordics`), so a reload stays, at the level the game was last played at. One that names a place the
+  game's page doesn't offer at that level, or that there isn't, opens the game's page, and the address becomes the page's; one that names no screen opens home.
+- **Back** (the device's, the browser's or the button) closes what opened last: a sheet, then the screen: from a game to its page, from
+  there home. So it does from a game opened by its address; from any other such screen it goes home. The end's *Home* leaves nothing to go back to. In the Android app Back from home puts the app in the background, and so does a
   Back the page is too busy to answer within a second; the page then leaves the screen as it was.
 - **Light or dark** follows the device.
 
@@ -74,8 +80,8 @@ The screens, the settings, the voice, the pieces games are drawn with, and the m
   fetched. A voice of the same language from another country counts (pt-BR for Portuguese).
 - Leaving a game, or the app going out of sight, cuts what is being said and the sound playing; so do the end's buttons. Turning the voice off
   cuts what is being said, and nothing else.
-- **On easy** the game's or the place's name and the first question are said as one line, so that neither cuts the other off. The other levels
-  say the question.
+- **A game** says its name as it is pressed at home, on every level, and its page opening doesn't cut it off. On easy the place picked and the first
+  question are then said as one line, so that neither cuts the other off; elsewhere the game opens with the question.
 - **A screen reader** reads the same words from a live region where the game's voice isn't heard, and only there: never both at once.
 - **On Android** a line asked for while the speech engine starts is said once it has, the newest only; so is one asked for while it starts over,
   after another engine was chosen in the phone's settings. The voices are listed again each time the app is seen, so a language installed
@@ -88,7 +94,7 @@ The screens, the settings, the voice, the pieces games are drawn with, and the m
 
 - **A button with words on it is read when it is held**, for a child who can't read it yet: a finger for half a second (or the phone's own
   long press, where that is set shorter), a mouse's right click. A game says its name and then, in a short sentence or two, how it is played on the
-  level picked (`game-modes.md`, *What is said*). Everything else says the words on it: the levels, the parts of the world, the
+  level it was last played at (`game-modes.md`, *What is said*); the card that starts it says "Play" and how it is played on the level marked. Everything else says the words on it: the levels, the parts of the world, the
   countries offered as answers, the question, a trip's ticket (its line, never a flag on it), the flags with names, a round end's buttons, and the settings' buttons and choices. Not
   a flag to choose, a country on the map, a blank shape or a card in pairs: what they are is the answer. Nor the languages, which are
   the device's own list, or a button with an icon alone.

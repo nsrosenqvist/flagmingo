@@ -2,7 +2,7 @@ import { enableAutoUnmount, flushPromises } from '@vue/test-utils';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import App from '../src/App.vue';
 import { packagedCatalog as catalog } from '../src/infrastructure/countries/packagedCatalog';
-import { chooseRadio, device, mountInApp } from './support/app';
+import { chooseRadio, device, everyGameAt, mountInApp } from './support/app';
 import './support/everyLanguage';
 
 vi.mock('../src/presentation/map/maplibre/MapLibreBoard', async () => ({ MapLibreBoard: (await import('./support/fakeBoard')).FakeBoard }));
@@ -11,8 +11,10 @@ vi.mock('../src/presentation/map/maplibre/MapLibreBoard', async () => ({ MapLibr
 enableAutoUnmount(afterEach);
 
 const open = (hash = '', settings: object = {}) => mountInApp(App, { on: device({ hash, kept: { 'settings.v1': { language: 'en-US', ...settings } } }) });
+/** The words on a control, without a question mark drawn in its picture. */
+const wordsOn = (control: { text(): string }) => control.text().replace(/^\?/, '');
 const press = async (app: ReturnType<typeof open>, name: string) => {
-  const control = app.findAll('button, label').find((element) => element.text() === name || element.attributes('aria-label') === name);
+  const control = app.findAll('button, label').find((element) => wordsOn(element) === name || element.attributes('aria-label') === name);
   if (control === undefined) throw new Error(`No control “${name}” in: ${app.text()}`);
   await (control.element.tagName === 'LABEL' ? chooseRadio(control.get('input')) : control.trigger('click'));
   await flushPromises();
@@ -36,37 +38,86 @@ describe('home', () => {
     expect(app.get('h1').attributes('aria-label')).toBe('Flagmingo');
   });
 
-  it('offers the level’s games, and says the level’s name at a press', async () => {
+  const cards = (app: ReturnType<typeof open>) => app.findAll('main button').map(wordsOn);
+  const marked = (app: ReturnType<typeof open>) => app.get('main label:has(:checked)').text();
+
+  it('offers every game, those that need reading last, and no level', () => {
     const app = open();
-    expect(app.text()).toContain('Find the flag');
-    expect(app.text()).not.toContain('Whose flag?');
-    await press(app, 'Hard');
-    expect(app.text()).toContain('Whose flag?');
-    expect(app.device.speaker.said).toEqual(['Hard']);
+    expect(cards(app)).toEqual([
+      'Find the flag',
+      'Which flag?',
+      'Find on the map',
+      'Find pairs',
+      'Color the flag',
+      'Around the world',
+      'Learn the flags',
+      'Whose flag?',
+      'Which country?',
+    ]);
+    expect(app.findAll('fieldset')).toHaveLength(0);
   });
 
-  it('says a game’s name on easy where it opens the choice of where, and the place with the first question', async () => {
+  it('opens a game’s page and says its name, a level says its name at every press, and nothing starts before a card is pressed', async () => {
     const app = open();
-    await press(app, 'Find on the map');
-    await press(app, 'The Nordics');
-    expect(app.device.speaker.said).toEqual(['Find the country on the map.', expect.stringMatching(/^The Nordics\. Can you find .+\?$/)]);
-    expect(app.device.navigation.route.value).toEqual({ name: 'play', mode: 'map-find', region: 'nordics' });
+    await press(app, 'Find pairs');
+    expect([app.get('h1').text(), marked(app), cards(app)]).toEqual(['Find pairs', 'Easy', ['Play']]);
+    await press(app, 'Medium');
+    await press(app, 'Medium');
+    expect([marked(app), cards(app)[0], cards(app).length]).toEqual(['Medium', 'The whole world', 7]);
+    await press(app, 'Easy');
+    expect(cards(app)).toEqual(['Play']);
+    expect(app.device.speaker.said).toEqual(['Find the pairs.', 'Medium', 'Medium', 'Easy']);
+    expect(app.device.navigation.route.value).toEqual({ name: 'game', mode: 'pairs' });
   });
 
-  it('asks a child on easy for no place where the whole world will do', async () => {
+  it('says the game’s name once: on easy the first question follows, after the place where one was chosen', async () => {
     const app = open();
     await press(app, 'Find the flag');
+    await press(app, 'Play');
     expect(app.device.navigation.route.value).toEqual({ name: 'play', mode: 'find-flag', region: 'world' });
-    expect(app.device.speaker.said).toEqual([expect.stringMatching(/^Find the flag\. Can you find .+\?$/)]);
+    expect(app.device.speaker.said).toEqual(['Find the flag.', expect.stringMatching(/^Can you find .+\?$/)]);
+
+    const map = open();
+    await press(map, 'Find on the map');
+    await press(map, 'The Nordics');
+    expect(map.device.speaker.said).toEqual(['Find the country on the map.', expect.stringMatching(/^The Nordics\. Can you find .+\?$/)]);
   });
 
-  it('lets the older ones choose where, the suggested first, in silence', async () => {
-    const app = open('', { level: 'medium' });
+  it('opens a game that is the same on every level at once, its name said and not cut, and Back is home', async () => {
+    const app = open();
+    await press(app, 'Learn the flags');
+    expect(app.device.navigation.route.value).toEqual({ name: 'play', mode: 'explore', region: 'world' });
+    expect([app.device.speaker.said, app.device.speaker.stops]).toEqual([['Learn the flags.'], 1]);
+    await press(app, 'Back');
+    expect(app.device.navigation.route.value).toEqual({ name: 'home' });
+  });
+
+  it('has no level to choose where the game has one alone, and those it has elsewhere', async () => {
+    const app = open();
+    await press(app, 'Which flag?');
+    expect([app.find('fieldset').exists(), cards(app)[0]]).toEqual([false, 'The Nordics']);
+    await press(app, 'Back');
+    await press(app, 'Whose flag?');
+    expect([app.findAll('main label').map((level) => level.text()), marked(app)]).toEqual([['Medium', 'Hard'], 'Medium']);
+  });
+
+  it('marks the level each game was last played at, once it has started, and Back from a game is its page', async () => {
+    const app = open();
+    await press(app, 'Find pairs');
+    await press(app, 'Hard');
+    // Only looked at.
+    await press(app, 'Back');
+    await press(app, 'Find pairs');
+    expect(marked(app)).toBe('Easy');
+    await press(app, 'Medium');
+    await press(app, 'Europe');
+    expect(app.findAll('[data-state="down"]')).toHaveLength(12);
+    await press(app, 'Back');
+    expect([app.device.navigation.route.value, marked(app)]).toEqual([{ name: 'game', mode: 'pairs' }, 'Medium']);
+    await press(app, 'Back');
     await press(app, 'Find the flag');
-    const places = app.findAll('main button').map((button) => button.text());
-    expect([places[0], places.at(-1)]).toEqual(['Europe', 'The whole world']);
-    expect(places).not.toContain('The Nordics');
-    expect(app.device.speaker.said).toEqual([]);
+    expect(marked(app)).toBe('Easy');
+    expect(JSON.parse(app.device.kept.get('settings.v1')!)).toMatchObject({ levels: { pairs: 'medium' } });
   });
 });
 
@@ -186,7 +237,7 @@ describe('settings', () => {
 describe('a game', () => {
   it('names the country only where its name is the question', () => {
     expect(open('#/play/find-flag/world').text()).toMatch(/Can you find .+\?/);
-    const whose = open('#/play/name-flag/europe', { level: 'hard' });
+    const whose = open('#/play/name-flag/europe', everyGameAt('hard'));
     expect(whose.text()).toContain('Which country is this?');
     for (const code of catalog.regionOf('europe').countries) expect(whose.html()).not.toContain(catalog.nameOf(code, 'en-US').label);
   });
@@ -197,7 +248,7 @@ describe('a game', () => {
     await question.trigger('click');
     // What is shown may break a long name at a soft hyphen; what is said is the name whole.
     const shown = question.text().replaceAll('\u00AD', '');
-    expect(app.device.speaker.said).toEqual([`Find the flag. ${shown}`, shown]);
+    expect(app.device.speaker.said).toEqual([shown, shown]);
     const { stops } = app.device.speaker;
     await press(app, 'Back');
     expect(app.device.speaker.stops).toBe(stops + 1);
@@ -208,7 +259,7 @@ describe('a game', () => {
     await press(app, 'Sound');
     expect(app.get('button[aria-label="Sound"]').attributes('aria-pressed')).toBe('false');
     await press(app, 'Norway');
-    expect(app.device.speaker.said).toEqual(['Learn the flags.']);
+    expect(app.device.speaker.said).toEqual([]);
   });
 
   it.each([
@@ -218,21 +269,37 @@ describe('a game', () => {
     ['#/play/name-flag/europe', 'medium', '[data-state]', 4],
     ['#/play/name-country/europe', 'hard', 'input', 1],
     ['#/play/pairs/world', 'easy', '[data-state="down"]', 6],
-  ])('%s on %s has its board', async (hash, level, selector, count) => {
-    const app = open(hash, { level });
+  ] as const)('%s on %s has its board', async (hash, level, selector, count) => {
+    const app = open(hash, everyGameAt(level));
     await flushPromises();
     expect(app.findAll(selector)).toHaveLength(count);
   });
 
-  it('that the level doesn’t have, or whose place there isn’t, opens home', () => {
-    expect(open('#/play/name-flag/europe').get('h1').attributes('aria-label')).toBe('Flagmingo');
-    expect(open('#/play/find-flag/atlantis').get('h1').attributes('aria-label')).toBe('Flagmingo');
+  it('whose place its level doesn’t have, or there isn’t, opens its page, which the address then has', async () => {
+    for (const [hash, settings] of [
+      ['#/play/map-find/nordics', everyGameAt('medium')],
+      ['#/play/map-find/atlantis', {}],
+    ] as const) {
+      const app = open(hash, settings);
+      await flushPromises();
+      expect([app.get('h1').text(), app.device.window.location.hash]).toEqual(['Find on the map', '#/regions/map-find']);
+      await press(app, 'Back');
+      expect(app.get('h1').attributes('aria-label')).toBe('Flagmingo');
+    }
+  });
+
+  it('opened by its address is at the level it was last played at, and Back is its page', async () => {
+    const app = open('#/play/pairs/europe', everyGameAt('hard'));
+    await flushPromises();
+    expect(app.findAll('[data-state="down"]')).toHaveLength(18);
+    await press(app, 'Back');
+    expect([app.get('h1').text(), app.get('main label:has(:checked)').text()]).toEqual(['Find pairs', 'Hard']);
   });
 
   it('that asks nothing says a flag’s name at a press', async () => {
     const app = open('#/play/explore/nordics');
     await press(app, 'Norway');
-    expect(app.device.speaker.said).toEqual(['Learn the flags.', 'Norway']);
+    expect(app.device.speaker.said).toEqual(['Norway']);
   });
 });
 
@@ -243,9 +310,8 @@ describe('a newer version of the app', () => {
     expect(app.device.updates.apply).toHaveBeenCalledOnce();
   });
 
-  it('waits while a game is shown, also at an address of the places that starts one', () => {
-    const app = open('#/regions/find-flag');
-    expect(app.device.navigation.route.value.name).toBe('regions');
+  it('waits while a game is shown, also at an address of a page that starts one', () => {
+    const app = open('#/regions/explore');
     app.device.updates.arrives(true);
     expect(app.device.updates.apply).not.toHaveBeenCalled();
   });

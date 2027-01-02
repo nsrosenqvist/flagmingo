@@ -88,7 +88,7 @@ and questions, which countries and regions suit it. Screens, sessions and rules 
 ## Coloring in
 
 - **A round** is flags from the whole world, 5 on easy and 10 on medium and hard, the best-known countries first, the player's home region's among them. There is no choice of
-  where: the home screen goes straight to the game. The flags are those of `packages/countries/src/paintable.ts`: stripes, a Nordic
+  where: the game's page has one card, *Play*, on every level. The flags are those of `packages/countries/src/paintable.ts`: stripes, a Nordic
   cross or a disc, with no emblem a child would have to draw.
 - **The flag** is an outline at its true proportions, its parts hatched while blank, so a blank part never looks
   white, or navy in dark mode, where the lines are stronger.
@@ -167,11 +167,11 @@ With the voice off, the lines are only shown, and the sounds still play. With th
 - **A question:** "find" and the name where the name is a clue, else "which country is this". A press on the question says it again.
   Where the flag is asked about on the map it is "where is this country". Where the map already shows where the named country is, its
   flag is asked for: "Which flag does Finland have?".
-- **As a game opens** on easy: its name, then the question. Where the place is picked after the game, the game is named as it is
-  picked and the place as the game opens. Either way the game is named once. Playing again starts with the question.
-- **A game's tile, held** (`app-shell.md`, *Read aloud*), says the game's name and a short sentence or two on how it is played, on every level:
+- **As a game is picked** at home: its name, whatever its level. As it opens: the question, on easy after the place, where one was picked. So
+  the game is named once. Playing again starts with the question.
+- **A game's tile, held** (`app-shell.md`, *Read aloud*), says the game's name and a short sentence or two on how it is played, on the level it was last played at:
   "Find the flag. Listen for the country, and tap its flag." Levels played alike share the words (`HOW_TO_PLAY` in
-  `presentation/wording.ts`, where a game without one doesn't compile).
+  `presentation/wording.ts`, where a game without one doesn't compile). The card that starts a game says "Play." and the same sentence, for the level marked on its page.
 - **A right answer:** one soft steel drum note, and the screen says "Yes!" and the name. The voice says the name where the question didn't:
   where a flag or a place was asked about, or the name was written.
 - **A wrong answer** has a quick, soft flutter with no tune. The voice then says whose it was ("That's Norway."), in full: a name alone could be heard as a yes.
@@ -198,7 +198,7 @@ With the voice off, the lines are only shown, and the sounds still play. With th
 
 On the device only (`settings.v1` and `progress.v1`), and nothing in it says when or how often a child plays.
 
-- **Settings:** language (the device's, or one of the EU's 24), voice, sound effects, level, part of the world. A device in any other language gets English.
+- **Settings:** language (the device's, or one of the EU's 24), voice, sound effects, part of the world, and the level each game was last played at. A device in any other language gets English.
 - **Progress:** how many rounds each country was found in, whether it was missed since it was last right at the first try, and how many
   options each easy mode had come to, and how many easy trips were flown to their last stop. A round left half-way counts as far as it came, a trip as far
   as its stops.

@@ -78,7 +78,7 @@ screenshots.
 | Six phone screenshots, each with its caption | `out/<locale>/phone/` | 9:16, 1242 × 2208, 24-bit PNG, no alpha |
 | The same on a 7-inch and a 10-inch tablet, the screen bare and filling the picture | `out/<locale>/tablet-7/`, `out/<locale>/tablet-10/` | 9:16, 1206 × 2144 and 1620 × 2880 |
 
-The screenshots, in Play's order: home on easy; a flag question (find the flag, medium, Europe); a map question (find on the map, medium,
+The screenshots, in Play's order: home; a flag question (find the flag, medium, Europe); a map question (find on the map, medium,
 Europe); color the flag (easy), colored in but for its last part; pairs (medium, Europe) with two pairs found and a card turned; and the end
 of a round of find the flag on easy, with the happy mascot in its burst of confetti and the flags found.
 

@@ -2,6 +2,7 @@
   "settings": "Ustawienia",
   "level": "Wybierz poziom",
   "games": "Wybierz grę",
+  "play": "Zagraj",
   "levels": {
     "easy": "Łatwy",
     "medium": "Średni",

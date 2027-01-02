@@ -214,6 +214,15 @@ it('cramps a bar at a large font, never at the normal one', () => {
   expect(Number(size)).toBeLessThan(16.5);
 });
 
+it.each(['name', 'option'])('never draws the words of a narrow card or track under 16 px (%s)', (role) => {
+  expect(styles).toMatch(new RegExp(`--text-cramped-${role}: max\\(16px, `));
+});
+
+it('keeps a scrollbar’s room on a screen of cards, over them as beside them, so that its bar doesn’t move as they change', () => {
+  const screen = styles.slice(styles.indexOf('  .screen-cards {'), styles.indexOf('@variant roomy', styles.indexOf('  .screen-cards {')));
+  expect(screen.match(/scrollbar-gutter: stable;/g)).toHaveLength(2);
+});
+
 it.each(['late', 'dim'])('waits as long with less motion as without it (animate-%s)', (name) => {
   const delay = new RegExp(`--animate-${name}: ${name} \\S+ (?:\\S+ )?(\\d+ms) backwards;`).exec(styles)?.[1];
   const reduced = styles.slice(styles.indexOf('prefers-reduced-motion: reduce'));

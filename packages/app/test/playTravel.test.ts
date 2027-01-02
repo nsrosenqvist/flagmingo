@@ -260,12 +260,9 @@ describe('a trip being flown', () => {
     expect([outside.voice.take(), session.view.stage]).toEqual([[{ kind: 'twin', code: twin }], 'asking']);
   });
 
-  it('says what it is as it opens on easy', () => {
+  it('opens with where to fly, not its name, which was said as it was picked', () => {
     const { session, outside } = play('easy', { firstRound: true, region: { ...REGION, kind: 'world', id: 'world' } });
-    expect(outside.voice.take()).toEqual([
-      { kind: 'game', mode: 'travel' },
-      { kind: 'fly-to', code: asked(session) },
-    ]);
+    expect(outside.voice.take()).toEqual([{ kind: 'fly-to', code: asked(session) }]);
   });
 
   it('rests out of sight, flies the way again when it is back, and does nothing once it is left', () => {

@@ -5,7 +5,7 @@ import App from '../../src/App.vue';
 import { packagedCatalog as catalog } from '../../src/infrastructure/countries/packagedCatalog';
 import { CLICK_MS } from '../../src/presentation/readAloud/useReadAloud';
 import { HOLD_MS } from '../../src/presentation/readAloud/Holds';
-import { device, mountInApp } from '../support/app';
+import { device, everyGameAt, mountInApp } from '../support/app';
 import '../support/everyLanguage';
 import { FakeBoard } from '../support/fakeBoard';
 
@@ -14,7 +14,7 @@ enableAutoUnmount(afterEach);
 
 /** The app on a page of its own, as listeners on `document` hear it. */
 const open = (hash = '', settings: object = {}) =>
-  mountInApp(App, { on: device({ hash, kept: { 'settings.v1': { language: 'en-US', level: 'easy', ...settings } } }), attach: true });
+  mountInApp(App, { on: device({ hash, kept: { 'settings.v1': { language: 'en-US', ...settings } } }), attach: true });
 type Opened = ReturnType<typeof open>;
 
 const control = (app: Opened, name: string): HTMLElement => {
@@ -52,8 +52,22 @@ describe('a finger held on a game', () => {
     expect(reading()).toEqual([]);
   });
 
-  it('tells how it is played on the level of the moment', async () => {
-    const app = open('', { level: 'hard' });
+  it('tells on its page how it is played on the level marked, after the word on the card that starts it', async () => {
+    const app = open('#/regions/paint');
+    await hold(app, control(app, 'Play'));
+    await lift(control(app, 'Play'));
+    control(app, 'Hard').click();
+    await flushPromises();
+    await hold(app, control(app, 'Play'));
+    expect(app.device.speaker.said).toEqual([
+      'Play. Pick a color, and make the flag look just like the other one.',
+      'Hard',
+      'Play. First pick what the flag looks like, and then color it.',
+    ]);
+  });
+
+  it('tells how it is played on the level it was last played at', async () => {
+    const app = open('', everyGameAt('hard'));
     await hold(app, control(app, 'Find the flag'));
     expect(app.device.speaker.said).toEqual(['Find the flag. Listen for the country, and find its flag. Some look alike!']);
   });
@@ -65,7 +79,7 @@ describe('a finger held on a game', () => {
     await lift(tile);
     await hold(app, tile, HOLD_MS - 1);
     await lift(tile);
-    expect(app.device.navigation.route.value).toMatchObject({ name: 'play', mode: 'find-flag' });
+    expect(app.device.navigation.route.value).toEqual({ name: 'game', mode: 'find-flag' });
   });
 
   it('takes only the hold’s own click: one that comes later, as from a screen reader, or after a key, is a press', async () => {
@@ -75,7 +89,7 @@ describe('a finger held on a game', () => {
     await app.device.timer.pass(CLICK_MS);
     control(app, 'Find on the map').click();
     await flushPromises();
-    expect(app.device.navigation.route.value).toEqual({ name: 'regions', mode: 'map-find' });
+    expect(app.device.navigation.route.value).toEqual({ name: 'game', mode: 'map-find' });
 
     await hold(app, control(app, 'The Nordics'));
     tell(control(app, 'The Nordics'), 'pointerup');
@@ -130,7 +144,7 @@ describe('a mouse', () => {
     tell(tile, 'pointerdown', { pointerType: 'mouse' });
     await app.device.timer.pass(HOLD_MS * 2);
     await lift(tile);
-    expect(app.device.navigation.route.value).toMatchObject({ name: 'play' });
+    expect(app.device.navigation.route.value).toMatchObject({ name: 'game' });
   });
 
   it('leaves the browser a menu asked for by a key', () => {
@@ -145,14 +159,14 @@ describe('a mouse', () => {
 
 describe('what is being read', () => {
   it('is cut by a new hold and by any press, and one at a time shows it', async () => {
-    const app = open();
-    await hold(app, control(app, 'Find the flag'));
-    await lift(control(app, 'Find the flag'));
+    const app = open('#/regions/pairs');
+    await hold(app, control(app, 'Play'));
+    await lift(control(app, 'Play'));
     await hold(app, control(app, 'Medium'));
     expect([app.device.speaker.said.at(-1), reading()]).toEqual(['Medium', ['Medium']]);
     await lift(control(app, 'Medium'));
     // Held, the level isn't chosen.
-    expect(app.text()).not.toContain('Whose flag?');
+    expect(app.text()).not.toContain('Europe');
     const { stops } = app.device.speaker;
     app.get('h1').element.dispatchEvent(new MouseEvent('click', { bubbles: true }));
     expect([app.device.speaker.stops, reading()]).toEqual([stops + 1, []]);
@@ -205,16 +219,16 @@ describe('with nothing to hear', () => {
 
   it('lets a browser that waits for the first tap speak as the finger comes up', async () => {
     const app = open();
-    await hold(app, control(app, 'Easy'));
+    await hold(app, control(app, 'Find the flag'));
     expect(app.device.speaker.letSpeak).not.toHaveBeenCalled();
-    await lift(control(app, 'Easy'));
+    await lift(control(app, 'Find the flag'));
     expect(app.device.speaker.letSpeak).toHaveBeenCalledOnce();
   });
 });
 
 describe('in a game', () => {
   it('reads a name offered as an answer in place of the question, and doesn’t answer with it', async () => {
-    const app = open('#/play/name-flag/europe', { level: 'medium' });
+    const app = open('#/play/name-flag/europe', everyGameAt('medium'));
     await flushPromises();
     expect(app.device.speaker.said).toEqual(['Which country is this?']);
     const name = app.get('button[data-state="open"]').element as HTMLElement;
@@ -229,7 +243,7 @@ describe('in a game', () => {
   });
 
   it('reads the question when it is held', async () => {
-    const app = open('#/play/name-flag/europe', { level: 'medium' });
+    const app = open('#/play/name-flag/europe', everyGameAt('medium'));
     await flushPromises();
     await hold(app, app.get('button[aria-label$="Say it again"]').element);
     expect(app.device.speaker.said).toEqual(['Which country is this?', 'Which country is this?']);
@@ -240,7 +254,7 @@ describe('in a game', () => {
     ['easy', 'world', 2, 'Tillbaka till ', 'Flyg tillbaka till '],
     ['medium', 'europe', 3, 'Tillbaka till ', 'Flyg tillbaka till '],
   ] as const)('says a trip’s question in full on %s in %s after %i stops, where the bar shows “%s…”', async (level, region, stops, shown, heard) => {
-    const app = open(`#/play/travel/${region}`, { language: 'sv', level, home: 'nordics' });
+    const app = open(`#/play/travel/${region}`, { language: 'sv', ...everyGameAt(level), home: 'nordics' });
     await flushPromises();
     for (let stop = 0; stop < stops; stop++) {
       const code = catalog.countries.find((country) => app.get('[data-flag]').html().includes(catalog.flagUrl(country.code)))!.code;
@@ -274,7 +288,7 @@ describe('in a game', () => {
   });
 
   it('reads a trip’s ticket, doesn’t turn it, and tells of no flag on it, hidden or not', async () => {
-    const app = open('#/play/travel/europe', { level: 'hard', home: 'nordics' });
+    const app = open('#/play/travel/europe', { ...everyGameAt('hard'), home: 'nordics' });
     await flushPromises();
     const ticket = app.get('[data-ticket]').element;
     const flags = () => app.findAll('[data-place] img').map((flag) => flag.attributes('src'));
@@ -322,6 +336,7 @@ it('covers every button with words on it, on every screen', async () => {
   const pages = [
     '',
     '#/regions/map-find',
+    '#/regions/paint',
     '#/settings',
     '#/play/name-flag/europe',
     '#/play/name-country/europe',
@@ -331,7 +346,7 @@ it('covers every button with words on it, on every screen', async () => {
   ];
   for (const hash of pages) {
     // A trip has buttons of its own on hard alone: its ticket, and the one that turns it.
-    const app = open(hash, { level: hash.includes('travel') ? 'hard' : 'medium' });
+    const app = open(hash, everyGameAt(hash.includes('travel') ? 'hard' : 'medium'));
     await flushPromises();
     expect(document.querySelectorAll('[data-readable]').length, hash).toBeGreaterThan(hash === '#/play/pairs/world' ? 0 : 1);
     expect(unread(), hash).toEqual([]);

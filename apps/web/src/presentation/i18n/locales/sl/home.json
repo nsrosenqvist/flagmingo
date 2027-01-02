@@ -2,6 +2,7 @@
   "settings": "Nastavitve",
   "level": "Izberi stopnjo",
   "games": "Izberi igro",
+  "play": "Igraj",
   "levels": {
     "easy": "Lahko",
     "medium": "Srednje",

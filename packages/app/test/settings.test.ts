@@ -1,5 +1,19 @@
 import { describe, expect, it } from 'vitest';
-import { DEFAULT_SETTINGS, homeOf, homeRegionsIn, isSilent, localeOf, readSettings, toggleSound, turnHeard, writeSettings, type Settings } from '../src/index';
+import { MODES } from '@flags/domain';
+import {
+  DEFAULT_SETTINGS,
+  homeOf,
+  homeRegionsIn,
+  isSilent,
+  levelOf,
+  localeOf,
+  playedAt,
+  readSettings,
+  toggleSound,
+  turnHeard,
+  writeSettings,
+  type Settings,
+} from '../src/index';
 import { MemoryCatalog, MemoryStore } from './fixtures';
 
 const catalog = new MemoryCatalog();
@@ -8,13 +22,20 @@ const KEY = 'settings.v1';
 describe('the settings', () => {
   it('come back as they were kept', () => {
     const store = new MemoryStore();
-    const settings: Settings = { language: 'sv', voice: false, sounds: true, silenced: null, level: 'hard', home: 'western-europe' };
+    const settings: Settings = {
+      language: 'sv',
+      voice: false,
+      sounds: true,
+      silenced: null,
+      levels: { pairs: 'medium', 'find-flag': 'hard' },
+      home: 'western-europe',
+    };
     writeSettings(store, settings);
     expect(readSettings(store, catalog)).toEqual(settings);
     expect([...store.values.keys()]).toEqual([KEY]);
   });
 
-  it.each([null, '', '{', 'null', '7', '[]', '"sv"', '{"language":"tlh","voice":"yes","sounds":1,"level":"nightmare","home":"atlantis"}', '{"home":"europe"}'])(
+  it.each([null, '', '{', 'null', '7', '[]', '"sv"', '{"language":"tlh","voice":"yes","sounds":1,"levels":"hard","home":"atlantis"}', '{"home":"europe"}'])(
     'are the defaults from %s',
     (kept) => {
       const store = new MemoryStore();
@@ -25,8 +46,15 @@ describe('the settings', () => {
 
   it('keep what is understood next to what is not', () => {
     const store = new MemoryStore();
-    store.write(KEY, '{"language":"tlh","voice":true,"sounds":false,"level":"easy","home":"nordics","extra":1}');
-    expect(readSettings(store, catalog)).toEqual({ language: 'device', voice: true, sounds: false, silenced: null, level: 'easy', home: 'nordics' });
+    store.write(KEY, '{"language":"tlh","voice":true,"sounds":false,"levels":{"pairs":"hard"},"home":"nordics","extra":1}');
+    expect(readSettings(store, catalog)).toEqual({
+      language: 'device',
+      voice: true,
+      sounds: false,
+      silenced: null,
+      levels: { pairs: 'hard' },
+      home: 'nordics',
+    });
   });
 
   it.each([
@@ -39,6 +67,38 @@ describe('the settings', () => {
     const store = new MemoryStore();
     store.write(KEY, JSON.stringify(kept));
     expect(readSettings(store, catalog)).toMatchObject({ voice: kept.voice, sounds });
+  });
+});
+
+describe('a game’s level', () => {
+  it('is its easiest until it has been played', () => {
+    expect(MODES.map((mode) => [mode, levelOf(DEFAULT_SETTINGS, mode)]).filter(([, level]) => level !== 'easy')).toEqual([
+      ['name-flag', 'medium'],
+      ['name-country', 'medium'],
+    ]);
+  });
+
+  it('is the one it was last played at, and no other game’s', () => {
+    const played = playedAt(playedAt(playedAt(DEFAULT_SETTINGS, 'pairs', 'medium'), 'paint', 'hard'), 'pairs', 'hard');
+    expect(played.levels).toEqual({ pairs: 'hard', paint: 'hard' });
+    expect([levelOf(played, 'pairs'), levelOf(played, 'travel')]).toEqual(['hard', 'easy']);
+  });
+
+  it.each([
+    [
+      'one of a level there isn’t, or that the game doesn’t have',
+      { pairs: 'nightmare', 'name-flag': 'easy', 'which-flag': 'hard', paint: 'medium' },
+      { paint: 'medium' },
+    ],
+    ['one that is its game’s only way to play', { explore: 'hard' }, {}],
+    ['a game there isn’t', { chess: 'easy', toString: 'easy' }, {}],
+    ['something else than levels', ['easy'], {}],
+    ['none', undefined, {}],
+  ])('leaves out %s', (_what, levels, understood) => {
+    const store = new MemoryStore();
+    // The one level of every game, which an earlier version kept, is no game's.
+    store.write(KEY, JSON.stringify({ level: 'hard', levels }));
+    expect(readSettings(store, catalog)).toEqual({ ...DEFAULT_SETTINGS, levels: understood });
   });
 });
 

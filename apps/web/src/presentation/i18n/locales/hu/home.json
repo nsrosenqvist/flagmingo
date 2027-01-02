@@ -2,6 +2,7 @@
   "settings": "Beállítások",
   "level": "Válassz szintet",
   "games": "Válassz játékot",
+  "play": "Játssz",
   "levels": {
     "easy": "Könnyű",
     "medium": "Közepes",

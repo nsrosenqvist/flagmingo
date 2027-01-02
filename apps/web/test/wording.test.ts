@@ -36,6 +36,7 @@ it('words a line without a country, in the language of the moment', () => {
 /** A line of every kind: a new kind doesn't typecheck here until it is worded below. */
 const EVERY_KIND: { readonly [K in Line['kind']]: Extract<Line, { readonly kind: K }> } = {
   game: { kind: 'game', mode: 'find-flag' },
+  play: { kind: 'play' },
   'how-to-play': { kind: 'how-to-play', mode: 'find-flag', level: 'easy' },
   place: { kind: 'place', region: 'nordics' },
   find: { kind: 'find', code: 'NL' },
@@ -75,6 +76,7 @@ describe('every kind of line', () => {
     const words = Object.fromEntries(Object.values(EVERY_KIND).map((line) => [line.kind, heardLines([line])]));
     expect(words).toEqual({
       game: 'Find the flag.',
+      play: 'Play.',
       'how-to-play': 'Listen for the country, and tap its flag.',
       place: 'The Nordics.',
       find: 'Can you find the Netherlands?',

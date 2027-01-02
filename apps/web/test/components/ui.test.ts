@@ -63,6 +63,20 @@ describe('a choice card', () => {
     expect(picture('grape').classList).toContain('bg-tint-grape');
     expect(picture().classList).toContain('bg-fill');
   });
+
+  it('alone, has a picture by its word for a child who can’t read it, which a screen reader passes over', () => {
+    const card = mountInApp(ChoiceCard, { props: { label: 'Play', alone: true, icon: Volume2 } });
+    expect(card.get('svg').attributes()).toMatchObject({ 'aria-hidden': 'true', width: '32' });
+    expect(card.text()).toBe('Play');
+  });
+
+  it('draws a name smaller on a narrow card, where it breaks a word only as the last resort', () => {
+    const name = mountInApp(ChoiceCard, { props: { label: 'Western Europe' } })
+      .findAll('span')
+      .at(-1)!;
+    expect(name.element.parentElement!.classList).toContain('@container');
+    expect(name.classes()).toEqual(expect.arrayContaining(['@max-cramped-name:text-cramped-name', 'wrap-anywhere']));
+  });
 });
 
 it('a segmented choice is a named set of radio buttons', async () => {
@@ -91,6 +105,22 @@ it('a segmented choice by pictures shows each one, may leave its name to a scree
   await easy!.trigger('click');
   await hard!.setValue();
   expect(choice.emitted('pick')).toEqual([['easy'], ['hard']]);
+});
+
+it('a segmented choice at a large system font shares its track by the words, which break rather than push the last one off it', () => {
+  const options = ['a', 'b', 'c'].map((value) => ({ value, label: value.toUpperCase() }));
+  const choice = (stacked: boolean) => mountInApp(SegmentedChoice, { props: { label: 'Where', options, modelValue: 'c', stacked } });
+  expect(choice(false).get('fieldset').classes()).toContain('@container');
+  const cramped = ['min-w-0', 'flex-auto', 'text-cramped-option', 'wrap-anywhere'].map((name) => `@max-cramped-options:${name}`);
+  for (const option of choice(false).findAll('label')) expect(option.classes()).toEqual(expect.arrayContaining(cramped));
+  expect(choice(false).get('fieldset > div').classes()).toContain('@max-cramped-options:flex-wrap');
+  expect(choice(true).get('label').classes()).not.toContain('@max-cramped-options:flex-auto');
+});
+
+it('a segmented choice keeps the room each word takes when bold, so that none moves as another is picked', () => {
+  const options = ['Easy', 'Hard'].map((label) => ({ value: label, label }));
+  const choice = mountInApp(SegmentedChoice, { props: { label: 'Level', options, modelValue: 'Easy' } });
+  expect(choice.findAll('.word').map((word) => word.attributes('data-word'))).toEqual(['Easy', 'Hard']);
 });
 
 it('a stacked segmented choice lists its options one under another, the chosen one to be focused first', () => {

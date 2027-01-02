@@ -5,7 +5,6 @@ import {
   atHome,
   definitionOf,
   LEVELS,
-  modesFor,
   next,
   NO_GAMES_YET,
   startRound,
@@ -16,6 +15,7 @@ import {
   type ModeId,
   type Round,
 } from '../src/index';
+import { modesFor } from './modesFor';
 import { codesOf, countries, seeded } from './fixtures';
 
 const start = (mode: ModeId, level: Level, count = 60, seed = 1, more: { options?: number; earlier?: EarlierGames } = {}) =>

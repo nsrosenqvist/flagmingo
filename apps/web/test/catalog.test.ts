@@ -1,13 +1,14 @@
 // @vitest-environment node
 import { regionsFor as regionsAtHome, startOf as startIn } from '@flags/app';
 import { expect, it } from 'vitest';
-import { definitionOf, LEVELS, modesFor, type Level, type ModeId } from '@flags/domain';
+import { definitionOf, LEVELS, MODES, type Level, type ModeId } from '@flags/domain';
 import { packagedCatalog as catalog } from '../src/infrastructure/countries/packagedCatalog';
 import { i18n } from '../src/presentation/i18n';
 
 const { countryOf, loadShapes, nameOf, regionOf } = catalog;
 const NORDICS = regionOf('nordics');
 const regionsFor = (mode: ModeId, level: Level) => regionsAtHome(mode, level, NORDICS, catalog);
+const modesFor = (level: Level) => MODES.filter((mode) => definitionOf(mode, level));
 const startOf = (mode: ModeId, level: Level) => startIn(mode, level, catalog);
 
 it('has a place with countries and words for every game', () => {

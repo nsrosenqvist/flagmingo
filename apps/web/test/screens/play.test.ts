@@ -6,7 +6,7 @@ import { afterEach, describe, expect, it, onTestFinished, vi } from 'vitest';
 import App from '../../src/App.vue';
 import { packagedCatalog as catalog } from '../../src/infrastructure/countries/packagedCatalog';
 import { FADE_MS, REPLY_MS } from '../../src/presentation/reply';
-import { device, mountInApp } from '../support/app';
+import { device, everyGameAt, mountInApp } from '../support/app';
 import { FakeBoard } from '../support/fakeBoard';
 
 /** The shapes the next map gets: at once, unless a test holds them back. */
@@ -58,7 +58,7 @@ async function goAway(isAway: boolean): Promise<void> {
 
 describe('a question with flags', () => {
   it('teaches whose flag was pressed, and puts it out of play', async () => {
-    const game = await play('find-flag/europe', { level: 'medium' });
+    const game = await play('find-flag/europe', everyGameAt('medium'));
     const right = asked(game);
     const wrong = game.choices('open').find((button) => game.countryIn(button) !== right)!;
     const name = labelOf(game.countryIn(wrong));
@@ -73,7 +73,7 @@ describe('a question with flags', () => {
   });
 
   it('is celebrated, then followed by the next: by itself, or at a tap that isn’t a double one', async () => {
-    const game = await play('find-flag/europe', { level: 'medium' });
+    const game = await play('find-flag/europe', everyGameAt('medium'));
     const answer = async () => {
       const right = asked(game);
       const said = game.speaker.said.length;
@@ -127,7 +127,7 @@ describe('a question with flags', () => {
 
 describe('the progress', () => {
   it('fills a segment at every answer, missed first or not, the last before the end', async () => {
-    const game = await play('find-flag/europe', { level: 'medium' });
+    const game = await play('find-flag/europe', everyGameAt('medium'));
     const progress = () => game.app.get('[role="img"][aria-label$=" done"]').attributes('aria-label');
     const press = async (is: (code: string) => boolean) =>
       game
@@ -148,7 +148,7 @@ describe('the progress', () => {
 
 describe('the end of a game', () => {
   const ended = async (settings: object = {}) => {
-    const game = await play('find-flag/europe', { level: 'medium', ...settings });
+    const game = await play('find-flag/europe', { ...everyGameAt('medium'), ...settings });
     for (let n = 1; n <= 10; n++) {
       const right = asked(game);
       const wrong = game.choices('open').find((button) => game.countryIn(button) !== right)!;
@@ -179,7 +179,7 @@ describe('the end of a game', () => {
 
 describe('a flag and the names to choose from', () => {
   it('hang from the board’s top where they stand side by side, so the room under the question is the same over both', async () => {
-    const game = await play('name-flag/europe', { level: 'medium' });
+    const game = await play('name-flag/europe', everyGameAt('medium'));
     const flag = game.app.get('[data-raised]').element.parentElement!;
     // The flag's box is the picture's whole cell, with no padding of its own; beside the names, the flag hangs from its top.
     expect(flag.parentElement!.className).not.toMatch(/\bp-/);
@@ -192,7 +192,7 @@ describe('a flag and the names to choose from', () => {
 
 describe('a question on the map', () => {
   it('says what was tapped, points the answer out after two misses, and keeps the map', async () => {
-    const game = await play('map-find/europe', { level: 'medium' });
+    const game = await play('map-find/europe', everyGameAt('medium'));
     const maps = FakeBoard.count;
     const right = asked(game);
     const [first, second] = catalog.regionOf('europe').countries.filter((code) => code !== right);
@@ -218,7 +218,7 @@ describe('a question on the map', () => {
   });
 
   it('asks where the flag’s country is, without naming it, when the flag is all there is', async () => {
-    const game = await play('map-find/south-america', { level: 'hard' });
+    const game = await play('map-find/south-america', everyGameAt('hard'));
     expect(game.question()).toBe('Where is this country?');
     expect(game.app.get('button img').attributes('alt')).toBe('A flag');
     expect(FakeBoard.last.options.motion).toBe('free');
@@ -301,14 +301,14 @@ describe('a question on the map', () => {
 
     vi.spyOn(console, 'error').mockImplementation(() => undefined);
     shapes.next = Promise.reject(new Error('offline'));
-    const offline = await play('name-country/europe', { level: 'medium' });
+    const offline = await play('name-country/europe', everyGameAt('medium'));
     expect(offline.app.get('[role="alert"]').text()).toContain('Couldn’t show the map');
     expect(offline.app.get('fieldset').attributes()).toHaveProperty('disabled');
     expect(offline.app.get('fieldset').classes()).toContain('opacity-40');
   });
 
   it('shows the country to name, and names the map once it is named', async () => {
-    const game = await play('name-country/europe', { level: 'medium' });
+    const game = await play('name-country/europe', everyGameAt('medium'));
     const [[code, look]] = [...FakeBoard.last.looks] as [[string, string]];
     expect(look).toBe('lit');
     expect(FakeBoard.last.title).toBe('A map with one country lit up');
@@ -324,7 +324,7 @@ describe('a question on the map', () => {
 
 describe('a written answer', () => {
   it('is told from a slip of the pen, taught, and pointed out', async () => {
-    const game = await play('name-country/europe', { level: 'hard' });
+    const game = await play('name-country/europe', everyGameAt('hard'));
     const [code] = [...FakeBoard.last.looks.keys()] as [string];
     const other = catalog.regionOf('europe').countries.find((one) => one !== code && labelOf(one) !== labelOf(code))!;
     const write = async (text: string) => {
@@ -358,7 +358,7 @@ describe('a written answer', () => {
   });
 
   it('gets the width of the board’s column and no more, so its button stays on a narrow phone', async () => {
-    const game = await play('name-country/europe', { level: 'hard' });
+    const game = await play('name-country/europe', everyGameAt('hard'));
     // An implicit column is sized by its content: the field's own width and the button's would overflow 360 px.
     expect(game.app.get('fieldset').classes()).toEqual(expect.arrayContaining(['min-w-0', 'grid-cols-[minmax(0,1fr)]']));
   });
@@ -368,7 +368,7 @@ describe('pairs', () => {
   const faces = (game: Game) => game.app.findAll<HTMLButtonElement>('main button');
 
   it('tells nothing of a card once it lies face down again', async () => {
-    const game = await play('pairs/world', { level: 'medium' });
+    const game = await play('pairs/world', everyGameAt('medium'));
     expect(game.question()).toBe('Find the pairs.');
     await game.app.get('button[aria-label$="Say it again"]').trigger('click');
     expect(game.speaker.said.at(-1)).toBe('Find the pairs.');
@@ -392,7 +392,7 @@ describe('pairs', () => {
   });
 
   it('end with the flags, and the turns it took on the levels that count', async () => {
-    const game = await play('pairs/world', { level: 'medium' });
+    const game = await play('pairs/world', everyGameAt('medium'));
     const seen = new Map<string, number[]>();
     const turn = async (index: number) => {
       await faces(game)[index]!.trigger('click');
@@ -419,7 +419,7 @@ describe('pairs', () => {
 
 describe('the voice', () => {
   it('is replaced by a screen reader’s where it isn’t heard, and only there, and the sounds play on without it', async () => {
-    const silent = await play('find-flag/europe', { level: 'medium', voice: false, sounds: true });
+    const silent = await play('find-flag/europe', { ...everyGameAt('medium'), voice: false, sounds: true });
     expect(silent.announced()).toBe(silent.question());
     await silent
       .choices('open')
@@ -427,7 +427,7 @@ describe('the voice', () => {
       .trigger('click');
     expect(silent.announced()).toMatch(/^Yes! /);
     expect([silent.speaker.said, silent.sounds.played]).toEqual([[], ['right']]);
-    const heard = await play('find-flag/europe', { level: 'medium' });
+    const heard = await play('find-flag/europe', everyGameAt('medium'));
     expect(heard.announced()).toBe('');
     heard.speaker.voicesArrive({ 'en-US': false });
     await flushPromises();
@@ -435,7 +435,7 @@ describe('the voice', () => {
   });
 
   it('goes silent with the sounds at a press on the button in a game, which brings back what was on', async () => {
-    const game = await play('find-flag/europe', { level: 'medium', voice: false, sounds: true });
+    const game = await play('find-flag/europe', { ...everyGameAt('medium'), voice: false, sounds: true });
     const button = () => game.button('Sound')!;
     const kept = () => JSON.parse(game.app.device.kept.get('settings.v1')!);
     expect(button().attributes('aria-pressed')).toBe('true');
@@ -453,7 +453,7 @@ describe('the voice', () => {
   });
 
   it('is cut by the button with the sound playing, and says the question again once it is back', async () => {
-    const game = await play('find-flag/europe', { level: 'medium' });
+    const game = await play('find-flag/europe', everyGameAt('medium'));
     await game
       .choices('open')
       .find((choice) => game.countryIn(choice) !== asked(game))!
@@ -468,7 +468,7 @@ describe('the voice', () => {
   });
 
   it('says "yes" itself, at once, with the sounds off', async () => {
-    const game = await play('find-flag/europe', { level: 'medium', sounds: false });
+    const game = await play('find-flag/europe', { ...everyGameAt('medium'), sounds: false });
     await game
       .choices('open')
       .find((choice) => game.countryIn(choice) === asked(game))!
@@ -478,7 +478,7 @@ describe('the voice', () => {
   });
 
   it('nudges the speaker while the question waits for the first tap to be said, where it is heard', async () => {
-    const game = await play('find-flag/europe', { level: 'medium' });
+    const game = await play('find-flag/europe', everyGameAt('medium'));
     const speaker = () => game.app.get('[data-say]').classes();
     expect(speaker()).not.toContain('animate-nudge');
     game.speaker.waitForTap(true);
@@ -488,14 +488,14 @@ describe('the voice', () => {
     await flushPromises();
     expect(speaker()).not.toContain('animate-nudge');
 
-    const silent = await play('find-flag/europe', { level: 'medium', voice: false });
+    const silent = await play('find-flag/europe', { ...everyGameAt('medium'), voice: false });
     silent.speaker.waitForTap(true);
     await flushPromises();
     expect(silent.app.get('[data-say]').classes()).not.toContain('animate-nudge');
   });
 
   it('puts no ring on a trip’s ticket meanwhile, whose press would turn the flags away, and speaks at “Fly!”', async () => {
-    const game = await play('travel/europe', { level: 'hard', home: 'nordics' });
+    const game = await play('travel/europe', { ...everyGameAt('hard'), home: 'nordics' });
     game.speaker.waitForTap(true);
     await flushPromises();
     expect(game.app.html()).not.toContain('animate-nudge');
@@ -504,7 +504,7 @@ describe('the voice', () => {
   });
 
   it('where it isn’t heard, writes what a tap came to in the top bar for a moment, over the progress, and tells a screen reader once', async () => {
-    const silent = await play('find-flag/europe', { level: 'medium', voice: false });
+    const silent = await play('find-flag/europe', { ...everyGameAt('medium'), voice: false });
     const question = silent.question();
     const wrong = silent.choices('open').find((button) => silent.countryIn(button) !== asked(silent))!;
     await wrong.trigger('click');
@@ -526,7 +526,7 @@ describe('the voice', () => {
 
 describe('a long name', () => {
   it('is written breakable at its syllables, and said and read out whole', async () => {
-    const silent = await play('map-find/central-africa', { language: 'sv', level: 'easy', voice: false });
+    const silent = await play('map-find/central-africa', { language: 'sv', ...everyGameAt('easy'), voice: false });
     const bar = silent.app.get('[data-question]');
     expect(bar.text()).toBe('Kan du hitta Central\u00ADafri\u00ADkanska repu\u00ADbliken?');
     expect(bar.element.closest('button')!.getAttribute('aria-label')).toBe('Kan du hitta Centralafrikanska republiken? Säg det igen');
@@ -535,7 +535,7 @@ describe('a long name', () => {
     await flushPromises();
     expect(silent.app.get('[data-reply]').text()).toBe('Det där är Kongo-Brazza\u00ADville.');
     expect(silent.announced()).toBe('Det där är Kongo-Brazzaville.');
-    const heard = await play('map-find/central-africa', { language: 'sv', level: 'easy' });
+    const heard = await play('map-find/central-africa', { language: 'sv', ...everyGameAt('easy') });
     FakeBoard.last.options.onTap('CG');
     await flushPromises();
     expect(heard.speaker.said).toEqual(['Centralafrika. Kan du hitta Centralafrikanska republiken?', 'Det där är Kongo-Brazzaville.']);
@@ -620,7 +620,7 @@ describe('a trip', () => {
     // The start is in the middle of the world.
     const [west, , east] = board().options.bounds;
     expect((west + east) / 2).toBeCloseTo(catalog.countryOf('SE').center[0]);
-    expect(game.speaker.said).toEqual([`Around the world. ${game.question()}`]);
+    expect(game.speaker.said).toEqual([game.question()]);
     expect(looks('lit')).toEqual([goal(game)]);
     // Where it starts is land with the dot on it: no find, and no flag.
     expect([looks('found'), board().looks.has('SE'), board().setTraveler.mock.lastCall]).toEqual([[], false, [{ at: 'SE', from: null, flightMs: null }]]);
@@ -643,7 +643,7 @@ describe('a trip', () => {
   });
 
   it('gives neither name nor flag of the lit countries away on medium, and stays where it is at a wrong one', async () => {
-    const game = await play('travel/europe', { ...SETTINGS, level: 'medium' });
+    const game = await play('travel/europe', { ...SETTINGS, ...everyGameAt('medium') });
     const code = goal(game);
     expect([game.question(), board().options.frame, board().setFlagged.mock.calls]).toEqual(['Fly to this country!', null, []]);
     expect(looks('lit').length).toBeGreaterThanOrEqual(4);
@@ -659,10 +659,10 @@ describe('a trip', () => {
   });
 
   it('lights up fewer countries on a low map, as on a phone held sideways, where more would be too near each other', async () => {
-    await play('travel/europe', { ...SETTINGS, level: 'medium' });
+    await play('travel/europe', { ...SETTINGS, ...everyGameAt('medium') });
     expect(looks('lit')).toHaveLength(6);
     vi.spyOn(HTMLElement.prototype, 'getBoundingClientRect').mockReturnValue(new DOMRect(0, 0, 700, 198));
-    await play('travel/europe', { ...SETTINGS, level: 'medium' });
+    await play('travel/europe', { ...SETTINGS, ...everyGameAt('medium') });
     expect(looks('lit').length).toBeLessThan(6);
     // Any country of the region may be pointed out: there is room for the ring round each.
     expect(board().options.ringed).toEqual(catalog.regionOf('europe').countries);
@@ -675,7 +675,7 @@ describe('a trip', () => {
       return new DOMRect(0, 0, empty, isLaidOut ? low : 900);
     });
     for (let trip = 0; trip < 10; trip++) {
-      const game = await play('travel/europe', { ...SETTINGS, level: 'medium' });
+      const game = await play('travel/europe', { ...SETTINGS, ...everyGameAt('medium') });
       const { countries, bounds } = catalog.regionOf('europe');
       const points = (codes: readonly string[]) => codes.map((code) => toPlane(...catalog.countryOf(code).center));
       const [from, to] = [toPlane(bounds[0], bounds[3]), toPlane(bounds[2], bounds[1])];
@@ -687,14 +687,14 @@ describe('a trip', () => {
   });
 
   it('asks back on medium by the name alone', async () => {
-    const game = await play('travel/europe', { ...SETTINGS, level: 'medium' });
+    const game = await play('travel/europe', { ...SETTINGS, ...everyGameAt('medium') });
     for (let stop = 0; stop < 3; stop++) await arrive(game, goal(game));
     expect(game.question()).toMatch(/^Fly back to /);
     expect(game.app.find('[data-flag]').exists()).toBe(false);
   });
 
   it('shows a ticket on hard, turns it over to fly, and tells nothing of what it hides', async () => {
-    const game = await play('travel/europe', { ...SETTINGS, level: 'hard' });
+    const game = await play('travel/europe', { ...SETTINGS, ...everyGameAt('hard') });
     const shown = () => game.app.findAll('[data-place] img').map((flag) => flag.attributes('src'));
     const codes = game.app.findAll('[data-place]').map((place) => game.countryIn(place));
     expect([game.question(), codes.length, looks('lit')]).toEqual(['Remember the order!', 3, []]);
@@ -723,7 +723,7 @@ describe('a trip', () => {
     vi.stubGlobal('Image', counted);
     onTestFinished(() => void vi.unstubAllGlobals());
     const sources = () => loaded.map((image) => image.getAttribute('src'));
-    const hard = await play('travel/europe', { ...SETTINGS, level: 'hard' });
+    const hard = await play('travel/europe', { ...SETTINGS, ...everyGameAt('hard') });
     const ticket = hard.app.findAll('[data-place] img').map((flag) => flag.attributes('src')!);
     await hard.button('Fly!')!.trigger('click');
     // Once each, and still held when the ticket has been turned.
@@ -731,7 +731,7 @@ describe('a trip', () => {
     expect(loaded.every((image) => !image.isConnected)).toBe(true);
 
     loaded.length = 0;
-    const medium = await play('travel/europe', { ...SETTINGS, level: 'medium' });
+    const medium = await play('travel/europe', { ...SETTINGS, ...everyGameAt('medium') });
     for (let stop = 0; stop < 3; stop++) await arrive(medium, goal(medium));
     // Asked back by the name alone: its flag comes as it lands.
     expect(medium.app.find('[data-flag]').exists()).toBe(false);

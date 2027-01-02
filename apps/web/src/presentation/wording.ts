@@ -72,6 +72,7 @@ export type Wordings = { readonly [K in Line['kind']]: (line: LineOf<K>, namesOf
 
 export const WORDINGS: Wordings = {
   game: ({ mode }) => t(`spoken.games.${mode}`),
+  play: () => t('spoken.play'),
   'how-to-play': ({ mode, level }) => {
     const key = HOW_TO_PLAY[mode][level];
     return key === null ? '' : t(key);

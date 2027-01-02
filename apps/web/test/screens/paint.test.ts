@@ -1,14 +1,14 @@
-import { colorsOf, PAINT_SHADES, PAINTS, type Paint } from '@flags/domain';
+import { colorsOf, LEVELS, PAINT_SHADES, PAINTS, type Paint } from '@flags/domain';
 import { flushPromises } from '@vue/test-utils';
 import { describe, expect, it } from 'vitest';
 import App from '../../src/App.vue';
 import { packagedCatalog as catalog } from '../../src/infrastructure/countries/packagedCatalog';
-import { device, mountInApp } from '../support/app';
+import { device, everyGameAt, mountInApp } from '../support/app';
 
 const paintableOf = (code: string) => catalog.paintable.find((flag) => flag.code === code);
 
 async function play(level: 'easy' | 'medium' | 'hard') {
-  const app = mountInApp(App, { on: device({ hash: '#/play/paint/world', kept: { 'settings.v1': { language: 'en-US', level } } }) });
+  const app = mountInApp(App, { on: device({ hash: '#/play/paint/world', kept: { 'settings.v1': { language: 'en-US', ...everyGameAt(level) } } }) });
   await flushPromises();
   const { speaker, sounds, timer, kept } = app.device;
   const game = {
@@ -45,7 +45,7 @@ describe('coloring in a flag', () => {
   it('on easy shows the flag to copy, and names a color as it is picked', async () => {
     const game = await play('easy');
     expect(game.question()).toMatch(/^Can you color .+ flag\?$/);
-    expect(game.speaker.said[0]).toBe(`Color the flag. ${game.question()}`);
+    expect(game.speaker.said[0]).toBe(game.question());
     const code = game.asked();
     const own = colorsOf(paintableOf(code)!);
     expect(own.length).toBeLessThanOrEqual(3);
@@ -166,20 +166,22 @@ describe('coloring in a flag', () => {
   });
 });
 
-it('opens from home without a choice of where, on every level', async () => {
-  for (const level of ['easy', 'medium', 'hard']) {
-    const app = mountInApp(App, { on: device({ kept: { 'settings.v1': { language: 'en-US', level } } }) });
+it('starts from its page at a press on the one card there, on every level', async () => {
+  for (const level of LEVELS) {
+    const app = mountInApp(App, { on: device({ kept: { 'settings.v1': { language: 'en-US', ...everyGameAt(level) } } }) });
     await flushPromises();
-    const tile = app.findAll('button').find((button) => button.text() === 'Color the flag')!;
-    await tile.trigger('click');
-    await flushPromises();
+    const press = async (name: string) => {
+      await app
+        .findAll('main button')
+        .find((button) => button.text() === name)!
+        .trigger('click');
+      await flushPromises();
+    };
+    await press('Color the flag');
+    expect(app.device.window.location.hash).toBe('#/regions/paint');
+    expect(app.findAll('main button').map((button) => button.text())).toEqual(['Play']);
+    await press('Play');
     expect(app.device.window.location.hash).toBe('#/play/paint/world');
     app.unmount();
   }
-});
-
-it('opens the game from an address of its places, which it has no choice of', async () => {
-  const app = mountInApp(App, { on: device({ hash: '#/regions/paint', kept: { 'settings.v1': { language: 'en-US', level: 'hard' } } }) });
-  await flushPromises();
-  expect(app.get('button[aria-label$="Say it again"]').text()).toMatch(/^What does .+ flag look like\?$/);
 });

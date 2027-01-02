@@ -22,6 +22,8 @@ import {
 export type Line =
   /** What is being opened: a game by its name, or the place it is about. */
   | { readonly kind: 'game'; readonly mode: ModeId }
+  /** The word on the card that starts a game where there is no place to choose. */
+  | { readonly kind: 'play' }
   /** How a game is played on a level, in a short sentence or two, for a child who asks before picking it. */
   | { readonly kind: 'how-to-play'; readonly mode: ModeId; readonly level: Level }
   | { readonly kind: 'place'; readonly region: string }
@@ -69,6 +71,7 @@ export type Line =
  */
 const IS_REPLY = {
   game: false,
+  play: false,
   'how-to-play': false,
   place: false,
   find: false,
@@ -113,21 +116,18 @@ export function replyChange(shown: readonly Line[]): ReplyChange {
   return lines.length > 0 ? { kind: 'shown', lines } : { kind: 'cleared' };
 }
 
-/** Whether the game starts with no choice of place (`placeOf`): where there is one, or no game at all, the places come first. */
+/** Whether the game starts with no choice of place (`placeOf`). */
 function startsWithoutChoice(mode: ModeId, level: Level): boolean {
   const definition = definitionOf(mode, level);
   return definition !== null && placeOf(definition) !== null;
 }
 
-/**
- * As a game is picked, where the places come first: on easy, the game's name, for a player who may not read it. Where the game starts
- * at once, it names itself as it opens (`linesForOpening`), so nothing.
- */
-export function linesForChoosing(level: Level, mode: ModeId): readonly Line[] {
-  return level === 'easy' && !startsWithoutChoice(mode, level) ? [{ kind: 'game', mode }] : [];
+/** As a game is picked, before its level is: its name, whatever level it was last played at, for a player who may not read it. */
+export function linesForChoosing(mode: ModeId): readonly Line[] {
+  return [{ kind: 'game', mode }];
 }
 
-/** What a game's tile says when it is asked to read itself aloud, on every level: the game's name, then how it is played on this one. */
+/** What a game's tile says when it is asked to read itself aloud: the game's name, then how it is played on the level it is at. */
 export function linesForTile(level: Level, mode: ModeId): readonly Line[] {
   return [
     { kind: 'game', mode },
@@ -135,14 +135,17 @@ export function linesForTile(level: Level, mode: ModeId): readonly Line[] {
   ];
 }
 
+/** What the card that starts a game says when it is asked to read itself aloud: the word on it, then how the game is played on the level picked. */
+export function linesForStart(level: Level, mode: ModeId): readonly Line[] {
+  return [{ kind: 'play' }, { kind: 'how-to-play', mode, level }];
+}
+
 /**
- * As a game opens, before its first question: on easy, what the player picked, who may not read it. Said with the question, which would
- * cut it off if it came by itself. Where the game starts with no choice of place, it is the game; where the place was chosen, the game
- * was named then (`linesForChoosing`), so it is the place.
+ * As a game opens, before its first question: on easy, the place the player picked, who may not read it. Said with the question, which would
+ * cut it off if it came by itself. Nothing where there was no place to pick: the game was named as it was picked (`linesForChoosing`).
  */
 export function linesForOpening(level: Level, mode: ModeId, region: Pick<Region, 'id'>): readonly Line[] {
-  if (level !== 'easy') return [];
-  return [startsWithoutChoice(mode, level) ? { kind: 'game', mode } : { kind: 'place', region: region.id }];
+  return level === 'easy' && !startsWithoutChoice(mode, level) ? [{ kind: 'place', region: region.id }] : [];
 }
 
 /** What is asked where the name is the answer, by what the answer is: a place on the map, or the country's name. A flag is always asked for by name. */

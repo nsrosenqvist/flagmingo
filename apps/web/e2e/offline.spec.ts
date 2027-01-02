@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test';
-import { asked, open, question, tapCountry, yes } from './support/game.ts';
+import { asked, atHome, open, question, tapCountry, yes } from './support/game.ts';
 
 // The dev server has no service worker: only the build does (src/infrastructure/offline).
 test.skip(!process.env['E2E_PREVIEW'], 'needs the build (E2E_PREVIEW=1)');
@@ -25,7 +25,7 @@ test('the game starts and plays a map round with no network, once its service wo
   });
   await context.setOffline(true);
   await page.reload();
-  await expect(page.getByRole('radio', { name: 'Easy' })).toBeVisible();
+  await expect(atHome(page, 'find-flag')).toBeVisible();
 
   await open(page, 'Easy', 'Find on the map', 'The Nordics');
   const code = await asked(page);
