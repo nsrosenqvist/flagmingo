@@ -128,6 +128,7 @@ test('Which country?: over the keyboard, where the bar is the question alone, a 
   await page.setViewportSize({ width: 412, height: 420 });
   const field = page.getByRole('textbox', { name: 'The country’s name' });
   // Only a field with the focus has a keyboard: without one the way out stays, however low the window.
+  await field.blur();
   await expect(page.getByRole('button', { name: 'Back' })).toBeVisible();
   await field.focus();
   await expect(page.getByRole('button', { name: 'Back' })).toBeHidden();
