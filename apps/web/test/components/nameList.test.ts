@@ -1,19 +1,21 @@
 import { describe, expect, it } from 'vitest';
-import { MARGIN, NAMES, namesIn, rowsIn, type NameRow, type NamesLayout } from '../../src/presentation/components/game/nameList';
+import { CLEAR, NAMES, namesIn, rowsIn, type NameRow, type NamesLayout } from '../../src/presentation/components/game/nameList';
 
 const LINE = 22.5;
 const rows = (...lines: readonly number[]): NameRow[] => lines.map((count) => ({ words: count * LINE, badge: 0 }));
 /** As the list's styles alone draw it: 56 px a button at least, 6 px over and under its words, 12 between two. */
 const natural = (names: readonly NameRow[]): number =>
   names.reduce((sum, { words, badge }) => sum + Math.max(56, Math.max(words, badge) + 16), 12 * (names.length - 1));
-const fitted = (room: number, names: readonly NameRow[]): NamesLayout | null => namesIn(room, natural(names), names);
+/** The screen's margin, at the normal font. */
+const MARGIN = 16;
+const fitted = (room: number, names: readonly NameRow[], margin = MARGIN): NamesLayout | null => namesIn({ room, margin }, natural(names), names);
 const heightOf = (names: readonly NameRow[], layout: NamesLayout): number =>
   rowsIn(names, layout).reduce((sum, height) => sum + height, layout.gap * (names.length - 1));
 /** How much of the name at the screen's edge shows, and how much is hidden. */
 function cutIn(room: number, names: readonly NameRow[], layout: NamesLayout): { shown: number; hidden: number } | null {
   let top = 0;
   for (const height of rowsIn(names, layout)) {
-    const edge = room + MARGIN.height;
+    const edge = room + MARGIN;
     if (edge < top + height) return { shown: edge - top, hidden: top + height - edge };
     top += height + layout.gap;
   }
@@ -36,8 +38,14 @@ describe('a list of names in its room', () => {
       expect(layout.scrolls).toBe(false);
       expect(Math.min(...rowsIn(rows(1, 1, 1, 1), layout))).toBeGreaterThanOrEqual(48);
       expect(layout.gap - layout.ledge).toBeGreaterThanOrEqual(8);
-      expect(heightOf(rows(1, 1, 1, 1), layout) + layout.ledge).toBeLessThanOrEqual(room + MARGIN.height - MARGIN.clear);
+      expect(heightOf(rows(1, 1, 1, 1), layout) + layout.ledge).toBeLessThanOrEqual(room + MARGIN - CLEAR);
     }
+  });
+
+  it('uses the screen’s margin, which grows with the font', () => {
+    expect(fitted(253, rows(1, 1, 1, 1), 23)).toBeNull();
+    expect(fitted(214, rows(1, 1, 1, 1), 23)?.scrolls).toBe(false);
+    expect(fitted(214, rows(1, 1, 1, 1))?.scrolls).toBe(true);
   });
 
   it('holds four names on two lines on the smallest phone held sideways, their lines closer', () => {

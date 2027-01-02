@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import type { OptionView } from '@flags/domain';
-import { computed, nextTick, onMounted, shallowRef, useTemplateRef, watch, type CSSProperties } from 'vue';
+import { computed, onMounted, shallowRef, useTemplateRef, watch, type CSSProperties } from 'vue';
 import { vReadable } from '../../readAloud/readable';
 import { useWording } from '../../wording';
 import { answerables, NAME_LOOK } from './answerState';
@@ -23,13 +23,13 @@ const { countryLabel, hyphenatedLabel } = useWording();
 const rows = computed(() => answerables(options, hinted));
 /** A name's button but for its look, and the grid's gaps: the hidden sample of two columns has the same. */
 const NAME =
-  'text-label flex min-h-target items-center justify-between gap-2 px-4 py-1.5 text-left font-extrabold max-[619.98px]:short:px-[12px] roomy:min-h-20 roomy:px-6 roomy:text-title';
+  'text-label flex min-h-target items-center justify-between gap-2 px-4 py-1.5 text-left font-extrabold short:@max-[18rem]:px-[12px] roomy:min-h-20 roomy:px-6 roomy:text-title';
 /**
- * A badge, beside its name. Where the column is narrow (15 times the font's size, or a phone held sideways under 620 px wide) it is a
+ * A badge, beside its name. Where the column is narrow (15 times the font's size, 18 on a phone held sideways) it is a
  * small one on the card's corner: beside it the longest names would take a line more, and four of them more than the screen's height.
  */
 const BADGE = [
-  'max-[619.98px]:short:absolute max-[619.98px]:short:-top-[8px] max-[619.98px]:short:-right-[8px] max-[619.98px]:short:size-[24px] max-[619.98px]:short:*:size-[16px]',
+  'short:@max-[18rem]:absolute short:@max-[18rem]:-top-[8px] short:@max-[18rem]:-right-[8px] short:@max-[18rem]:size-[24px] short:@max-[18rem]:*:size-[16px]',
   '@max-[15rem]:absolute @max-[15rem]:-top-[8px] @max-[15rem]:-right-[8px] @max-[15rem]:size-[24px] @max-[15rem]:*:size-[16px]',
 ];
 const GRID = 'grid grid-cols-[minmax(0,1fr)] gap-3 roomy:gap-4';
@@ -42,10 +42,13 @@ const twoNeed = useSize(useTemplateRef<HTMLElement>('two'), 'border');
 const twoFit = computed(() => room.value === null || twoNeed.value === null || twoNeed.value.width <= room.value.width);
 
 /**
- * The names as their styles alone draw them, out of sight: they give the list its height in the board, and say how high each name's
- * words, or its badge, are. So the list that is seen never sizes the room it is fitted to.
+ * The names as their styles alone draw them, a badge beside each, out of sight: they give the list its height in the board, and say how high each name's
+ * words, or its badge, are. So the list that is seen never sizes the room it is fitted to, and as every name there has a badge's place,
+ * nothing moves under a finger when one is marked.
  */
 const sample = useTemplateRef<HTMLElement>('sample');
+/** As high as the screen's margin under the board (PlayLayout's), to measure. */
+const margin = useTemplateRef<HTMLElement>('margin');
 const natural = useSize(sample, 'border');
 const layout = shallowRef<NamesLayout | null>(null);
 function fit(): void {
@@ -58,7 +61,7 @@ function fit(): void {
     const [label, mark] = name.children;
     lines.set(name.offsetTop, { words: Math.max(words, heightOf(label)), badge: Math.max(badge, heightOf(mark)) });
   }
-  layout.value = namesIn(room.value.height, natural.value.height, [...lines.values()]);
+  layout.value = namesIn({ room: room.value.height, margin: heightOf(margin.value) }, natural.value.height, [...lines.values()]);
 }
 watch([room, natural, rows], fit, { flush: 'post' });
 onMounted(() => void document.fonts?.ready.then(fit));
@@ -69,15 +72,18 @@ const nameStyle = computed<CSSProperties>(() => {
   return { minHeight: `${least}px`, paddingBlock: `${padding}px`, '--depth': `${ledge}px`, ...(tight ? { lineHeight: 1.1 } : {}) };
 });
 
-/** A list that scrolls shows the name it points out, or the right one, and a new question's from the first. */
+/**
+ * A list that scrolls keeps in sight the name that is pointed out or right, or else the one that has the focus, also as it is laid out
+ * anew (a phone that is turned); a new question's starts from the first.
+ */
 const list = useTemplateRef<HTMLElement>('list');
 watch(
-  () => rows.value.find(({ state }) => state === 'hinted' || state === 'right')?.code,
-  async (code) => {
-    await nextTick();
-    if (code !== undefined && layout.value?.scrolls)
-      list.value?.querySelector('[data-state="hinted"], [data-state="right"]')?.scrollIntoView({ block: 'nearest' });
+  [() => rows.value.find(({ state }) => state === 'hinted' || state === 'right')?.code, layout],
+  () => {
+    if (!layout.value?.scrolls) return;
+    (list.value?.querySelector('[data-state="hinted"], [data-state="right"]') ?? list.value?.querySelector(':focus'))?.scrollIntoView({ block: 'nearest' });
   },
+  { flush: 'post' },
 );
 watch(
   () => options.map(({ code }) => code).join(),
@@ -103,7 +109,7 @@ watch(
           @click="emit('choose', row.code)"
         >
           <span :class="WORDS">{{ hyphenatedLabel(row.code) }}</span>
-          <StateBadge :class="BADGE" :state="row.state" />
+          <StateBadge :class="BADGE" :state="row.state" place />
         </button>
       </div>
     </div>
@@ -111,10 +117,11 @@ watch(
       <div ref="sample" :class="[GRID, { '@xl:grid-cols-2': twoFit }]" data-sample>
         <span v-for="row in rows" :key="row.code" class="border-2" :class="NAME">
           <span :class="WORDS">{{ hyphenatedLabel(row.code) }}</span>
-          <StateBadge :class="BADGE" :state="row.state" />
+          <StateBadge :class="BADGE" state="wrong" />
         </span>
       </div>
     </div>
+    <div ref="margin" class="pointer-events-none invisible absolute top-0 h-(--bar-rem)" aria-hidden="true" data-margin />
     <div class="pointer-events-none invisible absolute inset-x-0 top-0 h-0 overflow-hidden" aria-hidden="true">
       <div ref="two" class="w-max grid-cols-2" :class="GRID" data-two-columns>
         <span v-for="row in rows" :key="row.code" class="border-2" :class="NAME">

@@ -77,34 +77,35 @@ const MAPS = [
 describe.each(MAPS)('the countries to choose from on $on', ({ map, nearer }) => {
   const roomIn = (region: string): number => (nearer as Readonly<Record<string, number>>)[region] ?? FINGER_TARGET_PX;
 
-  it.each(REGIONS.filter(({ kind }) => kind === 'small').map(({ id }) => id))('on an easy trip from %s lie a finger apart', (id) => {
-    for (const trips of [0, 1, 4, 20]) {
-      for (const options of [2, 4]) {
-        for (const seed of SEEDS) {
-          const trip = startTrip({
-            level: 'easy',
-            countries: atHome(COUNTRIES, regionOf(id).countries),
-            bounds: regionOf('world').bounds,
-            home: inRegion(id),
-            own: null,
-            map,
-            trips,
-            options,
-            random: seeded(seed),
-          });
-          const middle = countryOf(trip.start).center[0];
-          const asks = asksOf(trip, seed);
-          expect(asks).toHaveLength(8);
-          for (const ask of asks.slice(1)) {
-            const choices = choicesIn(ask);
-            const shown = [ask.at, ...choices].map((code) => pointOn(middle, code));
-            expect(choices.length).toBeGreaterThanOrEqual(2);
-            expect(
-              nearest(middle, choices, Math.min(CLOSEST, fitOn(map, frameOf(shown), shown.slice(1)).world)),
-              `${trips} ${seed} ${choices}`,
-            ).toBeGreaterThanOrEqual(roomIn(id));
-          }
-        }
+  // A test for each count: where no trip has the room (the Balkans, sideways), the game draws each again and again, and all of them in one
+  // test are seconds of work.
+  const easyTrips = REGIONS.filter(({ kind }) => kind === 'small').flatMap(({ id }) =>
+    [0, 1, 4, 20].flatMap((trips) => [2, 4].map((options) => ({ id, trips, options }))),
+  );
+  it.each(easyTrips)('on an easy trip from $id after $trips others, among $options, lie a finger apart', ({ id, trips, options }) => {
+    for (const seed of SEEDS) {
+      const trip = startTrip({
+        level: 'easy',
+        countries: atHome(COUNTRIES, regionOf(id).countries),
+        bounds: regionOf('world').bounds,
+        home: inRegion(id),
+        own: null,
+        map,
+        trips,
+        options,
+        random: seeded(seed),
+      });
+      const middle = countryOf(trip.start).center[0];
+      const asks = asksOf(trip, seed);
+      expect(asks).toHaveLength(8);
+      for (const ask of asks.slice(1)) {
+        const choices = choicesIn(ask);
+        const shown = [ask.at, ...choices].map((code) => pointOn(middle, code));
+        expect(choices.length).toBeGreaterThanOrEqual(2);
+        expect(
+          nearest(middle, choices, Math.min(CLOSEST, fitOn(map, frameOf(shown), shown.slice(1)).world)),
+          `${trips} ${seed} ${choices}`,
+        ).toBeGreaterThanOrEqual(roomIn(id));
       }
     }
   });

@@ -154,7 +154,7 @@ describe('names to choose from on a board', () => {
         return { observe: (element: Element) => observed.push({ element, report }), disconnect: vi.fn() };
       }),
     );
-    const names = mountInApp(NameChoices, { props: { options: [option('SE'), option('NO', 'wrong'), option('CF'), option('DK')] } });
+    const names = mountInApp(NameChoices, { attach: true, props: { options: [option('SE'), option('NO', 'wrong'), option('CF'), option('DK')] } });
     const sample = names.get('[data-sample]').element;
     const list = names.get('button').element.parentElement!;
     [...sample.children].forEach((name, index) => {
@@ -166,6 +166,7 @@ describe('names to choose from on a board', () => {
       for (const o of observed.filter((o) => o.element === element)) o.report([entry as unknown as ResizeObserverEntry], {} as ResizeObserver);
       await names.vm.$nextTick();
     };
+    names.get('[data-margin]').element.getBoundingClientRect = () => ({ height: 16 }) as DOMRect;
     const button = () => names.get('button').element as HTMLButtonElement;
     const scrolls = () => names.find('[data-scrolls]').exists();
     await report(sample, 260);
@@ -173,10 +174,32 @@ describe('names to choose from on a board', () => {
     expect([list.getAttribute('style') ?? '', button().getAttribute('style') ?? '', scrolls()]).toEqual(['', '', false]);
     await report(names.element, 221);
     expect([list.style.gap, button().style.minHeight, scrolls()]).toEqual(['12px', '48px', false]);
+    // A phone that is turned: the name with the focus is brought into the list's sight, and the one pointed out before it.
+    const shown: (string | null)[] = [];
+    names.findAll('button').forEach(({ element }) => (element.scrollIntoView = () => void shown.push(element.getAttribute('aria-label'))));
+    names.findAll('button')[2]!.element.focus();
     await report(names.element, 150);
     expect(scrolls()).toBe(true);
+    expect(shown).toEqual(['Central African Republic']);
+    await names.setProps({ hinted: 'DK' });
+    await report(names.element, 140);
+    expect(shown.slice(1).every((name) => name === 'Denmark')).toBe(true);
+    expect(shown.length).toBeGreaterThan(2);
     await report(names.element, 400);
     expect([list.style.gap, button().style.minHeight, scrolls()]).toEqual(['', '', false]);
+  });
+
+  // A badge that came would take a name to another line, or its row higher, and move the names under it from under the finger.
+  it('keep a badge’s place beside each, so nothing moves when one is marked', async () => {
+    const names = mountInApp(NameChoices, { props: { options: [option('SE'), option('NO'), option('DK')] } });
+    const places = () => names.findAll('button').map((button) => [...button.element.lastElementChild!.classList].filter((name) => !/^(bg|text)-/.test(name)));
+    const sample = names.get('[data-sample]');
+    const before = { places: places(), sample: sample.html() };
+    expect(before.places[0]).toEqual(expect.arrayContaining(['size-8', 'shrink-0']));
+    expect(sample.findAll('svg')).toHaveLength(3);
+    await names.setProps({ options: [option('SE', 'right'), option('NO', 'wrong'), option('DK')], hinted: 'DK' });
+    expect(names.findAll('button').map((button) => button.attributes('data-state'))).toEqual(['right', 'wrong', 'open']);
+    expect({ places: places(), sample: sample.html() }).toEqual(before);
   });
 
   it('say their country whole, where a narrow column breaks it at a syllable', () => {

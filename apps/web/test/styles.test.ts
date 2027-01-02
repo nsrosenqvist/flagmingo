@@ -252,6 +252,9 @@ it('grows the bars over a board with the font, never under the normal one’s si
     expect(Number(/[\d.]+/.exec(size)![0]) * 16).toBe(22);
   }
   expect(styles).toMatch(/\.play-bars \{\s*--spacing: calc\(var\(--bar-rem\) \/ 4\);/);
+  // Over a list the progress leaves the question the width under which its speaker stands over it.
+  const cramped = /--container-cramped-question: ([\d.]+)em;/.exec(styles)![1];
+  expect(styles).toMatch(new RegExp(`--list-progress: min\\(.+ - ${cramped} \\* var\\(--question\\)`));
 });
 
 it.each(['late', 'dim'])('waits as long with less motion as without it (animate-%s)', (name) => {

@@ -149,7 +149,7 @@ Screens in `presentation/screens/`, pieces in `presentation/components/`.
 | Icons | Lucide, stroke 2.5 (set once in `iconStyle.ts`) | another icon set, a thin stroke |
 | Text size | Role sizes; nothing a child must read under 16 px, the question at least 22 px | an arbitrary size |
 | Icon size | One scale: 16, 20, 24, 32 | 15, 17, 19… |
-| Target in play | At least 56 px (`FINGER_TARGET_PX`; in CSS the `target` spacing: `min-h-target`, `size-target`), 8 px apart; a tap near a target reaches `FINGER_REACH_PX` (28 px; both in `packages/domain/src/touch.ts`) | a target the size of a tiny country; `min-h-14` |
+| Target in play | At least 56 px (`FINGER_TARGET_PX`; in CSS the `target` spacing: `min-h-target`, `size-target`), 8 px apart; names to choose from in a low room 48 px (`LOW_NAME_PX`); a tap near a target reaches `FINGER_REACH_PX` (28 px; both in `packages/domain/src/touch.ts`) | a target the size of a tiny country; `min-h-14` |
 | Other controls | At least 48 px tall | controls of two heights on one line |
 | Flags | True proportions, a thin neutral outline (Nepal's none) so white edges show on any background | a crop, a stretch, rounded corners |
 

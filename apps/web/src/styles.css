@@ -665,6 +665,11 @@
   /* What is in the bars over a game's board is spaced and sized in their own rem: Tailwind's every step there (`gap-3`, `size-12`). */
   .play-bars {
     --spacing: calc(var(--bar-rem) / 4);
+    /*
+     * The progress's width over a list, sideways: what is left of the bar by the question on one row with its speaker
+     * (`--container-cramped-question` of words and speaker, and the card's padding and border), the way out, the sound and the gaps.
+     */
+    --list-progress: min(40 * var(--spacing), 100% - 11.636 * var(--question) - 15 * var(--spacing) - 2 * var(--spacing-target) - 5px);
   }
   /* A full-height screen: its bar stays, what is under it scrolls. */
   .screen {
@@ -688,7 +693,7 @@
    * the screen's bottom edge, which cuts a name in two, and as far over its sides and its top as its pieces draw round themselves.
    */
   .scroll-list {
-    @apply absolute -inset-x-[8px] -top-[6px] bottom-[-16px] overflow-y-auto overscroll-contain px-[8px] pt-[6px] pb-[12px];
+    @apply absolute -inset-x-[8px] -top-[6px] -bottom-(--bar-rem) overflow-y-auto overscroll-contain px-[8px] pt-[6px] pb-[12px];
   }
   /* A screen of text and settings: short lines, and its bar in line with them. */
   .screen-narrow {
