@@ -19,6 +19,7 @@ The status rows are the coordinator's, written as batches merge. Builders say in
 | Question bar: only the question and its clue flag, at a fixed height; replies are spoken and shown for a moment in a toast under the bar, voice on or off | Done |
 | Typed answer: the Answer button stays on screen on narrow phones | Done |
 | Large text: the question bar stacks and breaks long names at syllables; the typed field ends in an ellipsis | Done |
+| A level of its own for each game, chosen on the game's page and remembered; home shows every game (ADR 0002) | Done |
 | Home region: the player picks their part of the world; its countries are easy and come first in lists (ADR 0003) | Done |
 | Installable web app that plays offline: a service worker keeps the build; an update waits until no game is open | Done |
 | Color the flag: a part takes the flag's own shade as it is colored; on a phone held sideways the colors stand three to a row | Done |
