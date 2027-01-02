@@ -1,3 +1,5 @@
+import { FINGER_TARGET_PX, LOW_NAME_PX } from '@flags/domain';
+
 /**
  * How a list of names to choose from stands where it is taller than its room (a phone held sideways, a large system font). Its gaps give
  * way first, then its buttons' height, as far as a finger allows; last, it scrolls, and the edge cuts a name in two, so that it is seen
@@ -15,10 +17,16 @@ export interface NamesLayout {
   readonly scrolls: boolean;
 }
 
+/** What a list has: the height of its place on the board, and the screen's margin under that, which it may use. In pixels. */
+export interface NamesRoom {
+  readonly room: number;
+  readonly margin: number;
+}
+
 /** What a full list keeps to. A gap of 12 px over a ledge of 4 leaves 8 clear between two buttons, so that a finger tells them apart. */
-export const NAMES = { gap: 12, ledge: 4, least: { from: 56, to: 48 }, padding: { from: 6, to: 0 }, border: 2, tight: 0.88 } as const;
-/** The margin of the screen under a board, and what of it stays clear under the last button's ledge. */
-export const MARGIN = { height: 16, clear: 4 } as const;
+export const NAMES = { gap: 12, ledge: 4, least: { from: FINGER_TARGET_PX, to: LOW_NAME_PX }, padding: { from: 6, to: 0 }, border: 2, tight: 0.88 } as const;
+/** What stays clear of the screen's margin, under the last button's ledge. */
+export const CLEAR = 4;
 /** How much of the name at the edge shows at least, and how much of it is hidden, in pixels: the edge goes through its words. */
 const CUT = { shown: 20, hidden: 16 } as const;
 /** The widest gap a list that scrolls takes, to bring a name to the edge. */
@@ -57,18 +65,18 @@ function offCut(names: readonly NameRow[], layout: NamesLayout, edge: number): n
 }
 
 /**
- * The layout of a list of rows of names in `room` pixels over the screen's margin; null where it has the room
+ * The layout of a list of rows of names in its room; null where it has the room
  * for the `natural` height its styles give it.
  */
-export function namesIn(room: number, natural: number, names: readonly NameRow[]): NamesLayout | null {
-  const within = room + MARGIN.height - MARGIN.clear;
+export function namesIn({ room, margin }: NamesRoom, natural: number, names: readonly NameRow[]): NamesLayout | null {
+  const within = room + margin - CLEAR;
   if (natural + NATURAL_LEDGE <= within) return null;
   for (const tight of [false, true])
     for (let step = 0; step <= STEPS; step++) {
       const layout = lowered(step, tight, NAMES.gap, false);
       if (heightOf(names, layout) + layout.ledge <= within) return layout;
     }
-  const edge = room + MARGIN.height;
+  const edge = room + margin;
   let best = { layout: lowered(0, false, NAMES.gap, true), off: Infinity };
   for (let gap: number = NAMES.gap; gap <= WIDEST_GAP; gap += 2)
     for (const step of SCROLLING_STEPS) {

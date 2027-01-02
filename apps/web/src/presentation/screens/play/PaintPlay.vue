@@ -84,9 +84,9 @@ const score = computed(() => firstTryLine(view.value.firstTry, view.value.flags)
  * down to the screen's edge: no ring or ledge is cut off, and beside the flag the colors use 12 px of them at each end.
  */
 .paint-screen {
-  height: calc(100% + 28px);
+  height: calc(100% + 12px + var(--bar-rem));
   margin: -12px -8px 0;
-  padding: 12px 8px 16px;
+  padding: 12px 8px var(--bar-rem);
   overflow-y: auto;
 }
 .paint {

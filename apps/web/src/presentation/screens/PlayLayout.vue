@@ -73,8 +73,8 @@ const PROGRESS_PLACE =
  * leaves (it takes 320 px, the buttons and gaps 180), and the progress shows where its segments have room in it.
  */
 const PROGRESS_ROOM = 'short:max-w-40 max-[575.98px]:short:max-w-[calc(100vw-500px)]';
-/** Over a `list` it gives way under 620 px already, on a low screen: the speaker would stand over the question, two rows high. */
-const LIST_PROGRESS = '[@media(max-width:619.98px)_and_(max-height:420px)]:short:max-w-[calc(100vw-500px)]';
+/** Over a `list` it always is, and as much as it can be (`--list-progress` in styles.css): with the speaker over it the question is two rows high. */
+const LIST_PROGRESS = 'short:max-w-(--list-progress)';
 /** The question's padding over and under its words on a phone held sideways, over a `list`: 12 px where the screen is 338 px high, 3 at 320. */
 const LIST_PAD = '[--bar-pad:clamp(3px,(100dvh-314px)/2,12px)]';
 /**
@@ -91,7 +91,7 @@ const width = computed(() => (wide ? '' : 'desk:mx-auto desk:w-full desk:max-w-(
   <div class="screen" :style="visibleArea">
     <header class="play-bars relative flex shrink-0 flex-wrap items-center gap-3 px-4 py-3 short:flex-nowrap short:py-2" :class="[width, list && LIST_PAD]">
       <IconButton class="typing:hidden" :icon="ArrowLeft" :label="t('common.back')" @click="navigation.back()" />
-      <div :class="[PROGRESS_PLACE, question !== null && [PROGRESS_ROOM, list && LIST_PROGRESS]]">
+      <div :class="[PROGRESS_PLACE, question !== null && (list ? LIST_PROGRESS : PROGRESS_ROOM)]">
         <RoundProgress
           v-if="progress !== null"
           class="max-w-md typing:hidden"
