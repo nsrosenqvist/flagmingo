@@ -307,7 +307,7 @@ it('holds the question alone, in the room of two lines, so the board under it st
 });
 
 describe('a question at a large system font', () => {
-  const NARROW = '@max-cramped:';
+  const NARROW = '@max-cramped-question:';
   const bar = (flag: string | null) => mountInApp(QuestionBar, { props: { words: sameWords('Kan du hitta Centralafrikanska republiken?'), flag } });
   const narrowOf = (wrapper: ReturnType<typeof bar>, selector: string) =>
     wrapper

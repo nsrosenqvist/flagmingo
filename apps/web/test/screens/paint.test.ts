@@ -1,4 +1,4 @@
-import { colorsOf, LEVELS, PAINT_SHADES, PAINTS, type Paint } from '@flags/domain';
+import { colorsOf, leastHeightOf, LEVELS, PAINT_SHADES, PAINTS, type Paint } from '@flags/domain';
 import { flushPromises } from '@vue/test-utils';
 import { describe, expect, it } from 'vitest';
 import App from '../../src/App.vue';
@@ -112,6 +112,13 @@ describe('coloring in a flag', () => {
     await game.parts()[0]!.trigger('click');
     expect(look()).toEqual(['painted', ...shown]);
     expect(swatches()).toEqual(before);
+  });
+
+  it('keeps the flag as large as a finger needs to color it', async () => {
+    const game = await play('medium');
+    const least = leastHeightOf(paintableOf(game.asked())!)!;
+    expect(least).toBeGreaterThan(0);
+    expect(game.app.get('.paint').element.getAttribute('style')).toContain(`--least-height: ${least}px`);
   });
 
   it('takes a part by its key', async () => {

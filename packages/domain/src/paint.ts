@@ -3,6 +3,7 @@ import {
   colorsOf,
   fitsAFinger,
   LAYOUT_KINDS,
+  leastHeightOf,
   nameOfColor,
   outlineOf,
   PAINT_SHADES,
@@ -78,6 +79,8 @@ export interface PaintView {
   readonly stage: 'layout' | 'paint' | 'done';
   /** `[width, height]` of the flag, in the units of the shapes. */
   readonly size: readonly [number, number];
+  /** The least height, in pixels, the flag is to be drawn at: smaller, a finger doesn't find each part. */
+  readonly leastHeight: number;
   /** The real flag is shown beside it, to copy. */
   readonly model: boolean;
   /** The parts, the one behind first; none while the layout is chosen. A blank part's color is in nothing here: it is the answer. */
@@ -309,7 +312,20 @@ export function viewOfPaint(game: PaintGame): PaintView {
     firstTry: definition.scored ? game.firstTry.length : null,
   };
   if (!flag) {
-    return { ...base, over: true, code: null, stage: 'done', size: [1, 1], model: false, parts: [], layouts: [], palette: [], picking: false, brush: null };
+    return {
+      ...base,
+      over: true,
+      code: null,
+      stage: 'done',
+      size: [1, 1],
+      leastHeight: 0,
+      model: false,
+      parts: [],
+      layouts: [],
+      palette: [],
+      picking: false,
+      brush: null,
+    };
   }
   const { design, palette } = flag;
   const colors = colorsOf(design);
@@ -320,6 +336,8 @@ export function viewOfPaint(game: PaintGame): PaintView {
     code: design.code,
     stage: game.stage,
     size: design.size,
+    // The flags colored are all ones a finger fits (`paintableAt`).
+    leastHeight: leastHeightOf(design) ?? 0,
     model: definition.model,
     // While the layout is being chosen, the parts would tell it.
     parts: (game.stage === 'layout' ? [] : shapesOf(design)).map((shape, index): PartView => {

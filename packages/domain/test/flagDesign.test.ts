@@ -4,6 +4,7 @@ import {
   colorsOf,
   drawnAt,
   fitsAFinger,
+  leastHeightOf,
   nameOfColor,
   outlineOf,
   PAINT_SHADES,
@@ -11,6 +12,7 @@ import {
   partAt,
   shadeOf,
   shapesOf,
+  SMALLEST_BOARD,
   FINGER_REACH_PX,
   type FlagDesign,
 } from '../src/index';
@@ -120,7 +122,16 @@ describe('a flag drawn in parts', () => {
       },
     };
     expect(fitsAFinger(sliver)).toBe(false);
-    expect(fitsAFinger(sliver)).toBe(false);
+    expect(leastHeightOf(sliver)).toBeNull();
+    expect(leastHeightOf(sliver)).toBeNull();
+  });
+
+  it('knows how small each flag may be drawn: the more parts, the larger, and a finger wide at least', () => {
+    const [two, three, five] = [JP, DE, BW].map((design) => leastHeightOf(design)!);
+    expect(two).toBeGreaterThanOrEqual(2 * FINGER_REACH_PX);
+    expect(three).toBeGreaterThan(two!);
+    expect(five).toBeGreaterThan(three!);
+    expect(five).toBeLessThanOrEqual(SMALLEST_BOARD[1]);
   });
 
   it('gives a color it has its own shade, and another the common one', () => {

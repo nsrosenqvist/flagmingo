@@ -77,9 +77,12 @@ const width = computed(() => (wide ? '' : 'desk:mx-auto desk:w-full desk:max-w-(
 
 <template>
   <div class="screen" :style="visibleArea">
-    <header class="relative flex shrink-0 flex-wrap items-center gap-3 px-4 py-3 short:flex-nowrap short:py-2" :class="width">
+    <header
+      class="relative flex shrink-0 flex-wrap items-center gap-3 px-4 py-3 low:gap-[12px] low:px-[16px] low:py-[12px] short:flex-nowrap short:py-[8px]"
+      :class="width"
+    >
       <IconButton class="typing:hidden" :icon="ArrowLeft" :label="t('common.back')" @click="navigation.back()" />
-      <div :class="[PROGRESS_PLACE, { 'short:max-w-40': question !== null }]">
+      <div :class="[PROGRESS_PLACE, { 'short:max-w-[160px]': question !== null }]">
         <RoundProgress v-if="progress !== null" class="max-w-md typing:hidden" :done="progress.done" :total="progress.total" />
         <ReplyToast :reply :class="REPLY_PLACE" />
       </div>
@@ -97,6 +100,6 @@ const width = computed(() => (wide ? '' : 'desk:mx-auto desk:w-full desk:max-w-(
       </div>
     </header>
     <p class="sr-only" aria-live="polite">{{ announced }}</p>
-    <main class="min-h-0 flex-1 px-4 pt-1 pb-4" :class="width"><slot /></main>
+    <main class="min-h-0 flex-1 px-4 pt-1 pb-4 low:px-[16px] low:pt-[4px] low:pb-[16px]" :class="width"><slot /></main>
   </div>
 </template>

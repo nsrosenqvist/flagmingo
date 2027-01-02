@@ -223,6 +223,22 @@ it('keeps a scrollbar’s room on a screen of cards, over them as beside them, s
   expect(screen.match(/scrollbar-gutter: stable;/g)).toHaveLength(2);
 });
 
+// Little height is the font's measure; which way a phone is held is the screen's, in px: at any font.
+it('takes a phone for held sideways, or for one with its keyboard open, by its shape and not by its font', () => {
+  const query = (name: string) => new RegExp(`@custom-variant ${name} \\(@media (.+)\\);`).exec(styles)![1];
+  expect(query('low')).toBe('(max-height: 30rem)');
+  expect(query('short')).toBe('(max-height: 30rem) and (min-width: 576px) and (orientation: landscape)');
+  expect(query('typing')).toBe('(max-height: 30rem) and (max-width: 575.98px) and (min-aspect-ratio: 5/8)');
+  // The later one wins where both hold.
+  expect(styles.indexOf('@custom-variant low ')).toBeLessThan(styles.indexOf('@custom-variant short '));
+});
+
+it('asks at 22 px at least, and where the screen is low for its font at the size of the normal one', () => {
+  const sizes = [...styles.matchAll(/--question: (?:clamp\()?([\d.]+)(rem|px)/g)].map(([, size, unit]) => Number(size) * (unit === 'rem' ? 16 : 1));
+  expect(sizes).toEqual([22, 22, 22]);
+  expect(styles).toMatch(/@variant low \{\s*--question: clamp\(22px, 17\.6px \+ 1\.2vw, 30px\);/);
+});
+
 it.each(['late', 'dim'])('waits as long with less motion as without it (animate-%s)', (name) => {
   const delay = new RegExp(`--animate-${name}: ${name} \\S+ (?:\\S+ )?(\\d+ms) backwards;`).exec(styles)?.[1];
   const reduced = styles.slice(styles.indexOf('prefers-reduced-motion: reduce'));
