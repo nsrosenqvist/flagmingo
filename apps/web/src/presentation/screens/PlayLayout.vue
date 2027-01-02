@@ -32,6 +32,7 @@ const {
   said = [],
   wide = false,
   ahead = [],
+  list = false,
 } = defineProps<{
   asked?: readonly Line[] | null;
   flag?: string | null;
@@ -42,6 +43,8 @@ const {
   wide?: boolean;
   /** All the bar may come to hold, where its height is to stay as it is (`QuestionBar`'s `among`). */
   ahead?: readonly AskedAhead[];
+  /** The board is a list, which sideways needs all the height: the bar gives way (`LIST_PAD`, `LIST_PROGRESS`). */
+  list?: boolean;
 }>();
 const emit = defineEmits<{ say: [] }>();
 const { t } = useI18n();
@@ -66,6 +69,15 @@ const among = computed(() => ahead.map(({ lines, hasFlag }) => ({ shown: shownLi
 const PROGRESS_PLACE =
   'relative flex min-w-0 flex-1 items-center justify-center self-stretch short:order-1 typing:absolute typing:inset-x-4 typing:top-full typing:mt-1';
 /**
+ * The progress's room beside a question, sideways. On a phone narrower than 576 px it is what a question on one row with its speaker
+ * leaves (it takes 320 px, the buttons and gaps 180), and the progress shows where its segments have room in it.
+ */
+const PROGRESS_ROOM = 'short:max-w-40 max-[575.98px]:short:max-w-[calc(100vw-500px)]';
+/** Over a `list` it gives way under 620 px already, on a low screen: the speaker would stand over the question, two rows high. */
+const LIST_PROGRESS = '[@media(max-width:619.98px)_and_(max-height:420px)]:short:max-w-[calc(100vw-500px)]';
+/** The question's padding over and under its words on a phone held sideways, over a `list`: 12 px where the screen is 338 px high, 3 at 320. */
+const LIST_PAD = '[--bar-pad:clamp(3px,(100dvh-314px)/2,12px)]';
+/**
  * The reply over the progress, hung from the top of its place and growing down, over the board's edge, never off the screen. It never
  * reaches a button: sideways, where the question shares the row and the progress has little room, a long name grows back over the end
  * of the question's card, whose words seldom reach it there, and wraps within that.
@@ -77,10 +89,16 @@ const width = computed(() => (wide ? '' : 'desk:mx-auto desk:w-full desk:max-w-(
 
 <template>
   <div class="screen" :style="visibleArea">
-    <header class="relative flex shrink-0 flex-wrap items-center gap-3 px-4 py-3 short:flex-nowrap short:py-2" :class="width">
+    <header class="play-bars relative flex shrink-0 flex-wrap items-center gap-3 px-4 py-3 short:flex-nowrap short:py-2" :class="[width, list && LIST_PAD]">
       <IconButton class="typing:hidden" :icon="ArrowLeft" :label="t('common.back')" @click="navigation.back()" />
-      <div :class="[PROGRESS_PLACE, { 'short:max-w-40': question !== null }]">
-        <RoundProgress v-if="progress !== null" class="max-w-md typing:hidden" :done="progress.done" :total="progress.total" />
+      <div :class="[PROGRESS_PLACE, question !== null && [PROGRESS_ROOM, list && LIST_PROGRESS]]">
+        <RoundProgress
+          v-if="progress !== null"
+          class="max-w-md typing:hidden"
+          :class="{ 'max-[559.98px]:short:hidden': question !== null }"
+          :done="progress.done"
+          :total="progress.total"
+        />
         <ReplyToast :reply :class="REPLY_PLACE" />
       </div>
       <div v-if="$slots.controls" class="short:order-2"><slot name="controls" /></div>
@@ -97,6 +115,6 @@ const width = computed(() => (wide ? '' : 'desk:mx-auto desk:w-full desk:max-w-(
       </div>
     </header>
     <p class="sr-only" aria-live="polite">{{ announced }}</p>
-    <main class="min-h-0 flex-1 px-4 pt-1 pb-4" :class="width"><slot /></main>
+    <main class="min-h-0 flex-1 px-(--bar-rem) pt-[calc(var(--bar-rem)/4)] pb-(--bar-rem)" :class="width"><slot /></main>
   </div>
 </template>

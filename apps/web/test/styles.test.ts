@@ -223,6 +223,37 @@ it('keeps a scrollbar’s room on a screen of cards, over them as beside them, s
   expect(screen.match(/scrollbar-gutter: stable;/g)).toHaveLength(2);
 });
 
+/** A variant's own rules, in styles.css. */
+const variantOf = (name: string) => {
+  const from = styles.indexOf(`@custom-variant ${name} {`);
+  return styles.slice(from, styles.indexOf('\n}', from));
+};
+
+// Little height is the font's measure; which way a phone is held is the screen's, in px: at any font. What a keyboard leaves is in px too.
+it('takes a phone for held sideways by its width in px, and for one with its keyboard open by the height left and a field with the focus', () => {
+  const queries = (name: string) => [...variantOf(name).matchAll(/@media (.+) \{/g)].map(([, query]) => query);
+  expect(queries('short')).toEqual([
+    '(max-height: 30rem) and (min-width: 576px) and (orientation: landscape)',
+    '(max-height: 30rem) and (min-height: 240.02px) and (min-width: 480px) and (max-width: 575.98px) and (orientation: landscape)',
+  ]);
+  // A tap on the field alone changes nothing: a phone 480 to 575 px wide is sideways with the focus too, until the keyboard is there.
+  expect(variantOf('short')).not.toContain(':focus');
+  expect(queries('typing')).toEqual(['(max-height: 480px) and (max-width: 479.98px)', '(max-height: 240px) and (min-width: 480px) and (max-width: 575.98px)']);
+  expect(variantOf('typing').match(/\.screen:has\(input:focus\) & \{/g)).toHaveLength(2);
+});
+
+it('grows the bars over a board with the font, never under the normal one’s size, and as far as the screen is high', () => {
+  expect(styles).toContain('--bar-rem: min(1rem, max(16px, 2.5vh));');
+  // The question's every size is in that rem: no larger font draws it smaller. 22 px at least.
+  const sizes = [...styles.matchAll(/--question: (.+);/g)].map(([, size]) => size!);
+  expect(sizes).toHaveLength(2);
+  for (const size of sizes) {
+    expect(size).not.toMatch(/\d(rem|px)/);
+    expect(Number(/[\d.]+/.exec(size)![0]) * 16).toBe(22);
+  }
+  expect(styles).toMatch(/\.play-bars \{\s*--spacing: calc\(var\(--bar-rem\) \/ 4\);/);
+});
+
 it.each(['late', 'dim'])('waits as long with less motion as without it (animate-%s)', (name) => {
   const delay = new RegExp(`--animate-${name}: ${name} \\S+ (?:\\S+ )?(\\d+ms) backwards;`).exec(styles)?.[1];
   const reduced = styles.slice(styles.indexOf('prefers-reduced-motion: reduce'));

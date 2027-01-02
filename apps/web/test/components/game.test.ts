@@ -12,7 +12,7 @@ import { FLAG_CHOICES } from '../../src/presentation/components/game/flagChoices
 import QuestionBar from '../../src/presentation/components/game/QuestionBar.vue';
 import ReplyToast from '../../src/presentation/components/game/ReplyToast.vue';
 import { FADE_MS } from '../../src/presentation/reply';
-import type { Words } from '../../src/presentation/wording';
+import { SOFT_HYPHEN, type Words } from '../../src/presentation/wording';
 import TicketBar from '../../src/presentation/components/game/TicketBar.vue';
 import RoundProgress from '../../src/presentation/components/game/RoundProgress.vue';
 import TypedAnswer from '../../src/presentation/components/game/TypedAnswer.vue';
@@ -120,7 +120,12 @@ describe('names to choose from on a board', () => {
     const grid = names.get('button').element.parentElement!;
     const two = names.get('[data-two-columns]');
     // The sample has every name and a badge beside each, and is out of sight, of the reader's and of a tap's way.
-    expect(two.findAll('span > span:first-child').map((name) => name.text())).toEqual(['Sweden', 'Norway', 'Central African Republic', 'Denmark']);
+    expect(two.findAll('span > span:first-child').map((name) => name.text().replaceAll(SOFT_HYPHEN, ''))).toEqual([
+      'Sweden',
+      'Norway',
+      'Central African Republic',
+      'Denmark',
+    ]);
     expect(two.findAll('svg')).toHaveLength(4);
     expect(two.element.parentElement!.className).toContain('invisible');
     expect(two.element.closest('[aria-hidden="true"]')).not.toBeNull();
@@ -138,6 +143,46 @@ describe('names to choose from on a board', () => {
     expect(grid.classList).not.toContain('@xl:grid-cols-2');
     await report(names.element, 900);
     expect(grid.classList).toContain('@xl:grid-cols-2');
+  });
+
+  // The names as their styles alone draw them, out of sight, say how high the list wants to be; the one that is seen is fitted to its room.
+  it('stand lower where they are taller than their room, and scroll in a box of their own where they still are', async () => {
+    const observed: { element: Element; report: ResizeObserverCallback }[] = [];
+    vi.stubGlobal(
+      'ResizeObserver',
+      vi.fn(function (report: ResizeObserverCallback) {
+        return { observe: (element: Element) => observed.push({ element, report }), disconnect: vi.fn() };
+      }),
+    );
+    const names = mountInApp(NameChoices, { props: { options: [option('SE'), option('NO', 'wrong'), option('CF'), option('DK')] } });
+    const sample = names.get('[data-sample]').element;
+    const list = names.get('button').element.parentElement!;
+    [...sample.children].forEach((name, index) => {
+      Object.defineProperty(name, 'offsetTop', { value: index * 68 });
+      name.firstElementChild!.getBoundingClientRect = () => ({ height: 22.5 }) as DOMRect;
+    });
+    const report = async (element: Element, height: number) => {
+      const entry = { contentRect: { width: 260, height }, borderBoxSize: [{ inlineSize: 260, blockSize: height }] };
+      for (const o of observed.filter((o) => o.element === element)) o.report([entry as unknown as ResizeObserverEntry], {} as ResizeObserver);
+      await names.vm.$nextTick();
+    };
+    const button = () => names.get('button').element as HTMLButtonElement;
+    const scrolls = () => names.find('[data-scrolls]').exists();
+    await report(sample, 260);
+    await report(names.element, 260);
+    expect([list.getAttribute('style') ?? '', button().getAttribute('style') ?? '', scrolls()]).toEqual(['', '', false]);
+    await report(names.element, 221);
+    expect([list.style.gap, button().style.minHeight, scrolls()]).toEqual(['12px', '48px', false]);
+    await report(names.element, 150);
+    expect(scrolls()).toBe(true);
+    await report(names.element, 400);
+    expect([list.style.gap, button().style.minHeight, scrolls()]).toEqual(['', '', false]);
+  });
+
+  it('say their country whole, where a narrow column breaks it at a syllable', () => {
+    const button = mountInApp(NameChoices, { props: { options: [option('CF')] } }).get('button');
+    expect(button.attributes('aria-label')).toBe('Central African Republic');
+    expect(button.get('span').classes()).toEqual(expect.arrayContaining(['hyphens-none', '@max-[15rem]:hyphens-manual']));
   });
 });
 
@@ -307,7 +352,7 @@ it('holds the question alone, in the room of two lines, so the board under it st
 });
 
 describe('a question at a large system font', () => {
-  const NARROW = '@max-cramped:';
+  const NARROW = '@max-cramped-question:';
   const bar = (flag: string | null) => mountInApp(QuestionBar, { props: { words: sameWords('Kan du hitta Centralafrikanska republiken?'), flag } });
   const narrowOf = (wrapper: ReturnType<typeof bar>, selector: string) =>
     wrapper
@@ -328,7 +373,7 @@ describe('a question at a large system font', () => {
   it('measures the bar by its own font, so the normal font on the narrowest phone keeps the row as it is', () => {
     const wrapper = bar('CF');
     expect(wrapper.classes()).toContain('@container');
-    // The bar measured in rem (`--container-cramped`, test/styles.test.ts): its own font's size, not the screen's.
+    // The bar measured in rem (`--container-cramped-question`, test/styles.test.ts): its own font's size, not the screen's.
     const variants = wrapper.findAll('*').flatMap((element) => element.classes().filter((name) => name.startsWith('@max-')));
     expect(new Set(variants.map((name) => name.slice(0, name.indexOf(':') + 1)))).toEqual(new Set([NARROW]));
   });
@@ -339,8 +384,9 @@ describe('a question at a large system font', () => {
   ])('puts the speaker, and the flag, on the top row and the question under them across the bar, %s', (_case, flag) => {
     const wrapper = bar(flag);
     expect(narrowOf(wrapper, '[data-question]')).toEqual(expect.arrayContaining(['col-span-full', 'col-start-1', 'row-start-2']));
-    // The speaker stays a finger's size, as a phone's own icons do, and doesn't grow with the text.
-    expect(narrowOf(wrapper, '[data-say]')).toEqual(['size-target']);
+    // The speaker is a finger's size there, and no smaller than on the question's row: a larger font never draws it smaller.
+    expect(narrowOf(wrapper, '[data-say]')).toEqual(['min-h-target', 'min-w-target']);
+    expect(wrapper.get('[data-say]').classes()).toContain('size-12');
     if (flag !== null) expect(narrowOf(wrapper, '[data-flag]')).toEqual(['col-start-2', 'justify-self-end']);
     // The rows have a gap between them.
     expect(wrapper.classes()).toContain('gap-3');
@@ -375,7 +421,7 @@ describe('a reply to a tap', () => {
   it('wraps a long name within the room it is given, and lets taps through', () => {
     const toast = mountInApp(ReplyToast, { props: { reply: reply('That’s Saint Vincent and the Grenadines.') } });
     expect(toast.classes()).toEqual(expect.arrayContaining(['pointer-events-none', 'absolute']));
-    expect(toast.get('[data-reply]').classes()).toEqual(expect.arrayContaining(['max-w-full', 'text-body', 'text-balance']));
+    expect(toast.get('[data-reply]').classes()).toEqual(expect.arrayContaining(['max-w-full', 'text-bar', 'text-balance']));
   });
 });
 

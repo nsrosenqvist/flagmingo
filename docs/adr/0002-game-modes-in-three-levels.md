@@ -239,7 +239,8 @@ Chosen in the build:
   ("Centralafri-kanska"), carried into its sentence and possessive forms; the voice and a screen reader get it whole (`shownLines` and
   `heardLines` in `wording.ts`). A word that is no name breaks, at a large system font, by the browser's hyphenation (`hyphens: auto`),
   whose poorer breaks only show where the bar is narrow for its font; any word still too wide breaks anywhere, rather than spilling out
-  of the bar or being cut short.
+  of the bar or being cut short. The exception is a color's name of two joined words ("mörk-blå"), which has a soft hyphen of its own in
+  its message (January 2027), as the narrow reply over the board doesn't hyphenate; the ear gets it whole too.
 - **2026-12-25, by the owner,** after playing: every country is asked once a game. On medium and hard a missed one came back before the
   round ended, and counted as done only then. In play the return looked like a mistake of the game's, and the progress stood still after
   some questions with no reason to be seen. Now each answered question fills a segment, missed first or not, and a missed country comes

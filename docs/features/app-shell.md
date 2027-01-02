@@ -141,7 +141,8 @@ The screens, the settings, the voice, the pieces games are drawn with, and the m
   three stand two over one, the third in the middle, where the board is a little wider than high. Where a country lit up on the map is the question, the map takes the top three
   fifths of the board and the flags the rest; on a phone held sideways and a wide screen they stand side by side. On a large board (a tablet's, a desk's; never a phone's, however tall) a flag stands on a card of 4:3, near a flag's own shape, and on a desk the names are larger. **Names**, a **typed
   answer** and **pairs** (6, 12 or 18 cards) are the other boards. Names stand one under the other, or two by two on a wide board
-  where every one of them fits on its line in a column. A flag to press lies on a white card. A flag that is the question, and
+  where every one of them fits on its line in a column. On a phone held sideways all four are in sight; at a large system font, where
+  they can't all be, they scroll by themselves, the question and the picture staying where they are. A flag to press lies on a white card. A flag that is the question, and
   the flag to copy in Color the flag, stand on their own as a raised piece in the flag's own shape, with a dark edge round it so a
   flag's own white and sky blue never melt into the sky; the flag being painted lies flat beside it, with a line round it. Where the picture stands beside the options, its top
   is the first option's, the room under the question the same over both.
@@ -156,7 +157,7 @@ The screens, the settings, the voice, the pieces games are drawn with, and the m
   ticket over in words of other lengths: its bar is as high from the start as the highest this trip can show takes, in the language and at the
   width it has (`steadyHeight.ts`), and a trip whose words are short keeps the lower bar. Every language's questions are worded to fit it as English's do on a 360 px phone: a short name in
   two lines, a long one in no more lines than English's longest. It is never cut short: a long country name breaks at a syllable ("Centralafri-kanska"), as on
-  the pairs cards, and is said and read to a screen reader whole; a word wider than its room even so breaks inside the bar. At a large system font, where the bar is cramped for its own text (`--container-cramped` in styles.css, which no phone upright is at the
+  the pairs cards, and is said and read to a screen reader whole; a word wider than its room even so breaks inside the bar. At a large system font, where the bar is cramped for its own text (`--container-cramped-question` in styles.css, which no phone upright is at the
   normal font; a small phone held sideways is), the speaker, a finger's size, and the flag take the top row and the question the whole width
   under them; its other words break where the player's language hyphenates them (the page's `lang` is the game's language), and the
   bar grows for its lines.
@@ -166,7 +167,9 @@ The screens, the settings, the voice, the pieces games are drawn with, and the m
   2.5 seconds and fades (with reduced motion it just goes); the next reply replaces it at once, and a new question, a right answer or the
   round's end takes it away. It moves nothing and lets taps through. Its words wrap within that room, a long name at a syllable. A
   screen reader reads it from the live region, not from the card, its names whole.
-  On a phone held sideways the question keeps to its smallest size, 22 px, so the board gets the room.
+  On a phone held sideways the question keeps to its smallest size, 22 px, so the board gets the room. At a large system font it, and the
+  bar round it, grow with the font as far as the screen has the height for it (`--bar-rem` in styles.css), and never get smaller than at
+  the normal font.
 - An option is told apart without color: a wrong one lies flat in its place, in the page's paler blue, the gaps round it as even as the others, faded (a
   wrong name less than a flag, as it is still read), with a cross (a wrong flag shows its country's name on it), the right one has a thick edge and a check, the one pointed out has a thick edge and a hand. Nothing turns red. Wrong, right and found ones don't respond.
 - A screen reader hears "Flag 2" until a flag has been answered, and "Card 2" for a card that is down: the page holds no name that gives the answer

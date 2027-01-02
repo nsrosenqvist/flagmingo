@@ -59,17 +59,23 @@ watch(mapState, (now) => {
 /**
  * The board's layout, and its picture's box: flags fill the room they get; names and a field take what they need. A flag over names on
  * an upright tablet is not as tall as the room, which would leave sky over and under it, but in a 3:2 box, the two together in the
- * middle; a map over names keeps the room.
+ * middle, and where they are taller than the room it is the flag that gets smaller; a map over names keeps the room.
  */
 const LAYOUTS: Record<BoardLayout, { readonly board: string; readonly picture: string }> = {
   options: { board: 'max-w-5xl grid-rows-[minmax(0,1fr)]', picture: '' },
   'picture-over-flags': { board: `${BESIDE} grid-rows-[minmax(0,3fr)_minmax(0,2fr)]`, picture: '' },
-  'picture-beside-words': { board: `${BESIDE} grid-rows-[minmax(0,1fr)_auto]`, picture: '' },
+  'picture-beside-words': { board: `${BESIDE} grid-rows-[minmax(var(--least-picture,0px),1fr)_auto]`, picture: '' },
   'flag-over-words': {
-    board: `${BESIDE} grid-rows-[minmax(0,1fr)_auto] roomy:max-lg:flex roomy:max-lg:flex-col roomy:max-lg:justify-center`,
-    picture: 'roomy:max-lg:aspect-3/2 roomy:max-lg:h-auto roomy:max-lg:shrink',
+    board: `${BESIDE} grid-rows-[minmax(var(--least-picture,0px),1fr)_auto] roomy:max-lg:flex roomy:max-lg:flex-col roomy:max-lg:justify-center`,
+    picture: 'roomy:max-lg:aspect-3/2 roomy:max-lg:h-auto roomy:max-lg:min-h-(--least-picture,0px) roomy:max-lg:shrink-(--picture-shrink,1)',
   },
 };
+
+/**
+ * Over names, which scroll where they must, a picture is never so low that the country on it can't be made out: 88 px, more at a large
+ * font. On an upright tablet, where a flag keeps its shape, the flag gives way and not the names (`--picture-shrink`).
+ */
+const LEAST_PICTURE = '[--least-picture:clamp(88px,20vh,5.5rem)] [--picture-shrink:999999]';
 
 /** A tap on the board, once the question is answered: the round knows when it is too soon to go on. */
 function goOn(): void {
@@ -88,10 +94,19 @@ const score = computed(() => firstTryLine(view.value.firstTry, view.value.total)
   <PlayLayout v-if="question === null || board === null" :said>
     <FoundFlags :codes="view.found.map(({ code }) => code)" :score @again="emit('again')" />
   </PlayLayout>
-  <PlayLayout v-else :asked :flag="board.beside" :said :progress="view" :wide="board.surface === 'map'" @say="session.repeat()">
+  <PlayLayout
+    v-else
+    :asked
+    :flag="board.beside"
+    :said
+    :progress="view"
+    :wide="board.surface === 'map'"
+    :list="board.surface === 'names'"
+    @say="session.repeat()"
+  >
     <QuizMap v-if="board.surface === 'map'" :bounds="choice.region.bounds" :states :motion="board.map" :asked="question.code" @tap="tapMap" />
     <div v-else class="relative h-full">
-      <div class="mx-auto grid h-full gap-4" :class="LAYOUTS[board.layout].board">
+      <div class="mx-auto grid h-full gap-4" :class="[LAYOUTS[board.layout].board, board.surface === 'names' && LEAST_PICTURE]">
         <div v-if="board.picture" class="h-full min-h-0" :class="LAYOUTS[board.layout].picture">
           <QuizMap
             v-if="board.picture.kind === 'place'"

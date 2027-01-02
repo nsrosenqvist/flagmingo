@@ -197,6 +197,11 @@
   --text-label--line-height: 1.25;
   --text-question: var(--question);
   --text-question--line-height: 1.2;
+  /* `body` and `label` in a game's bars, and for what stands over its board: they grow with the font as the bars do (`--bar-rem`). */
+  --text-bar: var(--bar-rem);
+  --text-bar--line-height: 1.5;
+  --text-bar-label: calc(1.125 * var(--bar-rem));
+  --text-bar-label--line-height: 1.25;
   --text-title: 1.625rem;
   --text-title--line-height: 1.2;
   /* The name on the home screen's bar, the wordmark. */
@@ -221,8 +226,10 @@
   --spacing-hop-roomy: 29px;
 
   /* A bar narrow for its own text (`@max-cramped:`): a large system font, never a phone upright at the normal font. There a picture
-     makes way for the words, and a word too wide for the bar breaks at a syllable (TopBar, QuestionBar). */
+     makes way for the words, and a word too wide for the bar breaks at a syllable (TopBar). The question bar's text has sizes of its
+     own, so its measure is in them (`@max-cramped-question:`, 16rem at a phone's 1.375rem): em is the container's own font size. */
   --container-cramped: 16rem;
+  --container-cramped-question: 11.636em;
 
   /*
    * A big card's name where the card is narrow for it (`@max-cramped-name:`), and an option's word in a cramped track of a few
@@ -344,12 +351,38 @@
   }
 }
 
-/* A phone held sideways: little height, so the question shares a line with the controls. Not a phone with its keyboard open. */
-@custom-variant short (@media (max-height: 30rem) and (min-width: 36rem));
 /* Little height, however large the font: with a container's width, for what would stack its picture over its word (`low:@option-row:`). */
 @custom-variant low (@media (max-height: 30rem));
-/* A phone held upright with its keyboard open: room for the question and the field. */
-@custom-variant typing (@media (max-height: 30rem) and (max-width: 35.99rem));
+/*
+ * A phone held sideways: little height, so the question shares a line with the controls. What is little height is in the font's measure;
+ * which way a phone is held is not: its width is in px, or a large system font would take one held sideways for one held upright. One
+ * narrower than 576 px, over its keyboard, has no more than 240 px left, which is too little for that (`typing`).
+ */
+@custom-variant short {
+  @media (max-height: 30rem) and (min-width: 576px) and (orientation: landscape) {
+    @slot;
+  }
+  @media (max-height: 30rem) and (min-height: 240.02px) and (min-width: 480px) and (max-width: 575.98px) and (orientation: landscape) {
+    @slot;
+  }
+}
+/*
+ * A narrow phone with its keyboard open: room for the question and the field. The keyboard is there for a field that has the focus, and
+ * leaves a height that no phone has without it, at any font: 480 px held upright, 240 sideways. So where the keyboard was closed and the
+ * field kept the focus, the way out is back.
+ */
+@custom-variant typing {
+  @media (max-height: 480px) and (max-width: 479.98px) {
+    .screen:has(input:focus) & {
+      @slot;
+    }
+  }
+  @media (max-height: 240px) and (min-width: 480px) and (max-width: 575.98px) {
+    .screen:has(input:focus) & {
+      @slot;
+    }
+  }
+}
 /*
  * Room for a screen's cards to fill it: wider than a phone held upright and taller than one held sideways. A tablet either way, and a
  * desk.
@@ -357,15 +390,21 @@
 @custom-variant roomy (@media (min-width: 36rem) and (min-height: 40rem));
 /*
  * A desktop's screen, or a laptop's: wide and tall enough that a phone's layout would stretch. A tablet, upright or sideways, stays out:
- * its layout is the phone's, larger. The same query is `DESK` (desk.ts), for a board laid out in script.
+ * its layout is the phone's, larger.
  */
 @custom-variant desk (@media (min-width: 75rem) and (min-height: 40rem));
 
-/* The question's size grows with the screen, but keeps to its floor sideways: there height is short, and the board gets the room. */
+/*
+ * The bars over a game's board grow with the font as far as the screen has the height for it: `--bar-rem` is their rem. At the normal font
+ * it is the font's own; at a larger one a 40th of the screen's height at most, so that the board keeps its room, and never under the
+ * normal font's 16 px. So a larger font draws nothing in them smaller. The question grows with the screen too, but keeps to its floor
+ * sideways.
+ */
 :root {
-  --question: clamp(1.375rem, 1.1rem + 1.2vw, 1.875rem);
-  @variant short {
-    --question: 1.375rem;
+  --bar-rem: min(1rem, max(16px, 2.5vh));
+  --question: clamp(1.375 * var(--bar-rem), 1.1 * var(--bar-rem) + 1.2vw, 1.875 * var(--bar-rem));
+  @media (max-height: 480px) and (min-width: 480px) {
+    --question: calc(1.375 * var(--bar-rem));
   }
 }
 
@@ -623,6 +662,10 @@
       }
     }
   }
+  /* What is in the bars over a game's board is spaced and sized in their own rem: Tailwind's every step there (`gap-3`, `size-12`). */
+  .play-bars {
+    --spacing: calc(var(--bar-rem) / 4);
+  }
   /* A full-height screen: its bar stays, what is under it scrolls. */
   .screen {
     --screen-width: 64rem;
@@ -639,6 +682,13 @@
    */
   .scroll-part {
     @apply -mx-2 -mt-1 overflow-y-auto px-2 pt-1 pb-2;
+  }
+  /*
+   * A list beside or under a question's picture that scrolls by itself (NameChoices.vue), the bar and the picture where they are: out to
+   * the screen's bottom edge, which cuts a name in two, and as far over its sides and its top as its pieces draw round themselves.
+   */
+  .scroll-list {
+    @apply absolute -inset-x-[8px] -top-[6px] bottom-[-16px] overflow-y-auto overscroll-contain px-[8px] pt-[6px] pb-[12px];
   }
   /* A screen of text and settings: short lines, and its bar in line with them. */
   .screen-narrow {

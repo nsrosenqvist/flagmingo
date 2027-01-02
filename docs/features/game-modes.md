@@ -100,6 +100,10 @@ and questions, which countries and regions suit it. Screens, sessions and rules 
   as a wide one. Elsewhere a tap goes to the part under the finger. A flag whose parts a finger can't reach this way on the smallest
   board isn't in the game: on a phone held upright, 360 px wide, the board is 320 by 200 pixels (`SMALLEST_BOARD` in
   `packages/domain/src/flagDesign.ts`), and a change to the screen's layout that draws it smaller changes that too.
+- **Where there is little room** (a large system font, a small phone held sideways) the flag to color is never smaller than a finger can
+  color, whatever else is on the screen: each flag has a least height of its own (`leastHeightOf`, 60 pixels for two stripes, about 100
+  for three). The question grows with the font only as far as the screen has the height for it (`--bar-rem` in `docs/ui.md`); then the
+  gaps between the colors and, on easy, the flag to copy give way; last, the flag and the colors scroll under the question.
 - **The colors** to pick from on easy are the flag's, in its own shades, and two others. On medium and hard they are the same 7 swatches
   for every flag, as a flag's own shade there would tell the answer. A part shows the flag's own shade as soon as it is colored, and for
   the moment it is shown after a slip: Luxembourg's blue turns light on the flag, blending from the swatch's shade in under half a second

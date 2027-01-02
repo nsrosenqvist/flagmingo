@@ -279,21 +279,36 @@ export function partAt(design: FlagDesign, x: number, y: number, unitsPerPx: num
  * this too.
  */
 export const SMALLEST_BOARD: Size = [320, 200];
-/** How finely `fitsAFinger` looks at the flag, in pixels. */
+/** How finely `fitsAt` looks at the flag, in pixels. */
 const CELL_PX = 7;
 
-const fits = new WeakMap<FlagDesign, boolean>();
+const least = new WeakMap<FlagDesign, number | null>();
+
+/** Whether a finger finds every part of the flag drawn at its smallest (`SMALLEST_BOARD`). */
+export const fitsAFinger = (design: FlagDesign): boolean => leastHeightOf(design) !== null;
 
 /**
- * Whether every part, with its own color picked, takes every tap on a disc a finger wide somewhere on the flag drawn at its smallest
- * (`SMALLEST_BOARD`), with the reach `partAt` gives it. Another part of its color takes some of its taps while both are blank, which is
- * as right: so each part is looked at as the last of its color.
+ * The least height, in pixels, at which a finger finds every part of the flag: what a screen with less room than `SMALLEST_BOARD` (a
+ * large system font, a small phone held sideways) keeps for it. Null for a flag with a part too thin even on that board.
  */
-export function fitsAFinger(design: FlagDesign): boolean {
-  const known = fits.get(design);
+export function leastHeightOf(design: FlagDesign): number | null {
+  const known = least.get(design);
   if (known !== undefined) return known;
   const [width, height] = design.size;
-  const pxPerUnit = Math.min(SMALLEST_BOARD[0] / width, SMALLEST_BOARD[1] / height);
+  let found: number | null = null;
+  for (let px = Math.min(SMALLEST_BOARD[1], (SMALLEST_BOARD[0] * height) / width); px > 0 && fitsAt(design, px); px -= CELL_PX) found = Math.ceil(px);
+  least.set(design, found);
+  return found;
+}
+
+/**
+ * Whether every part, with its own color picked, takes every tap on a disc a finger wide somewhere on the flag drawn `px` high, with the
+ * reach `partAt` gives it. Another part of its color takes some of its taps while both are blank, which is as right: so each part is
+ * looked at as the last of its color.
+ */
+function fitsAt(design: FlagDesign, px: number): boolean {
+  const [width, height] = design.size;
+  const pxPerUnit = px / height;
   // Cells about that many pixels on a side, across the whole flag.
   const [columns, rows] = [Math.round((width * pxPerUnit) / CELL_PX), Math.round((height * pxPerUnit) / CELL_PX)];
   const shapes = shapesOf(design);
@@ -304,7 +319,7 @@ export function fitsAFinger(design: FlagDesign): boolean {
   const radius = Math.floor(FINGER_REACH_PX / CELL_PX);
   const near: [number, number][] = [];
   for (let dy = -radius; dy <= radius; dy++) for (let dx = -radius; dx <= radius; dx++) if (Math.hypot(dx, dy) <= radius) near.push([dx, dy]);
-  const result = shapes.every((_, part) => {
+  return shapes.every((_, part) => {
     // The taps that go to the part with its color picked: those within reach of it.
     const goes = new Uint8Array(drawn.length);
     drawn.forEach((own, cell) => {
@@ -320,6 +335,4 @@ export function fitsAFinger(design: FlagDesign): boolean {
     }
     return false;
   });
-  fits.set(design, result);
-  return result;
 }
