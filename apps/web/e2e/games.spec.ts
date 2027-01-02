@@ -126,8 +126,11 @@ test('Which country?: over the keyboard, where the bar is the question alone, a 
   await open(page, 'Hard', 'Which country?', 'Europe');
   // A phone's width with its keyboard up: the top bar keeps only the question, and the reply its own place under it.
   await page.setViewportSize({ width: 412, height: 420 });
-  await expect(page.getByRole('button', { name: 'Back' })).toBeHidden();
   const field = page.getByRole('textbox', { name: 'The country’s name' });
+  // Only a field with the focus has a keyboard: without one the way out stays, however low the window.
+  await expect(page.getByRole('button', { name: 'Back' })).toBeVisible();
+  await field.focus();
+  await expect(page.getByRole('button', { name: 'Back' })).toBeHidden();
   await field.fill('Japan');
   await field.press('Enter');
   await expect(reply(page)).toBeVisible();
