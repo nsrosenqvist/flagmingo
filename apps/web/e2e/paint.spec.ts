@@ -1,10 +1,11 @@
-import type { Paint } from '@flags/domain';
+import type { ColorName, Paint } from '@flags/domain';
 import { expect, test, type Page } from '@playwright/test';
-import { countryWhere, flagColors, flagLayout, whose } from './support/countryData.ts';
+import { countryWhere, flagColorNames, flagColors, flagLayout, whose } from './support/countryData.ts';
 import { listen, open, playAgain, question, reply } from './support/game.ts';
 
 const LAYOUTS = { horizontal: 'Stripes going across', vertical: 'Stripes going up and down', cross: 'A cross', disc: 'A circle' } as const;
-const swatch = (color: string) => color.charAt(0).toUpperCase() + color.slice(1);
+const inSentence = (color: string) => color.replace('-', ' ');
+const swatch = (color: string) => color.charAt(0).toUpperCase() + inSentence(color).slice(1);
 
 /** Waits for a question about a flag, and gives the flag's country. */
 async function asked(page: Page, words: RegExp): Promise<string> {
@@ -37,9 +38,9 @@ async function tapPart(page: Page, index: number): Promise<void> {
   await page.mouse.click(x, y);
 }
 
-/** Colors each part of the flag in its own color. */
-async function colorIn(page: Page, code: string): Promise<void> {
-  for (const [index, color] of flagColors(code).entries()) {
+/** Colors each part of the flag in its own color, by what the swatches are called: on easy they are in the flag's shades. */
+async function colorIn(page: Page, code: string, colors: readonly ColorName[]): Promise<void> {
+  for (const [index, color] of colors.entries()) {
     await page.getByRole('button', { name: swatch(color), exact: true }).click();
     await tapPart(page, index);
   }
@@ -59,21 +60,21 @@ test('Color the flag on easy: a color is named as it is picked, a part shows its
   await expect(reply(page)).toHaveText('Pick a color first.');
   await expect(page.locator('[data-pointed]')).toBeVisible();
 
-  const [first] = flagColors(code);
+  const [first] = flagColorNames(code);
   const other = (await page.locator('button[data-color]').evaluateAll((swatches) => swatches.map((each) => each.getAttribute('data-color')!))).find(
     (color) => !flagColors(code).includes(color as Paint),
   )!;
   await page.getByRole('button', { name: swatch(other), exact: true }).click();
   expect((await said()).at(-1)).toBe(swatch(other));
   await tapPart(page, 0);
-  await expect.poll(async () => (await said()).at(-1)).toBe(`This part is ${first}.`);
-  await expect(reply(page)).toHaveText(`This part is ${first}.`);
+  await expect.poll(async () => (await said()).at(-1)).toBe(`This part is ${inSentence(first!)}.`);
+  await expect(reply(page)).toHaveText(`This part is ${inSentence(first!)}.`);
   await expect(page.locator('[data-slip-badge]')).toBeVisible();
   await page.clock.fastForward(1500);
   await expect(page.locator('[data-part="0"]')).toHaveAttribute('data-state', 'blank');
 
   for (let finished = 1; finished <= 5; finished++) {
-    await colorIn(page, code);
+    await colorIn(page, code, flagColorNames(code));
     await page.clock.fastForward(1500);
     if (finished < 5) code = await asked(page, /Can you color .+ flag\?/);
   }
@@ -97,7 +98,7 @@ test('Color the flag on hard: what the flag looks like comes first, then all its
     await page.getByRole('button', { name: right, exact: true }).click();
     await expect(page.locator('button[data-layout][data-state="right"]')).toBeVisible();
     await page.clock.fastForward(1500);
-    await colorIn(page, code);
+    await colorIn(page, code, flagColors(code));
     if (finished === 1) expect(await said()).toContain(swatch(flagColors(code).at(-1)!));
     await page.clock.fastForward(1500);
   }

@@ -1,5 +1,19 @@
 import { describe, expect, it } from 'vitest';
-import { anchorsOf, colorsOf, drawnAt, fitsAFinger, outlineOf, partAt, shadeOf, shapesOf, FINGER_REACH_PX, type FlagDesign } from '../src/index';
+import {
+  anchorsOf,
+  colorsOf,
+  drawnAt,
+  fitsAFinger,
+  nameOfColor,
+  outlineOf,
+  PAINT_SHADES,
+  PAINTS,
+  partAt,
+  shadeOf,
+  shapesOf,
+  FINGER_REACH_PX,
+  type FlagDesign,
+} from '../src/index';
 import { BW, CH, DE, DESIGNS, FR, JP, NO, SE } from './designs';
 
 /** Norway at 800 units across 400 pixels: two units to a pixel, so a finger's reach is 56 units each way. */
@@ -112,6 +126,13 @@ describe('a flag drawn in parts', () => {
   it('gives a color it has its own shade, and another the common one', () => {
     expect(shadeOf(SE, 'blue')).toBe('#006aa7');
     expect(shadeOf(SE, 'red')).toBe('#d52b1e');
+  });
+
+  it('calls a very dark blue dark blue, and no other color', () => {
+    expect(nameOfColor('blue', '#2d2a4a')).toBe('dark-blue');
+    expect(nameOfColor('blue', '#002b7f')).toBe('blue');
+    expect(nameOfColor('black', '#000000')).toBe('black');
+    for (const color of PAINTS) expect(nameOfColor(color, PAINT_SHADES[color])).toBe(color);
   });
 
   it('outlines a layout at the flag’s proportions: its own where it is the flag’s kind, stripes the other way with the flag’s widths', () => {

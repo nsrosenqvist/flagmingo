@@ -2,7 +2,7 @@
 import type { PartView, Swatch } from '@flags/domain';
 import { computed, useId, useTemplateRef } from 'vue';
 import { useI18n } from '../../i18n';
-import { asLabel, colorName } from '../../wording';
+import { colorLabel } from '../../wording';
 import BlankPattern from './BlankPattern.vue';
 import PaintShape from './PaintShape.vue';
 import StateBadge from './StateBadge.vue';
@@ -36,9 +36,9 @@ const slips = computed(() =>
 /** A colored part blends from its swatch's shade to the flag's own (`--animate-blend`). */
 const swatchOf = ({ color }: PartView) => (color === null ? undefined : { '--swatch': palette.find((swatch) => swatch.color === color)?.shade });
 
-function labelOf({ state, color }: PartView, index: number): string {
+function labelOf({ state, name }: PartView, index: number): string {
   const n = index + 1;
-  return state === 'blank' || color === null ? t('play.part', { n }) : t('play.paintedPart', { n, color: asLabel(colorName(color)) });
+  return state === 'blank' || name === null ? t('play.part', { n }) : t('play.paintedPart', { n, color: colorLabel(name) });
 }
 
 function tap(event: MouseEvent): void {

@@ -2,7 +2,7 @@
 import type { Paint, Swatch } from '@flags/domain';
 import { Check } from '@lucide/vue';
 import { useI18n } from '../../i18n';
-import { asLabel, colorName } from '../../wording';
+import { colorLabel } from '../../wording';
 
 /**
  * The colors to color with, as round swatches, each named for a screen reader. The one picked has a thick ring and a check: not told by
@@ -27,13 +27,13 @@ const { t } = useI18n();
     class="flex flex-wrap content-center items-center justify-center gap-3"
   >
     <button
-      v-for="{ color, shade } in palette"
+      v-for="{ color, shade, name } in palette"
       :key="color"
       type="button"
       class="piece piece-own relative size-target shrink-0 rounded-full border-2 border-line-strong disabled:opacity-60"
       :class="{ 'ring-4 ring-ink ring-offset-2 ring-offset-page': color === brush, 'animate-nudge ring-4 ring-hint': pointed }"
       :style="{ backgroundColor: shade }"
-      :aria-label="asLabel(colorName(color))"
+      :aria-label="colorLabel(name)"
       :aria-pressed="color === brush"
       :data-color="color"
       :disabled

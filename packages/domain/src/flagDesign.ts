@@ -20,6 +20,27 @@ export const PAINT_SHADES: Readonly<Record<Paint, string>> = {
   black: '#000000',
 };
 
+/** A color as the game tells it: a very dark blue by a name of its own, as it is taken for purple or black where it is called blue. */
+export type ColorName = Paint | 'dark-blue';
+
+/**
+ * A blue darker than this is dark blue, in relative luminance (0 black, 1 white; WCAG 2's formula): between Thailand's #2d2a4a (0.027)
+ * and Romania's #002b7f (0.033), from which on a flag's blue is plainly blue.
+ */
+const DARK_BLUE_UNDER = 0.03;
+
+/** What a color is called in the shade it is shown in: the shade tells, never the flag. */
+export const nameOfColor = (color: Paint, shade: string): ColorName => (color === 'blue' && luminanceOf(shade) < DARK_BLUE_UNDER ? 'dark-blue' : color);
+
+/** The relative luminance of a shade, `#rrggbb`. */
+function luminanceOf(shade: string): number {
+  const channel = (at: number) => {
+    const value = parseInt(shade.slice(at, at + 2), 16) / 255;
+    return value <= 0.04045 ? value / 12.92 : ((value + 0.055) / 1.055) ** 2.4;
+  };
+  return 0.2126 * channel(1) + 0.7152 * channel(3) + 0.0722 * channel(5);
+}
+
 /**
  * A flag described part by part, in its own units: those of its SVG's viewBox. The country data's paintable flags are written in this
  * shape, and the country catalog (`CountryCatalog.paintable`, packages/app) hands them over as these.

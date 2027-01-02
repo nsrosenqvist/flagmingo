@@ -1,6 +1,6 @@
 import { readFileSync } from 'node:fs';
 import type { CountryName, Locale } from '@flags/countries';
-import { colorsOf, type LayoutKind, type Paint } from '@flags/domain';
+import { colorsOf, nameOfColor, shadeOf, type ColorName, type LayoutKind, type Paint } from '@flags/domain';
 import { paintableOf } from '../../../../packages/countries/src/paintable.ts';
 
 export { LOCALES } from '../../../../packages/countries/src/locales.ts';
@@ -34,6 +34,11 @@ export const countryWhere = (isNamed: (code: string) => boolean): string => Obje
 
 /** The colors of a flag to color in, one for each of its parts. */
 export const flagColors = (code: string): readonly Paint[] => colorsOf(paintableOf(code)!);
+/** And what each is called on the flag, and on easy's swatches, which are in its shades: Norway's blue is dark blue. */
+export const flagColorNames = (code: string): readonly ColorName[] => {
+  const design = paintableOf(code)!;
+  return colorsOf(design).map((color) => nameOfColor(color, shadeOf(design, color)));
+};
 /** Where a flag's picture is on disk, for a page that is given it (the link preview's). */
 export const flagFile = (code: string): string => new URL(`../../../../packages/countries/generated/flags/${code}.svg`, import.meta.url).pathname;
 /** What a flag to color in looks like. */

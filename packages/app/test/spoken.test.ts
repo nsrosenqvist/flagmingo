@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { answer, next, PAINTS, startRound, viewOf, type Level, type ModeId, type PairsView, type Round, type RoundView } from '@flags/domain';
+import { answer, next, startRound, viewOf, type Level, type ModeId, type PairsView, type Round, type RoundView } from '@flags/domain';
 import {
   cueForAnswer,
   cueForCard,
@@ -159,11 +159,11 @@ describe('what is heard of a cue', () => {
     });
 
     it('has the words after a wrong try or a card turned as they were', () => {
-      expect(heard(cueForPaintStep({ kind: 'slip', color: 'red' }))).toEqual({ sound: null, spoken: [{ kind: 'part-is', color: 'red' }] });
+      expect(heard(cueForPaintStep({ kind: 'slip', name: 'red' }))).toEqual({ sound: null, spoken: [{ kind: 'part-is', color: 'red' }] });
     });
 
     it('is nothing for a part colored right or the right layout: they show no words', () => {
-      expect(heard(cueForPaintStep({ kind: 'painted', color: 'red' }))).toEqual({ sound: null, spoken: [] });
+      expect(heard(cueForPaintStep({ kind: 'painted' }))).toEqual({ sound: null, spoken: [] });
     });
   });
 });
@@ -188,17 +188,17 @@ describe('what is said as a game is picked and as it opens', () => {
 
 describe('what is shown and heard in coloring in', () => {
   it('plays the sound for "yes" for a part or shape done right, and shows the name of a finished flag', () => {
-    expect(cueForPaintStep({ kind: 'painted', color: PAINTS[0] })).toEqual({ shown: [], sound: 'right', spoken: [] });
+    expect(cueForPaintStep({ kind: 'painted' })).toEqual({ shown: [], sound: 'right', spoken: [] });
     expect(cueForPaintStep({ kind: 'layout-right', layout: 'cross' })).toEqual({ shown: [], sound: 'right', spoken: [] });
     expect(cueForPaintStep({ kind: 'finished', code: 'SE' })).toEqual({ shown: [{ kind: 'painted', code: 'SE' }], sound: 'right', spoken: [] });
     expect(cueForPaintStep({ kind: 'ignored' })).toEqual(cueOf([]));
   });
 
   it('buzzes at a part or shape that isn’t it, and says what it is; picking a color, or none yet, is no try', () => {
-    expect(cueForPaintStep({ kind: 'slip', color: 'red' })).toEqual(buzzed([{ kind: 'part-is', color: 'red' }]));
+    expect(cueForPaintStep({ kind: 'slip', name: 'red' })).toEqual(buzzed([{ kind: 'part-is', color: 'red' }]));
     expect(cueForPaintStep({ kind: 'layout-wrong', layout: 'cross' })).toEqual(buzzed([{ kind: 'other-layout', layout: 'cross' }]));
     expect(cueForPaintStep({ kind: 'no-color' })).toEqual(cueOf([{ kind: 'pick-color' }]));
-    expect(cueForPaintStep({ kind: 'picked', color: 'red' })).toEqual(cueOf([{ kind: 'color', color: 'red' }]));
+    expect(cueForPaintStep({ kind: 'picked', name: 'red' })).toEqual(cueOf([{ kind: 'color', color: 'red' }]));
   });
 
   it('asks what is left to do, and at a finished flag plays its sound again, as finishing it did', () => {
@@ -226,9 +226,9 @@ describe('the reply written in the top bar', () => {
   });
 
   it('is what a tap in coloring in came to: a part’s own color, a color to pick first, the color picked, the layout tapped', () => {
-    expect(replyChange(cueForPaintStep({ kind: 'slip', color: 'red' }).shown)).toEqual({ kind: 'shown', lines: [{ kind: 'part-is', color: 'red' }] });
+    expect(replyChange(cueForPaintStep({ kind: 'slip', name: 'red' }).shown)).toEqual({ kind: 'shown', lines: [{ kind: 'part-is', color: 'red' }] });
     expect(replyChange(cueForPaintStep({ kind: 'no-color' }).shown)).toEqual({ kind: 'shown', lines: [{ kind: 'pick-color' }] });
-    expect(replyChange(cueForPaintStep({ kind: 'picked', color: 'red' }).shown)).toEqual({ kind: 'shown', lines: [{ kind: 'color', color: 'red' }] });
+    expect(replyChange(cueForPaintStep({ kind: 'picked', name: 'red' }).shown)).toEqual({ kind: 'shown', lines: [{ kind: 'color', color: 'red' }] });
     expect(replyChange(cueForPaintStep({ kind: 'layout-wrong', layout: 'cross' }).shown)).toEqual({
       kind: 'shown',
       lines: [{ kind: 'other-layout', layout: 'cross' }],
@@ -244,7 +244,7 @@ describe('the reply written in the top bar', () => {
     expect(replyChange(cueForEnd('medium').shown)).toEqual({ kind: 'cleared' });
     expect(replyChange(cueForPaint({ over: false, code: 'SE', stage: 'paint' }).shown)).toEqual({ kind: 'cleared' });
     // A part done right is a sound alone, and a part gone blank again says nothing.
-    expect(replyChange(cueForPaintStep({ kind: 'painted', color: PAINTS[0] }).shown)).toEqual({ kind: 'kept' });
+    expect(replyChange(cueForPaintStep({ kind: 'painted' }).shown)).toEqual({ kind: 'kept' });
     expect(replyChange([])).toEqual({ kind: 'kept' });
   });
 });
