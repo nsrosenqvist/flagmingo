@@ -31,6 +31,8 @@ export interface Swatch {
 }
 
 const swatchOf = (color: Paint, shade: string): Swatch => ({ color, shade, name: nameOfColor(color, shade) });
+/** A color as a flag has it: in its own shade. */
+const ownSwatch = (design: FlagDesign, color: Paint): Swatch => swatchOf(color, shadeOf(design, color));
 
 /** The colors on `own` palettes besides the flag's own. */
 const OTHER_COLORS = 2;
@@ -223,7 +225,7 @@ function paletteFor(definition: PaintDefinition, design: FlagDesign, random: Ran
     PAINTS.filter((color) => !own.has(color)),
     random,
   ).slice(0, OTHER_COLORS);
-  return PAINTS.filter((color) => own.has(color) || others.includes(color)).map((color) => swatchOf(color, shadeOf(design, color)));
+  return PAINTS.filter((color) => own.has(color) || others.includes(color)).map((color) => ownSwatch(design, color));
 }
 
 /** The flag's layout and others of other kinds, in an order of their own. */
@@ -257,8 +259,7 @@ export function paintPart(game: PaintGame, part: number): Step {
   if (game.stage !== 'paint' || !flag || part < 0 || part >= game.painted.length || game.painted[part]) return { game, outcome: { kind: 'ignored' } };
   if (game.brush === null) return { game: { ...game, nudges: game.nudges + 1 }, outcome: { kind: 'no-color' } };
   const color = colorsOf(flag.design)[part]!;
-  if (color !== game.brush)
-    return { game: { ...game, slip: part, slipped: true }, outcome: { kind: 'slip', name: nameOfColor(color, shadeOf(flag.design, color)) } };
+  if (color !== game.brush) return { game: { ...game, slip: part, slipped: true }, outcome: { kind: 'slip', name: ownSwatch(flag.design, color).name } };
   const painted = game.painted.map((each, index) => (index === part ? color : each));
   if (painted.some((each) => each === null)) return { game: { ...game, painted, slip: null }, outcome: { kind: 'painted' } };
   const { code } = flag.design;
@@ -324,10 +325,10 @@ export function viewOfPaint(game: PaintGame): PaintView {
     parts: (game.stage === 'layout' ? [] : shapesOf(design)).map((shape, index): PartView => {
       const anchor = anchors[index]!;
       const painted = game.painted[index];
-      if (painted) return { shape, anchor, state: 'painted', ...swatchOf(painted, shadeOf(design, painted)) };
+      if (painted) return { shape, anchor, state: 'painted', ...ownSwatch(design, painted) };
       const own = colors[index]!;
       return game.slip === index
-        ? { shape, anchor, state: 'slip', ...swatchOf(own, shadeOf(design, own)) }
+        ? { shape, anchor, state: 'slip', ...ownSwatch(design, own) }
         : { shape, anchor, state: 'blank', color: null, shade: null, name: null };
     }),
     layouts:
