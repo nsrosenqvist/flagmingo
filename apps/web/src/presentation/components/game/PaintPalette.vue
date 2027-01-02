@@ -24,7 +24,7 @@ const { t } = useI18n();
     role="group"
     :data-pointed="pointed || undefined"
     :aria-label="t('play.palette')"
-    class="flex flex-wrap content-center items-center justify-center gap-x-[12px] gap-y-(--swatch-gap,12px)"
+    class="flex flex-wrap content-center-safe items-center justify-center gap-x-[12px] gap-y-(--swatch-gap,12px)"
   >
     <button
       v-for="{ color, shade, name } in palette"

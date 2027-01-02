@@ -166,8 +166,8 @@ The screens, the settings, the voice, the pieces games are drawn with, and the m
   2.5 seconds and fades (with reduced motion it just goes); the next reply replaces it at once, and a new question, a right answer or the
   round's end takes it away. It moves nothing and lets taps through. Its words wrap within that room, a long name at a syllable. A
   screen reader reads it from the live region, not from the card, its names whole.
-  On a phone held sideways the question keeps to its smallest size, 22 px, so the board gets the room. At a large system font it grows with
-  the font where the screen has the height for it; where it hasn't (under 30 times the font's size), it and the bar keep the size they have at
+  On a phone held sideways the question keeps to its smallest size, 22 px, so the board gets the room. At a large system font it, and the
+  bar round it, grow with the font as far as the screen has the height for it (`--bar-rem` in styles.css), and never get smaller than at
   the normal font.
 - An option is told apart without color: a wrong one lies flat in its place, in the page's paler blue, the gaps round it as even as the others, faded (a
   wrong name less than a flag, as it is still read), with a cross (a wrong flag shows its country's name on it), the right one has a thick edge and a check, the one pointed out has a thick edge and a hand. Nothing turns red. Wrong, right and found ones don't respond.

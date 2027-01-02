@@ -28,7 +28,7 @@ import { useSteadyHeight, type BarLine } from './steadyHeight';
 const { words, flag = null, nudge = false, among = [] } = defineProps<{ words: Words; flag?: string | null; nudge?: boolean; among?: readonly BarLine[] }>();
 const emit = defineEmits<{ say: [] }>();
 const { t } = useI18n();
-const FLAG_PLACE = 'col-start-3 row-start-1 h-12 w-18 low:h-[48px] low:w-[72px] @max-cramped-question:col-start-2 @max-cramped-question:justify-self-end';
+const FLAG_PLACE = 'col-start-3 row-start-1 h-12 w-18 @max-cramped-question:col-start-2 @max-cramped-question:justify-self-end';
 const steady = useSteadyHeight(useTemplateRef<HTMLElement>('bar'), () => among, FLAG_PLACE);
 </script>
 
@@ -37,13 +37,13 @@ const steady = useSteadyHeight(useTemplateRef<HTMLElement>('bar'), () => among, 
     ref="bar"
     v-readable="words.heard"
     type="button"
-    class="press-card text-question @container grid w-full grid-cols-[auto_minmax(0,1fr)] items-center gap-3 p-3 text-left low:gap-[12px] low:p-[12px]"
+    class="press-card text-question @container grid w-full grid-cols-[auto_minmax(0,1fr)] items-center gap-3 p-3 text-left"
     :style="steady"
     :aria-label="`${words.heard} ${t('play.sayAgain')}`"
     @click="emit('say')"
   >
     <span
-      class="col-start-1 row-start-1 inline-flex size-12 items-center low:size-[48px] @max-cramped-question:size-target justify-center rounded-full bg-select text-on-select"
+      class="col-start-1 row-start-1 inline-flex size-12 items-center justify-center @max-cramped-question:min-h-target @max-cramped-question:min-w-target rounded-full bg-select text-on-select"
       :class="{ 'animate-nudge ring-4 ring-hint': nudge }"
       data-say
     >

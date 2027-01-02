@@ -43,7 +43,9 @@ describe('the type the tests measured', () => {
     expect(classes).toContain('text-question');
     expect(weightOf(classes)).toBe(measured(questionType.font).weight);
     // `--question` grows with the screen from its floor: a 360 px phone's is the floor.
-    const [, floor, base, perVw] = /--question: clamp\(([\d.]+)rem, ([\d.]+)rem \+ ([\d.]+)vw, [\d.]+rem\);/.exec(styles) ?? [];
+    // Its rem is the bars' own (`--bar-rem`), the normal font's 16 px there.
+    const rem = String.raw`([\d.]+) \* var\(--bar-rem\)`;
+    const [, floor, base, perVw] = new RegExp(String.raw`--question: clamp\(${rem}, ${rem} \+ ([\d.]+)vw, ${rem}\);`).exec(styles) ?? [];
     const at360 = Math.max(Number(floor) * 16, Number(base) * 16 + Number(perVw) * 3.6);
     expect(at360).toBe(measured(questionType.font).size);
   });

@@ -94,17 +94,18 @@ Screens in `presentation/screens/`, pieces in `presentation/components/`.
   - a flag on a board stands on a card of its own shape once its cell is large enough (`flagCards`), not on its whole share of the board;
   - names to choose from are as large as on a desk, and on an upright tablet the flag they ask about stands right over them;
   - the round end's mascot is larger, and the mascot, card and buttons stand together in the middle, not pinned to the top.
-- **`low:`** is little height for the font: a phone held sideways, one with its keyboard open, and one held upright at a large system font.
-  What stands round a game's board (the bar's gaps, the speaker, the question's size) keeps there to the size it has at the normal font, in
-  px, and the board gets the room.
+- **The bars over a game's board** (the question's or the ticket's, `play-bars` in styles.css) are sized and spaced in a rem of their own,
+  `--bar-rem`: the font's, as far as the screen has the height for it (a 40th of it), and never under the normal font's. So a larger font
+  draws nothing in them smaller, and the board keeps its room.
 - **`short:`** is a phone held sideways: the bar and the question share a line. Which way the phone is held doesn't depend on the font, so
-  its width is in px.
+  its width is in px. One 480 to 575 px wide is as narrow upright over its keyboard, and is sideways while no field has the focus; its
+  progress gives the question its room.
 - **Words too wide for their place** (a large system font, a small phone) are drawn smaller before one breaks: a big card's name
   (`@max-cramped-name:text-cramped-name`) and a track's options (`@max-cramped-options:text-cramped-option`), never under 16 px. A word breaks
   only where it is wider than its card or track even so. An option keeps the room its word takes when bold, so that none moves.
 - **A scrollbar's room is always there** on a `CardScreen` (`scrollbar-gutter`), beside its bar too: nothing moves as the cards change.
-- **`typing:`** is a phone with its keyboard open over a game, told from one that is only low for a large font by its shape: only what is
-  needed to answer shows.
+- **`typing:`** is a phone with its keyboard open over a game: a field on the screen has the focus, and little height is left. Only what is
+  needed to answer shows. A game with no field always keeps its way out.
 - **The page is the sky** (`page`, `#3bb9ec`; a night sky in dark mode), and everything on it is a white piece with navy words (`ink`).
   Words never sit white on the sky. Three colors say something: `select` (yellow) is what is picked, `action` (raspberry) is the main
   button, `right` (green) is a right answer. The game cards' tints are pictures, not states, and what is drawn on them (the hand, the

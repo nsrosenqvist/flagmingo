@@ -66,6 +66,11 @@ const among = computed(() => ahead.map(({ lines, hasFlag }) => ({ shown: shownLi
 const PROGRESS_PLACE =
   'relative flex min-w-0 flex-1 items-center justify-center self-stretch short:order-1 typing:absolute typing:inset-x-4 typing:top-full typing:mt-1';
 /**
+ * The progress's room beside a question, sideways. On a phone narrower than 576 px it is what a question on one row with its speaker
+ * leaves (it takes 320 px, the buttons and gaps 180), and the progress shows where its segments have room in it.
+ */
+const PROGRESS_ROOM = 'short:max-w-40 max-[575.98px]:short:max-w-[calc(100vw-500px)]';
+/**
  * The reply over the progress, hung from the top of its place and growing down, over the board's edge, never off the screen. It never
  * reaches a button: sideways, where the question shares the row and the progress has little room, a long name grows back over the end
  * of the question's card, whose words seldom reach it there, and wraps within that.
@@ -77,13 +82,16 @@ const width = computed(() => (wide ? '' : 'desk:mx-auto desk:w-full desk:max-w-(
 
 <template>
   <div class="screen" :style="visibleArea">
-    <header
-      class="relative flex shrink-0 flex-wrap items-center gap-3 px-4 py-3 low:gap-[12px] low:px-[16px] low:py-[12px] short:flex-nowrap short:py-[8px]"
-      :class="width"
-    >
+    <header class="play-bars relative flex shrink-0 flex-wrap items-center gap-3 px-4 py-3 short:flex-nowrap short:py-2" :class="width">
       <IconButton class="typing:hidden" :icon="ArrowLeft" :label="t('common.back')" @click="navigation.back()" />
-      <div :class="[PROGRESS_PLACE, { 'short:max-w-[160px]': question !== null }]">
-        <RoundProgress v-if="progress !== null" class="max-w-md typing:hidden" :done="progress.done" :total="progress.total" />
+      <div :class="[PROGRESS_PLACE, { [PROGRESS_ROOM]: question !== null }]">
+        <RoundProgress
+          v-if="progress !== null"
+          class="max-w-md typing:hidden"
+          :class="{ 'max-[559.98px]:short:hidden': question !== null }"
+          :done="progress.done"
+          :total="progress.total"
+        />
         <ReplyToast :reply :class="REPLY_PLACE" />
       </div>
       <div v-if="$slots.controls" class="short:order-2"><slot name="controls" /></div>
@@ -100,6 +108,6 @@ const width = computed(() => (wide ? '' : 'desk:mx-auto desk:w-full desk:max-w-(
       </div>
     </header>
     <p class="sr-only" aria-live="polite">{{ announced }}</p>
-    <main class="min-h-0 flex-1 px-4 pt-1 pb-4 low:px-[16px] low:pt-[4px] low:pb-[16px]" :class="width"><slot /></main>
+    <main class="min-h-0 flex-1 px-(--bar-rem) pt-[calc(var(--bar-rem)/4)] pb-(--bar-rem)" :class="width"><slot /></main>
   </div>
 </template>

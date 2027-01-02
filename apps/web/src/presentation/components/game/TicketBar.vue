@@ -26,7 +26,7 @@ const { t } = useI18n();
 const steady = useSteadyHeight(useTemplateRef<HTMLElement>('bar'), () => among);
 /** While every flag is up they are all the same to look at: only on the way is one of them the next. */
 const isNext = (state: string): boolean => state === 'next' && !ticket.isUp;
-const columns = computed(() => ({ gridTemplateColumns: `repeat(${ticket.places.length}, minmax(0, 5.5rem))` }));
+const columns = computed(() => ({ gridTemplateColumns: `repeat(${ticket.places.length}, minmax(0, calc(22 * var(--spacing))))` }));
 </script>
 
 <template>

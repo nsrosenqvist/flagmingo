@@ -223,20 +223,35 @@ it('keeps a scrollbar’s room on a screen of cards, over them as beside them, s
   expect(screen.match(/scrollbar-gutter: stable;/g)).toHaveLength(2);
 });
 
+/** A variant's own rules, in styles.css. */
+const variantOf = (name: string) => {
+  const from = styles.indexOf(`@custom-variant ${name} {`);
+  return styles.slice(from, styles.indexOf('\n}', from));
+};
+
 // Little height is the font's measure; which way a phone is held is the screen's, in px: at any font.
-it('takes a phone for held sideways, or for one with its keyboard open, by its shape and not by its font', () => {
-  const query = (name: string) => new RegExp(`@custom-variant ${name} \\(@media (.+)\\);`).exec(styles)![1];
-  expect(query('low')).toBe('(max-height: 30rem)');
-  expect(query('short')).toBe('(max-height: 30rem) and (min-width: 576px) and (orientation: landscape)');
-  expect(query('typing')).toBe('(max-height: 30rem) and (max-width: 575.98px) and (min-aspect-ratio: 5/8)');
-  // The later one wins where both hold.
-  expect(styles.indexOf('@custom-variant low ')).toBeLessThan(styles.indexOf('@custom-variant short '));
+it('takes a phone for held sideways by its width in px, and for one with its keyboard open only while a field has the focus', () => {
+  const queries = (name: string) => [...variantOf(name).matchAll(/@media (.+) \{/g)].map(([, query]) => query);
+  expect(queries('short')).toEqual([
+    '(max-height: 30rem) and (min-width: 576px) and (orientation: landscape)',
+    '(max-height: 30rem) and (min-width: 480px) and (max-width: 575.98px) and (orientation: landscape)',
+  ]);
+  expect(queries('typing')).toEqual(['(max-height: 30rem) and (max-width: 575.98px) and (min-aspect-ratio: 5/8)']);
+  expect(variantOf('typing')).toContain('.screen:has(input:focus) & {');
+  // The narrow phone held sideways is never both.
+  expect(variantOf('short')).toContain('.screen:not(:has(input:focus)) & {');
 });
 
-it('asks at 22 px at least, and where the screen is low for its font at the size of the normal one', () => {
-  const sizes = [...styles.matchAll(/--question: (?:clamp\()?([\d.]+)(rem|px)/g)].map(([, size, unit]) => Number(size) * (unit === 'rem' ? 16 : 1));
-  expect(sizes).toEqual([22, 22, 22]);
-  expect(styles).toMatch(/@variant low \{\s*--question: clamp\(22px, 17\.6px \+ 1\.2vw, 30px\);/);
+it('grows the bars over a board with the font, never under the normal one’s size, and as far as the screen is high', () => {
+  expect(styles).toContain('--bar-rem: min(1rem, max(16px, 2.5vh));');
+  // The question's every size is in that rem: no larger font draws it smaller. 22 px at least.
+  const sizes = [...styles.matchAll(/--question: (.+);/g)].map(([, size]) => size!);
+  expect(sizes).toHaveLength(2);
+  for (const size of sizes) {
+    expect(size).not.toMatch(/\d(rem|px)/);
+    expect(Number(/[\d.]+/.exec(size)![0]) * 16).toBe(22);
+  }
+  expect(styles).toMatch(/\.play-bars \{\s*--spacing: calc\(var\(--bar-rem\) \/ 4\);/);
 });
 
 it.each(['late', 'dim'])('waits as long with less motion as without it (animate-%s)', (name) => {

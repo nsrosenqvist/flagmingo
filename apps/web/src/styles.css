@@ -346,23 +346,34 @@
   }
 }
 
-/*
- * Little height for the font: a phone held sideways, one with its keyboard open, and one held upright at a large system font. What stands
- * round a game's board keeps there to the sizes it has at the normal font, in px, so that the board gets the room. Before `short` and
- * `typing`, which then have the last word.
- */
+/* Little height, however large the font: with a container's width, for what would stack its picture over its word (`low:@option-row:`). */
 @custom-variant low (@media (max-height: 30rem));
 /*
- * A phone held sideways: little height, so the question shares a line with the controls. Not a phone with its keyboard open. What is
- * little height is in the font's measure; which way a phone is held is not: its width is in px, or a large system font would take one held
- * sideways for one held upright.
+ * A phone held sideways: little height, so the question shares a line with the controls. What is little height is in the font's measure;
+ * which way a phone is held is not: its width is in px, or a large system font would take one held sideways for one held upright. One
+ * narrower than 576 px is as narrow upright with its keyboard open (`typing`): it is sideways while nothing is being written.
  */
-@custom-variant short (@media (max-height: 30rem) and (min-width: 576px) and (orientation: landscape));
+@custom-variant short {
+  @media (max-height: 30rem) and (min-width: 576px) and (orientation: landscape) {
+    @slot;
+  }
+  @media (max-height: 30rem) and (min-width: 480px) and (max-width: 575.98px) and (orientation: landscape) {
+    .screen:not(:has(input:focus)) & {
+      @slot;
+    }
+  }
+}
 /*
- * A phone held upright with its keyboard open: room for the question and the field. By its shape too: without the keyboard it is taller
- * than 8:5, and little height only for a large font.
+ * A phone held upright with its keyboard open: room for the question and the field. The keyboard is there for a field that has the focus,
+ * and leaves a phone no taller than 8:5: without it, one at a large font has little height for that font, and keeps its way out.
  */
-@custom-variant typing (@media (max-height: 30rem) and (max-width: 575.98px) and (min-aspect-ratio: 5/8));
+@custom-variant typing {
+  @media (max-height: 30rem) and (max-width: 575.98px) and (min-aspect-ratio: 5/8) {
+    .screen:has(input:focus) & {
+      @slot;
+    }
+  }
+}
 /*
  * Room for a screen's cards to fill it: wider than a phone held upright and taller than one held sideways. A tablet either way, and a
  * desk.
@@ -370,21 +381,21 @@
 @custom-variant roomy (@media (min-width: 36rem) and (min-height: 40rem));
 /*
  * A desktop's screen, or a laptop's: wide and tall enough that a phone's layout would stretch. A tablet, upright or sideways, stays out:
- * its layout is the phone's, larger. The same query is `DESK` (desk.ts), for a board laid out in script.
+ * its layout is the phone's, larger.
  */
 @custom-variant desk (@media (min-width: 75rem) and (min-height: 40rem));
 
 /*
- * The question's size grows with the screen and the font. Where the screen is low for its font, the board gets the room: the question has
- * the size it has at the normal font, and sideways its floor, 22 px.
+ * The bars over a game's board grow with the font as far as the screen has the height for it: `--bar-rem` is their rem. At the normal font
+ * it is the font's own; at a larger one a 40th of the screen's height at most, so that the board keeps its room, and never under the
+ * normal font's 16 px. So a larger font draws nothing in them smaller. The question grows with the screen too, but keeps to its floor
+ * sideways.
  */
 :root {
-  --question: clamp(1.375rem, 1.1rem + 1.2vw, 1.875rem);
-  @variant low {
-    --question: clamp(22px, 17.6px + 1.2vw, 30px);
-  }
-  @variant short {
-    --question: 22px;
+  --bar-rem: min(1rem, max(16px, 2.5vh));
+  --question: clamp(1.375 * var(--bar-rem), 1.1 * var(--bar-rem) + 1.2vw, 1.875 * var(--bar-rem));
+  @media (max-height: 480px) and (min-width: 576px) {
+    --question: calc(1.375 * var(--bar-rem));
   }
 }
 
@@ -641,6 +652,10 @@
           drop-shadow(0 var(--piece-depth) 0 var(--ledge));
       }
     }
+  }
+  /* What is in the bars over a game's board is spaced and sized in their own rem: Tailwind's every step there (`gap-3`, `size-12`). */
+  .play-bars {
+    --spacing: calc(var(--bar-rem) / 4);
   }
   /* A full-height screen: its bar stays, what is under it scrolls. */
   .screen {

@@ -328,7 +328,7 @@ describe('a question at a large system font', () => {
   it('measures the bar by its own font, so the normal font on the narrowest phone keeps the row as it is', () => {
     const wrapper = bar('CF');
     expect(wrapper.classes()).toContain('@container');
-    // The bar measured in rem (`--container-cramped`, test/styles.test.ts): its own font's size, not the screen's.
+    // The bar measured in rem (`--container-cramped-question`, test/styles.test.ts): its own font's size, not the screen's.
     const variants = wrapper.findAll('*').flatMap((element) => element.classes().filter((name) => name.startsWith('@max-')));
     expect(new Set(variants.map((name) => name.slice(0, name.indexOf(':') + 1)))).toEqual(new Set([NARROW]));
   });
@@ -339,8 +339,9 @@ describe('a question at a large system font', () => {
   ])('puts the speaker, and the flag, on the top row and the question under them across the bar, %s', (_case, flag) => {
     const wrapper = bar(flag);
     expect(narrowOf(wrapper, '[data-question]')).toEqual(expect.arrayContaining(['col-span-full', 'col-start-1', 'row-start-2']));
-    // The speaker stays a finger's size, as a phone's own icons do, and doesn't grow with the text.
-    expect(narrowOf(wrapper, '[data-say]')).toEqual(['size-target']);
+    // The speaker is a finger's size there, and no smaller than on the question's row: a larger font never draws it smaller.
+    expect(narrowOf(wrapper, '[data-say]')).toEqual(['min-h-target', 'min-w-target']);
+    expect(wrapper.get('[data-say]').classes()).toContain('size-12');
     if (flag !== null) expect(narrowOf(wrapper, '[data-flag]')).toEqual(['col-start-2', 'justify-self-end']);
     // The rows have a gap between them.
     expect(wrapper.classes()).toContain('gap-3');

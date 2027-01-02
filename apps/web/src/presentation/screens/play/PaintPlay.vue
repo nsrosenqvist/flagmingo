@@ -36,13 +36,13 @@ const score = computed(() => firstTryLine(view.value.firstTry, view.value.flags)
     <div v-if="view.stage === 'layout'" class="mx-auto h-full max-w-5xl">
       <PaintLayouts :layouts="view.layouts" :size="view.size" @choose="session.tap({ kind: 'layout', index: $event })" />
     </div>
-    <div v-else class="paint-screen scroll-part @container">
+    <div v-else class="paint-screen @container">
       <div
-        class="paint mx-auto grid h-full max-w-6xl grid-cols-1 grid-rows-[minmax(var(--least-flags),1fr)_auto] gap-[16px] short:grid-rows-[minmax(max(var(--least-flags),var(--least-colors)),1fr)] short:[--least-model:0px]"
+        class="paint mx-auto grid h-full max-w-6xl grid-cols-1 grid-rows-[minmax(var(--least-flags),1fr)_auto] gap-[16px] short:grid-rows-[minmax(var(--least-flags),1fr)]"
         :class="
           view.model
-            ? '[--least-model:72px] @min-[320.01px]:[--least-model:0px] short:grid-cols-[minmax(0,1fr)_calc(2*var(--spacing-target)+24px)]'
-            : '[--least-model:0px] short:grid-cols-[minmax(0,1fr)_calc(3*var(--spacing-target)+32px)]'
+            ? 'short:grid-cols-[minmax(0,1fr)_calc(2*var(--spacing-target)+24px)]'
+            : 'short:grid-cols-[minmax(0,1fr)_calc(3*var(--spacing-target)+32px)]'
         "
         :style="{ '--ratio': `${view.size[0]} / ${view.size[1]}`, '--least-height': `${view.leastHeight}px` }"
       >
@@ -63,7 +63,7 @@ const score = computed(() => firstTryLine(view.value.firstTry, view.value.flags)
             </div>
           </div>
         </div>
-        <div class="short:@container-size short:[--swatch-gap:clamp(4px,(100cqh-3*var(--spacing-target))/2,12px)]">
+        <div class="short:@container-size short:-my-[12px] short:[--swatch-gap:clamp(4px,(100cqh-3*var(--spacing-target))/2,12px)]">
           <PaintPalette
             class="h-full"
             :palette="view.palette"
@@ -79,19 +79,19 @@ const score = computed(() => firstTryLine(view.value.firstTry, view.value.flags)
 </template>
 
 <style scoped>
-/* The game's box, and the room round it that its pieces' edges and rings take (`scroll-part`: 4 px over it, 8 px under it at most). */
-.paint-screen {
-  height: calc(100% + 0.75rem);
-}
 /*
- * The least the flag to color and the colors take. `--least-model` is what the flag to copy takes of the column: 48 px high, with its padding
- * and the gap; none beside it.
+ * What scrolls where the least sizes need more than there is. Its box reaches out over the margins round the board, up to the question and
+ * down to the screen's edge: no ring or ledge is cut off, and beside the flag the colors use 12 px of them at each end.
  */
+.paint-screen {
+  height: calc(100% + 28px);
+  margin: -12px -8px 0;
+  padding: 12px 8px 16px;
+  overflow-y: auto;
+}
 .paint {
   --least-board: min(var(--least-height), (100cqw - 8px) / (var(--ratio)));
-  --least-flags: calc(8px + var(--least-board) + var(--least-model));
-  /* Beside the flag, three rows of colors, 4 px apart at least. */
-  --least-colors: calc(3 * var(--spacing-target) + 8px);
+  --least-flags: calc(8px + var(--least-board));
 }
 /*
  * The flag to copy over the one to color, smaller, the two together in the middle; side by side where there is the width. On a phone
@@ -114,16 +114,18 @@ const score = computed(() => firstTryLine(view.value.firstTry, view.value.flags)
   box-sizing: content-box;
   aspect-ratio: var(--ratio);
 }
-/* Side by side: on a narrower screen the flag to color would be too small for a finger, however low the screen. */
-@container (aspect-ratio > 1.4) and (width > 320px) {
+@container (aspect-ratio > 1.4) {
   .paint-flags {
     flex-direction: row;
   }
   .paint-model {
     flex-basis: 40%;
+    min-width: 0;
   }
   .paint-board {
     flex: 1 1 0;
+    /* Its least height's width, and 72 px left for the flag to copy. */
+    min-width: min(var(--least-board) * (var(--ratio)), 100cqw - 88px);
     min-height: 0;
     aspect-ratio: auto;
   }
