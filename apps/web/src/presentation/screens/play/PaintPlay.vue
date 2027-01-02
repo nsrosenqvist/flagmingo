@@ -17,7 +17,7 @@ import PlayLayout from '../PlayLayout.vue';
  * on easy, where they are at most five and two flags need the width, two to a row. The column is that many swatches,
  * the gaps between them and a little room, in px as they are, so that it holds them at any text size.
  *
- * At a large system font, where the words leave little room, the flag to color never gets smaller than a finger can color
+ * Where the words leave little room (a large system font, a small phone held sideways), the flag to color never gets smaller than a finger can color
  * (`leastHeight`): the colors' gaps and the flag to copy give way first, and then the board scrolls under the question.
  */
 const { choice } = defineProps<{ choice: GameChoice }>();
@@ -84,16 +84,14 @@ const score = computed(() => firstTryLine(view.value.firstTry, view.value.flags)
   height: calc(100% + 0.75rem);
 }
 /*
- * `--least-model`: what the flag to copy takes of the column, 48 px high with its padding and the gap; none beside it.
- * The least the flag to color and the colors take, kept only at a font larger than the normal one (`--larger`: 0 px at the normal font, and
- * past any size at a larger one): at that one every phone's board is as it was made, the least included.
+ * The least the flag to color and the colors take. `--least-model` is what the flag to copy takes of the column: 48 px high, with its padding
+ * and the gap; none beside it.
  */
 .paint {
-  --larger: calc((1rem - 16px) * 1000);
-  --least-board: min(var(--least-height), (100cqw - 8px) / (var(--ratio)), var(--larger));
-  --least-flags: calc(min(8px, var(--larger)) + var(--least-board) + min(var(--least-model), var(--larger)));
+  --least-board: min(var(--least-height), (100cqw - 8px) / (var(--ratio)));
+  --least-flags: calc(8px + var(--least-board) + var(--least-model));
   /* Beside the flag, three rows of colors, 4 px apart at least. */
-  --least-colors: min(3 * var(--spacing-target) + 8px, var(--larger));
+  --least-colors: calc(3 * var(--spacing-target) + 8px);
 }
 /*
  * The flag to copy over the one to color, smaller, the two together in the middle; side by side where there is the width. On a phone
@@ -110,7 +108,7 @@ const score = computed(() => firstTryLine(view.value.firstTry, view.value.flags)
   min-height: 0;
 }
 .paint-board {
-  flex: 0 9999 auto;
+  flex: 0 999999 auto;
   min-height: var(--least-board);
   /* The flag's proportions inside the padding, so the board is drawn as large as before. */
   box-sizing: content-box;
