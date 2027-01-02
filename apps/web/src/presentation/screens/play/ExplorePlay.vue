@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { linesForFlag, linesForOpening, readProgress } from '@flags/app';
+import { linesForFlag, readProgress } from '@flags/app';
 import { collected } from '@flags/domain';
 import type { Region } from '@flags/countries';
 import { Backpack } from '@lucide/vue';
@@ -10,7 +10,6 @@ import Sheet from '../../components/ui/Sheet.vue';
 import { useI18n } from '../../i18n';
 import { useServices } from '../../services';
 import { whenAway } from '../../session';
-import { useSettingsStore } from '../../stores/settings';
 import { useVoice } from '../../voice';
 import { useWording } from '../../wording';
 import PlayLayout from '../PlayLayout.vue';
@@ -20,7 +19,6 @@ const { region } = defineProps<{ region: Region }>();
 const { t } = useI18n();
 const { byName } = useWording();
 const { storage } = useServices();
-const settings = useSettingsStore();
 const voice = useVoice();
 const flags = computed(() => byName(region.countries));
 /** Null while the sheet is closed. */
@@ -28,10 +26,9 @@ const mine = shallowRef<readonly string[] | null>(null);
 
 function openMine(): void {
   mine.value = byName(collected(readProgress(storage)));
-  if (settings.level === 'easy') voice.sayText(t(mine.value.length === 0 ? 'play.noneFound' : 'play.found'));
+  voice.sayText(t(mine.value.length === 0 ? 'play.noneFound' : 'play.found'));
 }
 
-voice.say(linesForOpening(settings.level, 'explore', region));
 whenAway(voice.stop);
 onBeforeUnmount(voice.stop);
 </script>

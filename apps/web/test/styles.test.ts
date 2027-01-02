@@ -5,7 +5,7 @@ import { describe, expect, it, vi } from 'vitest';
 import { effectScope } from 'vue';
 import capacitor from '../capacitor.config.ts';
 import { packagedCatalog } from '../src/infrastructure/countries/packagedCatalog';
-import { ROOMY, useMedia } from '../src/presentation/desk';
+import { ROOMY, SIDEWAYS, useMedia } from '../src/presentation/desk';
 
 const root = join(import.meta.dirname, '../src');
 const styles = readFileSync(join(root, 'styles.css'), 'utf8');
@@ -221,8 +221,9 @@ it.each(['late', 'dim'])('waits as long with less motion as without it (animate-
   expect(reduced).toContain(`.animate-${name} {\n    animation: ${name} 1ms ${delay} backwards !important;`);
 });
 
-it('lays a roomy screen out by one query, in styles and in script alike', () => {
+it('lays a roomy screen and a phone held sideways out by one query each, in styles and in script alike', () => {
   expect(styles).toContain(`@custom-variant roomy (@media ${ROOMY});`);
+  expect(styles).toContain(`@custom-variant short (@media ${SIDEWAYS});`);
 });
 
 it('follows the window in and out of a query', () => {

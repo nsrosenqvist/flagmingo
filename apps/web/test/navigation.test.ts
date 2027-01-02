@@ -37,6 +37,27 @@ describe('navigation', () => {
     expect(navigation.route.value).toEqual({ name: 'home' });
   });
 
+  it('goes from a game opened by its address to its page, then home; from one without a page straight home', () => {
+    const navigation = createNavigation(new FakeWindow('#/play/map-find/nordics'));
+    navigation.back();
+    expect(navigation.route.value).toEqual({ name: 'regions', mode: 'map-find' });
+    expect(navigation.backUnlessHome()).toBe(true);
+    expect(navigation.route.value).toEqual({ name: 'home' });
+    const explore = createNavigation(new FakeWindow('#/play/explore/world'));
+    explore.back();
+    expect(explore.route.value).toEqual({ name: 'home' });
+  });
+
+  it('puts the screen shown in the place of an address that named another, with the same under it', () => {
+    const window = new FakeWindow();
+    const navigation = createNavigation(window);
+    navigation.go({ name: 'play', mode: 'map-find', region: 'atlantis' });
+    navigation.correct({ name: 'regions', mode: 'map-find' });
+    expect([navigation.route.value, window.location.hash]).toEqual([{ name: 'regions', mode: 'map-find' }, '#/regions/map-find']);
+    navigation.back();
+    expect(navigation.route.value).toEqual({ name: 'home' });
+  });
+
   it('goes home with nothing behind it, also where a game was opened by its address', () => {
     for (const hash of ['', '#/settings']) {
       const window = new FakeWindow(hash);

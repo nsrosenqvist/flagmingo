@@ -1,6 +1,6 @@
 /// <reference lib="dom" />
 import type { Locale, Region } from '@flags/countries';
-import type { Level, ModeId } from '@flags/domain';
+import { hasChoices, LEVELS, levelsOf, MODES, type Level, type ModeId } from '@flags/domain';
 import { expect, type Locator, type Page } from '@playwright/test';
 import { inSentence, namesIn } from './countryData.ts';
 import { wordsOf, type Words } from './words.ts';
@@ -28,15 +28,25 @@ function numbered(t: Words, key: string): RegExp {
 /** Any round will do, as long as it is the same one every time. */
 const SEED = 1;
 
-/** Opens a game as a player does: its level, the game, and the place where there is one to choose, each by the words on it. */
-async function openBy(page: Page, level: string, game: string, place?: string): Promise<void> {
+/**
+ * Opens a game as a player does, each by the words on it: the game at home, and on its page its level, where it has more than one, and the
+ * place, or *Play* where there is none to choose. A game with nothing to choose is open by then.
+ */
+async function openBy(page: Page, t: Words, level: Level, mode: ModeId, place = t('home.play')): Promise<void> {
   await page.addInitScript((seed) => (window.flagsSeed = seed), SEED);
   await page.goto('/');
-  await page.getByText(level, { exact: true }).click();
-  await expect(page.getByRole('radio', { name: level, exact: true })).toBeChecked();
-  await page.getByRole('button', { name: game, exact: true }).click();
-  if (place !== undefined) await page.getByRole('button', { name: place, exact: true }).click();
+  await gameAtHome(page, t, mode).click();
+  if (!hasChoices(mode)) return;
+  if (levelsOf(mode).length > 1) {
+    const name = t(`home.levels.${level}`);
+    await page.getByText(name, { exact: true }).click();
+    await expect(page.getByRole('radio', { name, exact: true })).toBeChecked();
+  }
+  await page.getByRole('button', { name: place, exact: true }).click();
 }
+
+/** A game's card at home. */
+const gameAtHome = (page: Page, t: Words, mode: ModeId): Locator => page.getByRole('button', { name: t(`modes.${mode}`), exact: true });
 
 /** Whose flag a picture's file is: `/flags/se.svg` is Sweden's. */
 export const flagOf = (source: string): string => /\/([a-z]{2})(?:-[\w-]+)?\.svg/i.exec(source)![1]!.toUpperCase();
@@ -83,9 +93,11 @@ export function inLocale(locale: Locale) {
     question,
     /** The choices in a game of flags: "Flag 1"…, hinted or not. */
     flags,
+    /** A game's card at home, which shows that home is open. */
+    atHome: (page: Page, mode: ModeId): Locator => gameAtHome(page, t, mode),
     /** Opens a game at a level, by the words its buttons show in this language. */
     open: (page: Page, level: Level, mode: ModeId, region?: Region['id']): Promise<void> =>
-      openBy(page, t(`home.levels.${level}`), t(`modes.${mode}`), region === undefined ? undefined : t(`regions.${region}`)),
+      openBy(page, t, level, mode, region === undefined ? undefined : t(`regions.${region}`)),
     /** Waits for a question that names a country, worded as `ask` words it, and gives the country's code. */
     async asked(page: Page, ask = (name: string): string => t('spoken.find', { name })): Promise<string> {
       await expect(question(page)).toContainText(ask('\n').split('\n')[0]!);
@@ -105,7 +117,7 @@ export function inLocale(locale: Locale) {
 
 /** The e2e suite's language. */
 const en = inLocale('en-US');
-export const { question, asked, flagChoice } = en;
+export const { question, asked, flagChoice, atHome } = en;
 
 /** What a right answer says. */
 export const yes = (code: string): string => `Yes! ${inSentence(code).replace(/^the /, 'The ')}.`;
@@ -134,8 +146,15 @@ export async function listen(page: Page): Promise<() => Promise<readonly string[
   return () => page.evaluate(() => (window as unknown as { said: string[] }).said);
 }
 
-/** Opens a game as a player does: its level, the game, and the place where there is one to choose. */
-export const open = (page: Page, level: 'Easy' | 'Medium' | 'Hard', game: string, place?: string): Promise<void> => openBy(page, level, game, place);
+/** Opens a game as a player does: the game, its level, and the place where there is one to choose, by their English words. */
+export function open(page: Page, level: 'Easy' | 'Medium' | 'Hard', game: string, place?: string): Promise<void> {
+  const called = <T extends string>(ids: readonly T[], group: string, words: string): T => {
+    const id = ids.find((one) => en.t(`${group}.${one}`) === words);
+    if (id === undefined) throw new Error(`Nothing in ${group} is called “${words}”`);
+    return id;
+  };
+  return openBy(page, en.t, called(LEVELS, 'home.levels', level), called(MODES, 'modes', game), place);
+}
 
 /** What a tap came to, written for a moment in the top bar as it is said. Hidden from a screen reader, which hears it from the live region. */
 export const reply = (page: Page): Locator => page.locator('[data-reply]');

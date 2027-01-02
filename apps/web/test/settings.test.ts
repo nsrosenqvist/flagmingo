@@ -10,23 +10,31 @@ const storeOn = (on: ReturnType<typeof device>) => {
   return store;
 };
 
-it('plays on easy until a level has been chosen, and doesn’t write that down as a choice', async () => {
+it('has every game at its easiest until it is played, and doesn’t write that down as a choice', async () => {
   const on = device();
   const store = storeOn(on);
-  expect([store.level, store.language, store.voiceOn, store.soundsOn]).toEqual(['easy', 'device', true, true]);
+  expect([store.levelOf('pairs'), store.levelOf('name-flag'), store.language, store.voiceOn, store.soundsOn]).toEqual(['easy', 'medium', 'device', true, true]);
   store.voiceOn = false;
   await nextTick();
-  expect(JSON.parse(on.kept.get('settings.v1')!)).toEqual({ level: null, language: 'device', voice: false, sounds: true, silenced: null, home: null });
+  expect(JSON.parse(on.kept.get('settings.v1')!)).toEqual({ levels: {}, language: 'device', voice: false, sounds: true, silenced: null, home: null });
 });
 
 it('keeps a choice for the next visit, and changes the language at once', async () => {
   const on = device();
   const store = storeOn(on);
   store.language = 'sv';
-  store.level = 'medium';
+  store.startedAt('pairs', 'medium');
+  expect([store.levelOf('pairs'), store.levelOf('paint')]).toEqual(['medium', 'easy']);
   expect(document.documentElement.lang).toBe('sv');
   await nextTick();
-  expect(JSON.parse(on.kept.get('settings.v1')!)).toEqual({ level: 'medium', language: 'sv', voice: true, sounds: true, silenced: null, home: null });
+  expect(JSON.parse(on.kept.get('settings.v1')!)).toEqual({
+    levels: { pairs: 'medium' },
+    language: 'sv',
+    voice: true,
+    sounds: true,
+    silenced: null,
+    home: null,
+  });
 });
 
 it('plays in the device’s first language the game is in, until the player chooses one', () => {
@@ -54,9 +62,9 @@ it('keeps a picked language when the device’s changes', async () => {
 });
 
 it('opens as the last visit left it', () => {
-  const store = storeOn(device({ kept: { 'settings.v1': { level: 'hard', language: 'sv', voice: false } } }));
+  const store = storeOn(device({ kept: { 'settings.v1': { levels: { pairs: 'hard' }, language: 'sv', voice: false } } }));
   // Kept before the sounds had a switch of their own: they were off with the voice.
-  expect([store.level, store.locale, store.voiceOn, store.soundsOn]).toEqual(['hard', 'sv', false, false]);
+  expect([store.levelOf('pairs'), store.locale, store.voiceOn, store.soundsOn]).toEqual(['hard', 'sv', false, false]);
   expect(document.documentElement.lang).toBe('sv');
 });
 

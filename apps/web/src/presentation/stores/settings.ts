@@ -1,4 +1,5 @@
-import { homeOf, homeRegionOf, isSilent, localeOf, readSettings, toggleSound, turnHeard, writeSettings, type Settings } from '@flags/app';
+import { homeOf, homeRegionOf, isSilent, levelOf, localeOf, playedAt, readSettings, toggleSound, turnHeard, writeSettings, type Settings } from '@flags/app';
+import type { Level, ModeId } from '@flags/domain';
 import { defineStore } from 'pinia';
 import { computed, shallowRef, watch } from 'vue';
 import { useGameData } from '../gameData';
@@ -15,7 +16,7 @@ export const useSettingsStore = defineStore('settings', () => {
     settings.value = chosen;
     writeSettings(storage, chosen);
   }
-  const change = (choice: Partial<Pick<Settings, 'language' | 'level' | 'home'>>): void => keep({ ...settings.value, ...choice });
+  const change = (choice: Partial<Pick<Settings, 'language' | 'home'>>): void => keep({ ...settings.value, ...choice });
 
   const language = computed({ get: () => settings.value.language, set: (chosen) => change({ language: chosen }) });
   const voiceOn = computed({ get: () => settings.value.voice, set: (voice) => keep(turnHeard(settings.value, { voice })) });
@@ -23,8 +24,9 @@ export const useSettingsStore = defineStore('settings', () => {
   /** Whether nothing is heard, and a press on a game's sound button, which silences all or brings it back. */
   const silent = computed(() => isSilent(settings.value));
   const pressSound = (): void => keep(toggleSound(settings.value));
-  /** Easy until the player has chosen one. */
-  const level = computed({ get: () => settings.value.level ?? 'easy', set: (chosen) => change({ level: chosen }) });
+  /** The level a game is at, and a game started at one, which is then the game's. */
+  const levelOfGame = (mode: ModeId): Level => levelOf(settings.value, mode);
+  const startedAt = (mode: ModeId, level: Level): void => keep(playedAt(settings.value, mode, level));
   /** The player's part of the world (ADR 0003): the one chosen, else the device's. */
   const home = computed(() => homeOf(settings.value, deviceRegion, catalog));
   /** The home's id, to choose one by: an id that is no home region changes nothing. */
@@ -68,5 +70,5 @@ export const useSettingsStore = defineStore('settings', () => {
   watch(voiceOn, (on) => (aloud.voiceOn = on), { immediate: true, flush: 'sync' });
   watch(soundsOn, (on) => (aloud.soundsOn = on), { immediate: true, flush: 'sync' });
 
-  return { level, language, voiceOn, soundsOn, silent, pressSound, home, homeId, locale, shown, picked, failed };
+  return { levelOf: levelOfGame, startedAt, language, voiceOn, soundsOn, silent, pressSound, home, homeId, locale, shown, picked, failed };
 });

@@ -2,6 +2,7 @@
   "settings": "Asetukset",
   "level": "Valitse taso",
   "games": "Valitse peli",
+  "play": "Pelaa",
   "levels": {
     "easy": "Helppo",
     "medium": "Keskitaso",

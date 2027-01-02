@@ -12,7 +12,8 @@ import TravelPlay from './play/TravelPlay.vue';
 
 /** A game's screen: each way to play has its own. Playing again is a new one, which needn't say what game it is. */
 const { mode, region } = defineProps<{ mode: ModeId; region: string }>();
-const { level, home } = useSettingsStore();
+const { levelOf, home } = useSettingsStore();
+const level = levelOf(mode);
 const place = useServices().catalog.regionOf(region);
 const { play } = definitionOf(mode, level)!;
 const rounds = ref(0);

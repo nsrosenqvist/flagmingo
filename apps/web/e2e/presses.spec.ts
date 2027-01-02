@@ -15,7 +15,8 @@ async function pressNearTop(page: Page, piece: Locator): Promise<void> {
 
 test('a press on the top edge of a card, a round button and a button with words counts, though the piece sinks', async ({ page }) => {
   await page.goto('/');
-  await expect(page.getByRole('radio', { name: 'Easy' })).toBeVisible();
+  const game = page.getByRole('button', { name: 'Find the flag', exact: true });
+  await expect(game).toBeVisible();
 
   await pressNearTop(page, page.getByRole('button', { name: 'Settings' }));
   await expect(page.getByRole('heading', { name: 'Settings' })).toBeVisible();
@@ -27,6 +28,6 @@ test('a press on the top edge of a card, a round button and a button with words 
   await expect(page.getByRole('dialog')).toBeHidden();
   await page.getByRole('button', { name: 'Back' }).click();
 
-  await pressNearTop(page, page.getByRole('button', { name: 'Find the flag', exact: true }));
-  await expect(page.getByRole('radio', { name: 'Easy' })).toBeHidden();
+  await pressNearTop(page, game);
+  await expect(page.getByRole('heading', { name: 'Find the flag' })).toBeVisible();
 });

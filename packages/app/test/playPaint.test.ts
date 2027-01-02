@@ -32,16 +32,10 @@ describe('coloring in flags', () => {
     expect(outside.voice.take()).toEqual([{ kind: 'paint', code }]);
   });
 
-  it('names the game on easy as it opens, in the first round only', () => {
-    const again = ports();
-    playPaint({ level: 'easy', region: EUROPE, home: HOME, firstRound: false }, again);
-    expect(again.voice.take()).toEqual([{ kind: 'paint', code: expect.any(String) }]);
+  it('opens with what it asks, not its name, which was said as it was picked', () => {
     const outside = ports();
     const session = playPaint({ level: 'easy', region: EUROPE, home: HOME, firstRound: true }, outside);
-    expect(outside.voice.take()).toEqual([
-      { kind: 'game', mode: 'paint' },
-      { kind: 'paint', code: session.view.code },
-    ]);
+    expect(outside.voice.take()).toEqual([{ kind: 'paint', code: session.view.code }]);
   });
 
   it('says "yes" in words with the sounds off, for the whole flag and not for a part, also at a press on the question', () => {

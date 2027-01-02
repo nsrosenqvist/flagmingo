@@ -2,6 +2,7 @@
   "settings": "Indstillinger",
   "level": "Vælg niveau",
   "games": "Vælg spil",
+  "play": "Spil",
   "levels": {
     "easy": "Let",
     "medium": "Mellem",

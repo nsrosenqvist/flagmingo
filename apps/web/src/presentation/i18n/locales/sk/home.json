@@ -2,6 +2,7 @@
   "settings": "Nastavenia",
   "level": "Vyber úroveň",
   "games": "Vyber hru",
+  "play": "Hrať",
   "levels": {
     "easy": "Ľahká",
     "medium": "Stredná",

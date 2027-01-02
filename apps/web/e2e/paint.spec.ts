@@ -51,7 +51,7 @@ test('Color the flag on easy: a color is named as it is picked, a part shows its
   const said = await listen(page);
   await open(page, 'Easy', 'Color the flag');
   let code = await asked(page, /Can you color .+ flag\?/);
-  expect((await said()).at(-1)).toBe(`Color the flag. Can you color ${whose(code)} flag?`);
+  expect((await said()).at(-1)).toBe(`Can you color ${whose(code)} flag?`);
   await expect(page.getByRole('img', { name: 'The flag to copy' })).toBeVisible();
 
   await tapPart(page, 0);

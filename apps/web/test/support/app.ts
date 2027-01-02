@@ -1,5 +1,6 @@
 import { Aloud, type Sound, type SoundPlayer, type Timer } from '@flags/app';
 import type { Locale } from '@flags/countries';
+import { MODES, type Level, type ModeId } from '@flags/domain';
 import { mount, type ComponentMountingOptions, type DOMWrapper, type VueWrapper } from '@vue/test-utils';
 import { createPinia } from 'pinia';
 import { vi } from 'vitest';
@@ -186,6 +187,9 @@ export class FakePage implements Page {
     return this.reachable;
   }
 }
+
+/** Settings kept with every game last played at a level, for a visit that opens any of them there. A game without the level opens at its easiest. */
+export const everyGameAt = (level: Level) => ({ levels: Object.fromEntries(MODES.map((mode) => [mode, level])) as Record<ModeId, Level> });
 
 export interface Device {
   readonly window: FakeWindow;

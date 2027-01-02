@@ -1,17 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { definitionOf, LEVELS, modesFor, type Level, type ModeId } from '@flags/domain';
-import {
-  DOUBLE_TAP_MS,
-  GO_ON_GUARD_MS,
-  linesForOpening,
-  PAUSE_MS,
-  playRound,
-  readProgress,
-  type Line,
-  type RoundSession,
-  type Sound,
-  type Timer,
-} from '../src/index';
+import { DOUBLE_TAP_MS, GO_ON_GUARD_MS, PAUSE_MS, playRound, readProgress, type Line, type RoundSession, type Sound, type Timer } from '../src/index';
+import { linesForOpening } from '../src/spoken';
 import { COUNTRIES, EUROPE, HOME, MemoryCatalog, nameOf, ports, region, seeded } from './fixtures';
 
 const play = (mode: ModeId, level: Level, where = EUROPE, outside = ports()) => ({
@@ -210,23 +200,19 @@ describe('a round being played', () => {
     expect(readProgress(outside.store)).toMatchObject({ rounds: 1, countries: { [code]: { found: 1 }, [second]: { found: 1 } } });
   });
 
-  it('says what was picked in one breath with the first question, on easy in the first round', () => {
+  it('says the place that was picked in one breath with the first question, on easy in the first round', () => {
     const outside = ports();
     const choice = { mode: 'find-flag', level: 'easy', region: EUROPE, home: HOME, locale: 'en-US', firstRound: true } as const;
     const session = playRound(choice, outside);
-    expect(outside.voice.heard).toEqual([
-      [
-        { kind: 'game', mode: 'find-flag' },
-        { kind: 'find', code: asked(session).code },
-      ],
-    ]);
+    // No place was picked, and the game was named as it was.
+    expect(outside.voice.heard).toEqual([[{ kind: 'find', code: asked(session).code }]]);
     const small = region('SE', 'NO');
     const near = playRound({ ...choice, mode: 'map-find', region: small }, outside);
     expect(outside.voice.heard.at(-1)).toEqual([
       { kind: 'place', region: small.id },
       { kind: 'find', code: asked(near).code },
     ]);
-    const again = playRound({ ...choice, firstRound: false }, outside);
+    const again = playRound({ ...choice, mode: 'map-find', region: small, firstRound: false }, outside);
     expect(outside.voice.heard.at(-1)).toEqual([{ kind: 'find', code: asked(again).code }]);
   });
 

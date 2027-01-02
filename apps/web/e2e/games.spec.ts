@@ -7,7 +7,7 @@ test('Find the flag: a wrong flag is taught and put out of play, and five found 
   const said = await listen(page);
   await open(page, 'Easy', 'Find the flag');
   let code = await asked(page);
-  expect((await said()).at(-1)).toBe(`Find the flag. Can you find ${inSentence(code)}?`);
+  expect(await said()).toEqual(['Find the flag.', 'Easy', `Can you find ${inSentence(code)}?`]);
 
   const right = await flagChoice(page, code);
   const wrong = page.getByRole('button', { name: (await right.getAttribute('aria-label')) === 'Flag 1' ? 'Flag 2' : 'Flag 1' });

@@ -8,8 +8,10 @@ import { vReadable } from '../../readAloud/readable';
  * select piece on it, raised on its ledge: the track's room under the options is the room over them and at their sides with that ledge
  * added, so the chosen one sits evenly in it, and it doesn't rise under a mouse, which would take from the room over it (`segments`);
  * stacked, the gap between two options holds the ledge too. An option with an `icon` shows it above its word and is a 56 px target, for
- * a child who picks by the picture. `labelHidden` leaves the label to screen readers where the options say enough; `labelledby` names
- * the choice by text already on screen instead, with no label of its own. An option held says its words, and isn't chosen.
+ * a child who picks by the picture. Side by side where the track is cramped for its words (`@max-cramped`, styles.css: a large system
+ * font), each option is as wide as its word, which breaks rather than push the last option off the screen. `labelHidden` leaves the
+ * label to screen readers where the options say enough; `labelledby` names the choice by text already on screen instead, with no label
+ * of its own. An option held says its words, and isn't chosen.
  *
  * `pick` is for what is said aloud or to close what holds the choice. Side by side, it is every press and every change, the option
  * already chosen too. `stacked` lays many options out one under another, the chosen one `autofocus` (a `Sheet` that holds them focuses
@@ -59,7 +61,7 @@ function chosen(value: T): void {
 </script>
 
 <template>
-  <fieldset class="w-full" :aria-labelledby="labelledby">
+  <fieldset class="@container w-full" :aria-labelledby="labelledby">
     <legend v-if="!labelledby" class="text-label mb-3 font-bold" :class="{ 'sr-only': labelHidden }">{{ label }}</legend>
     <div
       class="segments piece flex rounded-card p-1.5 pb-[calc(0.375rem+var(--piece-depth))]"
@@ -73,7 +75,9 @@ function chosen(value: T): void {
         :class="[
           model === option.value ? 'piece piece-select font-extrabold' : 'border-transparent font-bold text-muted hover:border-line-strong hover:text-ink',
           option.icon ? 'min-h-target flex-col gap-1 py-2 short:flex-row short:gap-2 short:py-1' : 'min-h-12',
-          stacked ? 'justify-start px-4 text-start' : 'justify-center px-2 text-center',
+          stacked
+            ? 'justify-start px-4 text-start'
+            : 'justify-center px-2 text-center @max-cramped:min-w-0 @max-cramped:flex-auto @max-cramped:px-0 @max-cramped:wrap-anywhere @max-cramped:hyphens-auto',
         ]"
       >
         <input

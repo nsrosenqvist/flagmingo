@@ -7,8 +7,8 @@ import type { Route } from '../src/presentation/navigation';
 import { screenOf, type Screen } from '../src/presentation/screenShown';
 import { FakeUpdates } from './support/app';
 
-/** The screen an address shows on easy. */
-const shown = (at: Route): Screen => screenOf(at, 'easy', catalog.regionOf('nordics'), catalog);
+/** The screen an address shows, with every game on easy. */
+const shown = (at: Route): Screen => screenOf(at, () => 'easy', catalog.regionOf('nordics'), catalog);
 const HOME = shown({ name: 'home' });
 const GAME = shown({ name: 'play', mode: 'map-find', region: 'nordics' });
 
@@ -25,9 +25,9 @@ describe('a newer version takes over', () => {
   ])('on %o at %s: %s', (screen, moment, takesOver) => expect(mayTakeOver(screen, moment)).toBe(takesOver));
 
   it('asks the screen shown, which an address can’t pass for', () => {
-    // @ts-expect-error The address of a list of places that starts a game at once isn't the screen shown.
-    expect(mayTakeOver({ name: 'regions', mode: 'find-flag' }, 'start')).toBe(true);
-    expect(mayTakeOver(shown({ name: 'regions', mode: 'find-flag' }), 'start')).toBe(false);
+    // @ts-expect-error The address of a page that a game doesn’t have, and so starts it, isn't the screen shown.
+    expect(mayTakeOver({ name: 'regions', mode: 'explore' }, 'start')).toBe(true);
+    expect(mayTakeOver(shown({ name: 'regions', mode: 'explore' }), 'start')).toBe(false);
   });
 });
 

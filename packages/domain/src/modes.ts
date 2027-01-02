@@ -3,7 +3,8 @@
 export const LEVELS = ['easy', 'medium', 'hard'] as const;
 export type Level = (typeof LEVELS)[number];
 
-export const MODES = ['find-flag', 'name-flag', 'which-flag', 'map-find', 'name-country', 'pairs', 'explore', 'paint', 'travel'] as const;
+/** The games, in the order home shows them: those on easy first, for a child who can't read, then those that need reading. */
+export const MODES = ['find-flag', 'which-flag', 'map-find', 'pairs', 'paint', 'travel', 'explore', 'name-flag', 'name-country'] as const;
 export type ModeId = (typeof MODES)[number];
 
 /** What the question shows. The name is said and written only where it is listed: elsewhere it is the answer. */
@@ -247,9 +248,23 @@ export function definitionOf(mode: ModeId, level: Level): ModeDefinition | null 
   return rules ? { mode, level, joins: null, ...PER_LEVEL[level], ...rules } : null;
 }
 
-/** The modes a level offers, in the order shown. */
+/** The modes a level has. */
 export function modesFor(level: Level): readonly ModeId[] {
   return MODES.filter((mode) => RULES[mode][level]);
+}
+
+/** The levels a player chooses between in a game, the easiest first: those it has, but for one with the very rules of an easier one. */
+export function levelsOf(mode: ModeId): readonly [Level, ...Level[]] {
+  const rules = RULES[mode];
+  const [easiest, ...harder] = LEVELS.filter((level, index) => rules[level] && !LEVELS.slice(0, index).some((easier) => rules[easier] === rules[level]));
+  if (easiest === undefined) throw new Error(`${mode} has no level`);
+  return [easiest, ...harder];
+}
+
+/** Whether there is anything to choose before a game starts: a level, or a place. A game without (Learn the flags) is opened at once. */
+export function hasChoices(mode: ModeId): boolean {
+  const [easiest, ...harder] = levelsOf(mode);
+  return harder.length > 0 || placeOf(definitionOf(mode, easiest)!) === null;
 }
 
 /**

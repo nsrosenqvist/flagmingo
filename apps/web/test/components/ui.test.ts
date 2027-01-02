@@ -93,6 +93,15 @@ it('a segmented choice by pictures shows each one, may leave its name to a scree
   expect(choice.emitted('pick')).toEqual([['easy'], ['hard']]);
 });
 
+it('a segmented choice at a large system font shares its track by the words, which break rather than push the last one off it', () => {
+  const options = ['a', 'b', 'c'].map((value) => ({ value, label: value.toUpperCase() }));
+  const choice = (stacked: boolean) => mountInApp(SegmentedChoice, { props: { label: 'Where', options, modelValue: 'c', stacked } });
+  expect(choice(false).get('fieldset').classes()).toContain('@container');
+  const cramped = ['@max-cramped:min-w-0', '@max-cramped:flex-auto', '@max-cramped:wrap-anywhere'];
+  for (const option of choice(false).findAll('label')) expect(option.classes()).toEqual(expect.arrayContaining(cramped));
+  expect(choice(true).get('label').classes()).not.toContain('@max-cramped:flex-auto');
+});
+
 it('a stacked segmented choice lists its options one under another, the chosen one to be focused first', () => {
   const options = ['a', 'b', 'c'].map((value) => ({ value, label: value.toUpperCase() }));
   const choice = mountInApp(SegmentedChoice, { props: { label: 'Where', options, modelValue: 'c', stacked: true } });

@@ -85,10 +85,10 @@ for (const locale of requestedLocales()) {
     const flags = game.flags(page);
     const playAgain = page.getByRole('button', { name: t('play.again'), exact: true });
 
-    // 1. Home: the levels and the games, the mascot at the top; in the device's language, which nothing stored overrides.
+    // 1. Home: the games, the mascot at the top; in the device's language, which nothing stored overrides.
     if (wants('home')) {
       await page.goto('/');
-      await expect(page.getByRole('radio', { name: t('home.levels.easy'), exact: true })).toBeVisible();
+      await expect(game.atHome(page, 'find-flag')).toBeVisible();
       await expect(page.locator('html'), "the game plays in the device's language").toHaveAttribute('lang', locale);
       await shoot('home');
     }

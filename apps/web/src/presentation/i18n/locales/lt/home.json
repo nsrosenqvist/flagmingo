@@ -2,6 +2,7 @@
   "settings": "Nustatymai",
   "level": "Pasirink lygį",
   "games": "Pasirink žaidimą",
+  "play": "Žaisti",
   "levels": {
     "easy": "Lengvas",
     "medium": "Vidutinis",

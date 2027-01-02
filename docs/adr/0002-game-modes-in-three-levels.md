@@ -13,7 +13,8 @@ must not be held to what a four-year-old can do.
 
 ### Levels
 
-A **level** is the player's choice on the home screen, kept on the device, and changes what every mode asks of them:
+A **level** is the player's choice for one game, made on the game's own page and kept on the device for that game (amended 2027-01-02; it
+was one choice for the whole app, on the home screen). It changes what the mode asks of them:
 
 - **Easy:** by ear and pictures alone. Few options, well-known countries, small regions, a map that opens on the whole region. No score.
 - **Medium:** for a child who reads. Names to pick from, more options, whole continents.
@@ -34,7 +35,8 @@ A **level** is the player's choice on the home screen, kept on the device, and c
 | `travel` (*Around the world*) | Where to fly next. Easy: name and flag. Medium: the flag of a new country, the name of one to go back to. Hard: a ticket of three flags, turned over | Fly to one of 2–4 lit up: 5 new ones, and back to 3 of them | One of 4–6 lit up on a continent: 6 new ones, and back to 4 | Fly three tickets of 3 flags in order, from memory; nothing is lit up |
 
 A mode is a definition per level (what is asked, how it is answered, how many options, which countries), run by one shared round. A level
-a mode doesn't have is simply not offered.
+a mode doesn't have is simply not offered, nor is one with the very rules of an easier one (`levelsOf`), so a mode played one way alone has
+no level to choose.
 
 `paint` (December 2026) is the sixth tile. Its answer is the colors, not the name, so the country is said at once, even on hard. A wrong
 color is a part showing its own color for a moment, as a wrong answer elsewhere names what was tapped. Its flags are only those a child can
@@ -267,3 +269,17 @@ Chosen in the build:
   few at a time. Medium and hard keep their tiers. Nothing is locked by it: every level stays open from the start. Chosen in the build: two
   at a time, so that a game is never mostly strangers with no further rule for it; and in questions only the answer to an easy question
   counts for those that joined, for a bigger child on the same device may have found them all on hard.
+- **2027-01-02, by the owner:** the level is each game's own, no longer one for the whole app on the home screen. A child who can't read still
+  plays some games on medium (pairs), and had to switch the whole app's level to reach one and switch back for the next. Now:
+  - Home shows every game, those that need reading last. A press on one opens its page: the level, and under it the places, or one large
+    *Play* card at a level with no choice of place. Nothing starts by itself. A game with nothing to choose (`hasChoices`: Learn the flags, the
+    same on every level) opens at once.
+  - The level a game was last played at is the one marked. It is kept as a game starts, not as it is pressed, so a look at another level
+    changes nothing. A game never played is at its easiest. The one level kept before this is not carried over: it was no game's own.
+  - Back from a game is its page, where the level can be changed.
+  - Turned down: starting at once at the last level, with a small level button on the game's card at home. It saves a press, but a small
+    finger hits the button by mistake, and it is easy to miss.
+- **2027-01-02, in the build:** an address of a game in a place that its level doesn't have opens the game's page, never the game at
+  another level than the one it was last played at. Learn the flags is opened on the whole world, as easy always was: on medium and hard it
+  had a choice of place, which is gone from the screens (an address still opens one). A game says its name as it is pressed at home, on every
+  level, so an easy game no longer says it again as it opens.

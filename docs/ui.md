@@ -22,8 +22,8 @@ Screens in `presentation/screens/`, pieces in `presentation/components/`.
 
 | Pattern | Reference | Pieces |
 | --- | --- | --- |
-| A choice by pictures | `HomeScreen`, `RegionsScreen` | `CardScreen`, laying `ChoiceCard`s out in a grid: two or three across on a phone; on a tablet and a desk as large as the screen allows (`cardsOf`) |
-| A choice of one of a few | `HomeScreen` (the level), `SettingsScreen` | `SegmentedChoice`, with an icon per option where a child picks by it |
+| A choice by pictures | `HomeScreen`, `RegionsScreen` (a game's page) | `CardScreen`, laying `ChoiceCard`s out in a grid: two or three across on a phone; on a tablet and a desk as large as the screen allows (`cardsOf`). One card alone (*Play*) is `alone`: as large as the room, its word larger, beside its picture on a phone held sideways |
+| A choice of one of a few | `RegionsScreen` (the level), `SettingsScreen` | `SegmentedChoice`, with an icon per option where a child picks by it |
 | A choice of one of many | `SettingsScreen` (the part of the world) | a quiet `UiButton` with the choice's name, opening a `Sheet` with a `stacked` `SegmentedChoice`; a press, Enter or Space chooses and closes, the arrow keys move without closing |
 | A choice of one of many, each option in a language of its own | `SettingsScreen` (the language) | `SelectChoice`: the device's own list (a native `<select>`) on a white piece, labelled above, each option in its own `lang` |
 | Settings, or a page to read | `SettingsScreen`, `SourcesScreen` | `screen screen-narrow`, `SegmentedChoice`, `SelectChoice`, `UiButton` |
@@ -88,7 +88,7 @@ Screens in `presentation/screens/`, pieces in `presentation/components/`.
   `desk.ts` for script). There:
   - a screen of big cards (home, the places to play in) is a `CardScreen`: it measures the room under its bar and what stands over its
     cards, and lays them out by `gridFor` with the profile `cardsOf` gives (a card at least 10 rem wide, its picture at 4:3 over a
-    caption), as large as the rows and the width allow, and its bar in line with them. Where they can't all fit at that size (30 places
+    caption), as large as the rows and the width allow, and its bar in line with them (with the widest of a game's levels, so that the level's choice stays put as it changes). Where they can't all fit at that size (30 places
     on a small tablet), the rows scroll. On a phone they stand two to a row, three on a wide one. A short last row stands in the middle
     on every screen;
   - a flag on a board stands on a card of its own shape once its cell is large enough (`flagCards`), not on its whole share of the board;

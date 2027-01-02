@@ -85,11 +85,9 @@ describe('pairs being played', () => {
     expect(session.said).toEqual([]);
   });
 
-  it('says its name as it opens on easy, in the first round only', () => {
+  it('says nothing as it opens: its name was said as it was picked', () => {
     const outside = ports();
     playPairs({ level: 'easy', region: EUROPE, home: HOME, firstRound: true, locale: 'en-US' }, outside);
-    expect(outside.voice.take()).toEqual([{ kind: 'game', mode: 'pairs' }]);
-    playPairs({ level: 'easy', region: EUROPE, home: HOME, firstRound: false, locale: 'en-US' }, outside);
     playPairs({ level: 'medium', region: EUROPE, home: HOME, firstRound: true, locale: 'en-US' }, outside);
     expect(outside.voice.take()).toEqual([]);
   });

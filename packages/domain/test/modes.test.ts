@@ -1,11 +1,24 @@
 import { describe, expect, it } from 'vitest';
-import { definitionOf, LEVELS, MODES, modesFor, placeOf } from '../src/index';
+import { definitionOf, hasChoices, LEVELS, levelsOf, MODES, modesFor, placeOf } from '../src/index';
 
 describe('the modes', () => {
+  it('stand with those of easy first, for a child who can’t read', () => {
+    expect(MODES.slice(0, modesFor('easy').length)).toEqual(modesFor('easy'));
+  });
+
+  it('have the levels there are to choose between: one with the very rules of an easier one is no choice', () => {
+    const only = Object.fromEntries(MODES.map((mode) => [mode, levelsOf(mode)]).filter(([, levels]) => levels!.length < 3));
+    expect(only).toEqual({ 'which-flag': ['easy'], explore: ['easy'], 'name-flag': ['medium', 'hard'], 'name-country': ['medium', 'hard'] });
+  });
+
+  it('have something to choose before they start, a level or a place, but for Learn the flags', () => {
+    expect(MODES.filter((mode) => !hasChoices(mode))).toEqual(['explore']);
+  });
+
   it('offers at each level the modes of the ADR', () => {
-    expect(modesFor('easy')).toEqual(['find-flag', 'which-flag', 'map-find', 'pairs', 'explore', 'paint', 'travel']);
-    expect(modesFor('medium')).toEqual(['find-flag', 'name-flag', 'map-find', 'name-country', 'pairs', 'explore', 'paint', 'travel']);
-    expect(modesFor('hard')).toEqual(['find-flag', 'name-flag', 'map-find', 'name-country', 'pairs', 'explore', 'paint', 'travel']);
+    expect(modesFor('easy')).toEqual(['find-flag', 'which-flag', 'map-find', 'pairs', 'paint', 'travel', 'explore']);
+    expect(modesFor('medium')).toEqual(['find-flag', 'map-find', 'pairs', 'paint', 'travel', 'explore', 'name-flag', 'name-country']);
+    expect(modesFor('hard')).toEqual(['find-flag', 'map-find', 'pairs', 'paint', 'travel', 'explore', 'name-flag', 'name-country']);
   });
 
   it('has a definition exactly where a level offers the mode', () => {
@@ -81,7 +94,7 @@ describe('the modes', () => {
 
   it('starts a game on the whole world with no choice of place on easy where it suits it, and at any level where it is all it suits', () => {
     const started = Object.fromEntries(LEVELS.map((level) => [level, modesFor(level).filter((mode) => placeOf(definitionOf(mode, level)!) === 'world')]));
-    expect(started).toEqual({ easy: ['find-flag', 'pairs', 'explore', 'paint', 'travel'], medium: ['paint'], hard: ['paint'] });
+    expect(started).toEqual({ easy: ['find-flag', 'pairs', 'paint', 'travel', 'explore'], medium: ['paint'], hard: ['paint'] });
     for (const level of LEVELS) for (const mode of modesFor(level)) expect([null, 'world']).toContain(placeOf(definitionOf(mode, level)!));
   });
 });
