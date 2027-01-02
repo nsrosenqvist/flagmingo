@@ -22,7 +22,7 @@ The status rows are the coordinator's, written as batches merge. Builders say in
 | Home region: the player picks their part of the world; its countries are easy and come first in lists (ADR 0003) | Done |
 | Installable web app that plays offline: a service worker keeps the build; an update waits until no game is open | Done |
 | Color the flag: a part takes the flag's own shade as it is colored; on a phone held sideways the colors stand three to a row | Done |
-| Around the world: a dot flies from country to country; easy by name and flag, medium by flag and back by name, hard from memory of a ticket of three (ADR 0002) | Done; next a bar of one height through the trip, room for fingers held sideways, and flags that never cover a country to press |
+| Around the world: a dot flies from country to country; easy by name and flag, medium by flag and back by name, hard from memory of a ticket of three (ADR 0002) | Done |
 | More modes: a clock by choice | Later |
 | Brand: the Flagmingo name, id app.flagmingo, flamingo icons, splash and mascot (ADR 0004) | Done |
 | License: the code is MIT, the name, mascot and icon are reserved (`BRAND.md`) | Done |
